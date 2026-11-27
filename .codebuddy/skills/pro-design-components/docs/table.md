@@ -48,6 +48,20 @@
 | has-contextmenu-popup | 是否开启右键菜单                  | `boolean`                                                                                | `false`      |
 | export-excel          | Excel 导出配置                    | `{ fileName?: string }`                                                                  | -            |
 
+### 可编辑表格
+
+已实现但容易遗漏：单元格编辑通过列的 `edit` 配置，行编辑通过 `rowEditable` + `editableKeys`。
+
+| 配置 | 说明 | 关键字段 |
+| ---- | ---- | -------- |
+| `column.edit.component` | 编辑组件，必须支持 `v-model:value` | `Input`、`Select`、`InputNumber` 或自定义组件 |
+| `column.edit` | 单元格编辑策略 | `editableTrigger`、`defaultEditable`、`keepEditMode`、`rules`、`props`、`on`、`request`、`dependencies` |
+| `rowEditable` | 行编辑策略 | `{ type: 'single' \| 'multiple', editableKeys, onChange }` |
+
+常用实例方法：`addEditRecord()`、`startEditable()`、`cancelEditable()`、`saveEditable()`、`validateRowData()`、`validateTableData()`。
+
+`customRender`/`bodyCell` 参数包含 `startEditable`、`cancelEditable`、`saveEditable`、`isEditable`，可在自定义单元格中控制编辑态。编辑保存成功后需自行调用 `reload()` 或更新 `dataSource`，不要依赖 `update:dataSource`。
+
 ### Events
 
 | 事件名        | 说明               | 类型                             |

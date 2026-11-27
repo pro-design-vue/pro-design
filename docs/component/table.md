@@ -74,6 +74,64 @@ table/tool-bar
 
 :::
 
+### 可编辑表格
+
+`ProTable` 内置可编辑能力，支持**单元格编辑**和**整行编辑**。两种方式可以单独使用，也可以组合使用。
+
+单元格编辑通过列配置 `edit` 开启。`edit.component` 是必填项，自定义组件需要支持 `v-model:value`；如果还需要校验提示，组件应支持 `status` 和 `tips`。行编辑通过 `rowEditable` 配置编辑类型，并通过 `editableKeys` 控制当前进入编辑态的行。
+
+:::demo
+
+table/editable
+
+:::
+
+#### 单元格编辑配置
+
+| 属性              | 说明                                                   | 类型                                                     | 默认值     |
+| ----------------- | ------------------------------------------------------ | -------------------------------------------------------- | ---------- |
+| component         | 编辑组件，必须支持 `v-model:value`                     | `Component`                                              | -          |
+| editableTrigger   | 进入编辑态的触发事件                                   | `'click' \| 'dblClick' \| 'contextmenu'` 或数组          | `['click']` |
+| defaultEditable   | 默认进入编辑态                                         | `boolean`                                                | `false`    |
+| keepEditMode      | 始终保持编辑态                                         | `boolean`                                                | `false`    |
+| editable          | 按行/单元格判断是否可编辑                              | `(params) => boolean`                                    | -          |
+| props             | 透传给编辑组件的属性，支持函数形式                     | `object \| (params) => object`                           | -          |
+| on                | 透传给编辑组件的事件                                   | `(params) => Record<string, Function>`                   | -          |
+| rules             | 校验规则                                               | `EditRule[] \| (params) => EditRule[]`                   | -          |
+| onEdited          | 退出编辑态时触发                                       | `(params) => void`                                       | -          |
+| request           | 异步加载编辑组件选项                                   | `(params) => Promise<Option[]>`                          | -          |
+| dependencies      | 选项联动依赖字段，自动注入 `request` 参数              | `DataIndex[]`                                            | -          |
+| inlineError       | 校验错误内联显示，默认使用 Popover                     | `boolean`                                                | `false`    |
+| valueGetter       | 自定义读取单元格值                                     | `(params) => any`                                        | -          |
+| valueSetter       | 自定义写回单元格值                                     | `(params) => boolean \| Promise<any>`                    | -          |
+
+#### 行编辑配置
+
+| 属性             | 说明                                      | 类型                         | 默认值   |
+| ---------------- | ----------------------------------------- | ---------------------------- | -------- |
+| type             | 编辑模式，`single` 同时编辑一行，`multiple` 可编辑多行 | `'single' \| 'multiple'` | `multiple` |
+| editableKeys     | 当前编辑态的行 key                        | `Key[]`                      | `[]`     |
+| onChange         | 编辑行变化时触发                          | `(keys, rows) => void`       | -        |
+| onlyOneLineEditorAlertMessage | 单行模式下同时编辑多行的提示 | `string`                     | -        |
+| onlyAddOneLineAlertMessage    | 同时新增多行的提示            | `string \| false`            | -        |
+
+#### 编辑实例方法
+
+| 方法              | 说明               | 类型                                                       |
+| ----------------- | ------------------ | ---------------------------------------------------------- |
+| addEditRecord     | 新增一条可编辑行   | `(recordValue?, options?) => false \| undefined`           |
+| startEditable     | 开启行编辑         | `(recordKey, recordValue?) => boolean`                     |
+| cancelEditable    | 取消行编辑         | `(recordKey) => boolean`                                   |
+| saveEditable      | 保存行编辑         | `(recordKey) => Promise<boolean>`                          |
+| validateRowData   | 校验指定行         | `(rowValue) => Promise<TablePromiseErrorData>`             |
+| validateTableData | 校验全部编辑行     | `() => Promise<TablePromiseErrorData>`                     |
+
+`customRender` 和 `bodyCell` 插槽的参数中也包含 `startEditable`、`cancelEditable`、`saveEditable`、`isEditable`，可在自定义单元格中直接控制编辑态。
+
+::: tip 注意
+编辑态数据会先写入内部缓存，退出编辑时再写回原始行数据。使用内置 `request` 时不要依赖 `update:dataSource` 来接收编辑结果，应在保存成功后调用 `reload()` 或自行更新 `dataSource`。
+:::
+
 ### 固定表头和列
 
 对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据。对于数据量非常大且没有分页的数据，可以固定表头，竖向滚动查看其它数据。如果数据行和列都非常多，建议开启`virtual`虚拟滚动。
