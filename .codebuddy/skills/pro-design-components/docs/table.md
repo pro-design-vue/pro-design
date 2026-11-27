@@ -35,6 +35,7 @@
 | expand-row-by-click   | 通过点击行来展开子行              | `boolean`                                                                                | `false`      |
 | animate-rows          | 是否开启动画                      | `boolean`                                                                                | `true`       |
 | virtual               | 是否开启虚拟滚动                  | `boolean`                                                                                | `false`      |
+| virtual-max-count     | 虚拟滚动单次最多渲染行数          | `number`                                                                                 | `2000`       |
 | column-drag           | 是否开启列拖拽排序                | `boolean`                                                                                | `false`      |
 | column-resizable      | 是否开启列宽调整                  | `boolean`                                                                                | `false`      |
 | highlight-select-row  | 是否高亮选中行                    | `boolean`                                                                                | `false`      |

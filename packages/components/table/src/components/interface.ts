@@ -300,6 +300,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Boolean,
     default: undefined,
   },
+  virtualMaxCount: {
+    type: Number,
+    default: undefined,
+  },
   xVirtual: {
     type: Boolean,
     default: undefined,
