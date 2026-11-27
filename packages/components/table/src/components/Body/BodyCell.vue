@@ -61,7 +61,6 @@ export default defineComponent({
 
     const editable = computed(() => {
       if (!editableCtx.enabled.value || !config.value) return false
-      if (isRowEdit.value && !editableCtx.editKeys.value.includes(props.rowKey!)) return false
       if (config.value.editable) return !!config.value.editable(cellParams.value)
       return true
     })
@@ -76,17 +75,22 @@ export default defineComponent({
 
     const isEditing = computed(() => {
       if (!editable.value) return false
-      if (isRowEdit.value) return true
+      if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
       if (config.value?.keepEdit) return true
       return editableCtx.editCellKeys.value.includes(key.value)
     })
 
     const onCellEvent = (e: MouseEvent, trigger: EditableTrigger) => {
-      if (editable.value && triggers.value.includes(trigger) && !isRowEdit.value) {
+      if (!editable.value || !triggers.value.includes(trigger)) return
+      if (isRowEdit.value) {
+        if (!editableCtx.editKeys.value.includes(props.rowKey!)) {
+          editableCtx.startEdit(props.rowKey!)
+        }
+      } else {
         openEditor()
-        e.stopPropagation()
-        e.preventDefault()
       }
+      e.stopPropagation()
+      e.preventDefault()
     }
 
     watch(key, () => {

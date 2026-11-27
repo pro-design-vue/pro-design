@@ -27,6 +27,7 @@ export interface EditableContextProps {
   closeEditor: (cellKey: string) => void
   setEditingCell: (cell: TableEditingCell, isEdit: boolean) => void
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
+  startEdit: (rowKey: Key, columnKey?: Key) => boolean
 }
 
 const EditableKey: InjectionKey<EditableContextProps> = Symbol('editable-table')
@@ -35,18 +36,22 @@ export const useProvideEditable = (
   props: ProTableProps,
   {
     rawData,
+    allColumns,
     getRowKey,
     getIndexsByKey,
     getRecordByKey,
   }: {
     rawData: ShallowRef<DefaultRecordType[]>
+    allColumns: Ref<Array<{ editable?: unknown }>>
     getRowKey: ComputedRef<GetRowKey>
     getIndexsByKey: (key: Key) => number[]
     getRecordByKey: (key: Key) => DefaultRecordType
   },
 ) => {
   const config = computed(() => getTableEditable(props.editable))
-  const enabled = computed(() => !!props.editable)
+  const enabled = computed(
+    () => !!props.editable || allColumns.value.some((column) => !!column.editable),
+  )
   const mode = computed<EditableMode>(() => config.value?.mode ?? 'cell')
   const trigger = computed<EditableTrigger>(() => config.value?.trigger ?? 'click')
   const isRowEdit = computed(() => mode.value === 'row')
@@ -256,6 +261,7 @@ export const useProvideEditable = (
     closeEditor,
     setEditingCell,
     isEditing,
+    startEdit,
   })
 
   return {
@@ -291,5 +297,6 @@ export const useInjectEditable = () => {
     closeEditor: () => {},
     setEditingCell: () => {},
     isEditing: () => false,
+    startEdit: () => false,
   })
 }

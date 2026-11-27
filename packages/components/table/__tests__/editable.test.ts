@@ -24,6 +24,12 @@ test('getTableEditable applies defaults to the boolean shorthand', () => {
   assert.equal(getTableEditable(false), undefined)
 })
 
+test('getTableEditable keeps defaultEditKeys when editKeys is absent', () => {
+  const result = getTableEditable({ defaultEditKeys: [1] })
+
+  assert.deepEqual(result?.editKeys, [1])
+})
+
 test('getTableEditable fills missing fields of an object config', () => {
   const config = { mode: 'row' as const, editKeys: [1] }
   const result = getTableEditable(config)

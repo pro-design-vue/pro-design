@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Input, InputNumber, Select, Space } from 'ant-design-vue'
+import { Button as AButton, Input, InputNumber, Select, Space } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -92,15 +92,14 @@ const validateAll = () => {
       onSave: (changes) => console.log('save', changes),
     }"
     :search="false"
-    :tool-bar="false"
     :pagination="false"
   >
     <template #toolbarActions>
       <Space>
-        <a-button type="primary" @click="startEdit(1)">编辑张三</a-button>
-        <a-button @click="saveEdit(1)">保存</a-button>
-        <a-button @click="stopEdit(1)">取消</a-button>
-        <a-button @click="validateAll">校验全部</a-button>
+        <AButton type="primary" @click="startEdit(1)">编辑张三</AButton>
+        <AButton @click="saveEdit(1)">保存</AButton>
+        <AButton @click="stopEdit(1)">取消</AButton>
+        <AButton @click="validateAll">校验全部</AButton>
       </Space>
     </template>
   </ProTable>

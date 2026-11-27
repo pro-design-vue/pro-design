@@ -219,7 +219,7 @@ export default defineComponent({
           data-column-key={columnKey.value}
         >
           <Popover
-            visible={!!errorMessage}
+            open={!!errorMessage}
             trigger="focus"
             placement="bottomLeft"
             overlayClassName={`${props.prefixCls}-cell-error`}

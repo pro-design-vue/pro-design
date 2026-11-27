@@ -310,6 +310,7 @@ export default defineComponent({
       addEditRow,
       isEditing,
     } = useProvideEditable(props, {
+      allColumns: rawColumns,
       getIndexsByKey,
       getRecordByKey,
       rawData,

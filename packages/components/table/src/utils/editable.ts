@@ -70,7 +70,7 @@ export function getTableEditable<T>(
     mode: 'cell',
     trigger: 'click',
     applyOnSave: true,
-    editKeys: [],
     ...config,
+    editKeys: config.editKeys ?? config.defaultEditKeys ?? [],
   }
 }
