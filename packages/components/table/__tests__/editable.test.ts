@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getColumnEditable, getTableEditable } from '../src/utils/editable'
+import { getColumnEditable, getTableEditable, withFullWidthStyle } from '../src/utils/editable'
 
 test('getColumnEditable expands the boolean shorthand', () => {
   assert.deepEqual(getColumnEditable(true), {})
@@ -39,4 +39,15 @@ test('getTableEditable fills missing fields of an object config', () => {
   assert.deepEqual(result.editKeys, [1])
   assert.equal(result.trigger, 'click')
   assert.equal(result.applyOnSave, true)
+})
+
+test('withFullWidthStyle defaults editor width to 100%', () => {
+  assert.deepEqual(withFullWidthStyle(), { style: { width: '100%' } })
+})
+
+test('withFullWidthStyle merges object styles', () => {
+  assert.deepEqual(withFullWidthStyle({ placeholder: '姓名', style: { color: 'red' } }), {
+    placeholder: '姓名',
+    style: { width: '100%', color: 'red' },
+  })
 })

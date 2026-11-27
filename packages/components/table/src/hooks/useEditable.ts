@@ -140,8 +140,15 @@ export const useProvideEditable = (
     return result
   }
 
+  const getAffectedRowKeys = (rowKey?: Key): Key[] => {
+    if (rowKey !== undefined) return [rowKey]
+    const keys = new Set<Key>(editKeys.value)
+    Object.values(editingCells.value).forEach((cell) => keys.add(cell.rowKey))
+    return [...keys]
+  }
+
   const getEditData = (rowKey?: Key): EditableChange[] => {
-    const keys = rowKey === undefined ? Object.keys(editRowsMap.value) : [String(rowKey)]
+    const keys = getAffectedRowKeys(rowKey)
     const changes: EditableChange[] = []
     keys.forEach((key) => {
       const editRow = editRowsMap.value[key]
@@ -185,12 +192,24 @@ export const useProvideEditable = (
       closeEditor(getCellKey(rowKey, columnKey))
       return true
     }
-    if (!editKeys.value.includes(rowKey)) return false
-    editKeys.value = editKeys.value.filter((key) => key !== rowKey)
-    delete editRowsMap.value[rowKey]
-    triggerRef(editRowsMap)
-    config.value?.onCancel?.(editKeys.value)
-    emitKeysChange()
+    const wasRowEditing = editKeys.value.includes(rowKey)
+    if (wasRowEditing) {
+      editKeys.value = editKeys.value.filter((key) => key !== rowKey)
+    }
+    const cellKeys = Object.keys(editingCells.value).filter(
+      (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
+    )
+    cellKeys.forEach(closeEditor)
+    const hasEditRow = editRowsMap.value[rowKey] !== undefined
+    if (hasEditRow) {
+      delete editRowsMap.value[rowKey]
+      triggerRef(editRowsMap)
+    }
+    if (!wasRowEditing && !cellKeys.length && !hasEditRow) return false
+    if (wasRowEditing) {
+      config.value?.onCancel?.(editKeys.value)
+      emitKeysChange()
+    }
     return true
   }
 
@@ -213,7 +232,7 @@ export const useProvideEditable = (
     if (!enabled.value) return false
     const result = await validateEdit(rowKey)
     if (result.errors.length) return false
-    const keys = rowKey === undefined ? [...editKeys.value] : [rowKey]
+    const keys = getAffectedRowKeys(rowKey)
     if (!keys.length) return false
     const changes = getEditData(rowKey)
     const saveResult = await config.value?.onSave?.(changes)

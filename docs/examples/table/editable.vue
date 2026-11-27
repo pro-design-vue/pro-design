@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Button as AButton, Input, InputNumber, Select, Space } from 'ant-design-vue'
+import { h, ref } from 'vue'
+import { Button as AButton, Input, InputNumber, Select } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -14,6 +14,21 @@ const statusOptions = [
   { label: '启用', value: '1' },
   { label: '禁用', value: '0' },
 ]
+
+const startEdit = (key: string | number) => {
+  tableRef.value?.startEdit(key)
+}
+
+const stopEdit = (key: string | number) => {
+  tableRef.value?.stopEdit(key)
+}
+
+const saveEdit = async (key: string | number) => {
+  await tableRef.value?.saveEdit(key)
+}
+
+const actionButton = (label: string, onClick: () => void) =>
+  h(AButton, { type: 'link', size: 'small', onClick }, { default: () => label })
 
 const columns: ProTableColumnType[] = [
   {
@@ -54,6 +69,22 @@ const columns: ProTableColumnType[] = [
       props: { options: statusOptions },
     },
   },
+  {
+    title: '操作',
+    key: 'action',
+    width: 180,
+    fixed: 'right',
+    customRender: ({ record }) => {
+      const key = record.id as string | number
+      if (editKeys.value.includes(key)) {
+        return h('span', [
+          actionButton('保存', () => void saveEdit(key)),
+          actionButton('取消', () => stopEdit(key)),
+        ])
+      }
+      return actionButton('编辑', () => startEdit(key))
+    },
+  },
 ]
 
 const dataSource = ref<ProTableProps['dataSource']>([
@@ -61,22 +92,6 @@ const dataSource = ref<ProTableProps['dataSource']>([
   { id: 2, name: '李四', age: 34, email: 'lisi@example.com', status: '0' },
   { id: 3, name: '王五', age: 23, email: 'wangwu@example.com', status: '1' },
 ])
-
-const startEdit = (key: string | number) => {
-  tableRef.value?.startEdit(key)
-}
-
-const stopEdit = (key: string | number) => {
-  tableRef.value?.stopEdit(key)
-}
-
-const saveEdit = async (key: string | number) => {
-  await tableRef.value?.saveEdit(key)
-}
-
-const validateAll = () => {
-  tableRef.value?.validateEdit()
-}
 </script>
 
 <template>
@@ -93,14 +108,5 @@ const validateAll = () => {
     }"
     :search="false"
     :pagination="false"
-  >
-    <template #toolbarActions>
-      <Space>
-        <AButton type="primary" @click="startEdit(1)">编辑张三</AButton>
-        <AButton @click="saveEdit(1)">保存</AButton>
-        <AButton @click="stopEdit(1)">取消</AButton>
-        <AButton @click="validateAll">校验全部</AButton>
-      </Space>
-    </template>
-  </ProTable>
+  />
 </template>

@@ -82,9 +82,23 @@ table/tool-bar
 
 表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 支持 `boolean` 简写，`true` 使用默认输入组件。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `onChange`。
 
+#### 整行编辑
+
+每行操作列提供「编辑 / 保存 / 取消」按钮，点击单元格也可直接进入该行的编辑态。
+
 :::demo
 
 table/editable
+
+:::
+
+#### 单元格编辑
+
+所有数据列均可编辑，编辑器默认占满单元格宽度；顶部提供校验和保存按钮。
+
+:::demo
+
+table/cell-editable
 
 :::
 

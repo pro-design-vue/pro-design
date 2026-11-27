@@ -15,7 +15,7 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { validate } from '../../utils/form-model'
 import { useFetchData } from '@pro-design-vue/hooks'
-import { getColumnEditable } from '../../utils/editable'
+import { getColumnEditable, withFullWidthStyle } from '../../utils/editable'
 
 export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType>,
@@ -107,7 +107,7 @@ export default defineComponent({
       delete tmpProps.onChange
       delete tmpProps.value
       delete tmpProps.options
-      return tmpProps
+      return withFullWidthStyle(tmpProps)
     })
 
     const updateEditRow = () => {

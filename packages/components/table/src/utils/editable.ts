@@ -74,3 +74,12 @@ export function getTableEditable<T>(
     editKeys: config.editKeys ?? config.defaultEditKeys ?? [],
   }
 }
+
+export function withFullWidthStyle(props: Record<string, any> = {}) {
+  const { style, ...rest } = props
+  const objectStyle = style && typeof style === 'object' && !Array.isArray(style) ? style : {}
+  return {
+    ...rest,
+    style: { width: '100%', ...objectStyle },
+  }
+}
