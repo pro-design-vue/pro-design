@@ -517,6 +517,7 @@ fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不�
 | fieldType           | 枚举                               | 说明             |
 | ------------------- | ---------------------------------- | ---------------- |
 | `text`              | `ProFieldType.TEXT`                | 文本框           |
+| `color`             | `ProFieldType.COLOR`               | 颜色选择器       |
 | `password`          | `ProFieldType.PASSWORD`            | 密码输入框       |
 | `digit`             | `ProFieldType.DIGIT`               | 数字输入框       |
 | `digitRange`        | `ProFieldType.DIGIT_RANGE`         | 数字区间输入框   |

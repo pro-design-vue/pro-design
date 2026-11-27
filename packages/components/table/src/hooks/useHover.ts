@@ -5,7 +5,7 @@
  * @LastEditTime: 2025-09-28 11:16:25
  * @Description:
  */
-import { ref, provide, inject, computed } from 'vue'
+import { ref, provide, inject, computed, onUnmounted } from 'vue'
 
 import type { Key } from '../components/interface'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
@@ -40,6 +40,10 @@ export const useProvideHover = (props: {
       hoverColumnKey.value = undefined
     }, props.rowHoverDelay.value + 50)
   }
+  onUnmounted(() => {
+    clearTimeout(hoverColumnTimeout)
+    clearTimeout(hoverRowTimeout)
+  })
   const hoverContext = {
     rowHover: props.rowHover,
     hoverColumnKey,

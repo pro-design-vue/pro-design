@@ -18,6 +18,7 @@ import {
   toRaw,
   triggerRef,
   onActivated,
+  onBeforeUnmount,
   isReactive,
   toRef,
 } from 'vue'
@@ -245,11 +246,16 @@ export default defineComponent({
             rawColumns.value = toRaw(props.columns) || EMPTY_LIST
             triggerRef(rawColumns)
           },
-          { immediate: true, deep: true },
+          { immediate: true, deep: !!props.deepWatchColumns },
         )
       },
       { immediate: true, deep: !!props.deepWatchColumns },
     )
+
+    onBeforeUnmount(() => {
+      dataSourceWatchStopHandle && dataSourceWatchStopHandle()
+      columnsWatchStopHandle && columnsWatchStopHandle()
+    })
 
     watch(rawData, (newData) => {
       emit('data-change', newData)

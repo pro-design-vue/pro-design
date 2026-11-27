@@ -70,6 +70,7 @@ function getComponentSidebar(): DefaultTheme.SidebarItem[] {
         { text: 'ProDrawer - 抽屉', link: '/drawer' },
         { text: 'ProIcon - 图标', link: '/icon' },
         { text: 'ProModal - 对话框', link: '/modal' },
+        { text: 'ProSlot - 插槽透传', link: '/slot' },
         { text: 'ProLoading - 加载中', link: '/loading' },
         { text: 'ProSpinner - 加载动画', link: '/spinner' },
       ],

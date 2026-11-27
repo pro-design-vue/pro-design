@@ -308,9 +308,11 @@ const useColumnDragHandler: ({
   const touchEndHandler = (event: TouchEvent) => {
     let touch = getTouch(event.touches)
     if (!touch) {
-      touch = cacheStartTouch
+      touch = cacheStartTouch ?? null
     }
-    handleMouseUpOrToucheEnd(touch!)
+    if (touch) {
+      handleMouseUpOrToucheEnd(touch)
+    }
   }
   const onMousedown = (event: MouseEvent) => {
     event.preventDefault()

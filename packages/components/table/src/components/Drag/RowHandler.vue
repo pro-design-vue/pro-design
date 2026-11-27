@@ -196,9 +196,11 @@ export default defineComponent({
     const touchEndHandler = (event: TouchEvent) => {
       let touch = getTouch(event.touches)
       if (!touch) {
-        touch = cacheStartTouch
+        touch = cacheStartTouch ?? null
       }
-      handleMouseUpOrToucheEnd(touch!)
+      if (touch) {
+        handleMouseUpOrToucheEnd(touch)
+      }
     }
 
     const contextmenuHandler = (event: MouseEvent) => event.preventDefault()

@@ -5,7 +5,7 @@
  * @LastEditTime: 2023-11-08 22:25:15
  * @Description:
  */
-import { watch, ref } from 'vue'
+import { watch, ref, onUnmounted } from 'vue'
 
 import type { Key } from '../components/interface'
 import type { Ref } from 'vue'
@@ -17,7 +17,6 @@ export default function useTooltip({ hoverColumnKey }: { hoverColumnKey: Ref<Key
   let timer: any
   watch(hoverColumnKey, (newKey) => {
     clearTimeout(timer)
-    clearTimeout(undefined)
     if (newKey !== undefined) {
       timer = setTimeout(() => {
         open.value = true
@@ -25,6 +24,10 @@ export default function useTooltip({ hoverColumnKey }: { hoverColumnKey: Ref<Key
     } else {
       open.value = false
     }
+  })
+
+  onUnmounted(() => {
+    clearTimeout(timer)
   })
 
   return {

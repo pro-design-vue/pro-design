@@ -92,49 +92,50 @@
 
 ### fieldType 列表
 
-| fieldType           | 枚举                                                 | 说明                                                                                                |
+| fieldType | 枚举 | 说明 |
 | ------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --- |
-| `text`              | `ProFieldType.TEXT`                                  | 文本框                                                                                              |
-| `password`          | `ProFieldType.PASSWORD`                              | 密码输入框                                                                                          |
-| `digit`             | `ProFieldType.DIGIT`                                 | 数字输入框                                                                                          |
-| `digitRange`        | `ProFieldType.DIGIT_RANGE`                           | 数字区间输入框                                                                                      |
-| `select`            | `ProFieldType.SELECT`                                | 下拉框                                                                                              |
-| `treeSelect`        | `ProFieldType.TREE_SELECT`                           | 树形下拉框                                                                                          |
-| `cascader`          | `ProFieldType.CASCADER`                              | 级联选择器                                                                                          |
-| `checkbox`          | `ProFieldType.CHECKBOX`                              | 复选框                                                                                              |
-| `checkboxGroup`     | `ProFieldType.CHECKBOX_GROUP`                        | 复选框组                                                                                            |
-| `radioGroup`        | `ProFieldType.RADIO_GROUP`                           | 单选框组                                                                                            |
-| `switch`            | `ProFieldType.SWITCH`                                | 开关                                                                                                |
-| `slider`            | `ProFieldType.SLIDER`                                | 滑动输入条                                                                                          |
-| `rate`              | `ProFieldType.RATE`                                  | 评分                                                                                                |
-| `date`              | `ProFieldType.DATE`                                  | 日期选择                                                                                            |
-| `dateRange`         | `ProFieldType.DATE_RANGE`                            | 日期区间                                                                                            |
-| `time`              | `ProFieldType.TIME`                                  | 时间选择                                                                                            |
-| `timeRange`         | `ProFieldType.TIME_RANGE`                            | 时间区间                                                                                            |
-| `textarea`          | `ProFieldType.TEXTAREA`                              | 文本域                                                                                              |
-| `uploadButton`      | `ProFieldType.UPLOAD_BUTTON`                         | 上传按钮                                                                                            |
-| `uploadDragger`     | `ProFieldType.UPLOAD_DRAGGER`                        | 拖拽上传                                                                                            |
-| `uploadPicture`     | `ProFieldType.UPLOAD_PICTURE`                        | 图片上传                                                                                            |
-| `uploadPictureList` | `ProFieldType.UPLOAD_PICTURE_LIST`                   | 图片列表上传                                                                                        |
-| `editor`            | `ProFieldType.EDITOR`                                | 富文本编辑器                                                                                        |
-| `group`             | `ProFieldType.GROUP`                                 | 表单项分组（children 中配置子项）                                                                   |
-| `formList`          | `ProFieldType.FORM_LIST`                             | 动态增减表单项列表                                                                                  |
-| `formSet`           | `ProFieldType.FORM_SET`                              | 动态增减表单项集合                                                                                  |
-| `divider`           | `ProFieldType.DIVIDER`                               | 分割线                                                                                              |
-| tooltip             | label 后的提示                                       | `string`                                                                                            | -   |
-| disabled            | 禁用                                                 | `boolean \| ((formData, rowData?) => boolean)`                                                      | -   |
-| readonly            | 只读                                                 | `boolean \| ((formData, rowData?) => boolean)`                                                      | -   |
-| rules               | 校验规则                                             | `FormItemProps['rules'] \| ((formData, action) => FormItemProps['rules'])`                          | -   |
-| formItemProps       | antdv Form.Item 的其他属性                           | `Record<string, any> \| ((formData, config) => Record<string, any>)`                                | -   |
-| fieldProps          | 传递给实际渲染组件的 props                           | `Record<string, any> \| ((formData) => Record<string, any>)`                                        | -   |
-| linkage             | 联动功能：支持 `disabled`/`hidden`/`clear`/`request` | `{ disabled?: Key[] \| fn, hidden?: Key[] \| fn, clear?: NamePath[] \| fn, request?: Key[] \| fn }` | -   |
-| renderFormItem      | 自定义渲染表单项                                     | `string \| (({ value, onChange, defaultDom, formData, rowData?, action }) => VNode)`                | -   |
-| render              | 自定义渲染表单项含 label                             | `VNode \| (({ formData, defaultDom, rowData? }) => VNode)`                                          | -   |
-| onChange            | value 变化时的回调                                   | `(...args) => void`                                                                                 | -   |
-| onInit              | 初始化时的回调，可获取 Field ref                     | `(ref) => void`                                                                                     | -   |
-| transform           | 提交时转换值的函数                                   | `(value, path) => any`                                                                              | -   |
-| extra               | 表单项额外信息                                       | `{ item?: VNode, ... }`                                                                             | -   |
-| children            | 子表单项，`group/formList/formSet` 下有效            | `ProFormItemType[] \| ((formData, rowData?) => ProFormItemType[])`                                  | -   |
-| hideInForm          | 在表单中隐藏                                         | `boolean`                                                                                           | -   |
-| hideInSearch        | 在查询表单中隐藏                                     | `boolean`                                                                                           | -   |
-| hideInTable         | 在表格中隐藏                                         | `boolean`                                                                                           | -   |
+| `text` | `ProFieldType.TEXT` | 文本框 |
+| `color` | `ProFieldType.COLOR` | 颜色选择器 |
+| `password` | `ProFieldType.PASSWORD` | 密码输入框 |
+| `digit` | `ProFieldType.DIGIT` | 数字输入框 |
+| `digitRange` | `ProFieldType.DIGIT_RANGE` | 数字区间输入框 |
+| `select` | `ProFieldType.SELECT` | 下拉框 |
+| `treeSelect` | `ProFieldType.TREE_SELECT` | 树形下拉框 |
+| `cascader` | `ProFieldType.CASCADER` | 级联选择器 |
+| `checkbox` | `ProFieldType.CHECKBOX` | 复选框 |
+| `checkboxGroup` | `ProFieldType.CHECKBOX_GROUP` | 复选框组 |
+| `radioGroup` | `ProFieldType.RADIO_GROUP` | 单选框组 |
+| `switch` | `ProFieldType.SWITCH` | 开关 |
+| `slider` | `ProFieldType.SLIDER` | 滑动输入条 |
+| `rate` | `ProFieldType.RATE` | 评分 |
+| `date` | `ProFieldType.DATE` | 日期选择 |
+| `dateRange` | `ProFieldType.DATE_RANGE` | 日期区间 |
+| `time` | `ProFieldType.TIME` | 时间选择 |
+| `timeRange` | `ProFieldType.TIME_RANGE` | 时间区间 |
+| `textarea` | `ProFieldType.TEXTAREA` | 文本域 |
+| `uploadButton` | `ProFieldType.UPLOAD_BUTTON` | 上传按钮 |
+| `uploadDragger` | `ProFieldType.UPLOAD_DRAGGER` | 拖拽上传 |
+| `uploadPicture` | `ProFieldType.UPLOAD_PICTURE` | 图片上传 |
+| `uploadPictureList` | `ProFieldType.UPLOAD_PICTURE_LIST` | 图片列表上传 |
+| `editor` | `ProFieldType.EDITOR` | 富文本编辑器 |
+| `group` | `ProFieldType.GROUP` | 表单项分组（children 中配置子项） |
+| `formList` | `ProFieldType.FORM_LIST` | 动态增减表单项列表 |
+| `formSet` | `ProFieldType.FORM_SET` | 动态增减表单项集合 |
+| `divider` | `ProFieldType.DIVIDER` | 分割线 |
+| tooltip | label 后的提示 | `string` | - |
+| disabled | 禁用 | `boolean \| ((formData, rowData?) => boolean)` | - |
+| readonly | 只读 | `boolean \| ((formData, rowData?) => boolean)` | - |
+| rules | 校验规则 | `FormItemProps['rules'] \| ((formData, action) => FormItemProps['rules'])` | - |
+| formItemProps | antdv Form.Item 的其他属性 | `Record<string, any> \| ((formData, config) => Record<string, any>)` | - |
+| fieldProps | 传递给实际渲染组件的 props | `Record<string, any> \| ((formData) => Record<string, any>)` | - |
+| linkage | 联动功能：支持 `disabled`/`hidden`/`clear`/`request` | `{ disabled?: Key[] \| fn, hidden?: Key[] \| fn, clear?: NamePath[] \| fn, request?: Key[] \| fn }` | - |
+| renderFormItem | 自定义渲染表单项 | `string \| (({ value, onChange, defaultDom, formData, rowData?, action }) => VNode)` | - |
+| render | 自定义渲染表单项含 label | `VNode \| (({ formData, defaultDom, rowData? }) => VNode)` | - |
+| onChange | value 变化时的回调 | `(...args) => void` | - |
+| onInit | 初始化时的回调，可获取 Field ref | `(ref) => void` | - |
+| transform | 提交时转换值的函数 | `(value, path) => any` | - |
+| extra | 表单项额外信息 | `{ item?: VNode, ... }` | - |
+| children | 子表单项，`group/formList/formSet` 下有效 | `ProFormItemType[] \| ((formData, rowData?) => ProFormItemType[])` | - |
+| hideInForm | 在表单中隐藏 | `boolean` | - |
+| hideInSearch | 在查询表单中隐藏 | `boolean` | - |
+| hideInTable | 在表格中隐藏 | `boolean` | - |

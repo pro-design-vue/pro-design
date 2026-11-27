@@ -6,6 +6,7 @@
  * @Description:
  */
 import type { ProFormActionType } from './src/type'
+import type { FormInstance } from './src/base/StepForm'
 import type { SFCWithInstall } from '@pro-design-vue/utils'
 
 import { withInstall, withNoopInstall } from '@pro-design-vue/utils'
@@ -50,3 +51,7 @@ export type ProFormInstance = InstanceType<typeof ProForm> & ProFormActionType
 export type ProDrawerFormInstance = InstanceType<typeof DrawerForm> & ProFormActionType
 export type ProModalFormInstance = InstanceType<typeof ModalForm> & ProFormActionType
 export type ProQueryFilterInstance = InstanceType<typeof QueryFilter> & ProFormActionType
+export type ProStepsFormInstance = InstanceType<typeof StepsForm> &
+  ProFormActionType & {
+    formArrayRef: Array<FormInstance | undefined>
+  }

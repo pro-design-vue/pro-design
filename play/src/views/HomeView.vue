@@ -19,8 +19,19 @@ import {
 } from '@pro-design-vue/components'
 import { PlusOutlined, EllipsisOutlined } from '@ant-design/icons-vue'
 import { sleep } from '@pro-design-vue/utils'
-import { ref, useTemplateRef } from 'vue'
+import { onUnmounted, ref, shallowRef, useTemplateRef } from 'vue'
 import PerfOverlay from './PerfOverlay.vue'
+import {
+  createPerfContext,
+  providePerfContext,
+} from '../../../packages/components/table/src/hooks/usePerf'
+
+const perfEnabled = shallowRef(true)
+const perfContext = createPerfContext(perfEnabled)
+providePerfContext(perfContext)
+onUnmounted(() => {
+  perfEnabled.value = false
+})
 
 const status = ref('1')
 const tableRef = useTemplateRef<ProTableInstance>('table')
@@ -274,7 +285,6 @@ const handleTest = () => {
       :columns
       :columnsState
       :request="fetchData"
-      perf
       :sticky="{
         offsetHeader: 0,
       }"
@@ -366,4 +376,5 @@ const handleTest = () => {
       asdasd
     </ProPage>
   </ProDrawer>
+  <PerfOverlay :perf-context="perfContext" />
 </template>

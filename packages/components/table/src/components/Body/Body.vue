@@ -349,7 +349,7 @@ export default defineComponent({
       transform: 'translateZ(0)',
     }))
     const bodyStyle = computed<CSSProperties>(() => ({
-      ...(attrs.style || {}),
+      ...((attrs.style as CSSProperties) || {}),
       maxHeight: 'number' == typeof props.height ? `${props.height}px` : props.height,
       overflowY: 'hidden',
     }))

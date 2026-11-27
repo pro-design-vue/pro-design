@@ -17,7 +17,7 @@ const steps = [
       },
       onFinish: async (values) => {
         console.log(values)
-        formRef.value.formArrayRef[1].value?.setFieldsValue({
+        formRef.value.formArrayRef[1]?.setFieldsValue({
           name: '11111',
         })
         await sleep(2000)

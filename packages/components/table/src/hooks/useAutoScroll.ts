@@ -5,7 +5,7 @@
  * @LastEditTime: 2025-07-28 09:23:08
  * @Description:
  */
-import { computed } from 'vue'
+import { computed, onUnmounted } from 'vue'
 import type { AutoScrollParams } from './RangeInterface'
 export const useAutoScroll = (params: AutoScrollParams) => {
   const {
@@ -38,13 +38,13 @@ export const useAutoScroll = (params: AutoScrollParams) => {
     const boundary = i > 20 ? 200 : i > 10 ? 80 : 40
     if (isYAxis) {
       const position = params.getVerticalPosition()
-      hasTop && params.setVerticalPosition(position - boundary),
-        hasBottom && params.setVerticalPosition(position + boundary)
+      ;(hasTop && params.setVerticalPosition(position - boundary),
+        hasBottom && params.setVerticalPosition(position + boundary))
     }
     if (isXAxis) {
       const position = params.getHorizontalPosition()
-      hasLeft && params.setHorizontalPosition(position - boundary),
-        hasRight && params.setHorizontalPosition(position + boundary)
+      ;(hasLeft && params.setHorizontalPosition(position - boundary),
+        hasRight && params.setHorizontalPosition(position + boundary))
     }
     onScrollCallback()
   }
@@ -54,6 +54,7 @@ export const useAutoScroll = (params: AutoScrollParams) => {
       timer = null
     }
   }
+  onUnmounted(clear)
   return {
     check: (mouseEvent: MouseEvent | Touch, forceSkipVerticalScroll: boolean = false) => {
       const hasVerticalScroll = forceSkipVerticalScroll || !showVerticalScrollbar.value
