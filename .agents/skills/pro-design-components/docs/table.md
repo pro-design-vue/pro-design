@@ -51,17 +51,16 @@
 
 ### 可编辑表格
 
-已实现但容易遗漏：单元格编辑通过列的 `edit` 配置，行编辑通过 `rowEditable` + `editableKeys`。列级 `editable` 是 `edit` 的别名，表格级 `editable` 是 `rowEditable` 的别名，原配置优先。
+可编辑表格统一使用 `editable`。列级 `editable` 描述单元格编辑器，表格级 `editable` 描述编辑模式、编辑行与保存行为。
 
-| 配置                    | 说明                               | 关键字段                                                                                                |
-| ----------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `column.edit.component` | 编辑组件，必须支持 `v-model:value` | `Input`、`Select`、`InputNumber` 或自定义组件                                                           |
-| `column.edit`           | 单元格编辑策略                     | `editableTrigger`、`defaultEditable`、`keepEditMode`、`rules`、`props`、`on`、`request`、`dependencies` |
-| `rowEditable`           | 行编辑策略                         | `{ type: 'single' \| 'multiple', editableKeys, onChange }`                                              |
+| 配置              | 说明           | 关键字段                                                                                             |
+| ----------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| `column.editable` | 单元格编辑配置 | `component`、`trigger`、`defaultEdit`、`keepEdit`、`rules`、`props`、`on`、`request`、`dependencies` |
+| `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`applyOnSave`、`onChange`、`onSave`                         |
 
-常用实例方法：`addEditRecord()`、`startEditable()`、`cancelEditable()`、`saveEditable()`、`validateRowData()`、`validateTableData()`。
+常用实例方法：`startEdit()`、`stopEdit()`、`saveEdit()`、`validateEdit()`、`getEditData()`、`clearEdit()`、`addEditRow()`。
 
-`customRender`/`bodyCell` 参数包含 `startEditable`、`cancelEditable`、`saveEditable`、`isEditable`，可在自定义单元格中控制编辑态。编辑保存成功后需自行调用 `reload()` 或更新 `dataSource`，不要依赖 `update:dataSource`。
+编辑值先写入内部缓存，调用 `saveEdit()` 成功后按 `applyOnSave` 写回原始数据；`onSave` 返回 `false` 可阻止默认写回。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
 
 ### Events
 
@@ -84,14 +83,13 @@
 | cleanSelected         | 清空选中                            | `(keys?: Key[]) => void`                                          |
 | clearDataSource       | 清空数据源                          | `() => void`                                                      |
 | calcTableHeight       | 重新计算表格高度                    | `() => Promise<void>`                                             |
-| validateTableData     | 验证表格数据                        | `() => Promise<TablePromiseErrorData>`                            |
-| validateRowData       | 验证行数据                          | `(rowValue: any) => Promise<TablePromiseErrorData>`               |
-| addEditRecord         | 新增可编辑行                        | `(recordValue?, options?: AddLineOptions) => false \| undefined`  |
-| startEditable         | 开启行编辑                          | `(recordKey: Key, recordValue?) => boolean`                       |
-| cancelEditable        | 取消行编辑                          | `(recordKey: Key) => boolean`                                     |
-| saveEditable          | 保存行编辑                          | `(recordKey: Key) => Promise<boolean>`                            |
-| openEditor            | 打开单元格编辑器                    | `(cellInfos: CellInfo[]) => void`                                 |
-| closeEditor           | 关闭单元格编辑器                    | `(cellInfos?: CellInfo[]) => void`                                |
+| startEdit             | 进入行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                       |
+| stopEdit              | 退出行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                       |
+| saveEdit              | 校验并保存                          | `(rowKey?: Key) => Promise<boolean>`                              |
+| validateEdit          | 校验编辑数据                        | `(rowKey?: Key) => Promise<TablePromiseErrorData>`                |
+| getEditData           | 获取编辑数据                        | `() => EditableChange[]`                                          |
+| clearEdit             | 清空编辑态                          | `() => void`                                                      |
+| addEditRow            | 新增记录并进入编辑态                | `(record, position?: 'top' \| 'bottom') => boolean`               |
 | getSelectedRange      | 获取选中区域                        | `() => SelectedRangeItem[]`                                       |
 | clearAllSelectedRange | 清空选中区域                        | `() => void`                                                      |
 | formAction            | 获取表单 action（可操作查询表单）   | `ProFormActionType`                                               |

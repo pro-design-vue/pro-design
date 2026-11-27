@@ -12,7 +12,7 @@ import { theme } from './config'
 import { useProvideHover } from '../hooks/useHover'
 import { useProvideLevel } from '../hooks/useLevel'
 import { usePrefixCls, useState } from '@pro-design-vue/hooks'
-import { convertChildrenToColumns, genColumnKey, getCellKey, isBordered } from '../utils/util'
+import { convertChildrenToColumns, genColumnKey, isBordered } from '../utils/util'
 import { tableProps } from './interface'
 import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
@@ -31,7 +31,6 @@ import FormRender from './Form/Form'
 
 import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
 import type {
-  AddLineOptions,
   ColumnsType,
   GetRowKey,
   Key,
@@ -469,34 +468,26 @@ export default defineComponent({
       scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => {
         tableRef.value?.scrollTo(pos, behavior)
       },
-      validateRowData: (recordKey: any) => {
-        return tableRef.value?.validateRowData(recordKey)
+      startEdit: (rowKey: Key, columnKey?: Key) => {
+        return tableRef.value?.startEdit(rowKey, columnKey)
       },
-      validateTableData: () => {
-        return tableRef.value?.validateTableData()
+      stopEdit: (rowKey: Key, columnKey?: Key) => {
+        return tableRef.value?.stopEdit(rowKey, columnKey)
       },
-
-      addEditRecord: (recordValue?: any, options?: AddLineOptions) => {
-        return tableRef.value?.addEditRecord(recordValue, options)
+      saveEdit: (rowKey?: Key) => {
+        return tableRef.value?.saveEdit(rowKey)
       },
-      startEditable: (recordKey: Key, recordValue?: any) => {
-        return tableRef.value?.startEditable(recordKey, recordValue)
+      validateEdit: (rowKey?: Key) => {
+        return tableRef.value?.validateEdit(rowKey)
       },
-      cancelEditable: (recordValue?: any, options?: AddLineOptions) => {
-        return tableRef.value?.cancelEditable(recordValue, options)
+      getEditData: () => {
+        return tableRef.value?.getEditData()
       },
-      saveEditable: (recordKey: Key) => {
-        return tableRef.value?.saveEditable(recordKey)
+      clearEdit: () => {
+        return tableRef.value?.clearEdit()
       },
-      openEditor: (cellInfos: { columnKey: Key; rowKey: Key }[]) => {
-        return tableRef.value?.openEditor(
-          cellInfos.map(({ rowKey, columnKey }) => getCellKey(rowKey, columnKey)),
-        )
-      },
-      closeEditor: (cellInfos?: { columnKey: Key; rowKey: Key }[]) => {
-        cellInfos?.forEach(({ rowKey, columnKey }) => {
-          tableRef.value?.closeEditor(getCellKey(rowKey, columnKey))
-        })
+      addEditRow: (record: Record<string, any>, position?: 'top' | 'bottom') => {
+        return tableRef.value?.addEditRow(record, position)
       },
       scrollLeft: computed(() => {
         return unref(tableRef.value?.scrollLeft)

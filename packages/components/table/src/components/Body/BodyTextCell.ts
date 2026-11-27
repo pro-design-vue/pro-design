@@ -144,10 +144,10 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     recordIndexs: tableContext.getIndexsByKey(rowKey!),
     key,
     valueStatus,
-    cancelEditable: tableContext.cancelEditable,
-    startEditable: tableContext.startEditable,
-    saveEditable: tableContext.saveEditable,
-    isEditable: tableContext.isEditable,
+    startEdit: tableContext.startEdit,
+    stopEdit: tableContext.stopEdit,
+    saveEdit: tableContext.saveEdit,
+    isEditing: tableContext.isEditing,
   }
 
   let bodyCell: VNode[] = (recordIndexs && tableSlotsContext.bodyCell?.(cellRenderArgs)) || []

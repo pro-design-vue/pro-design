@@ -30,10 +30,10 @@ interface UseCellProps {
   bodyWidth: Ref<number>
   leftWidth: Ref<number>
   centerWidth: Ref<number>
-  cancelEditable: (recordKey: Key) => boolean
-  startEditable: (recordKey: Key, recordValue?: any) => boolean
-  saveEditable: (recordKey: Key) => Promise<boolean>
-  isEditable: (recordKey: Key) => boolean
+  startEdit: (rowKey: Key, columnKey?: Key) => boolean
+  stopEdit: (rowKey: Key, columnKey?: Key) => boolean
+  saveEdit: (rowKey?: Key) => Promise<boolean>
+  isEditing: (rowKey: Key, columnKey?: Key) => boolean
   getColumnPosition: (
     index: number,
     colSpan?: number,
@@ -63,10 +63,10 @@ const useCellProps = ({
   leftWidth,
   centerWidth,
   getRowHeight,
-  cancelEditable,
-  startEditable,
-  saveEditable,
-  isEditable,
+  startEdit,
+  stopEdit,
+  saveEdit,
+  isEditing,
   customCell: contextCustomCell,
 }: UseCellProps): UseCellPropsRes => {
   const allCellProps = shallowRef<Record<string, Record<string, RenderedCell>>>({})
@@ -97,10 +97,10 @@ const useCellProps = ({
         value,
         record,
         index: rowIndex,
-        cancelEditable,
-        startEditable,
-        saveEditable,
-        isEditable,
+        startEdit,
+        stopEdit,
+        saveEdit,
+        isEditing,
         column: originColumn as FinallyColumnType,
       })
       if (

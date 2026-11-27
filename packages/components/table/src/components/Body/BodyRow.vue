@@ -23,7 +23,7 @@ import { ExpandColumnKey } from '../../hooks/useColumns'
 import { RenderSlot } from '../../utils/renderVNode'
 import { useInjectHover } from '../../hooks/useHover'
 import { addClass, removeClass } from '../../utils/class'
-import { useEditInject } from '../../hooks/useEdit'
+import { useInjectEditable } from '../../hooks/useEditable'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import ResizeObserver from 'resize-observer-polyfill'
 import eagerComputed from '../../utils/eagerComputed'
@@ -68,15 +68,14 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const rowInstance = getCurrentInstance()
     const { table } = useProConfigInject()
-    const { editCellKeys, isRowEdit, mergedEditableKeys, editRowsMap, closeEditor, openEditor } =
-      useEditInject()
-    const editRow = computed(() => editRowsMap.value[props.rowKey])
+    const { mode, editKeys } = useInjectEditable()
+    const isRowEdit = computed(() => mode.value === 'row')
     let isUnmount = false
     const bodyRow = ref()
 
     const isCurrentEditRow = computed(() => {
       if (isRowEdit.value) {
-        return mergedEditableKeys.value?.includes(props.rowKey)
+        return editKeys.value.includes(props.rowKey)
       }
       return true
     })
@@ -353,12 +352,6 @@ export default defineComponent({
       resizeObserver,
       calMaxHeight,
       bodyRow,
-      editCellKeys,
-      isRowEdit,
-      editRow,
-      mergedEditableKeys,
-      openEditor,
-      closeEditor,
       hoverRowKey,
       hoverColumnKey,
       xVirtual: eagerComputed(() => tableContext.xVirtual.value),
@@ -418,7 +411,7 @@ export default defineComponent({
           @mouseleave="handleCellBlur"
         />
         <BodyCell
-          v-else-if="column && column.edit?.component"
+          v-else-if="column && column.editable"
           :prefix-cls="prefixCls"
           :item="record"
           :row-key="rowKey"
@@ -433,12 +426,6 @@ export default defineComponent({
           :height="cellHeight"
           :get-popup-container="getPopupContainer"
           :tooltip-open="mergedTooltipOpen && hoverColumnKey === column.columnKey"
-          :edit-cell-keys="editCellKeys"
-          :editable-keys="mergedEditableKeys"
-          :is-row-edit="isRowEdit"
-          :edit-row="editRow"
-          @closeEditor="closeEditor"
-          @openEditor="openEditor"
           @mouseenter="
             handleCellHover(rowKey, column.columnKey, tableContext.draggingRowKey.value!)
           "
@@ -478,9 +465,6 @@ export default defineComponent({
           :height="cellHeight"
           :get-popup-container="getPopupContainer"
           :tooltip-open="mergedTooltipOpen && hoverColumnKey === column.columnKey"
-          :edit-cell-keys="editCellKeys"
-          @closeEditor="closeEditor"
-          @openEditor="openEditor"
           @mouseenter="
             handleCellHover(rowKey, column.columnKey, tableContext.draggingRowKey.value!)
           "

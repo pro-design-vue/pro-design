@@ -40,11 +40,7 @@ type PaginationPos = {
 }
 
 export interface TableContextProps
-  extends CalType,
-    UseColumnsType,
-    FlattenRecordsType,
-    FlattenAllRecordsType,
-    UseCellPropsRes {
+  extends CalType, UseColumnsType, FlattenRecordsType, FlattenAllRecordsType, UseCellPropsRes {
   rawColumns: Ref<ColumnsType>
   bodyHeight: Ref<number>
   scrollTop: Ref<number>
@@ -108,10 +104,10 @@ export interface TableContextProps
   bottomPaginationHeight: Ref<number>
   pos: ComputedRef<PaginationPos>
   rootRef: Ref<HTMLDivElement | undefined>
-  cancelEditable: (recordKey: Key) => boolean
-  startEditable: (recordKey: Key, recordValue?: any) => boolean
-  saveEditable: (recordKey: Key) => Promise<boolean>
-  isEditable: (recordKey: Key) => boolean
+  startEdit: (rowKey: Key, columnKey?: Key) => boolean
+  stopEdit: (rowKey: Key, columnKey?: Key) => boolean
+  saveEdit: (rowKey?: Key) => Promise<boolean>
+  isEditing: (rowKey: Key, columnKey?: Key) => boolean
   paginationInfo: ComputedRef<
     Omit<TablePaginationConfig, 'onChange' | 'onShowSizeChange' | 'position' | 'fieldNames'>
   >

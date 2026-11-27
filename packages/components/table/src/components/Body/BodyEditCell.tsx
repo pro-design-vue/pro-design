@@ -1,52 +1,36 @@
 /*
  * @Author: shen
- * @Date: 2025-11-27 10:42:18
+ * @Date: 2026-11-27 16:00:00
  * @LastEditors: shen
- * @LastEditTime: 2025-12-08 14:15:50
- * @Description:
+ * @LastEditTime: 2026-11-27 16:00:00
+ * @Description: Editable table cell renderer
  */
 import type { PropType } from 'vue'
-import type {
-  AllValidateResult,
-  DataIndex,
-  FinallyColumnType,
-  Key,
-  ValueEnumType,
-} from '../interface'
+import type { AllValidateResult, FinallyColumnType, Key, ValueEnumType } from '../interface'
 
 import { defineComponent, ref, computed, watch, triggerRef, onMounted, onUnmounted } from 'vue'
 import { set, isFunction, get, runFunction, isEqual, debounce } from '@pro-design-vue/utils'
+import { Input, Popover } from 'ant-design-vue'
 import { useInjectTable } from '../context/TableContext'
-import { Popover } from 'ant-design-vue'
-import { useInjectLevel } from '../../hooks/useLevel'
-import { CloseCircleFilled } from '@ant-design/icons-vue'
-import { useEditInject } from '../../hooks/useEdit'
+import { useInjectEditable } from '../../hooks/useEditable'
 import { validate } from '../../utils/form-model'
 import { useFetchData } from '@pro-design-vue/hooks'
-// import useSWRV from 'swrv'
+import { getColumnEditable } from '../../utils/editable'
+
 export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType>,
 ): ValueEnumType[] | undefined => {
   const enumArray: ValueEnumType[] = []
   const valueKeys = Object.keys(valueEnum ?? {})
-  if (!valueKeys?.length) {
-    return
-  }
+  if (!valueKeys?.length) return undefined
   valueKeys.forEach((key) => {
-    const value = valueEnum[key] as {
-      text: string
-      disabled?: boolean
-    }
-
-    if (!value) {
-      return
-    }
-
+    const value = valueEnum[key] as { text: string; disabled?: boolean }
+    if (!value) return
     if (typeof value === 'object' && value?.text) {
       enumArray.push({
-        text: value?.text as unknown as string,
+        text: value.text as unknown as string,
         value: key,
-        label: value?.text as unknown as string,
+        label: value.text as unknown as string,
         disabled: value.disabled,
       })
       return
@@ -69,98 +53,56 @@ export default defineComponent({
     rowKey: { type: [Number, String] as PropType<Key> },
     column: { type: Object as PropType<FinallyColumnType>, default: () => ({}) },
     item: { type: Object as PropType<any>, default: () => ({}) },
-    isRowEdit: Boolean as PropType<boolean>,
-    editRow: { type: Object as PropType<any> },
   },
-  emits: ['closeEditor', 'keydown'],
   setup(props) {
-    const loading = ref(false)
     const tableContext = useInjectTable()
-    const level = useInjectLevel()
-    const fetchOptions = ref<any>()
+    const editableCtx = useInjectEditable()
+    const config = computed(() => getColumnEditable(props.column?.editable))
+    const isRowEdit = computed(() => editableCtx.mode.value === 'row')
     const columnKey = computed(() => props.column!.columnKey)
     const recordIndexs = computed(() => tableContext.getIndexsByKey(props.rowKey!))
+    const editRow = computed(() => editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
+    const originValue = get(props.item, props.column!.dataIndex!)
+    const errorList = ref<AllValidateResult[]>()
+    const fetchOptions = ref<any>()
+    const loading = ref(false)
+    const editValue = ref<any>()
+
     const valueEnum = computed(() =>
       parsingValueEnumToArray(runFunction(props.column?.valueEnum, props.item)),
     )
-    const originValue = get(props.item, props.column!.dataIndex!)
-    const errorList = ref<AllValidateResult[]>()
-    const { editRowsMap, setEditingCell } = useEditInject()
-    const cellValue = computed(() =>
-      props.column!.dataIndex ? get(props.editRow, props.column!.dataIndex) : undefined,
-    )
+
     const cellRender = computed(
       () => tableContext.allCellProps.value?.[props.rowKey!]?.[props.column!.columnKey] || {},
     )
     const cellProps: any = computed(() => cellRender.value.props || {})
-    const cellRowSpan = computed(() => cellProps.value.rowSpan!)
-
-    const sorterState = computed(() =>
-      tableContext.sorterStates.value.find(({ key }) => key === columnKey.value),
-    )
-    const sorterOrder = computed(() => (sorterState.value ? sorterState.value?.sortOrder : null))
-
     const cellClass = computed(() => ({
       [`${props.prefixCls}-cell`]: true,
       [`${props.prefixCls}-first-cell`]: props.column!.columnIndex === 0,
       [`${props.prefixCls}-body-cell`]: true,
-      [`${props.prefixCls}-cell-multi`]: cellRowSpan.value > 1,
-      [`${props.prefixCls}-cell-hidden`]: cellRowSpan.value === 0,
-      [`${props.prefixCls}-column-sort`]: sorterOrder.value,
+      [`${props.prefixCls}-cell-multi`]: cellProps.value.rowSpan > 1,
+      [`${props.prefixCls}-cell-hidden`]: cellProps.value.rowSpan === 0,
     }))
-
-    const hasFetchOptions = computed(
-      () => props.column.edit?.request && props.column.edit?.dependencies?.length,
-    )
-
-    const rules = computed(() => {
-      return (
-        runFunction(props.column.edit?.rules, {
-          column: props.column,
-          record: props.editRow,
-          recordIndexs: recordIndexs.value,
-          newValue: cellValue.value,
-        }) ?? []
-      )
-    })
-
-    const validateEnabled = computed(() => rules.value.length > 0)
-
-    const editValue = ref()
-
-    const updateEditedCellValue = (key: DataIndex, value: any) => {
-      setTimeout(() => {
-        const editRow = { ...props.editRow }
-        set(editRow, key, value)
-        editRowsMap.value[props.rowKey!] = editRow
-        triggerRef(editRowsMap)
-      }, 10)
-    }
 
     const cellParams = computed(() => ({
       column: props.column,
-      record: props.editRow,
-      recordIndexs: recordIndexs.value!,
+      record: editRow.value,
+      recordIndexs: recordIndexs.value,
       value: editValue.value,
-      updateEditedCellValue,
+      updateValue: (value: any) => {
+        editValue.value = value
+      },
     }))
 
-    const editOnListeners = computed(() => {
-      return props.column.edit?.on?.({ ...cellParams.value }) || {}
-    })
-
+    const rules = computed(() => runFunction(config.value?.rules, cellParams.value) ?? [])
+    const validateEnabled = computed(() => rules.value.length > 0)
     const editProps = computed(() => {
-      const { edit = {} } = props.column
-      return isFunction(edit.props) ? edit.props(cellParams.value) : { ...edit.props }
+      const propsConfig = config.value?.props
+      return isFunction(propsConfig) ? propsConfig(cellParams.value) : { ...(propsConfig ?? {}) }
     })
-
-    const options = computed(
-      () => fetchOptions.value ?? editProps.value?.options ?? valueEnum.value,
-    )
-
+    const editOnListeners = computed(() => config.value?.on?.(cellParams.value) ?? {})
+    const options = computed(() => fetchOptions.value ?? editProps.value.options ?? valueEnum.value)
     const componentProps = computed(() => {
-      const { edit } = props.column
-      if (!edit) return {}
       const tmpProps = { ...editProps.value }
       delete tmpProps.onChange
       delete tmpProps.value
@@ -168,61 +110,40 @@ export default defineComponent({
       return tmpProps
     })
 
-    const validateEdit = (): Promise<true | AllValidateResult[]> => {
-      return new Promise((resolve) => {
-        if (!validateEnabled.value) {
-          resolve(true)
-          return true
-        }
-
-        // 值相同且不为空时不触发变化及校验
-        if (
-          isEqual(originValue, editValue.value) &&
-          !(originValue === undefined || originValue === null || originValue === '')
-        ) {
-          resolve(true)
-          return true
-        }
-        validate(editValue.value, rules.value).then((result) => {
-          const list = result?.filter((t) => !t.result)
-          if (!list || !list.length) {
-            errorList.value = []
-            resolve(true)
-          } else {
-            errorList.value = list
-            resolve(list)
-          }
-        })
-      })
-    }
-
     const updateEditRow = () => {
-      const editRow = { ...props.editRow }
-      set(editRow, props.column.dataIndex!, editValue.value)
-      editRowsMap.value[props.rowKey!] = { ...editRow }
-      triggerRef(editRowsMap)
+      const row = { ...editRow.value }
+      set(row, props.column.dataIndex!, editValue.value)
+      editableCtx.editRowsMap.value[props.rowKey!] = row
+      triggerRef(editableCtx.editRowsMap)
     }
 
-    const fetchData = useFetchData({ request: props.column.edit?.request })
+    const validateEdit = async (): Promise<true | AllValidateResult[]> => {
+      if (!validateEnabled.value) return true
+      if (
+        isEqual(originValue, editValue.value) &&
+        !(originValue === undefined || originValue === null || originValue === '')
+      ) {
+        return true
+      }
+      const result = await validate(editValue.value, rules.value)
+      const list = result?.filter((item) => !item.result)
+      errorList.value = list?.length ? list : []
+      return list?.length ? list : true
+    }
 
-    // const result = useSWRV(columnKey.value.toString(), fetchData)
-    // console.log('🚀 ~ setup ~ result:', result)
-
-    const requestOptions = debounce(async (newRow?: any) => {
-      const row = { ...props.item, ...newRow }
-      const params = { rowKey: props.rowKey }
-      props.column.edit?.dependencies?.forEach((dataIndex) => {
-        const newValue = get(row, dataIndex)
-        set(params, dataIndex, newValue)
+    const fetchData = useFetchData({ request: config.value?.request })
+    const requestOptions = debounce(async (newRow: any) => {
+      const params: Record<string, any> = { rowKey: props.rowKey }
+      config.value?.dependencies?.forEach((dataIndex) => {
+        set(params, dataIndex as string, get(newRow, dataIndex))
       })
       loading.value = true
-      const result = await fetchData(params)
-      fetchOptions.value = result
+      fetchOptions.value = await fetchData(params)
       loading.value = false
     }, 200)
 
-    const onEditChange = (val: any, ...args: any) => {
-      const valueSetter = props.column.edit?.valueSetter
+    const onEditChange = (val: any, ...args: any[]) => {
+      const valueSetter = config.value?.valueSetter
       if (valueSetter) {
         valueSetter(cellParams.value)
       } else {
@@ -233,53 +154,28 @@ export default defineComponent({
       validateEdit()
     }
 
-    const updateRecordValue = debounce(async (newValue) => {
-      let record: any = {}
-      let dataSource = tableContext.rawData.value || []
-      recordIndexs.value.forEach((index) => {
-        record = dataSource[index]
-        dataSource = record[tableContext.childrenColumnName.value] || []
-      })
-      set(record, props.column.dataIndex!, newValue)
-      triggerRef(tableContext.rawData)
-    }, 200)
-
     watch(
-      cellValue,
+      () => get(editRow.value, props.column!.dataIndex!),
       (value) => {
-        editValue.value = props.column.edit?.valueGetter?.(cellParams.value) ?? value
-        if (!props.isRowEdit) {
-          updateRecordValue(value)
-        }
+        editValue.value = config.value?.valueGetter?.(cellParams.value) ?? value
       },
       { immediate: true },
     )
 
-    watch(
-      () => props.editRow,
-      (newRow, oldRow) => {
-        if (hasFetchOptions.value) {
-          const isSame = props.column.edit?.dependencies?.every((dataIndex) => {
-            const newValue = get(newRow, dataIndex)
-            const oldIndex = get(oldRow, dataIndex)
-            return isEqual(newValue, oldIndex)
-          })
-          if (!isSame) {
-            requestOptions(newRow)
-          }
-        }
-      },
-    )
+    watch(editRow, (newRow, oldRow) => {
+      if (!config.value?.request || !config.value?.dependencies?.length) return
+      const changed = config.value.dependencies.some((dataIndex) => {
+        return !isEqual(get(newRow, dataIndex), get(oldRow, dataIndex))
+      })
+      if (changed) requestOptions(newRow)
+    })
 
     onMounted(() => {
-      if (!props.isRowEdit && !editRowsMap.value[props.rowKey!]) {
-        editRowsMap.value[props.rowKey!] = { ...props.item }
-        triggerRef(editRowsMap)
+      if (!isRowEdit.value && !editableCtx.editRowsMap.value[props.rowKey!]) {
+        editableCtx.editRowsMap.value[props.rowKey!] = { ...props.item }
+        triggerRef(editableCtx.editRowsMap)
       }
-      // if (props.column.edit?.request) {
-      //   requestOptions()
-      // }
-      setEditingCell(
+      editableCtx.setEditingCell(
         {
           recordIndexs: recordIndexs.value,
           column: props.column,
@@ -294,7 +190,7 @@ export default defineComponent({
     })
 
     onUnmounted(() => {
-      setEditingCell(
+      editableCtx.setEditingCell(
         {
           recordIndexs: recordIndexs.value,
           column: props.column,
@@ -306,15 +202,14 @@ export default defineComponent({
         },
         false,
       )
-      props.column?.edit?.onEdited?.(cellParams.value)
+      config.value?.onEdited?.(cellParams.value)
     })
 
     return () => {
-      const Component = props.column.edit?.component
+      const Component = config.value?.component ?? Input
       const errorMessage = errorList.value?.[0]?.message
-      const inlineError = props.column.edit?.inlineError
-      const tmpEditOnListeners = { ...editOnListeners.value }
-      delete tmpEditOnListeners.onChange
+      const tmpListeners = { ...editOnListeners.value }
+      delete tmpListeners.onChange
       return (
         <div
           {...cellProps.value}
@@ -322,47 +217,30 @@ export default defineComponent({
           tabindex="-1"
           role="cell"
           data-column-key={columnKey.value}
-          data-level={level}
-          aria-selected="true"
-          onClick={(e: MouseEvent) => {
-            e.stopPropagation()
-          }}
         >
-          <div class={`${props.prefixCls}-cell-content`} style="width: 100%; position:relative">
-            <Component
-              style="width: 100%"
-              status={errorMessage ? 'error' : undefined}
-              v-model:value={editValue.value}
-              getPopupContainer={() => document.body}
-              {...componentProps.value}
-              {...tmpEditOnListeners}
-              options={options.value}
-              onChange={onEditChange}
-            />
-            {errorMessage &&
-              (!inlineError ? (
-                <Popover
-                  arrowPointAtCenter
-                  placement="topRight"
-                  getPopupContainer={() => document.body}
-                  v-slots={{
-                    content: () => (
-                      <div class={`${props.prefixCls}-cell-content-error-message`}>
-                        {errorList.value?.map((error) => (
-                          <div key={error.message}>{error.message}</div>
-                        ))}
-                      </div>
-                    ),
-                  }}
-                >
-                  <span class={`${props.prefixCls}-cell-content-error`}>
-                    <CloseCircleFilled />
-                  </span>
-                </Popover>
-              ) : (
-                <div class={`${props.prefixCls}-cell-content-error-inline`}>{errorMessage}</div>
-              ))}
-          </div>
+          <Popover
+            visible={!!errorMessage}
+            trigger="focus"
+            placement="bottomLeft"
+            overlayClassName={`${props.prefixCls}-cell-error`}
+            content={errorMessage}
+          >
+            <div class={`${props.prefixCls}-cell-inner`}>
+              <Component
+                value={editValue.value}
+                onUpdate:value={(value: any) => {
+                  editValue.value = value
+                  updateEditRow()
+                }}
+                onChange={onEditChange}
+                {...componentProps.value}
+                {...tmpListeners}
+                options={options.value}
+                loading={loading.value}
+                status={errorMessage ? 'error' : undefined}
+              />
+            </div>
+          </Popover>
         </div>
       )
     }

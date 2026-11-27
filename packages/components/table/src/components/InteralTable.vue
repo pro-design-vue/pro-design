@@ -26,7 +26,7 @@ import { Spin, Pagination } from 'ant-design-vue'
 import { baseTableProps } from './interface'
 import { DOWN, LEFT, UP } from './Drag/constant'
 import { addNestItemData, deleteNestItemData } from '../utils/util'
-import { useEditProvider } from '../hooks/useEdit'
+import { useProvideEditable } from '../hooks/useEditable'
 import { useProvidePopup } from './context/PopupContext'
 import { useHScrollSyncProvide } from '../hooks/useHScrollSync'
 import { useVScrollSyncProvide } from '../hooks/useVScrollSync'
@@ -299,16 +299,17 @@ export default defineComponent({
     })
 
     const {
-      validateRowData,
-      addEditRecord,
-      cancelEditable,
-      startEditable,
-      saveEditable,
-      isEditable,
-      validateTableData,
       openEditor,
       closeEditor,
-    } = useEditProvider(props, {
+      startEdit,
+      stopEdit,
+      saveEdit,
+      validateEdit,
+      getEditData,
+      clearEdit,
+      addEditRow,
+      isEditing,
+    } = useProvideEditable(props, {
       getIndexsByKey,
       getRecordByKey,
       rawData,
@@ -666,10 +667,10 @@ export default defineComponent({
       centerWidth,
       getRowHeight: cal.getRowHeight,
       customCell: toRef(props, 'customCell'),
-      cancelEditable,
-      startEditable,
-      saveEditable,
-      isEditable,
+      startEdit,
+      stopEdit,
+      saveEdit,
+      isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
     })
 
     watch(
@@ -684,10 +685,10 @@ export default defineComponent({
       ...cal,
       ...columns,
       ...cellProps,
-      cancelEditable,
-      startEditable,
-      saveEditable,
-      isEditable,
+      startEdit,
+      stopEdit,
+      saveEdit,
+      isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
       rootRef,
       rawData,
       getRowFlattenIndexByKey,
@@ -920,12 +921,13 @@ export default defineComponent({
       scrollTop,
       rootRef,
       paginationRef,
-      validateRowData,
-      addEditRecord,
-      cancelEditable,
-      startEditable,
-      saveEditable,
-      validateTableData,
+      startEdit,
+      stopEdit,
+      saveEdit,
+      validateEdit,
+      getEditData,
+      clearEdit,
+      addEditRow,
       openEditor,
       closeEditor,
       bodyRef: computed(() => {

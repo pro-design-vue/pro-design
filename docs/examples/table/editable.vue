@@ -9,7 +9,7 @@ import {
 } from 'pro-design-vue'
 
 const tableRef = ref<ProTableInstance>()
-const editableKeys = ref<number[]>([])
+const editKeys = ref<(string | number)[]>([])
 const statusOptions = [
   { label: '启用', value: '1' },
   { label: '禁用', value: '0' },
@@ -19,7 +19,7 @@ const columns: ProTableColumnType[] = [
   {
     title: '姓名',
     dataIndex: 'name',
-    edit: {
+    editable: {
       component: Input,
       rules: [{ required: true, message: '请输入姓名' }],
     },
@@ -28,7 +28,7 @@ const columns: ProTableColumnType[] = [
     title: '年龄',
     dataIndex: 'age',
     width: 120,
-    edit: {
+    editable: {
       component: InputNumber,
       props: { min: 0, max: 120 },
     },
@@ -36,9 +36,9 @@ const columns: ProTableColumnType[] = [
   {
     title: '邮箱',
     dataIndex: 'email',
-    edit: {
+    editable: {
       component: Input,
-      editableTrigger: 'dblClick',
+      trigger: 'dblclick',
     },
   },
   {
@@ -49,7 +49,7 @@ const columns: ProTableColumnType[] = [
       '1': { text: '启用', status: 'success' },
       '0': { text: '禁用', status: 'error' },
     },
-    edit: {
+    editable: {
       component: Select,
       props: { options: statusOptions },
     },
@@ -62,26 +62,20 @@ const dataSource = ref<ProTableProps['dataSource']>([
   { id: 3, name: '王五', age: 23, email: 'wangwu@example.com', status: '1' },
 ])
 
-const startEdit = (key: number) => {
-  if (tableRef.value?.startEditable(key) && !editableKeys.value.includes(key)) {
-    editableKeys.value = [...editableKeys.value, key]
-  }
+const startEdit = (key: string | number) => {
+  tableRef.value?.startEdit(key)
 }
 
-const cancelEdit = (key: number) => {
-  tableRef.value?.cancelEditable(key)
-  editableKeys.value = editableKeys.value.filter((item) => item !== key)
+const stopEdit = (key: string | number) => {
+  tableRef.value?.stopEdit(key)
 }
 
-const saveEdit = async (key: number) => {
-  const success = await tableRef.value?.saveEditable(key)
-  if (success) {
-    editableKeys.value = editableKeys.value.filter((item) => item !== key)
-  }
+const saveEdit = async (key: string | number) => {
+  await tableRef.value?.saveEdit(key)
 }
 
 const validateAll = () => {
-  tableRef.value?.validateTableData()
+  tableRef.value?.validateEdit()
 }
 </script>
 
@@ -91,8 +85,12 @@ const validateAll = () => {
     row-key="id"
     :columns="columns"
     :data-source="dataSource"
-    :row-editable="{ type: 'multiple' }"
-    :editable-keys="editableKeys"
+    :editable="{
+      mode: 'row',
+      editKeys,
+      onChange: (keys) => (editKeys = keys),
+      onSave: (changes) => console.log('save', changes),
+    }"
     :search="false"
     :tool-bar="false"
     :pagination="false"
@@ -101,7 +99,7 @@ const validateAll = () => {
       <Space>
         <a-button type="primary" @click="startEdit(1)">编辑张三</a-button>
         <a-button @click="saveEdit(1)">保存</a-button>
-        <a-button @click="cancelEdit(1)">取消</a-button>
+        <a-button @click="stopEdit(1)">取消</a-button>
         <a-button @click="validateAll">校验全部</a-button>
       </Space>
     </template>

@@ -1,28 +1,36 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { normalizeColumnEditable, normalizeTableEditable } from '../src/utils/editable'
+import { getColumnEditable, getTableEditable } from '../src/utils/editable'
 
-test('normalizeColumnEditable prefers the existing edit config', () => {
-  const edit = { component: 'input' }
-  const result = normalizeColumnEditable({ edit, editable: { component: 'select' } })
-
-  assert.equal(result, edit)
+test('getColumnEditable expands the boolean shorthand', () => {
+  assert.deepEqual(getColumnEditable(true), {})
+  assert.equal(getColumnEditable(false), undefined)
 })
 
-test('normalizeColumnEditable accepts editable as an alias', () => {
-  const editable = { component: 'select' }
+test('getColumnEditable keeps an object config', () => {
+  const config = { component: 'input', trigger: 'dblclick' as const }
 
-  assert.equal(normalizeColumnEditable({ editable }), editable)
+  assert.equal(getColumnEditable(config), config)
 })
 
-test('normalizeTableEditable maps boolean shorthand', () => {
-  assert.deepEqual(normalizeTableEditable(true), { type: 'multiple' })
-  assert.equal(normalizeTableEditable(false), undefined)
+test('getTableEditable applies defaults to the boolean shorthand', () => {
+  assert.deepEqual(getTableEditable(true), {
+    mode: 'cell',
+    trigger: 'click',
+    applyOnSave: true,
+    editKeys: [],
+  })
+  assert.equal(getTableEditable(false), undefined)
 })
 
-test('normalizeTableEditable preserves object config', () => {
-  const config = { type: 'single' as const, editableKeys: [1] }
+test('getTableEditable fills missing fields of an object config', () => {
+  const config = { mode: 'row' as const, editKeys: [1] }
+  const result = getTableEditable(config)
+  assert.ok(result)
 
-  assert.equal(normalizeTableEditable(config), config)
+  assert.equal(result.mode, 'row')
+  assert.deepEqual(result.editKeys, [1])
+  assert.equal(result.trigger, 'click')
+  assert.equal(result.applyOnSave, true)
 })
