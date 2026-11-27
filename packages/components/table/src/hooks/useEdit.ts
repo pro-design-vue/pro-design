@@ -25,6 +25,7 @@ import { useIntl } from '@pro-design-vue/components/config-provider'
 import { message } from 'ant-design-vue'
 import { cloneDeep } from '@pro-design-vue/utils'
 import { getCellKey } from '../utils/util'
+import { normalizeTableEditable } from '../utils/editable'
 
 type EditProps = {
   editCellKeys: Ref<string[]>
@@ -58,12 +59,15 @@ export const useEditProvider = (
   // const oldValuesMap = shallowRef({})
   const editRowsMap = shallowRef({})
   const intl = useIntl()
-  const editableType = computed<RowEditableType | undefined>(() => props.rowEditable?.type)
+  const mergedRowEditable = computed(
+    () => props.rowEditable ?? normalizeTableEditable(props.editable),
+  )
+  const editableType = computed<RowEditableType | undefined>(() => mergedRowEditable.value?.type)
   const [mergedEditableKeys, setMergedEditableKeys] = useMergedState<Key[] | undefined>([], {
-    value: computed(() => props.editableKeys || props.rowEditable?.editableKeys),
-    onChange: props.rowEditable?.onChange
+    value: computed(() => props.editableKeys || mergedRowEditable.value?.editableKeys),
+    onChange: mergedRowEditable.value?.onChange
       ? (keys) => {
-          props.rowEditable?.onChange?.(
+          mergedRowEditable.value?.onChange?.(
             // 计算编辑的key
             keys ?? [],
             keys?.map((key) => editRowsMap.value[key]) ?? [],

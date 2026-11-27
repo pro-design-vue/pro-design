@@ -50,13 +50,13 @@
 
 ### 可编辑表格
 
-已实现但容易遗漏：单元格编辑通过列的 `edit` 配置，行编辑通过 `rowEditable` + `editableKeys`。
+已实现但容易遗漏：单元格编辑通过列的 `edit` 配置，行编辑通过 `rowEditable` + `editableKeys`。列级 `editable` 是 `edit` 的别名，表格级 `editable` 是 `rowEditable` 的别名，原配置优先。
 
-| 配置 | 说明 | 关键字段 |
-| ---- | ---- | -------- |
-| `column.edit.component` | 编辑组件，必须支持 `v-model:value` | `Input`、`Select`、`InputNumber` 或自定义组件 |
-| `column.edit` | 单元格编辑策略 | `editableTrigger`、`defaultEditable`、`keepEditMode`、`rules`、`props`、`on`、`request`、`dependencies` |
-| `rowEditable` | 行编辑策略 | `{ type: 'single' \| 'multiple', editableKeys, onChange }` |
+| 配置                    | 说明                               | 关键字段                                                                                                |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `column.edit.component` | 编辑组件，必须支持 `v-model:value` | `Input`、`Select`、`InputNumber` 或自定义组件                                                           |
+| `column.edit`           | 单元格编辑策略                     | `editableTrigger`、`defaultEditable`、`keepEditMode`、`rules`、`props`、`on`、`request`、`dependencies` |
+| `rowEditable`           | 行编辑策略                         | `{ type: 'single' \| 'multiple', editableKeys, onChange }`                                              |
 
 常用实例方法：`addEditRecord()`、`startEditable()`、`cancelEditable()`、`saveEditable()`、`validateRowData()`、`validateTableData()`。
 

@@ -80,6 +80,8 @@ table/tool-bar
 
 单元格编辑通过列配置 `edit` 开启。`edit.component` 是必填项，自定义组件需要支持 `v-model:value`；如果还需要校验提示，组件应支持 `status` 和 `tips`。行编辑通过 `rowEditable` 配置编辑类型，并通过 `editableKeys` 控制当前进入编辑态的行。
 
+为兼容常见写法，列配置中的 `editable` 可作为 `edit` 的别名；同时配置时优先使用 `edit`。表格级 `editable` 可作为 `rowEditable` 的别名，`true` 等价于 `{ type: 'multiple' }`；同时配置时优先使用 `rowEditable`。这些别名均为增量能力，原有配置无需修改。
+
 :::demo
 
 table/editable

@@ -51,8 +51,7 @@ export type CellEllipsisType =
   | boolean
 export type FixedType = 'left' | 'right' | boolean
 export type RowHeight =
-  | ((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number | undefined)
-  | number
+  ((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number | undefined) | number
 export type HeaderHeight = number[] | number
 export interface RowsRefsItem {
   left?: any
@@ -472,6 +471,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Object as PropType<RowEditableConfig<T>>,
     default: undefined,
   },
+  editable: {
+    type: [Boolean, Object] as PropType<boolean | RowEditableConfig<T>>,
+    default: undefined,
+  },
   showHeader: {
     type: Boolean,
     default: true,
@@ -712,10 +715,7 @@ export interface ColumnTitleProps<RecordType> {
   filters?: Record<string, string[]>
 }
 export type ColumnTitle<RecordType = DefaultRecordType> =
-  | string
-  | number
-  | object
-  | ((props: ColumnTitleProps<RecordType>) => any)
+  string | number | object | ((props: ColumnTitleProps<RecordType>) => any)
 interface ColumnSharedType {
   title?: ColumnTitle
   key?: Key
@@ -782,8 +782,10 @@ export type CellRenderArgs = {
   openEditor: () => void
   closeEditor: () => void
 }
-export interface ContextmenuPopupArg<RecordT, ColumnT>
-  extends Omit<Partial<CellRenderArgs>, 'column' | 'record'> {
+export interface ContextmenuPopupArg<RecordT, ColumnT> extends Omit<
+  Partial<CellRenderArgs>,
+  'column' | 'record'
+> {
   column?: ColumnT
   record?: RecordT
   event: MouseEvent
@@ -887,7 +889,8 @@ export interface EditableCellConfig<T = DefaultRecordType> {
 }
 
 export interface ColumnType<RecordType = DefaultRecordType>
-  extends ColumnSharedType,
+  extends
+    ColumnSharedType,
     Omit<
       ProFormItemType,
       | 'key'
@@ -972,6 +975,8 @@ export interface ColumnType<RecordType = DefaultRecordType>
    * 可编辑单元格配置项，具体属性参考文档 `EditableCellConfig` 描述
    */
   edit?: EditableCellConfig<RecordType>
+  /** `edit` 的别名，已配置 `edit` 时优先使用 `edit` */
+  editable?: EditableCellConfig<RecordType>
 
   valueParser?: ValueParserFunc<RecordType>
   valueGetter?: ValueGetterFunc<RecordType>
@@ -988,8 +993,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
   }
   valueEnum?: ((row: RecordType) => Record<string, ValueEnumType>) | Record<string, ValueEnumType>
   valueStatus?:
-    | ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus)
-    | ValueStatus
+    ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus) | ValueStatus
   renderText?: (
     text: any,
     record: RecordType,
@@ -1017,8 +1021,7 @@ export interface ColumnGroupType<RecordType = DefaultRecordType> extends ColumnT
   children?: ColumnsType<RecordType>
 }
 export type ColumnsType<RecordType = DefaultRecordType> = (
-  | ColumnGroupType<RecordType>
-  | ColumnType<RecordType>
+  ColumnGroupType<RecordType> | ColumnType<RecordType>
 )[]
 export interface FinallyColumnType<RecordType = DefaultRecordType> extends ColumnType<RecordType> {
   finallyWidth?: number

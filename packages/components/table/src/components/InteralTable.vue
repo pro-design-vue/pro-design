@@ -306,6 +306,8 @@ export default defineComponent({
       saveEditable,
       isEditable,
       validateTableData,
+      openEditor,
+      closeEditor,
     } = useEditProvider(props, {
       getIndexsByKey,
       getRecordByKey,
@@ -924,6 +926,8 @@ export default defineComponent({
       startEditable,
       saveEditable,
       validateTableData,
+      openEditor,
+      closeEditor,
       bodyRef: computed(() => {
         return (bodyRef.value as any)?.bodyRef
       }),

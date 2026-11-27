@@ -13,6 +13,7 @@ import type {
   ProTableProps,
 } from '../components/interface'
 import { omitUndefinedAndEmptyArr } from './omitUndefinedAndEmptyArr'
+import { normalizeColumnEditable } from './editable'
 import { genColumnKey } from './util'
 
 type ColumnToColumnReturnType = (ColumnType & {
@@ -55,6 +56,7 @@ export function genProColumnToColumn(
         index: columnsIndex,
         key: columnKey,
         ...columnProps,
+        edit: normalizeColumnEditable(columnProps),
         valueEnum,
         fixed: config.fixed,
         width: config.width ?? width,

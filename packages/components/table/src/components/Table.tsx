@@ -12,7 +12,7 @@ import { theme } from './config'
 import { useProvideHover } from '../hooks/useHover'
 import { useProvideLevel } from '../hooks/useLevel'
 import { usePrefixCls, useState } from '@pro-design-vue/hooks'
-import { convertChildrenToColumns, genColumnKey, isBordered } from '../utils/util'
+import { convertChildrenToColumns, genColumnKey, getCellKey, isBordered } from '../utils/util'
 import { tableProps } from './interface'
 import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
@@ -487,6 +487,16 @@ export default defineComponent({
       },
       saveEditable: (recordKey: Key) => {
         return tableRef.value?.saveEditable(recordKey)
+      },
+      openEditor: (cellInfos: { columnKey: Key; rowKey: Key }[]) => {
+        return tableRef.value?.openEditor(
+          cellInfos.map(({ rowKey, columnKey }) => getCellKey(rowKey, columnKey)),
+        )
+      },
+      closeEditor: (cellInfos?: { columnKey: Key; rowKey: Key }[]) => {
+        cellInfos?.forEach(({ rowKey, columnKey }) => {
+          tableRef.value?.closeEditor(getCellKey(rowKey, columnKey))
+        })
       },
       scrollLeft: computed(() => {
         return unref(tableRef.value?.scrollLeft)
