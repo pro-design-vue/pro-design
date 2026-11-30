@@ -219,6 +219,7 @@ export const useFetchData = (
   }
 
   const fetchList = async (isPolling: boolean, abort: AbortController) => {
+    if (umountRef.value) return
     // 需要手动触发的首次请求
     if (manualRequestRef.value) {
       manualRequestRef.value = false
@@ -256,7 +257,7 @@ export const useFetchData = (
       }
       const { data = [], success, total = 0, ...rest } = response
       // 如果失败了，直接返回，不走剩下的逻辑了
-      if (abort.signal.aborted) return
+      if (abort.signal.aborted || umountRef.value) return
       if (success === false) return []
       setTableDataList(data)
       if (pagination.value?.total !== total) {
@@ -280,6 +281,7 @@ export const useFetchData = (
   }
 
   const fetchListDebounce = useDebounceFn(async (isPolling: boolean) => {
+    if (umountRef.value) return
     if (pollingSetTimeRef.value) {
       clearTimeout(pollingSetTimeRef.value)
     }

@@ -293,6 +293,7 @@ export default defineComponent({
         })
       } else {
         onCleanSelected()
+        preserveRecordsRef.value.clear()
       }
     })
 

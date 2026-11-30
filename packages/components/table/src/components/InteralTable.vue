@@ -255,6 +255,9 @@ export default defineComponent({
     onBeforeUnmount(() => {
       dataSourceWatchStopHandle && dataSourceWatchStopHandle()
       columnsWatchStopHandle && columnsWatchStopHandle()
+      clearTimeout(timer)
+      raf.cancel(leftRaf)
+      raf.cancel(topRaf)
     })
 
     watch(rawData, (newData) => {

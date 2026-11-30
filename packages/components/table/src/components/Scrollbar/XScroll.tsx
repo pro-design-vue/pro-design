@@ -109,15 +109,15 @@ export default defineComponent({
     onMounted(() => {
       watch(
         scrollViewportRef,
-        () => {
-          if (scrollViewportRef.value) {
-            removeHScrollDom(scrollViewportRef.value)
-            scrollViewportRef.value.removeEventListener('scroll', onScroll)
-            addHScrollDom(scrollViewportRef.value, true)
-            scrollViewportRef.value.addEventListener('scroll', onScroll, { passive: true })
-            counter.setScrollViewportHeight(
-              scrollViewportRef.value?.getBoundingClientRect()?.height || 0,
-            )
+        (dom, oldDom) => {
+          if (oldDom) {
+            removeHScrollDom(oldDom)
+            oldDom.removeEventListener('scroll', onScroll)
+          }
+          if (dom) {
+            addHScrollDom(dom, true)
+            dom.addEventListener('scroll', onScroll, { passive: true })
+            counter.setScrollViewportHeight(dom.getBoundingClientRect()?.height || 0)
           }
         },
         { immediate: true },

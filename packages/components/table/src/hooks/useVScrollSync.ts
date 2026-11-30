@@ -65,8 +65,8 @@ export const useVScrollSyncProvide = ({
     const top = (e.target as HTMLElement)?.scrollTop
     if (top !== scrollTop.value) {
       raf.cancel(rafFrame)
-      updateAnimate()
       rafFrame = raf(() => {
+        updateAnimate()
         scrollTop.value = top
         onScroll(e as UIEvent)
       })
@@ -74,6 +74,7 @@ export const useVScrollSyncProvide = ({
   }
 
   onBeforeUnmount(() => {
+    raf.cancel(rafFrame)
     domsSet.forEach((dom) => {
       dom.removeEventListener('scroll', handle)
       dom.removeEventListener('scroll', rafHandle)
@@ -84,6 +85,9 @@ export const useVScrollSyncProvide = ({
   const value = {
     addVScrollDom: (dom: HTMLElement, useRaf?: boolean) => {
       if (dom) {
+        domsSet.delete(dom)
+        dom.removeEventListener('scroll', handle)
+        dom.removeEventListener('scroll', rafHandle)
         domsSet.add(dom)
         dom.scrollTop = scrollTop.value
         dom.addEventListener('scroll', useRaf ? rafHandle : handle, { passive: true })
