@@ -632,7 +632,7 @@ export interface ColumnFilterItem {
   value: string | number | boolean
   children?: ColumnFilterItem[]
 }
-export type SortOrder = 'desc' | 'asc' | null
+export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 export type FilterValue = (Key | boolean)[]
 export type FilterKey = Key[] | null

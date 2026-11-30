@@ -64,7 +64,7 @@ export declare function getNewColumnsByWidth<RecordType>(
   newWidths: Record<string, number>,
   pos?: string,
 ): ColumnsType<RecordType>
-export declare type SortOrder = 'desc' | 'asc' | null
+export declare type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
 export interface ColumnTitleProps<RecordType> {
   /** @deprecated Please use `sorterColumns` instead. */
   sortOrder?: SortOrder
