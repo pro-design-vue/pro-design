@@ -110,6 +110,7 @@ export default defineComponent({
     const fetchOptions = ref<any>()
     const loading = ref(false)
     const requestVersion = ref(0)
+    const validateVersion = ref(0)
     const editValue = ref<any>()
 
     const valueEnum = computed(() =>
@@ -164,22 +165,23 @@ export default defineComponent({
       triggerRef(editableCtx.editRowsMap)
     }
 
-    const validateEdit = async (): Promise<true | AllValidateResult[]> => {
+    const validateEdit = async (version?: number): Promise<true | AllValidateResult[]> => {
       const submittedValue = editValue.value
+      const isLatest = version === undefined || version === validateVersion.value
       if (!validateEnabled.value) {
-        errorList.value = []
+        if (isLatest) errorList.value = []
         return true
       }
       if (
         isEqual(originValue, submittedValue) &&
         !(originValue === undefined || originValue === null || originValue === '')
       ) {
-        errorList.value = []
+        if (isLatest) errorList.value = []
         return true
       }
       const result = await validate(submittedValue, rules.value)
       const list = result?.filter((item) => !item.result)
-      errorList.value = list?.length ? list : []
+      if (isLatest) errorList.value = list?.length ? list : []
       return list?.length ? list : true
     }
 
@@ -213,7 +215,9 @@ export default defineComponent({
       }
 
       const submittedValue = editValue.value
-      const valid = await validateEdit()
+      const version = ++validateVersion.value
+      const valid = await validateEdit(version)
+      if (version !== validateVersion.value) return
       if (valid === true && !isRowEdit.value) {
         editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, submittedValue)
       }
