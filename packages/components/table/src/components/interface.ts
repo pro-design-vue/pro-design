@@ -758,6 +758,8 @@ export interface ColumnType<RecordType = DefaultRecordType>
   minWidth?: number
   maxWidth?: number
   resizable?: boolean
+  /** @internal 初始是否参与自动列宽分配，避免首次拖拽时分配池成员变化 */
+  __initialAutoWidth__?: boolean
   flex?: number
   autoHeight?: boolean
   tooltip?: true | CellTooltip

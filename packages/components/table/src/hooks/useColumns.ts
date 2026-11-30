@@ -30,6 +30,18 @@ import devWarning from '../utils/devWarning'
 
 export const CheckboxColumnKey = '__Internal__Checkbox__Columnkey'
 export const ExpandColumnKey = '__Internal__Expand__Columnkey'
+
+function getInitialAutoWidth(column: ColumnType): boolean {
+  if (!('__initialAutoWidth__' in column)) {
+    Object.defineProperty(column, '__initialAutoWidth__', {
+      value: column.width === undefined,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    })
+  }
+  return !!column.__initialAutoWidth__
+}
 export interface UseColumnsType {
   leftColumns: ShallowRef<FinallyColumnType[]>
   rightColumns: ShallowRef<FinallyColumnType[]>
@@ -291,6 +303,7 @@ export default function useColumns({
             minWidth,
             maxWidth,
           } = originColumn
+          const initialAutoWidth = getInitialAutoWidth(originColumn)
           const columnWidth = columnWidthByString(
             measureWidthRef.value,
             bodyScrollWidth.value,
@@ -312,6 +325,7 @@ export default function useColumns({
             finallyWidth,
             columnKey,
             originColumn,
+            __initialAutoWidth__: initialAutoWidth,
             showTitle:
               !tooltip &&
               (ellipsis === true ||
@@ -343,7 +357,7 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (finallyColumn.width === undefined) {
+            if (finallyColumn.__initialAutoWidth__) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth
