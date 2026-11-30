@@ -18,7 +18,12 @@ import type {
   ProFormItemType,
   ProQueryFilterProps,
 } from '@pro-design-vue/components/form'
-import type { EditableChange, EditableColumnConfig, TableEditableConfig } from '../utils/editable'
+import type {
+  EditableChange,
+  EditableColumnConfig,
+  EditableValidateScope,
+  TableEditableConfig,
+} from '../utils/editable'
 export type DefaultRecordType = Record<string, any>
 export interface TooltipAlignConfig {
   points?: [string, string]
@@ -896,7 +901,7 @@ export interface TableExposeType {
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
   saveEdit: (rowKey?: Key) => Promise<boolean>
-  validateEdit: (rowKey?: Key) => Promise<TablePromiseErrorData>
+  validateEdit: (scope?: EditableValidateScope) => Promise<TablePromiseErrorData>
   getEditData: () => EditableChange[]
   clearEdit: () => void
   addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean

@@ -41,6 +41,7 @@ import type {
   SorterResult,
   TableRowSelection,
 } from './interface'
+import type { EditableValidateScope } from '../utils/editable'
 import type { AppendCellRange } from '../hooks/RangeInterface'
 import type { CustomSlotsType } from '../utils/type'
 import type { ContextSlots } from './context/TableSlotsContext'
@@ -490,8 +491,8 @@ export default defineComponent({
       saveEdit: (rowKey?: Key) => {
         return tableRef.value?.saveEdit(rowKey)
       },
-      validateEdit: (rowKey?: Key) => {
-        return tableRef.value?.validateEdit(rowKey)
+      validateEdit: (scope?: EditableValidateScope) => {
+        return tableRef.value?.validateEdit(scope)
       },
       getEditData: () => {
         return tableRef.value?.getEditData()
