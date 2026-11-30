@@ -11,7 +11,7 @@ import type { RangeCell } from './RangeInterface'
 
 import { shallowRef, watch } from 'vue'
 import { findIndex } from '@pro-design-vue/utils'
-import { getVirtualSliceLimit } from '../utils/virtual'
+import { getTableSliceEndIndex } from '../utils/virtual'
 
 export default function useData(
   _props: ProTableProps,
@@ -42,7 +42,7 @@ export default function useData(
       const newPos: number[] = []
       const recordPositionArr: [FlatRecord, number][] = []
       const newRowKeyIndexMap: Record<Key, number> = {}
-      const lastIndex = getVirtualSliceLimit(_props, startIndex.value, endIndex.value)
+      const lastIndex = getTableSliceEndIndex(_props, startIndex.value, endIndex.value)
       const sliceData = flattenData.value?.slice(startIndex.value, lastIndex) || []
       const sliceRowPosition = rowPosition.value.slice(startIndex.value, lastIndex) || []
       const flattenIndex = getRowFlattenIndexByKey(draggingRowKey.value as Key) as number
