@@ -1206,6 +1206,15 @@
     }
   }
 
+  &-resize-ghost {
+    position: fixed;
+    z-index: 3000;
+    box-sizing: border-box;
+    width: 1px;
+    pointer-events: none;
+    border-left: 1px dashed hsl(var(--pro-primary));
+  }
+
   .dragging &-resize-handle-line {
     opacity: 1;
   }

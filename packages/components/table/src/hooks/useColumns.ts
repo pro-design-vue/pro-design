@@ -357,10 +357,7 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (
-              finallyColumn.__initialAutoWidth__ &&
-              originColumn.__resizeFrozenWidth__ === undefined
-            ) {
+            if (finallyColumn.__initialAutoWidth__) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth

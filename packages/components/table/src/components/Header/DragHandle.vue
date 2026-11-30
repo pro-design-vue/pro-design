@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts">
-import type { PropType } from 'vue'
+import type { CSSProperties, PropType } from 'vue'
 import type { EventHandler } from '../EventInterface'
 import type { FinallyColumnType, ResizeActionType } from '../interface'
 import type { RafFrame } from '../../utils/raf'
@@ -35,24 +35,27 @@ export default defineComponent({
   name: 'DragHandle',
   props: {
     prefixCls: String as PropType<string>,
+    width: { type: Number as PropType<number>, default: undefined },
     minWidth: { type: Number as PropType<number>, default: defaultMinWidth },
     maxWidth: { type: Number as PropType<number>, default: Infinity },
     column: { type: Object as PropType<FinallyColumnType<any>>, default: undefined },
   },
   setup(props) {
     let startX = 0
+    let cellLeft = 0
+    let baseWidth = 0
+    let finalWidth = 0
+    let moved = false
     let moveEvent = { remove: () => {} }
     let stopEvent = { remove: () => {} }
+    let rafFrame: RafFrame
 
     const tableContext = useInjectTable()
-
-    const removeEvents = () => {
-      moveEvent.remove()
-      stopEvent.remove()
-    }
-    onUnmounted(() => {
-      removeEvents()
-    })
+    const dragging = ref(false)
+    const ghostVisible = ref(false)
+    const ghostLeft = ref(0)
+    const ghostTop = ref(0)
+    const ghostHeight = ref(0)
 
     const minWidth = computed(() =>
       typeof props.minWidth != 'number' || isNaN(props.minWidth) ? defaultMinWidth : props.minWidth,
@@ -60,57 +63,77 @@ export default defineComponent({
     const maxWidth = computed(() =>
       typeof props.maxWidth != 'number' || isNaN(props.maxWidth) ? Infinity : props.maxWidth,
     )
+    const ghostStyle = computed<CSSProperties>(() => ({
+      left: `${ghostLeft.value}px`,
+      top: `${ghostTop.value}px`,
+      height: `${ghostHeight.value}px`,
+    }))
 
-    let rafFrame: RafFrame
-    let baseWidth = 0
-    let moved = false
-    const dragging = ref(false)
+    const removeEvents = () => {
+      moveEvent.remove()
+      stopEvent.remove()
+      raf.cancel(rafFrame)
+    }
 
-    const updateWidth = (e: HandleEvent, action: ResizeActionType) => {
-      let pageX = 0
-      if (e.touches) {
-        if (e.touches.length) {
-          // touchmove
-          pageX = e.touches[0]!.pageX
-        } else {
-          // touchend
-          pageX = e.changedTouches[0]!.pageX
-        }
-      } else {
-        pageX = e.pageX
-      }
-      const tmpDeltaX = startX - pageX
-      if (action === 'move' && tmpDeltaX !== 0) moved = true
-      let w = Math.max(baseWidth - tmpDeltaX, minWidth.value)
-      w = Math.min(w, maxWidth.value)
+    onUnmounted(() => {
+      removeEvents()
+    })
+
+    const getClientX = (e: HandleEvent) => {
+      if (e.touches?.length) return e.touches[0]!.clientX
+      if (e.changedTouches?.length) return e.changedTouches[0]!.clientX
+      return e.clientX
+    }
+
+    const getWidth = (e: HandleEvent) => {
+      const delta = getClientX(e) - startX
+      return Math.min(Math.max(baseWidth + delta, minWidth.value), maxWidth.value)
+    }
+
+    const updateGhost = (e: HandleEvent, action: ResizeActionType) => {
+      const width = getWidth(e)
+      if (action === 'move' && width !== baseWidth) moved = true
+      finalWidth = width
       raf.cancel(rafFrame)
       rafFrame = raf(() => {
-        tableContext.onResizeColumn?.(w, props.column!.originColumn!, action)
+        ghostLeft.value = cellLeft + width
+        tableContext.onResizeColumn?.(width, props.column!.originColumn!, action)
       })
     }
 
     const handleMove = (e: HandleEvent) => {
-      updateWidth(e, 'move')
+      updateGhost(e, 'move')
     }
+
     const handleStop = (e: HandleEvent) => {
       dragging.value = false
-      if (moved) updateWidth(e, 'end')
-      else raf.cancel(rafFrame)
+      ghostVisible.value = false
       removeEvents()
+      if (moved || getWidth(e) !== baseWidth) {
+        finalWidth = getWidth(e)
+        tableContext.onResizeColumn?.(finalWidth, props.column!.originColumn!, 'end')
+      }
     }
 
     const instance = getCurrentInstance()
     const handleStart = (e: HandleEvent, eventsFor: any) => {
+      if (e instanceof MouseEvent && e.which !== 1) return
+      removeEvents()
       dragging.value = true
       moved = false
-      removeEvents()
-      baseWidth = instance?.vnode.el!.parentNode.offsetWidth
-      if (e instanceof MouseEvent && e.which !== 1) {
-        return
-      }
+      const cell = instance?.vnode.el?.parentNode as HTMLElement | undefined
+      if (!cell) return
+      const rect = cell.getBoundingClientRect()
+      baseWidth = rect.width
+      finalWidth = baseWidth
+      cellLeft = rect.left
+      startX = getClientX(e)
+      ghostLeft.value = rect.right
+      ghostTop.value = rect.top
+      ghostHeight.value = rect.height
+      ghostVisible.value = true
       tableContext.onResizeColumn?.(baseWidth, props.column!.originColumn!, 'start')
       if (e.stopPropagation) e.stopPropagation()
-      startX = e.touches ? e.touches[0]!.pageX : e.pageX
       moveEvent = addEventListenerWrap(document.documentElement, eventsFor.move, handleMove)
       stopEvent = addEventListenerWrap(document.documentElement, eventsFor.stop, handleStop)
     }
@@ -126,6 +149,8 @@ export default defineComponent({
       handleDown,
       handleTouchDown,
       dragging,
+      ghostVisible,
+      ghostStyle,
     }
   },
 })
@@ -140,4 +165,7 @@ export default defineComponent({
   >
     <slot> <div :class="`${prefixCls}-resize-handle-line`"></div> </slot>
   </div>
+  <Teleport to="body">
+    <div v-if="ghostVisible" :class="`${prefixCls}-resize-ghost`" :style="ghostStyle"></div>
+  </Teleport>
 </template>
