@@ -167,21 +167,22 @@ export default defineComponent({
 
     const validateEdit = async (version?: number): Promise<true | AllValidateResult[]> => {
       const submittedValue = editValue.value
-      const isLatest = version === undefined || version === validateVersion.value
       if (!validateEnabled.value) {
-        if (isLatest) errorList.value = []
+        errorList.value = []
         return true
       }
       if (
         isEqual(originValue, submittedValue) &&
         !(originValue === undefined || originValue === null || originValue === '')
       ) {
-        if (isLatest) errorList.value = []
+        errorList.value = []
         return true
       }
       const result = await validate(submittedValue, rules.value)
       const list = result?.filter((item) => !item.result)
-      if (isLatest) errorList.value = list?.length ? list : []
+      if (version === undefined || version === validateVersion.value) {
+        errorList.value = list?.length ? list : []
+      }
       return list?.length ? list : true
     }
 
