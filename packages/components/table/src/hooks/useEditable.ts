@@ -325,9 +325,7 @@ export const useProvideEditable = (
     ) {
       return false
     }
-    if (config.value?.applyOnSave !== false) {
-      keys.forEach(updateRowData)
-    }
+    keys.forEach(updateRowData)
     keys.forEach((key) => stopEdit(key))
     return true
   }
