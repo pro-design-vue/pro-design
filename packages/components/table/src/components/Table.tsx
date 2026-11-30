@@ -488,20 +488,38 @@ export default defineComponent({
       stopEdit: (rowKey: Key, columnKey?: Key) => {
         return tableRef.value?.stopEdit(rowKey, columnKey)
       },
+      startEditRow: (rowKey: Key) => {
+        return tableRef.value?.startEditRow(rowKey)
+      },
+      stopEditRow: (rowKey: Key) => {
+        return tableRef.value?.stopEditRow(rowKey)
+      },
       saveEdit: (rowKey?: Key) => {
         return tableRef.value?.saveEdit(rowKey)
+      },
+      saveEditRow: (rowKey: Key) => {
+        return tableRef.value?.saveEditRow(rowKey)
       },
       validateEdit: (scope?: EditableValidateScope) => {
         return tableRef.value?.validateEdit(scope)
       },
-      getEditData: () => {
-        return tableRef.value?.getEditData()
+      validateAll: () => {
+        return tableRef.value?.validateAll()
+      },
+      clearValidate: (scope?: EditableValidateScope) => {
+        return tableRef.value?.clearValidate(scope)
+      },
+      getEditData: (rowKey?: Key) => {
+        return tableRef.value?.getEditData(rowKey)
       },
       clearEdit: () => {
         return tableRef.value?.clearEdit()
       },
       addEditRow: (record: Record<string, any>, position?: 'top' | 'bottom') => {
         return tableRef.value?.addEditRow(record, position)
+      },
+      removeEditRow: (rowKey: Key) => {
+        return tableRef.value?.removeEditRow(rowKey)
       },
       scrollLeft: computed(() => {
         return unref(tableRef.value?.scrollLeft)

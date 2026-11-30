@@ -123,9 +123,8 @@ table/editable-dependencies
 | defaultEditKeys | 非受控模式下的初始编辑行                            | `Key[]`                                                    | `[]`     |
 | onlyOne         | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示 | `boolean`                                          | `false`  |
 | onOnlyOneReject | `onlyOne` 阻止编辑时触发，未配置时使用默认提示      | `(keys: Key[]) => void`                                    | -        |
-| applyOnSave     | 保存成功后是否写回 dataSource                       | `boolean`                                                  | `true`   |
 | onChange        | 编辑行变化时触发                                    | `(keys: Key[]) => void`                                    | -        |
-| onSave          | 保存时触发，返回 `false` 可中止写回                 | `(changes: EditableChange[]) => void \| boolean \| Promise` | -        |
+| onSave          | row 模式保存时触发，返回 `false` 或 `{ success: false }` 可中止写回 | `(changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -        |
 | onCancel        | 取消编辑时触发                                      | `(keys: Key[]) => void`                                    | -        |
 | onValidate      | 校验完成后触发                                      | `(result: TablePromiseErrorData) => void`                  | -        |
 
@@ -181,21 +180,45 @@ Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueE
 
 #### 编辑实例方法
 
-| 方法         | 说明                         | 类型                                                |
-| ------------ | ---------------------------- | --------------------------------------------------- |
-| startEdit    | 进入行或单元格编辑态         | `(rowKey, columnKey?) => boolean`                   |
-| stopEdit     | 退出行或单元格编辑态         | `(rowKey, columnKey?) => boolean`                   |
-| saveEdit     | 校验并保存，返回是否成功     | `(rowKey?) => Promise<boolean>`                     |
-| validateEdit | 校验编辑数据                 | `(rowKey?) => Promise<TablePromiseErrorData>`       |
-| getEditData  | 获取当前编辑数据             | `() => EditableChange[]`                            |
-| clearEdit    | 清空所有编辑态               | `() => void`                                        |
-| addEditRow   | 新增一条记录并进入编辑态     | `(record, position?: 'top' \| 'bottom') => boolean` |
+| 方法          | 说明                                 | 类型                                                          |
+| ------------- | ------------------------------------ | ------------------------------------------------------------- |
+| startEdit     | 进入行或单元格编辑态                 | `(rowKey, columnKey?) => boolean`                             |
+| stopEdit      | 退出行或单元格编辑态                 | `(rowKey, columnKey?) => boolean`                             |
+| startEditRow  | 开始行编辑，仅 row 模式生效          | `(rowKey) => boolean`                                         |
+| stopEditRow   | 停止行编辑，仅 row 模式生效          | `(rowKey) => boolean`                                         |
+| saveEdit      | 校验并保存，返回内部完整数据源       | `(rowKey?) => Promise<[err, dataSource]>`                     |
+| saveEditRow   | 校验并保存指定行，返回该行数据       | `(rowKey) => Promise<[err, rowData]>`                         |
+| validateEdit  | 按 scope 校验全部/行/单元格          | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
+| validateAll   | 校验全部编辑单元格                   | `() => Promise<TablePromiseErrorData>`                        |
+| clearValidate | 清空全部/行/单元格校验错误           | `(scope?: { rowKey?, columnKey? }) => void`                   |
+| getEditData   | 获取编辑变更                         | `(rowKey?) => EditableChange[]`                               |
+| clearEdit     | 清空所有编辑态                       | `() => void`                                                  |
+| addEditRow    | 新增一条记录并进入编辑态             | `(record, position?: 'top' \| 'bottom') => boolean`           |
+| removeEditRow | 从内部数据源删除行                   | `(rowKey) => boolean`                                         |
 
 `customRender` 和 `bodyCell` 插槽参数中包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`，可在自定义单元格中控制编辑态。
 
 ::: tip 注意
-编辑过程中的值先保存在内部编辑缓存中，调用 `saveEdit()` 成功后才会写回原始数据。`onSave` 返回 `false` 可阻止默认写回，适合自行提交服务端的场景。
+表格内部维护独立的 `rawData`，`props.dataSource` 只在初始化和父级更新时覆盖内部数据。cell 模式校验通过后立即写回内部数据；row 模式编辑中的值保存在内部编辑缓存中，调用 `saveEdit()` 成功后才写回。内部数据变化会同时触发 `data-change` 和 `update:dataSource`，支持 `v-model:dataSource`。
 :::
+
+#### Form.Item 校验
+
+表格不作为 Form 受控字段，不新增 `value` / `onChange`。Form 提交时通过 `Form.Item` 的 `rules.validator` 调用表格校验：
+
+```ts
+import { createProTableValidator } from '@pro-design-vue/components'
+
+const rules = [{ validator: createProTableValidator(tableRef) }]
+
+const onFinish = async () => {
+  const result = await tableRef.value?.saveEdit()
+  if (!result) return
+  const [err, data] = result
+  if (err) return
+  // 提交 data
+}
+```
 
 ### 固定表头和列
 
@@ -579,6 +602,8 @@ table/context-menu
 | ------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | expandedRowsChange | 展开的行变化时触发                                         | `(expandedRows) => void`                                                              |
 | change             | 分页、排序、筛选变化时触发                                 | `(pagination, filters, sorter, { action: 'paginate' \| 'sort' \| 'filter' }) => void` |
+| data-change        | 内部 dataSource 发生变化时触发                             | `(dataSource: RecordType[]) => void`                                                  |
+| update:dataSource  | 内部 dataSource 发生变化时触发，支持 `v-model:dataSource`  | `(dataSource: RecordType[]) => void`                                                  |
 | expand             | 点击展开图标时触发                                         | `(expanded, record) => void`                                                          |
 | resizeColumn       | 拖动列时触发, 如果不需要内部自动更改宽度，可以返回 `false` | `(width, column, action: 'start' \| 'move' \| 'end' ) => boolean \| void`             |
 | rowDragEnd         | 拖拽行结束时触发                                           | `(opt: [DragRowEventInfo](#dragroweventinfo)) => boolean \| Promise \| void`          |
@@ -605,6 +630,11 @@ table/context-menu
 | reload          | 重新加载数据，使用内置`request`时有效                  | `(resetPageIndex?: boolean) => Promise<void>`                                                                                        |
 | reset           | 重置分页等状态                                         | `() => void`                                                                                                                         |
 | clearDataSource | 清空数据                                               | `() => void`                                                                                                                         |
+| saveEdit        | 校验并保存，返回内部完整数据源                         | `(rowKey?: Key) => Promise<[err, dataSource]>`                                                                                        |
+| saveEditRow     | 校验并保存指定行                                       | `(rowKey: Key) => Promise<[err, rowData]>`                                                                                             |
+| validateAll     | 校验全部编辑单元格                                     | `() => Promise<TablePromiseErrorData>`                                                                                                |
+| clearValidate   | 清空校验错误                                           | `(scope?: { rowKey?, columnKey? }) => void`                                                                                           |
+| removeEditRow   | 从内部数据源删除行                                     | `(rowKey: Key) => boolean`                                                                                                            |
 
 ### Slots
 

@@ -901,11 +901,17 @@ export interface TableExposeType {
   getSearchParams: () => Record<string, any>
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
+  startEditRow: (rowKey: Key) => boolean
+  stopEditRow: (rowKey: Key) => boolean
   saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
+  saveEditRow: (rowKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType]>
   validateEdit: (scope?: EditableValidateScope) => Promise<TablePromiseErrorData>
-  getEditData: () => EditableChange[]
+  validateAll: () => Promise<TablePromiseErrorData>
+  clearValidate: (scope?: EditableValidateScope) => void
+  getEditData: (rowKey?: Key) => EditableChange[]
   clearEdit: () => void
   addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean
+  removeEditRow: (rowKey: Key) => boolean
   cleanSelected: (keys?: Key[]) => void
 }
 export interface DragRowsHandleInfo {
