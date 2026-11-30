@@ -124,13 +124,14 @@ export default defineComponent({
       const cell = instance?.vnode.el?.parentNode as HTMLElement | undefined
       if (!cell) return
       const rect = cell.getBoundingClientRect()
+      const tableRect = tableContext.rootRef?.value?.getBoundingClientRect()
       baseWidth = rect.width
       finalWidth = baseWidth
       cellLeft = rect.left
       startX = getClientX(e)
       ghostLeft.value = rect.right
-      ghostTop.value = rect.top
-      ghostHeight.value = rect.height
+      ghostTop.value = tableRect?.top ?? rect.top
+      ghostHeight.value = tableRect?.height ?? rect.height
       ghostVisible.value = true
       tableContext.onResizeColumn?.(baseWidth, props.column!.originColumn!, 'start')
       if (e.stopPropagation) e.stopPropagation()
