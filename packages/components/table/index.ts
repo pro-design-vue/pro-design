@@ -38,14 +38,8 @@ import SummaryRow from './src/components/Summary/Row.vue'
 import Summary from './src/components/Summary/Summary.vue'
 
 export type { RowHeight } from './src/components/interface'
-export type {
-  EditableSaveError,
-  EditableValidateScope,
-} from './src/utils/editable'
-export type {
-  ProTableValidateRef,
-  ProTableValidationError,
-} from './src/utils/formValidator'
+export type { EditableSaveError, EditableValidateScope } from './src/utils/editable'
+export type { ProTableValidateRef, ProTableValidationError } from './src/utils/formValidator'
 export type {
   ProTableProps,
   TablePaginationConfig as ProTablePaginationConfig,
