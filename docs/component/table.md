@@ -118,6 +118,7 @@ table/editable-dependencies
 | --------------- | --------------------------------------------------- | ---------------------------------------------------------- | -------- |
 | mode            | 编辑模式                                            | `'cell' \| 'row'`                                          | `'cell'` |
 | trigger         | 单元格编辑触发事件                                  | `'click' \| 'dblclick'`                                    | `'click'` |
+| editErrorDisplay | 校验错误展示方式                                   | `'inline' \| 'focused'`                                    | `'inline'` |
 | editKeys        | 行编辑模式下处于编辑态的行 key                      | `Key[]`                                                    | `[]`     |
 | defaultEditKeys | 非受控模式下的初始编辑行                            | `Key[]`                                                    | `[]`     |
 | onlyOne         | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示 | `boolean`                                          | `false`  |
@@ -144,10 +145,39 @@ table/editable-dependencies
 | request       | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
 | dependencies  | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
 | inlineError   | 校验错误内联显示                                    | `boolean`                                                  | `false` |
+| required      | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
+| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                 | `'inline' \| 'focused'`                                    | -       |
 | valueGetter   | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
 | valueSetter   | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
 
 Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > props.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
+
+#### 可编辑校验错误展示
+
+`editable.editErrorDisplay` 支持 `inline` 和 `focused`，默认 `inline`。列级 `editable.editErrorDisplay` 可覆盖表格级配置，表格级配置可覆盖 ConfigProvider 的 `table.editErrorDisplay`。
+
+- `inline`：错误文本显示在单元格右侧并垂直居中，不撑高行高，超长时省略，hover 显示完整内容。
+- `focused`：同一时刻只显示当前错误单元格的浮层，其他错误单元格显示红框和 `!`。
+
+旧的 `inlineError` 仅为兼容保留，当前实际由 `editErrorDisplay` 控制校验错误展示方式。
+
+列级 `editable.required` 控制表头必填星号；未设置时兼容静态 `rules` 中的 `required: true`，`required: false` 优先于 `rules.required`。
+
+```vue
+<ProTable
+  :editable="{ editErrorDisplay: 'focused' }"
+  :columns="[
+    {
+      title: '姓名',
+      dataIndex: 'name',
+      editable: {
+        required: true,
+        rules: [{ required: true, message: '请输入姓名' }],
+      },
+    },
+  ]"
+/>
+```
 
 #### 编辑实例方法
 
