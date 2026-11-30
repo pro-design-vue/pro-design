@@ -13,9 +13,22 @@ import type { EditableChange, EditableMode, EditableTrigger } from '../utils/edi
 
 import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
-import { cloneDeep } from '@pro-design-vue/utils'
+import { cloneDeep, get, set } from '@pro-design-vue/utils'
 import { getTableEditable } from '../utils/editable'
 import { getCellKey } from '../utils/util'
+
+function deleteEditValue(
+  target: Record<string, any>,
+  dataIndex: string | number | readonly (string | number)[],
+): void {
+  const keys = Array.isArray(dataIndex) ? dataIndex : String(dataIndex).split('.')
+  let current: any = target
+  for (let i = 0; i < keys.length - 1; i += 1) {
+    current = current?.[keys[i]!]
+    if (!current || typeof current !== 'object') return
+  }
+  delete current[keys[keys.length - 1]!]
+}
 
 export interface EditableContextProps {
   enabled: ComputedRef<boolean>
@@ -89,7 +102,7 @@ export const useProvideEditable = (
   const closeEditor = (cellKey: string) => {
     editCellKeys.value = editCellKeys.value.filter((key) => key !== cellKey)
     syncEditKeySets()
-    if (editingCells.value[cellKey]) {
+    if (editingCells.value[cellKey] && !editingCells.value[cellKey]!.persistent) {
       delete editingCells.value[cellKey]
       triggerRef(editingCells)
     }
@@ -189,7 +202,16 @@ export const useProvideEditable = (
 
   const stopEdit = (rowKey: Key, columnKey?: Key) => {
     if (columnKey !== undefined) {
+      const cell = editingCells.value[getCellKey(rowKey, columnKey)]
       closeEditor(getCellKey(rowKey, columnKey))
+      const row = editRowsMap.value[rowKey]
+      const dataIndex = cell?.column?.dataIndex
+      if (!cell || !row || dataIndex === undefined) return true
+      const originValue = get(cell.originRecord, dataIndex)
+      if (originValue === undefined) deleteEditValue(row, dataIndex)
+      else set(row, dataIndex, originValue)
+      if (Object.keys(row).length === 0) delete editRowsMap.value[rowKey]
+      triggerRef(editRowsMap)
       return true
     }
     const wasRowEditing = editKeys.value.includes(rowKey)

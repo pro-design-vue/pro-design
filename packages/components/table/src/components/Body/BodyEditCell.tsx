@@ -15,7 +15,7 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
-import { getColumnEditable, withFullWidthStyle } from '../../utils/editable'
+import { getColumnDefaultEdit, getColumnEditable, withFullWidthStyle } from '../../utils/editable'
 
 export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType>,
@@ -95,6 +95,9 @@ export default defineComponent({
       },
     }))
 
+    const persistent = computed(
+      () => !!config.value?.keepEdit || getColumnDefaultEdit(config.value, cellParams.value),
+    )
     const rules = computed(() => runFunction(config.value?.rules, cellParams.value) ?? [])
     const validateEnabled = computed(() => rules.value.length > 0)
     const editProps = computed(() => {
@@ -144,6 +147,8 @@ export default defineComponent({
       try {
         const result = await getEditableRequestOptions(request, params)
         if (version === requestVersion.value) fetchOptions.value = result
+      } catch {
+        if (version === requestVersion.value) fetchOptions.value = undefined
       } finally {
         if (version === requestVersion.value) loading.value = false
       }
@@ -177,6 +182,7 @@ export default defineComponent({
       if (!changed) return
       editValue.value = undefined
       errorList.value = []
+      fetchOptions.value = undefined
       updateEditRow()
       requestOptions(newRow)
     })
@@ -193,6 +199,7 @@ export default defineComponent({
         originRecord: props.item,
         rowIndex: props.rowIndex,
         columnKey: props.column.columnKey!,
+        persistent: persistent.value,
         validateEdit,
       })
     })

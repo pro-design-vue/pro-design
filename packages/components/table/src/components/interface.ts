@@ -1075,6 +1075,7 @@ export type TableEditingCell<RecordType = DefaultRecordType> = {
   originRecord: RecordType
   rowIndex: number
   columnKey: Key
+  persistent?: boolean
   validateEdit: () => Promise<true | AllValidateResult[]>
 }
 export type AllValidateResult = CustomValidateObj | ValidateResultType
