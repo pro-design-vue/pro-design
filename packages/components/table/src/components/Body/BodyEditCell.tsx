@@ -138,17 +138,7 @@ export default defineComponent({
       delete tmpProps.onChange
       delete tmpProps.value
       delete tmpProps.options
-      const objectStyle =
-        tmpProps.style && typeof tmpProps.style === 'object' && !Array.isArray(tmpProps.style)
-          ? tmpProps.style
-          : {}
-      return withFullWidthStyle({
-        ...tmpProps,
-        style: {
-          ...objectStyle,
-          ...(isInlineError.value && errorMessage.value ? { paddingRight: '104px' } : {}),
-        },
-      })
+      return withFullWidthStyle(tmpProps)
     })
 
     const updateEditRow = () => {
@@ -252,7 +242,11 @@ export default defineComponent({
 
       const editor = (
         <div
-          class={`${props.prefixCls}-cell-inner`}
+          class={{
+            [`${props.prefixCls}-cell-inner`]: true,
+            [`${props.prefixCls}-cell-with-inline-error`]:
+              isInlineError.value && !!errorMessage.value,
+          }}
           onFocusin={() => {
             isFocused.value = true
             if (errorMessage.value) editableCtx.setActiveErrorCell(cellKey.value)

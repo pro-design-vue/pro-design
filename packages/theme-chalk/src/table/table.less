@@ -575,16 +575,25 @@
     border: none !important;
   }
 
+  &-cell-with-inline-error {
+    input,
+    textarea {
+      padding-right: 104px;
+    }
+  }
+
   &-cell-error-inline {
     position: absolute;
     top: 50%;
     right: 8px;
     max-width: 96px;
+    padding-left: 6px;
     overflow: hidden;
     text-overflow: ellipsis;
     color: hsl(var(--pro-error));
     white-space: nowrap;
     user-select: none;
+    background: hsl(var(--pro-background));
     transform: translateY(-50%);
   }
 
