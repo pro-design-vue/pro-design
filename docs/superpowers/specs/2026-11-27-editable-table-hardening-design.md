@@ -32,7 +32,7 @@ Non-goals:
 
 - No new editor components.
 - No new instance methods; `addEditRow()` already exists and will be documented and demonstrated.
-- Public configuration additions are limited to function-valued `defaultEdit` and table-level `onlyOne`.
+- Public configuration additions are limited to function-valued `defaultEdit`, table-level `onlyOne`, and `onOnlyOneReject`.
 - No change to the published version or changelog.
 
 ## Design
@@ -53,11 +53,14 @@ This is a demo-level change; the core validation result type remains `TablePromi
 Add table-level `onlyOne?: boolean` to `TableEditableConfig`:
 
 - When `true`, row mode keeps at most one row in the editing state.
-- Starting another row, including through `addEditRow()`, cancels the previous row first without writing back.
+- Starting another row, including through `addEditRow()`, is rejected while a row is already editing. The current row is not cancelled, changed, or written back.
+- `startEdit(rowKey)` and `addEditRow(record)` return `false` when rejected.
+- Add `onOnlyOneReject?: (keys: Key[]) => void` so callers can customize the rejection feedback. When omitted, the table shows a default `message.warning('同一时间只能编辑一行')`.
+- `addEditRow()` checks the guard before inserting the record, so no new row is added when rejected.
 - Initial `editKeys`/`defaultEditKeys` are trimmed to the first key when `onlyOne` is enabled.
 - Default value is `false`, preserving current multi-row behavior.
 
-Update the row demo with `onlyOne: true` and a toolbar button that calls `addEditRow()` with a new generated `id`, demonstrating both single-row editing and manual row insertion.
+Update the row demo with `onlyOne: true` and a toolbar button that calls `addEditRow()` with a new generated `id`, demonstrating the rejection prompt and manual row insertion when no row is active.
 
 ### 2. Partial default cell editing
 
@@ -99,7 +102,7 @@ Documentation changes:
 Change `useEditable.ts`:
 
 - Replace eager `inject(EditableKey, defaultValue)` with lazy default context creation so non-editable tables do not allocate three `computed` and three `shallowRef` instances per row.
-- Enforce `onlyOne` when initializing edit keys and inside `startEdit(rowKey)` by cancelling previously edited rows.
+- Enforce `onlyOne` when initializing edit keys and inside `startEdit(rowKey)` by rejecting new rows and calling `onOnlyOneReject` or the default warning.
 - Keep `editCellKeys` as the public array but maintain an internal `Set<string>` for O(1) `isEditing` checks.
 - Change `editingCells` to `shallowRef` and update it with `triggerRef`.
 - Keep editor validators registered while the cell key remains open. Unmounting an editor due to virtual scrolling must not unregister its validator.
@@ -153,7 +156,7 @@ Static checks:
 Browser checks:
 
 - Row demo shows validation failure and blocks save.
-- Row demo allows only one edited row at a time and `addEditRow()` creates a new editable row.
+- Row demo blocks starting or adding another row while one row is active, shows the prompt, and leaves the active row unchanged.
 - Partial `defaultEdit` renders only cells from matching rows as editors.
 - Select status column without explicit `options` still shows options from `valueEnum`.
 - Cell edits scrolled out of the virtual viewport are still validated and saved.
@@ -164,8 +167,8 @@ Browser checks:
 - No Vue warnings introduced by the demos.
 - Validation failures visibly block saving.
 - Partial default editing works per row data and per cell.
-- Row mode can be limited to one active editing row.
-- Manual row insertion via `addEditRow()` enters edit mode directly.
+- Row mode can be limited to one active editing row without cancelling it.
+- Manual row insertion via `addEditRow()` enters edit mode only when no row is active, and is otherwise blocked with feedback.
 - `valueEnum` fallback is documented and demonstrated.
 - Virtual scrolling no longer loses edit validation/save context.
 - Non-editable and non-virtual table behavior is restored.
