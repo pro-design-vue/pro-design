@@ -221,7 +221,7 @@ export default defineComponent({
             const newSetting = { ...newMap[key] }
             if (item.children?.length) {
               loopSetWidth(item.children)
-            } else {
+            } else if (item.__initialAutoWidth__ === false) {
               newSetting.width = item.width
               newMap[key] = newSetting
             }

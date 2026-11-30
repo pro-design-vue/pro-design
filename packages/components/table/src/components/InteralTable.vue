@@ -704,10 +704,23 @@ export default defineComponent({
       onResizeColumn: (w: number, col: ColumnType, action: ResizeActionType) => {
         if (action === 'start') {
           columns.allColumns.value.forEach((column) => {
-            if (column.originColumn && typeof column.finallyWidth === 'number') {
-              column.originColumn.width = column.finallyWidth
-              column.originColumn.__initialAutoWidth__ = false
+            const origin = column.originColumn
+            if (!origin || typeof column.finallyWidth !== 'number') return
+            if (origin.__resizeFrozenWidth__ === undefined) {
+              Object.defineProperty(origin, '__resizeOriginalWidth__', {
+                value: origin.width,
+                enumerable: false,
+                configurable: true,
+                writable: true,
+              })
+              Object.defineProperty(origin, '__resizeFrozenWidth__', {
+                value: column.finallyWidth,
+                enumerable: false,
+                configurable: true,
+                writable: true,
+              })
             }
+            origin.width = column.finallyWidth
           })
           triggerRef(rawColumns)
           props.onResizeColumn?.(w, col, action)
@@ -715,14 +728,24 @@ export default defineComponent({
         }
         const width = col.width
         const result = props.onResizeColumn?.(w, col, action)
-        if (result !== false) {
-          if (!(width === w && col.width === w)) {
-            col.width = width !== col.width ? col.width : w
-            triggerRef(rawColumns)
-          }
-          if (action === 'end') {
-            emit('update:columns', rawColumns.value, 'resize')
-          }
+        if (result !== false && !(width === w && col.width === w)) {
+          col.width = w
+          triggerRef(rawColumns)
+        }
+        if (action === 'end') {
+          columns.allColumns.value.forEach((column) => {
+            const origin = column.originColumn
+            if (!origin || origin.__resizeFrozenWidth__ === undefined) return
+            if (origin === col && result !== false) {
+              origin.__initialAutoWidth__ = false
+            } else {
+              origin.width = origin.__resizeOriginalWidth__
+            }
+            delete origin.__resizeOriginalWidth__
+            delete origin.__resizeFrozenWidth__
+          })
+          triggerRef(rawColumns)
+          if (result !== false) emit('update:columns', rawColumns.value, 'resize')
         }
       },
       onRowDragEnd: (opt: DragRowEventInfo) => {

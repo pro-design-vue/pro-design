@@ -760,6 +760,10 @@ export interface ColumnType<RecordType = DefaultRecordType>
   resizable?: boolean
   /** @internal 初始是否参与自动列宽分配，避免首次拖拽时分配池成员变化 */
   __initialAutoWidth__?: boolean
+  /** @internal 拖拽期间保存的原始列宽 */
+  __resizeOriginalWidth__?: number
+  /** @internal 拖拽期间的临时列宽 */
+  __resizeFrozenWidth__?: number
   flex?: number
   autoHeight?: boolean
   tooltip?: true | CellTooltip

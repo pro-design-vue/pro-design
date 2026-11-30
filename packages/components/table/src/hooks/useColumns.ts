@@ -357,7 +357,10 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (finallyColumn.__initialAutoWidth__) {
+            if (
+              finallyColumn.__initialAutoWidth__ &&
+              originColumn.__resizeFrozenWidth__ === undefined
+            ) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth
@@ -386,34 +389,47 @@ export default function useColumns({
         1,
         '__S_TABLE_COLUMN_Key__',
       )
-      let differenceWidth = bodyScrollWidth.value - finallyWidthTotal
-      const nonResizableColumns = autoWidthColumns.length
-        ? autoWidthColumns
-        : newLeftColumns
-            .concat(newCenterColumns, newRightColumns)
-            .filter((column) => !column.resizable || !column.__Internal__Column__)
-      const widthDiffAverage = nonResizableColumns.length
-        ? Math.floor(differenceWidth / nonResizableColumns.length)
-        : 0
-      if (nonResizableColumns.length && differenceWidth > 0) {
-        for (let i = 0, len = nonResizableColumns.length; i < len; i++) {
-          const column = nonResizableColumns[i]!
-          let finallyWidth = 0
-          if (i == len - 1 && differenceWidth > widthDiffAverage) {
-            finallyWidth = column.finallyWidth! + differenceWidth
-          } else {
-            finallyWidth = Math.max(
-              Math.min(column.finallyWidth! + widthDiffAverage, column.maxWidth ?? 1 / 0),
-              column.minWidth ?? 50,
-            )
-          }
-          differenceWidth -= finallyWidth - column.finallyWidth!
-          column.finallyWidth = finallyWidth
-        }
+      if (autoWidthColumns.length) {
+        const autoWidthTotal = autoWidthColumns.reduce(
+          (total, column) => total + (column.finallyWidth ?? 0),
+          0,
+        )
+        let availableWidth = bodyScrollWidth.value - (finallyWidthTotal - autoWidthTotal)
+        let remainingCount = autoWidthColumns.length
+        autoWidthColumns.forEach((column, index) => {
+          let targetWidth = Math.floor(availableWidth / remainingCount)
+          if (index === autoWidthColumns.length - 1) targetWidth = availableWidth
+          targetWidth = Math.max(
+            Math.min(targetWidth, column.maxWidth ?? Number.POSITIVE_INFINITY),
+            column.minWidth ?? 50,
+          )
+          column.finallyWidth = targetWidth
+          availableWidth -= targetWidth
+          remainingCount -= 1
+        })
       } else {
-        for (let i = 0, len = autoWidthColumns.length; i < len; i++) {
-          const column = autoWidthColumns[i]!
-          column.finallyWidth = Math.min(column.minWidth ?? 50, column.maxWidth ?? 1 / 0)
+        const fallbackColumns = newLeftColumns
+          .concat(newCenterColumns, newRightColumns)
+          .filter((column) => !column.resizable || !column.__Internal__Column__)
+        let differenceWidth = bodyScrollWidth.value - finallyWidthTotal
+        const widthDiffAverage = fallbackColumns.length
+          ? Math.floor(differenceWidth / fallbackColumns.length)
+          : 0
+        if (fallbackColumns.length && differenceWidth > 0) {
+          for (let i = 0, len = fallbackColumns.length; i < len; i++) {
+            const column = fallbackColumns[i]!
+            let finallyWidth = 0
+            if (i == len - 1 && differenceWidth > widthDiffAverage) {
+              finallyWidth = column.finallyWidth! + differenceWidth
+            } else {
+              finallyWidth = Math.max(
+                Math.min(column.finallyWidth! + widthDiffAverage, column.maxWidth ?? 1 / 0),
+                column.minWidth ?? 50,
+              )
+            }
+            differenceWidth -= finallyWidth - column.finallyWidth!
+            column.finallyWidth = finallyWidth
+          }
         }
       }
       if (props.headerHeight !== undefined) {
