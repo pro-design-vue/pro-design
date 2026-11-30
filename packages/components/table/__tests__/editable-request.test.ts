@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  clearEditableRequestCache,
-  getEditableRequestOptions,
-} from '../src/utils/editable-request'
+import { clearEditableRequestCache, getEditableRequestOptions } from '../src/utils/editable-request'
 
 test('reuses the same request result for identical params', async () => {
   clearEditableRequestCache()
