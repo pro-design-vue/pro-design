@@ -16,3 +16,6 @@ packages/pro-design-vue/version.ts
 *.local
 .eslintcache
 docs/.vitepress/cache
+
+# Temporary brainstorming artifacts
+.superpowers/
