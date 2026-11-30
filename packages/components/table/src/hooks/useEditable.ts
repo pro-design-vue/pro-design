@@ -378,7 +378,9 @@ export const useProvideEditable = (
       }
       editKeys.value = [...editKeys.value, rowKey]
       syncEditKeySets()
-      editRowsMap.value[rowKey] = cloneDeep(getRecordByKey(rowKey))
+      if (!editRowsMap.value[rowKey]) {
+        editRowsMap.value[rowKey] = cloneDeep(getRecordByKey(rowKey) ?? {})
+      }
       triggerRef(editRowsMap)
       emitKeysChange()
     }
@@ -484,7 +486,7 @@ export const useProvideEditable = (
 
   const removeEditRow = (rowKey: Key): boolean => {
     const indexs = getIndexsByKey(rowKey)
-    if (!indexs.length) return false
+    if (!indexs || !indexs.length) return false
 
     if (indexs.length === 1) {
       rawData.value.splice(indexs[0]!, 1)
