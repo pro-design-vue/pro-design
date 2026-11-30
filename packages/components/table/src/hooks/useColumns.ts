@@ -27,7 +27,6 @@ import eagerComputed from '../utils/eagerComputed'
 import supportSticky from '../utils/supportSticky'
 import searchColumns from '../utils/searchColumns'
 import devWarning from '../utils/devWarning'
-import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 
 export const CheckboxColumnKey = '__Internal__Checkbox__Columnkey'
 export const ExpandColumnKey = '__Internal__Expand__Columnkey'
@@ -155,10 +154,6 @@ export default function useColumns({
   draggingColumnKey: Ref<Key>
   latestRangeStartCell: ShallowRef<RangeCell | null>
 }): UseColumnsType {
-  const { table: globalTable } = useProConfigInject()
-  const isColumnResizable = (column: FinallyColumnType | ColumnType) =>
-    column.resizable ?? props.columnResizable ?? globalTable?.value?.columnResizable ?? false
-
   const leftColumns = shallowRef<FinallyColumnType[]>([])
   const rightColumns = shallowRef<FinallyColumnType[]>([])
   const centerColumns = shallowRef<FinallyColumnType[]>([])
@@ -362,7 +357,7 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (finallyColumn.__initialAutoWidth__ && !isColumnResizable(finallyColumn)) {
+            if (finallyColumn.__initialAutoWidth__) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth
@@ -396,7 +391,7 @@ export default function useColumns({
         ? autoWidthColumns
         : newLeftColumns
             .concat(newCenterColumns, newRightColumns)
-            .filter((column) => !isColumnResizable(column) || !column.__Internal__Column__)
+            .filter((column) => !column.resizable || !column.__Internal__Column__)
       const widthDiffAverage = nonResizableColumns.length
         ? Math.floor(differenceWidth / nonResizableColumns.length)
         : 0

@@ -706,6 +706,7 @@ export default defineComponent({
           columns.allColumns.value.forEach((column) => {
             if (column.originColumn && typeof column.finallyWidth === 'number') {
               column.originColumn.width = column.finallyWidth
+              column.originColumn.__initialAutoWidth__ = false
             }
           })
           triggerRef(rawColumns)
