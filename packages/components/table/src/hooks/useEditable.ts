@@ -425,9 +425,12 @@ export const useProvideEditable = (
   const saveEditRow = async (
     rowKey: Key,
   ): Promise<[EditableSaveError | undefined, DefaultRecordType]> => {
-    const [err, data] = await saveEdit(rowKey)
+    const currentRow = getRecordByKey(rowKey)
+    if (!isRowEdit.value) return [undefined, (currentRow ?? {}) as DefaultRecordType]
+
+    const [err] = await saveEdit(rowKey)
     const row = getRecordByKey(rowKey)
-    if (!row) return [{ type: 'row', reason: 'not-found' }, data]
+    if (!row) return [{ type: 'row', reason: 'not-found' }, {} as DefaultRecordType]
     return [err, row]
   }
 
