@@ -16,6 +16,7 @@ import type { FlattenRecordsType } from '../../hooks/useFlattenRecords'
 import type { FlattenAllRecordsType } from '../../hooks/useKVMap'
 import type { SelectionsRes } from '../../hooks/useRowSelection'
 import type { SortState } from '../../hooks/useSorter'
+import type { EditableSaveError } from '../../utils/editable'
 import type {
   ColumnsType,
   DragColumnEventInfo,
@@ -106,7 +107,7 @@ export interface TableContextProps
   rootRef: Ref<HTMLDivElement | undefined>
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<boolean>
+  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   paginationInfo: ComputedRef<
     Omit<TablePaginationConfig, 'onChange' | 'onShowSizeChange' | 'position' | 'fieldNames'>

@@ -21,6 +21,7 @@ import type {
 import type {
   EditableChange,
   EditableColumnConfig,
+  EditableSaveError,
   EditableValidateScope,
   TableEditableConfig,
 } from '../utils/editable'
@@ -818,7 +819,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
     column: ColumnType<RecordType>
     startEdit: (recordKey: Key) => boolean
     stopEdit: (recordKey: Key) => boolean
-    saveEdit: (recordKey: Key) => Promise<boolean>
+    saveEdit: (recordKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
     isEditing: (recordKey: Key) => boolean
   }) => any | RenderedCell
   /** 可编辑单元格配置，布尔值表示使用默认编辑器 */
@@ -900,7 +901,7 @@ export interface TableExposeType {
   getSearchParams: () => Record<string, any>
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<boolean>
+  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
   validateEdit: (scope?: EditableValidateScope) => Promise<TablePromiseErrorData>
   getEditData: () => EditableChange[]
   clearEdit: () => void

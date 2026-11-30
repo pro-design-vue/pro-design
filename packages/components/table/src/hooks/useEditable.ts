@@ -243,6 +243,11 @@ export const useProvideEditable = (
     return [...keys]
   }
 
+  const getFirstErrorKey = (errors: ErrorListObjectType[]): string | undefined => {
+    const first = errors[0]
+    return first ? getCellKey(first.rowKey!, first.columnKey!) : undefined
+  }
+
   const getEditData = (rowKey?: Key): EditableChange[] => {
     const keys = getAffectedRowKeys(rowKey)
     const changes: EditableChange[] = []
@@ -263,8 +268,8 @@ export const useProvideEditable = (
     return changes
   }
 
-  const updateRowData = (rowKey: Key) => {
-    const editRow = editRowsMap.value[rowKey]
+  const updateRowData = (rowKey: Key, nextRow?: DefaultRecordType) => {
+    const editRow = nextRow ?? editRowsMap.value[rowKey]
     if (!editRow) return
     const indexs = getIndexsByKey(rowKey)
     if (indexs.length === 1) {
@@ -281,6 +286,22 @@ export const useProvideEditable = (
       }
     }
     triggerRef(rawData)
+  }
+
+  const finishEdit = (rowKey: Key, columnKey?: Key) => {
+    if (columnKey !== undefined) {
+      closeEditor(getCellKey(rowKey, columnKey))
+      return
+    }
+    editKeys.value = editKeys.value.filter((key) => key !== rowKey)
+    syncEditKeySets()
+    const cellKeys = Object.keys(editingCells.value).filter(
+      (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
+    )
+    cellKeys.forEach(closeEditor)
+    delete editRowsMap.value[rowKey]
+    triggerRef(editRowsMap)
+    emitKeysChange()
   }
 
   const stopEdit = (rowKey: Key, columnKey?: Key) => {
@@ -351,12 +372,29 @@ export const useProvideEditable = (
     return true
   }
 
-  const saveEdit = async (rowKey?: Key) => {
-    if (!enabled.value) return false
-    const result = await validateEdit(rowKey === undefined ? undefined : { rowKey })
-    if (result.errors.length) return false
+  const saveEdit = async (
+    rowKey?: Key,
+  ): Promise<[EditableSaveError | undefined, DefaultRecordType[]]> => {
+    if (!enabled.value) return [undefined, rawData.value]
+
+    const scope = rowKey === undefined ? undefined : { rowKey }
+    const result = await validateEdit(scope)
+
+    if (result.errors.length) {
+      return [
+        {
+          type: 'validate',
+          errors: result.errors,
+          errorMap: result.errorMap,
+          firstErrorKey: getFirstErrorKey(result.errors),
+        },
+        rawData.value,
+      ]
+    }
+
     const keys = getAffectedRowKeys(rowKey)
-    if (!keys.length) return false
+    if (!keys.length) return [undefined, rawData.value]
+
     const changes = getEditData(rowKey)
     const saveResult = await config.value?.onSave?.(changes)
     if (
@@ -365,12 +403,32 @@ export const useProvideEditable = (
         typeof saveResult === 'object' &&
         (saveResult as { success?: boolean }).success === false)
     ) {
-      return false
+      return [{ type: 'save', reason: saveResult }, rawData.value]
     }
-    keys.forEach(updateRowData)
-    keys.forEach((key) => stopEdit(key))
+
+    keys.forEach((key) => updateRowData(key))
+    keys.forEach((key) => finishEdit(key))
     emitDataSourceChange(rawData.value)
-    return true
+    return [undefined, rawData.value]
+  }
+
+  const startEditRow = (rowKey: Key): boolean => {
+    if (!isRowEdit.value) return false
+    return startEdit(rowKey)
+  }
+
+  const stopEditRow = (rowKey: Key): boolean => {
+    if (!isRowEdit.value) return false
+    return stopEdit(rowKey)
+  }
+
+  const saveEditRow = async (
+    rowKey: Key,
+  ): Promise<[EditableSaveError | undefined, DefaultRecordType]> => {
+    const [err, data] = await saveEdit(rowKey)
+    const row = getRecordByKey(rowKey)
+    if (!row) return [{ type: 'row', reason: 'not-found' }, data]
+    return [err, row]
   }
 
   const clearEdit = () => {
@@ -381,6 +439,8 @@ export const useProvideEditable = (
     syncEditKeySets()
     triggerRef(editingCells)
     activeErrorCellKey.value = undefined
+    clearValidateScope.value = undefined
+    clearValidateToken.value += 1
     emitKeysChange()
   }
 
@@ -431,7 +491,10 @@ export const useProvideEditable = (
     isEditing,
     startEdit,
     stopEdit,
+    startEditRow,
+    stopEditRow,
     saveEdit,
+    saveEditRow,
     validateEdit,
     validateAll,
     clearValidate,

@@ -13,6 +13,7 @@ import type {
   RenderedCell,
   ProTableProps,
 } from '../components/interface'
+import type { EditableSaveError } from '../utils/editable'
 
 import { shallowRef, watchEffect, isVNode } from 'vue'
 import { ExpandColumnKey } from './useColumns'
@@ -32,7 +33,7 @@ interface UseCellProps {
   centerWidth: Ref<number>
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<boolean>
+  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   getColumnPosition: (
     index: number,
