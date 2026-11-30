@@ -63,6 +63,7 @@ export default defineComponent({
 
     let rafFrame: RafFrame
     let baseWidth = 0
+    let moved = false
     const dragging = ref(false)
 
     const updateWidth = (e: HandleEvent, action: ResizeActionType) => {
@@ -79,6 +80,7 @@ export default defineComponent({
         pageX = e.pageX
       }
       const tmpDeltaX = startX - pageX
+      if (action === 'move' && tmpDeltaX !== 0) moved = true
       let w = Math.max(baseWidth - tmpDeltaX, minWidth.value)
       w = Math.min(w, maxWidth.value)
       raf.cancel(rafFrame)
@@ -92,13 +94,15 @@ export default defineComponent({
     }
     const handleStop = (e: HandleEvent) => {
       dragging.value = false
-      updateWidth(e, 'end')
+      if (moved) updateWidth(e, 'end')
+      else raf.cancel(rafFrame)
       removeEvents()
     }
 
     const instance = getCurrentInstance()
     const handleStart = (e: HandleEvent, eventsFor: any) => {
       dragging.value = true
+      moved = false
       removeEvents()
       baseWidth = instance?.vnode.el!.parentNode.offsetWidth
       if (e instanceof MouseEvent && e.which !== 1) {

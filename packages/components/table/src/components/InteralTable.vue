@@ -702,6 +702,16 @@ export default defineComponent({
       expandIconType,
       watermarkMsg,
       onResizeColumn: (w: number, col: ColumnType, action: ResizeActionType) => {
+        if (action === 'start') {
+          columns.allColumns.value.forEach((column) => {
+            if (column.originColumn && typeof column.finallyWidth === 'number') {
+              column.originColumn.width = column.finallyWidth
+            }
+          })
+          triggerRef(rawColumns)
+          props.onResizeColumn?.(w, col, action)
+          return
+        }
         const width = col.width
         const result = props.onResizeColumn?.(w, col, action)
         if (result !== false) {
