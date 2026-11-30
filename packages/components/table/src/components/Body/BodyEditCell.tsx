@@ -14,7 +14,7 @@ import { Input, Popover } from 'ant-design-vue'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { validate } from '../../utils/form-model'
-import { useFetchData } from '@pro-design-vue/hooks'
+import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getColumnEditable, withFullWidthStyle } from '../../utils/editable'
 
 export const parsingValueEnumToArray = (
@@ -66,6 +66,7 @@ export default defineComponent({
     const errorList = ref<AllValidateResult[]>()
     const fetchOptions = ref<any>()
     const loading = ref(false)
+    const requestVersion = ref(0)
     const editValue = ref<any>()
 
     const valueEnum = computed(() =>
@@ -131,15 +132,21 @@ export default defineComponent({
       return list?.length ? list : true
     }
 
-    const fetchData = useFetchData({ request: config.value?.request })
     const requestOptions = debounce(async (newRow: any) => {
+      const request = config.value?.request
+      if (!request) return
       const params: Record<string, any> = { rowKey: props.rowKey }
       config.value?.dependencies?.forEach((dataIndex) => {
         set(params, dataIndex as string, get(newRow, dataIndex))
       })
+      const version = ++requestVersion.value
       loading.value = true
-      fetchOptions.value = await fetchData(params)
-      loading.value = false
+      try {
+        const result = await getEditableRequestOptions(request, params)
+        if (version === requestVersion.value) fetchOptions.value = result
+      } finally {
+        if (version === requestVersion.value) loading.value = false
+      }
     }, 200)
 
     const onEditChange = (val: any, ...args: any[]) => {
@@ -167,7 +174,11 @@ export default defineComponent({
       const changed = config.value.dependencies.some((dataIndex) => {
         return !isEqual(get(newRow, dataIndex), get(oldRow, dataIndex))
       })
-      if (changed) requestOptions(newRow)
+      if (!changed) return
+      editValue.value = undefined
+      errorList.value = []
+      updateEditRow()
+      requestOptions(newRow)
     })
 
     onMounted(() => {

@@ -32,6 +32,7 @@ const cityOptions: Record<string, { label: string; value: string }[]> = {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+const requestCount = ref(0)
 const requestLog = ref('修改省份后，这里会显示 request 收到的参数')
 
 const columns: ProTableColumnType[] = [
@@ -58,8 +59,9 @@ const columns: ProTableColumnType[] = [
       defaultEdit: true,
       dependencies: ['province'],
       request: async (params) => {
+        requestCount.value += 1
         await sleep(300)
-        requestLog.value = JSON.stringify(params, null, 2)
+        requestLog.value = `第 ${requestCount.value} 次请求：\n${JSON.stringify(params, null, 2)}`
         return cityOptions[params.province] ?? []
       },
     },
