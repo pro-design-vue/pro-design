@@ -3,6 +3,7 @@ import type { TablePromiseErrorData } from '../components/interface'
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
 export type EditableTrigger = 'click' | 'dblclick'
+export type EditErrorDisplay = 'inline' | 'focused'
 
 export interface EditableSaveResult {
   success?: boolean
@@ -22,6 +23,8 @@ export interface EditableColumnConfig<T = Record<string, any>> {
   defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
   keepEdit?: boolean
   inlineError?: boolean
+  required?: boolean
+  editErrorDisplay?: EditErrorDisplay
   editable?: (context: EditableContext<T>) => boolean
   props?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
   on?: (context: EditableContext<T>) => Record<string, (...args: any[]) => void>
@@ -44,6 +47,7 @@ export interface EditableChange<T = Record<string, any>> {
 export interface TableEditableConfig<T = Record<string, any>> {
   mode?: EditableMode
   trigger?: EditableTrigger
+  editErrorDisplay?: EditErrorDisplay
   editKeys?: EditableKey[]
   defaultEditKeys?: EditableKey[]
   onlyOne?: boolean
@@ -63,6 +67,31 @@ export function getColumnEditable<T extends Record<string, any>>(
   if (editable === true) return {}
   if (!editable) return undefined
   return editable
+}
+
+export function getEditErrorDisplay(
+  columnConfig?: EditableColumnConfig<any> | Record<string, never>,
+  tableConfig?: EditErrorDisplay,
+  globalConfig?: EditErrorDisplay,
+): EditErrorDisplay {
+  const value = (columnConfig as EditableColumnConfig<any> | undefined)?.editErrorDisplay
+  return value ?? tableConfig ?? globalConfig ?? 'inline'
+}
+
+export function isColumnRequired(column?: {
+  editable?: boolean | EditableColumnConfig<any>
+}): boolean {
+  const config = getColumnEditable(column?.editable)
+  if (!config) return false
+
+  if (typeof config.required === 'boolean') return config.required
+
+  const rules = config.rules
+  if (Array.isArray(rules)) {
+    return rules.some((rule: any) => rule?.required === true)
+  }
+
+  return false
 }
 
 export function getColumnDefaultEdit<T extends Record<string, any>>(
