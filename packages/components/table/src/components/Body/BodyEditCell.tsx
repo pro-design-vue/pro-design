@@ -165,14 +165,19 @@ export default defineComponent({
     }
 
     const validateEdit = async (): Promise<true | AllValidateResult[]> => {
-      if (!validateEnabled.value) return true
-      if (
-        isEqual(originValue, editValue.value) &&
-        !(originValue === undefined || originValue === null || originValue === '')
-      ) {
+      const submittedValue = editValue.value
+      if (!validateEnabled.value) {
+        errorList.value = []
         return true
       }
-      const result = await validate(editValue.value, rules.value)
+      if (
+        isEqual(originValue, submittedValue) &&
+        !(originValue === undefined || originValue === null || originValue === '')
+      ) {
+        errorList.value = []
+        return true
+      }
+      const result = await validate(submittedValue, rules.value)
       const list = result?.filter((item) => !item.result)
       errorList.value = list?.length ? list : []
       return list?.length ? list : true
@@ -207,9 +212,10 @@ export default defineComponent({
         updateEditRow()
       }
 
+      const submittedValue = editValue.value
       const valid = await validateEdit()
       if (valid === true && !isRowEdit.value) {
-        editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, editValue.value)
+        editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, submittedValue)
       }
     }
 
