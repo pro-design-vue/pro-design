@@ -15,7 +15,13 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
-import { getColumnDefaultEdit, getColumnEditable, withFullWidthStyle } from '../../utils/editable'
+import { getCellKey } from '../../utils/util'
+import {
+  getColumnDefaultEdit,
+  getColumnEditable,
+  getEditErrorDisplay,
+  withFullWidthStyle,
+} from '../../utils/editable'
 
 export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType>,
@@ -58,12 +64,27 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const editableCtx = useInjectEditable()
     const config = computed(() => getColumnEditable(props.column?.editable))
+    const errorList = ref<AllValidateResult[]>()
+    const cellKey = computed(() => getCellKey(props.rowKey!, props.column!.columnKey))
+    const errorMessage = computed(() => errorList.value?.[0]?.message)
+    const errorDisplay = computed(() =>
+      getEditErrorDisplay(config.value, editableCtx.errorDisplay.value),
+    )
+    const isInlineError = computed(() => errorDisplay.value === 'inline')
+    const showPopover = computed(
+      () =>
+        !isInlineError.value &&
+        !!errorMessage.value &&
+        editableCtx.activeErrorCellKey.value === cellKey.value,
+    )
+    const showErrorIcon = computed(
+      () => !isInlineError.value && !!errorMessage.value && !showPopover.value,
+    )
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
     const columnKey = computed(() => props.column!.columnKey)
     const recordIndexs = computed(() => tableContext.getIndexsByKey(props.rowKey!))
     const editRow = computed(() => editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
     const originValue = get(props.item, props.column!.dataIndex!)
-    const errorList = ref<AllValidateResult[]>()
     const fetchOptions = ref<any>()
     const loading = ref(false)
     const requestVersion = ref(0)
@@ -111,7 +132,17 @@ export default defineComponent({
       delete tmpProps.onChange
       delete tmpProps.value
       delete tmpProps.options
-      return withFullWidthStyle(tmpProps)
+      const objectStyle =
+        tmpProps.style && typeof tmpProps.style === 'object' && !Array.isArray(tmpProps.style)
+          ? tmpProps.style
+          : {}
+      return withFullWidthStyle({
+        ...tmpProps,
+        style: {
+          ...objectStyle,
+          ...(isInlineError.value && errorMessage.value ? { paddingRight: '104px' } : {}),
+        },
+      })
     })
 
     const updateEditRow = () => {
@@ -210,9 +241,43 @@ export default defineComponent({
 
     return () => {
       const Component = config.value?.component ?? Input
-      const errorMessage = errorList.value?.[0]?.message
       const tmpListeners = { ...editOnListeners.value }
       delete tmpListeners.onChange
+
+      const editor = (
+        <div
+          class={`${props.prefixCls}-cell-inner`}
+          onFocusin={() => {
+            if (errorMessage.value) editableCtx.setActiveErrorCell(cellKey.value)
+          }}
+          onFocusout={() => {
+            if (editableCtx.activeErrorCellKey.value === cellKey.value) {
+              editableCtx.setActiveErrorCell(undefined)
+            }
+          }}
+        >
+          <Component
+            value={editValue.value}
+            onUpdate:value={(value: any) => {
+              editValue.value = value
+              updateEditRow()
+            }}
+            onChange={onEditChange}
+            {...componentProps.value}
+            {...tmpListeners}
+            options={options.value}
+            loading={loading.value}
+            status={errorMessage.value ? 'error' : undefined}
+          />
+          {isInlineError.value && errorMessage.value ? (
+            <span class={`${props.prefixCls}-cell-error-inline`} title={errorMessage.value}>
+              {errorMessage.value}
+            </span>
+          ) : null}
+          {showErrorIcon.value ? <span class={`${props.prefixCls}-cell-error-icon`}>!</span> : null}
+        </div>
+      )
+
       return (
         <div
           {...cellProps.value}
@@ -221,29 +286,19 @@ export default defineComponent({
           role="cell"
           data-column-key={columnKey.value}
         >
-          <Popover
-            open={!!errorMessage}
-            trigger="focus"
-            placement="bottomLeft"
-            overlayClassName={`${props.prefixCls}-cell-error`}
-            content={errorMessage}
-          >
-            <div class={`${props.prefixCls}-cell-inner`}>
-              <Component
-                value={editValue.value}
-                onUpdate:value={(value: any) => {
-                  editValue.value = value
-                  updateEditRow()
-                }}
-                onChange={onEditChange}
-                {...componentProps.value}
-                {...tmpListeners}
-                options={options.value}
-                loading={loading.value}
-                status={errorMessage ? 'error' : undefined}
-              />
-            </div>
-          </Popover>
+          {isInlineError.value ? (
+            editor
+          ) : (
+            <Popover
+              open={showPopover.value}
+              trigger="focus"
+              placement="bottomLeft"
+              overlayClassName={`${props.prefixCls}-cell-error`}
+              content={errorMessage.value}
+            >
+              {editor}
+            </Popover>
+          )}
         </div>
       )
     }

@@ -563,6 +563,7 @@
   }
 
   &-cell-inner {
+    position: relative;
     display: inline-flex;
     flex-grow: 1;
     flex-shrink: 1;
@@ -572,6 +573,30 @@
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
+  }
+
+  &-cell-error-inline {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: hsl(var(--pro-error));
+    white-space: nowrap;
+    user-select: none;
+    transform: translateY(-50%);
+  }
+
+  &-cell-error-icon {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    font-weight: 700;
+    color: hsl(var(--pro-error));
+    pointer-events: none;
+    user-select: none;
+    transform: translateY(-50%);
   }
 
   // &-cell-inner &-cell-content {
