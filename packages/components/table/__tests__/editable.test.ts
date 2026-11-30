@@ -5,6 +5,7 @@ import {
   getColumnDefaultEdit,
   getColumnEditable,
   getTableEditable,
+  matchesValidateScope,
   withFullWidthStyle,
 } from '../src/utils/editable'
 
@@ -23,7 +24,6 @@ test('getTableEditable applies defaults to the boolean shorthand', () => {
   assert.deepEqual(getTableEditable(true), {
     mode: 'cell',
     trigger: 'click',
-    applyOnSave: true,
     onlyOne: false,
     editKeys: [],
   })
@@ -44,7 +44,6 @@ test('getTableEditable fills missing fields of an object config', () => {
   assert.equal(result.mode, 'row')
   assert.deepEqual(result.editKeys, [1])
   assert.equal(result.trigger, 'click')
-  assert.equal(result.applyOnSave, true)
 })
 
 test('withFullWidthStyle defaults editor width to 100%', () => {
@@ -78,4 +77,16 @@ test('getTableEditable trims initial edit keys when onlyOne is enabled', () => {
 
   assert.equal(result?.onlyOne, true)
   assert.deepEqual(result?.editKeys, [1])
+})
+
+test('matchesValidateScope matches all, row and cell scopes', () => {
+  const target = { rowKey: 1, columnKey: 'name' }
+
+  assert.equal(matchesValidateScope(undefined, target), true)
+  assert.equal(matchesValidateScope({}, target), false)
+  assert.equal(matchesValidateScope({ rowKey: 1 }, target), true)
+  assert.equal(matchesValidateScope({ rowKey: 2 }, target), false)
+  assert.equal(matchesValidateScope({ rowKey: 1, columnKey: 'name' }, target), true)
+  assert.equal(matchesValidateScope({ rowKey: 1, columnKey: 'age' }, target), false)
+  assert.equal(matchesValidateScope({ columnKey: 'name' }, target), false)
 })

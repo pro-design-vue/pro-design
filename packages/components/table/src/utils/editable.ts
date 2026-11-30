@@ -1,9 +1,28 @@
-import type { TablePromiseErrorData } from '../components/interface'
+import type {
+  ErrorListObjectType,
+  TableErrorListMap,
+  TablePromiseErrorData,
+} from '../components/interface'
 
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
 export type EditableTrigger = 'click' | 'dblclick'
 export type EditErrorDisplay = 'inline' | 'focused'
+
+export type EditableValidateScope = {
+  rowKey?: EditableKey
+  columnKey?: EditableKey
+}
+
+export type EditableSaveError =
+  | {
+      type: 'validate'
+      errors: ErrorListObjectType[]
+      errorMap: TableErrorListMap
+      firstErrorKey?: string
+    }
+  | { type: 'save'; reason: unknown }
+  | { type: 'row'; reason: 'not-found' }
 
 export interface EditableSaveResult {
   success?: boolean
@@ -52,7 +71,6 @@ export interface TableEditableConfig<T = Record<string, any>> {
   defaultEditKeys?: EditableKey[]
   onlyOne?: boolean
   onOnlyOneReject?: (keys: EditableKey[]) => void
-  applyOnSave?: boolean
   onChange?: (keys: EditableKey[]) => void
   onSave?: (
     changes: EditableChange<T>[],
@@ -67,6 +85,17 @@ export function getColumnEditable<T extends Record<string, any>>(
   if (editable === true) return {}
   if (!editable) return undefined
   return editable
+}
+
+export function matchesValidateScope(
+  scope: EditableValidateScope | undefined,
+  target: { rowKey?: EditableKey; columnKey?: EditableKey },
+): boolean {
+  if (!scope) return true
+  if (scope.rowKey === undefined || target.rowKey === undefined) return false
+  if (scope.rowKey !== target.rowKey) return false
+  if (scope.columnKey === undefined) return true
+  return target.columnKey !== undefined && scope.columnKey === target.columnKey
 }
 
 export function getEditErrorDisplay(
@@ -111,7 +140,6 @@ export function getTableEditable<T>(
   return {
     mode: 'cell',
     trigger: 'click',
-    applyOnSave: true,
     onlyOne: false,
     ...config,
     editKeys: config.onlyOne ? editKeys.slice(0, 1) : editKeys,
