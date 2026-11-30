@@ -2,12 +2,14 @@
 
 ## Goal
 
-Improve the ProTable editable implementation in four areas without changing unrelated table behavior:
+Improve the ProTable editable implementation without changing unrelated table behavior:
 
 1. Make validation visible in the row editing demo.
-2. Support partial default cell editing in cell mode.
-3. Document Select option fallback to `valueEnum`.
-4. Remove performance and virtual-scroll correctness gaps introduced by editable state handling.
+2. Support partial default cell editing in cell mode, demonstrated with row data.
+3. Support single-row editing and demonstrate adding a new editable row.
+4. Document Select option fallback to `valueEnum`.
+5. Remove performance and virtual-scroll correctness gaps introduced by editable state handling.
+6. Demonstrate the existing `addEditRow()` instance method in the row editing demo.
 
 ## Scope
 
@@ -29,7 +31,8 @@ Affected areas:
 Non-goals:
 
 - No new editor components.
-- No change to the existing public `editable` API shape beyond widening `defaultEdit`.
+- No new instance methods; `addEditRow()` already exists and will be documented and demonstrated.
+- Public configuration additions are limited to function-valued `defaultEdit` and table-level `onlyOne`.
 - No change to the published version or changelog.
 
 ## Design
@@ -47,6 +50,15 @@ Update `docs/examples/table/editable.vue`:
 
 This is a demo-level change; the core validation result type remains `TablePromiseErrorData`.
 
+Add table-level `onlyOne?: boolean` to `TableEditableConfig`:
+
+- When `true`, row mode keeps at most one row in the editing state.
+- Starting another row, including through `addEditRow()`, cancels the previous row first without writing back.
+- Initial `editKeys`/`defaultEditKeys` are trimmed to the first key when `onlyOne` is enabled.
+- Default value is `false`, preserving current multi-row behavior.
+
+Update the row demo with `onlyOne: true` and a toolbar button that calls `addEditRow()` with a new generated `id`, demonstrating both single-row editing and manual row insertion.
+
 ### 2. Partial default cell editing
 
 Widen column-level `defaultEdit` from `boolean` to:
@@ -57,11 +69,13 @@ defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
 
 Behavior:
 
-- In cell mode, `BodyCell.vue` evaluates `defaultEdit` with the same cell context used by `editable`.
+- In cell mode, `BodyCell.vue` evaluates `defaultEdit` with the same cell context used by `editable`, including `record` and `column`.
 - When true, the cell renders its editor immediately on mount without registering a user-opened cell key.
 - This avoids `editCellKeys` growth under virtual scrolling.
 - Row mode continues to use `editKeys` only.
 - `keepEdit` remains a column-level boolean and keeps rendering the editor.
+
+Update `docs/examples/table/cell-editable.vue` so one data column uses `defaultEdit: ({ record }) => record.id === 1`, demonstrating that default editing can be decided from row data.
 
 No new table-level cell-key option is introduced in this change.
 
@@ -85,6 +99,7 @@ Documentation changes:
 Change `useEditable.ts`:
 
 - Replace eager `inject(EditableKey, defaultValue)` with lazy default context creation so non-editable tables do not allocate three `computed` and three `shallowRef` instances per row.
+- Enforce `onlyOne` when initializing edit keys and inside `startEdit(rowKey)` by cancelling previously edited rows.
 - Keep `editCellKeys` as the public array but maintain an internal `Set<string>` for O(1) `isEditing` checks.
 - Change `editingCells` to `shallowRef` and update it with `triggerRef`.
 - Keep editor validators registered while the cell key remains open. Unmounting an editor due to virtual scrolling must not unregister its validator.
@@ -122,6 +137,7 @@ Keep `virtualMaxCount` behavior and tests for virtual tables unchanged.
 Unit tests:
 
 - `defaultEdit` boolean/function normalization helpers.
+- `onlyOne` normalization for initial edit keys.
 - `getVirtualSliceLimit` remains default 2000 for virtual tables.
 - Non-virtual slice is not capped by `virtualMaxCount`.
 - `withFullWidthStyle` remains covered.
@@ -137,7 +153,8 @@ Static checks:
 Browser checks:
 
 - Row demo shows validation failure and blocks save.
-- Partial `defaultEdit` renders only matching cells as editors.
+- Row demo allows only one edited row at a time and `addEditRow()` creates a new editable row.
+- Partial `defaultEdit` renders only cells from matching rows as editors.
 - Select status column without explicit `options` still shows options from `valueEnum`.
 - Cell edits scrolled out of the virtual viewport are still validated and saved.
 - Non-virtual large table renders beyond 2000 rows.
@@ -146,7 +163,9 @@ Browser checks:
 
 - No Vue warnings introduced by the demos.
 - Validation failures visibly block saving.
-- Partial default editing works per cell.
+- Partial default editing works per row data and per cell.
+- Row mode can be limited to one active editing row.
+- Manual row insertion via `addEditRow()` enters edit mode directly.
 - `valueEnum` fallback is documented and demonstrated.
 - Virtual scrolling no longer loses edit validation/save context.
 - Non-editable and non-virtual table behavior is restored.
