@@ -27,7 +27,8 @@ const stopEdit = (key: string | number) => {
 
 const saveEdit = async (key: string | number) => {
   const success = await tableRef.value?.saveEdit(key)
-  validateResult.value = success ? '保存成功' : '保存失败'
+  if (success) validateResult.value = '保存成功'
+  else if (!validateResult.value.startsWith('校验失败')) validateResult.value = '保存失败'
 }
 
 const addRow = () => {
