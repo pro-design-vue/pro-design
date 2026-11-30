@@ -64,6 +64,7 @@ export const useProvideEditable = (
     getIndexsByKey,
     getRecordByKey,
     rootRef,
+    emitDataSourceChange,
   }: {
     rawData: ShallowRef<DefaultRecordType[]>
     allColumns: Ref<Array<{ editable?: unknown }>>
@@ -71,6 +72,7 @@ export const useProvideEditable = (
     getRowKey: ComputedRef<GetRowKey>
     getIndexsByKey: (key: Key) => number[]
     getRecordByKey: (key: Key) => DefaultRecordType
+    emitDataSourceChange: (data: DefaultRecordType[]) => void
   },
 ) => {
   const config = computed(() => getTableEditable(props.editable))
@@ -327,6 +329,7 @@ export const useProvideEditable = (
     }
     keys.forEach(updateRowData)
     keys.forEach((key) => stopEdit(key))
+    emitDataSourceChange(rawData.value)
     return true
   }
 
@@ -351,6 +354,7 @@ export const useProvideEditable = (
     if (position === 'top') rawData.value.unshift(record)
     else rawData.value.push(record)
     triggerRef(rawData)
+    emitDataSourceChange(rawData.value)
     return startEdit(rowKey)
   }
 

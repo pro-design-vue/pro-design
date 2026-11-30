@@ -33,7 +33,7 @@ import { useVScrollSyncProvide } from '../hooks/useVScrollSync'
 import { useProvideTable } from './context/TableContext'
 import { usePrefixCls } from '@pro-design-vue/hooks'
 import { resize } from '@pro-design-vue/directives'
-import { omit, debounce, isPromise } from '@pro-design-vue/utils'
+import { omit, debounce, isPromise, cloneDeep } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
 import { useInjectContainer } from '../hooks/useContainer'
@@ -218,6 +218,11 @@ export default defineComponent({
     const rawData = shallowRef<DefaultRecordType[]>([])
     const rawColumns = shallowRef<ColumnType[]>([])
 
+    const emitDataSourceChange = (data: DefaultRecordType[]) => {
+      emit('data-change', data)
+      emit('update:dataSource', data)
+    }
+
     let dataSourceWatchStopHandle: WatchStopHandle
     let columnsWatchStopHandle: WatchStopHandle
     watch(
@@ -227,7 +232,7 @@ export default defineComponent({
         dataSourceWatchStopHandle = watch(
           () => props.dataSource,
           () => {
-            rawData.value = toRaw(props.dataSource) || EMPTY_LIST
+            rawData.value = cloneDeep(props.dataSource || EMPTY_LIST)
             triggerRef(rawData)
           },
           { immediate: true, deep: !!props.deepWatchDataSource },
@@ -258,10 +263,6 @@ export default defineComponent({
       clearTimeout(timer)
       raf.cancel(leftRaf)
       raf.cancel(topRaf)
-    })
-
-    watch(rawData, (newData) => {
-      emit('data-change', newData)
     })
 
     const childrenColumnName = computed(
@@ -319,6 +320,7 @@ export default defineComponent({
       rawData,
       getRowKey,
       rootRef,
+      emitDataSourceChange,
     })
 
     onActivated(() => {
@@ -794,7 +796,7 @@ export default defineComponent({
               }
             }
             triggerRef(rawData)
-            emit('update:dataSource', rawData.value)
+            emitDataSourceChange(rawData.value)
           }
         }
         if (isPromise(dragEnd)) {
