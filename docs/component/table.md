@@ -102,6 +102,16 @@ table/cell-editable
 
 :::
 
+#### 联动选项
+
+`dependencies` 中声明依赖字段后，对应列的 `request` 会在依赖值变化时触发，`params` 会包含当前 `rowKey` 和所有依赖字段值。下例中修改省份后，城市选项会重新请求，并在表格上方展示收到的参数。
+
+:::demo
+
+table/editable-dependencies
+
+:::
+
 #### 表格级 editable 配置
 
 | 属性            | 说明                                                | 类型                                                       | 默认值   |
