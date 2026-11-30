@@ -1,3 +1,5 @@
+import type { TablePromiseErrorData } from '../components/interface'
+
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
 export type EditableTrigger = 'click' | 'dblclick'
@@ -52,7 +54,7 @@ export interface TableEditableConfig<T = Record<string, any>> {
     changes: EditableChange<T>[],
   ) => void | boolean | EditableSaveResult | Promise<void | boolean | EditableSaveResult>
   onCancel?: (keys: EditableKey[]) => void
-  onValidate?: (result: unknown) => void
+  onValidate?: (result: TablePromiseErrorData) => void
 }
 
 export function getColumnEditable<T extends Record<string, any>>(
