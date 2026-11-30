@@ -247,6 +247,7 @@ export default defineComponent({
             [`${props.prefixCls}-cell-with-inline-error`]:
               isInlineError.value && !!errorMessage.value,
           }}
+          title={isInlineError.value ? errorMessage.value : undefined}
           onFocusin={() => {
             isFocused.value = true
             if (errorMessage.value) editableCtx.setActiveErrorCell(cellKey.value)
