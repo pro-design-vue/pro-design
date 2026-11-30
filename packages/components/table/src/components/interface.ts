@@ -544,6 +544,9 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   'onUpdate:dataSource': {
     type: Function as PropType<(dataSource: T[]) => void>,
   },
+  onDataChange: {
+    type: Function as PropType<(dataSource: T[]) => void>,
+  },
   'onUpdate:columns': {
     type: Function as PropType<(columns: ColumnsType<T>, action: 'resize' | 'drag') => void>,
   },

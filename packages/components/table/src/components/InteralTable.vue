@@ -225,6 +225,7 @@ export default defineComponent({
 
     let dataSourceWatchStopHandle: WatchStopHandle
     let columnsWatchStopHandle: WatchStopHandle
+    const clearEditableState: { current?: () => void } = {}
     watch(
       () => props.deepWatchDataSource,
       () => {
@@ -234,6 +235,7 @@ export default defineComponent({
           () => {
             rawData.value = cloneDeep(props.dataSource || EMPTY_LIST)
             triggerRef(rawData)
+            clearEditableState.current?.()
           },
           { immediate: true, deep: !!props.deepWatchDataSource },
         )
@@ -322,6 +324,8 @@ export default defineComponent({
       rootRef,
       emitDataSourceChange,
     })
+
+    clearEditableState.current = clearEdit
 
     onActivated(() => {
       scrollTo({ left: 0, top: 0 })

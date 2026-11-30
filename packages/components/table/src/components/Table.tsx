@@ -32,6 +32,7 @@ import FormRender from './Form/Form'
 import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
 import type {
   ColumnsType,
+  DefaultRecordType,
   GetRowKey,
   Key,
   OptionSearchProps,
@@ -296,6 +297,17 @@ export default defineComponent({
         preserveRecordsRef.value.clear()
       }
     })
+
+    const onDataSourceChange = (data: DefaultRecordType[]) => {
+      if (data.length) {
+        data.forEach((record) => {
+          preserveRecordsRef.value.set(getRowKey.value(record, -1), record)
+        })
+      } else {
+        preserveRecordsRef.value.clear()
+      }
+      props.onDataChange?.(data as any)
+    }
 
     /** 单选多选的相关逻辑 */
     const [selectedRowKeys, setSelectedRowKeys] = useMergedState<(string | number)[] | undefined>(
@@ -604,6 +616,7 @@ export default defineComponent({
             expandedRowRender={expandedRowRender}
             hasContextmenuPopup={!!slots.contextmenuPopup}
             onChange={onTableChange}
+            onDataChange={onDataSourceChange}
             onUpdate:columns={onColumnsChange}
             v-slots={{
               ...slots,
