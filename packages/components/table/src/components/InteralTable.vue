@@ -318,6 +318,7 @@ export default defineComponent({
       getRecordByKey,
       rawData,
       getRowKey,
+      rootRef,
     })
 
     onActivated(() => {

@@ -20,7 +20,7 @@ import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { getTableEditable } from '../utils/editable'
+import { getColumnEditable, getEditErrorDisplay, getTableEditable } from '../utils/editable'
 import { getCellKey } from '../utils/util'
 
 function deleteEditValue(
@@ -63,9 +63,11 @@ export const useProvideEditable = (
     getRowKey,
     getIndexsByKey,
     getRecordByKey,
+    rootRef,
   }: {
     rawData: ShallowRef<DefaultRecordType[]>
     allColumns: Ref<Array<{ editable?: unknown }>>
+    rootRef?: Ref<HTMLDivElement | undefined>
     getRowKey: ComputedRef<GetRowKey>
     getIndexsByKey: (key: Key) => number[]
     getRecordByKey: (key: Key) => DefaultRecordType
@@ -79,6 +81,12 @@ export const useProvideEditable = (
   const activeErrorCellKey = shallowRef<string>()
   const setActiveErrorCell = (cellKey?: string) => {
     activeErrorCellKey.value = cellKey
+  }
+  const focusErrorCell = (cellKey?: string) => {
+    if (!cellKey || typeof document === 'undefined') return
+    const selector = `[data-cell-key="${CSS.escape(cellKey)}"]`
+    const cell = rootRef?.value?.querySelector(selector) ?? document.querySelector(selector)
+    cell?.querySelector<HTMLElement>('input, textarea, [contenteditable="true"]')?.focus()
   }
   const enabled = computed(
     () => !!props.editable || allColumns.value.some((column) => !!column.editable),
@@ -163,9 +171,17 @@ export const useProvideEditable = (
     )
     const errorList = errors.filter((item) => item.errorList?.length)
     const firstError = errorList[0]
-    setActiveErrorCell(
-      firstError ? getCellKey(firstError.rowKey!, firstError.columnKey!) : undefined,
-    )
+    const firstErrorKey = firstError
+      ? getCellKey(firstError.rowKey!, firstError.columnKey!)
+      : undefined
+    setActiveErrorCell(firstErrorKey)
+    const firstErrorDisplay = firstError
+      ? getEditErrorDisplay(
+          getColumnEditable((firstError.column as any)?.editable),
+          errorDisplay.value,
+        )
+      : errorDisplay.value
+    if (firstErrorDisplay === 'focused') focusErrorCell(firstErrorKey)
     return {
       errors: errorList,
       errorMap: getErrorListMapByErrors(errors),

@@ -80,6 +80,12 @@ export default defineComponent({
     const showErrorIcon = computed(
       () => !isInlineError.value && !!errorMessage.value && !showPopover.value,
     )
+    const isFocused = ref(false)
+    watch(errorMessage, (message) => {
+      if (message && isFocused.value && !isInlineError.value) {
+        editableCtx.setActiveErrorCell(cellKey.value)
+      }
+    })
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
     const columnKey = computed(() => props.column!.columnKey)
     const recordIndexs = computed(() => tableContext.getIndexsByKey(props.rowKey!))
@@ -248,9 +254,11 @@ export default defineComponent({
         <div
           class={`${props.prefixCls}-cell-inner`}
           onFocusin={() => {
+            isFocused.value = true
             if (errorMessage.value) editableCtx.setActiveErrorCell(cellKey.value)
           }}
           onFocusout={() => {
+            isFocused.value = false
             if (editableCtx.activeErrorCellKey.value === cellKey.value) {
               editableCtx.setActiveErrorCell(undefined)
             }
@@ -284,6 +292,7 @@ export default defineComponent({
           class={cellClass.value}
           tabindex="-1"
           role="cell"
+          data-cell-key={cellKey.value}
           data-column-key={columnKey.value}
         >
           {isInlineError.value ? (
