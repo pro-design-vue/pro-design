@@ -7,6 +7,7 @@
  */
 import type { PropType } from 'vue'
 import type { AllValidateResult, FinallyColumnType, Key, ValueEnumType } from '../interface'
+import type { EditableValidateScope } from '../../utils/editable'
 
 import { defineComponent, ref, computed, watch, triggerRef, onMounted, onUnmounted } from 'vue'
 import { set, isFunction, get, runFunction, isEqual, debounce } from '@pro-design-vue/utils'
@@ -20,6 +21,7 @@ import {
   getColumnDefaultEdit,
   getColumnEditable,
   getEditErrorDisplay,
+  matchesValidateScope,
   withFullWidthStyle,
 } from '../../utils/editable'
 
@@ -86,6 +88,20 @@ export default defineComponent({
         editableCtx.setActiveErrorCell(cellKey.value)
       }
     })
+    watch(
+      () => [editableCtx.clearValidateToken.value, editableCtx.clearValidateScope.value] as const,
+      ([, scope]) => {
+        const target = {
+          rowKey: props.rowKey,
+          columnKey: props.column.columnKey,
+        }
+        if (!matchesValidateScope(scope as EditableValidateScope | undefined, target)) return
+        errorList.value = []
+        if (editableCtx.activeErrorCellKey.value === cellKey.value) {
+          editableCtx.setActiveErrorCell(undefined)
+        }
+      },
+    )
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
     const columnKey = computed(() => props.column!.columnKey)
     const recordIndexs = computed(() => tableContext.getIndexsByKey(props.rowKey!))
@@ -181,7 +197,7 @@ export default defineComponent({
       }
     }, 200)
 
-    const onEditChange = (val: any, ...args: any[]) => {
+    const onEditChange = async (val: any, ...args: any[]) => {
       const valueSetter = config.value?.valueSetter
       if (valueSetter) {
         valueSetter(cellParams.value)
@@ -190,7 +206,11 @@ export default defineComponent({
         editOnListeners.value?.onChange?.(cellParams.value)
         updateEditRow()
       }
-      validateEdit()
+
+      const valid = await validateEdit()
+      if (valid === true && !isRowEdit.value) {
+        editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, editValue.value)
+      }
     }
 
     watch(
