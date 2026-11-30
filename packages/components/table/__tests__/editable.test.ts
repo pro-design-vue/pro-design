@@ -69,14 +69,8 @@ test('getColumnDefaultEdit supports boolean and function forms', () => {
 
   assert.equal(getColumnDefaultEdit({ defaultEdit: true }, context), true)
   assert.equal(getColumnDefaultEdit({ defaultEdit: false }, context), false)
-  assert.equal(
-    getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 1 }, context),
-    true,
-  )
-  assert.equal(
-    getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 2 }, context),
-    false,
-  )
+  assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 1 }, context), true)
+  assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 2 }, context), false)
 })
 
 test('getTableEditable trims initial edit keys when onlyOne is enabled', () => {
