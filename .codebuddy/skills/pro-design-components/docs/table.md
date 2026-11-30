@@ -56,11 +56,11 @@
 | 配置              | 说明           | 关键字段                                                                                             |
 | ----------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
 | `column.editable` | 单元格编辑配置 | `component`、`trigger`、`defaultEdit`、`keepEdit`、`rules`、`props`、`on`、`request`、`dependencies` |
-| `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`applyOnSave`、`onChange`、`onSave`                         |
+| `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`editErrorDisplay`、`onChange`、`onSave`                    |
 
-常用实例方法：`startEdit()`、`stopEdit()`、`saveEdit()`、`validateEdit()`、`getEditData()`、`clearEdit()`、`addEditRow()`。
+常用实例方法：`startEdit()`、`stopEdit()`、`startEditRow()`、`stopEditRow()`、`saveEdit()`、`saveEditRow()`、`validateEdit()`、`validateAll()`、`clearValidate()`、`getEditData()`、`clearEdit()`、`addEditRow()`、`removeEditRow()`。
 
-编辑值先写入内部缓存，调用 `saveEdit()` 成功后按 `applyOnSave` 写回原始数据；`onSave` 返回 `false` 可阻止默认写回。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
+表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 返回 `false` 或 `{ success: false }` 可中止保存。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
 
 ### Events
 
@@ -85,11 +85,17 @@
 | calcTableHeight       | 重新计算表格高度                    | `() => Promise<void>`                                             |
 | startEdit             | 进入行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                       |
 | stopEdit              | 退出行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                       |
-| saveEdit              | 校验并保存                          | `(rowKey?: Key) => Promise<boolean>`                              |
-| validateEdit          | 校验编辑数据                        | `(rowKey?: Key) => Promise<TablePromiseErrorData>`                |
-| getEditData           | 获取编辑数据                        | `() => EditableChange[]`                                          |
+| startEditRow          | 开始行编辑，仅 row 模式生效         | `(rowKey: Key) => boolean`                                        |
+| stopEditRow           | 停止行编辑，仅 row 模式生效         | `(rowKey: Key) => boolean`                                        |
+| saveEdit              | 校验并保存，返回内部完整数据源      | `(rowKey?: Key) => Promise<[err, dataSource]>`                    |
+| saveEditRow           | 校验并保存指定行，返回该行数据      | `(rowKey: Key) => Promise<[err, rowData]>`                        |
+| validateEdit          | 按 scope 校验编辑数据               | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
+| validateAll           | 校验全部编辑单元格                  | `() => Promise<TablePromiseErrorData>`                            |
+| clearValidate         | 清空校验错误                        | `(scope?: { rowKey?, columnKey? }) => void`                       |
+| getEditData           | 获取编辑数据                        | `(rowKey?: Key) => EditableChange[]`                              |
 | clearEdit             | 清空编辑态                          | `() => void`                                                      |
 | addEditRow            | 新增记录并进入编辑态                | `(record, position?: 'top' \| 'bottom') => boolean`               |
+| removeEditRow         | 从内部数据源删除行                  | `(rowKey: Key) => boolean`                                        |
 | getSelectedRange      | 获取选中区域                        | `() => SelectedRangeItem[]`                                       |
 | clearAllSelectedRange | 清空选中区域                        | `() => void`                                                      |
 | formAction            | 获取表单 action（可操作查询表单）   | `ProFormActionType`                                               |
