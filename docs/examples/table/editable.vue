@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, ref } from 'vue'
-import { Button as AButton, Input, InputNumber, Select } from 'ant-design-vue'
+import { Button as AButton, Input, InputNumber, Select, Space } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -10,6 +10,8 @@ import {
 
 const tableRef = ref<ProTableInstance>()
 const editKeys = ref<(string | number)[]>([])
+const validateResult = ref('')
+const nextId = ref(4)
 const statusOptions = [
   { label: '启用', value: '1' },
   { label: '禁用', value: '0' },
@@ -24,7 +26,20 @@ const stopEdit = (key: string | number) => {
 }
 
 const saveEdit = async (key: string | number) => {
-  await tableRef.value?.saveEdit(key)
+  const success = await tableRef.value?.saveEdit(key)
+  if (success) validateResult.value = '保存成功'
+  else if (!validateResult.value.startsWith('校验失败')) validateResult.value = '保存失败'
+}
+
+const addRow = () => {
+  const success = tableRef.value?.addEditRow({
+    id: nextId.value++,
+    name: '新用户',
+    age: 20,
+    email: 'new@example.com',
+    status: '1',
+  })
+  validateResult.value = success ? '已新增并进入编辑' : '请先保存或取消当前编辑行'
 }
 
 const actionButton = (label: string, onClick: () => void) =>
@@ -54,6 +69,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Input,
       trigger: 'dblclick',
+      rules: [{ pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: '邮箱格式不正确' }],
     },
   },
   {
@@ -102,11 +118,22 @@ const dataSource = ref<ProTableProps['dataSource']>([
     :data-source="dataSource"
     :editable="{
       mode: 'row',
+      onlyOne: true,
       editKeys,
       onChange: (keys) => (editKeys = keys),
+      onValidate: (result) => {
+        validateResult = result.errors.length ? `校验失败：${result.errors.length} 项` : ''
+      },
       onSave: (changes) => console.log('save', changes),
     }"
     :search="false"
     :pagination="false"
-  />
+  >
+    <template #toolbarActions>
+      <Space>
+        <AButton type="primary" @click="addRow">新增行</AButton>
+        <span>{{ validateResult }}</span>
+      </Space>
+    </template>
+  </ProTable>
 </template>

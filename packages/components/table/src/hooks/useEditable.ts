@@ -11,7 +11,8 @@ import type {
 } from '../components/interface'
 import type { EditableChange, EditableMode, EditableTrigger } from '../utils/editable'
 
-import { computed, inject, provide, ref, shallowRef, triggerRef, watch } from 'vue'
+import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
+import { message } from 'ant-design-vue'
 import { cloneDeep } from '@pro-design-vue/utils'
 import { getTableEditable } from '../utils/editable'
 import { getCellKey } from '../utils/util'
@@ -25,7 +26,7 @@ export interface EditableContextProps {
   editRowsMap: ShallowRef<Record<Key, Record<string, any>>>
   openEditor: (cellKey: string) => void
   closeEditor: (cellKey: string) => void
-  setEditingCell: (cell: TableEditingCell, isEdit: boolean) => void
+  setEditingCell: (cell: TableEditingCell, isEdit?: boolean) => void
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
 }
@@ -57,54 +58,53 @@ export const useProvideEditable = (
   const isRowEdit = computed(() => mode.value === 'row')
 
   const editCellKeys = shallowRef<string[]>([])
-  const editKeys = shallowRef<Key[]>([
-    ...(config.value?.editKeys ?? config.value?.defaultEditKeys ?? []),
-  ])
+  const editKeys = shallowRef<Key[]>([...(config.value?.editKeys ?? [])])
   const editRowsMap = shallowRef<Record<Key, Record<string, any>>>({})
-  const editingCells = ref<Record<string, TableEditingCell>>({})
+  const editingCells = shallowRef<Record<string, TableEditingCell>>({})
 
-  watch(
-    () => props.editable,
-    () => {
-      editKeys.value = [...(config.value?.editKeys ?? config.value?.defaultEditKeys ?? [])]
-      editCellKeys.value = []
-      editRowsMap.value = {}
-      editingCells.value = {}
-    },
-  )
+  const editCellKeySet = shallowRef(new Set<string>())
+  const editKeySet = shallowRef(new Set<Key>(editKeys.value))
+
+  const syncEditKeySets = () => {
+    editCellKeySet.value = new Set(editCellKeys.value)
+    editKeySet.value = new Set(editKeys.value)
+  }
 
   const emitKeysChange = () => config.value?.onChange?.(editKeys.value)
+
   const isEditing = (rowKey: Key, columnKey?: Key) => {
     if (columnKey !== undefined) {
-      return editCellKeys.value.includes(getCellKey(rowKey, columnKey))
+      return editCellKeySet.value.has(getCellKey(rowKey, columnKey))
     }
-    return editKeys.value.includes(rowKey)
+    return editKeySet.value.has(rowKey)
   }
 
   const openEditor = (cellKey: string) => {
-    if (!editCellKeys.value.includes(cellKey)) {
+    if (!editCellKeySet.value.has(cellKey)) {
       editCellKeys.value = [...editCellKeys.value, cellKey]
+      syncEditKeySets()
     }
   }
 
   const closeEditor = (cellKey: string) => {
     editCellKeys.value = editCellKeys.value.filter((key) => key !== cellKey)
-    delete editingCells.value[cellKey]
+    syncEditKeySets()
+    if (editingCells.value[cellKey]) {
+      delete editingCells.value[cellKey]
+      triggerRef(editingCells)
+    }
   }
 
-  const setEditingCell = (cell: TableEditingCell, isEdit: boolean) => {
+  const setEditingCell = (cell: TableEditingCell) => {
     const cellKey = getCellKey(cell.rowKey, cell.columnKey)
-    if (isEdit) {
-      editingCells.value[cellKey] = cell
-    } else {
-      delete editingCells.value[cellKey]
-    }
+    editingCells.value[cellKey] = cell
+    triggerRef(editingCells)
   }
 
   const getErrorListMapByErrors = (errors: ErrorListObjectType[]): TableErrorListMap => {
     const errorMap: TableErrorListMap = {}
     errors.forEach(({ rowKey, columnKey, errorList }) => {
-      const key = [rowKey, columnKey].join('__')
+      const key = getCellKey(rowKey!, columnKey!)
       if (errorList?.length) {
         errorMap[key] = errorList
       } else {
@@ -115,8 +115,8 @@ export const useProvideEditable = (
   }
 
   const validateCells = async (rowKey?: Key): Promise<TablePromiseErrorData> => {
-    const cellKeys = Object.keys(editingCells.value).filter((key) =>
-      rowKey === undefined ? true : key.startsWith(`${rowKey}_`),
+    const cellKeys = Object.keys(editingCells.value).filter((cellKey) =>
+      rowKey === undefined ? true : editingCells.value[cellKey]!.rowKey === rowKey,
     )
     const errors = await Promise.all(
       cellKeys.map(async (cellKey) => {
@@ -195,6 +195,7 @@ export const useProvideEditable = (
     const wasRowEditing = editKeys.value.includes(rowKey)
     if (wasRowEditing) {
       editKeys.value = editKeys.value.filter((key) => key !== rowKey)
+      syncEditKeySets()
     }
     const cellKeys = Object.keys(editingCells.value).filter(
       (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
@@ -213,6 +214,18 @@ export const useProvideEditable = (
     return true
   }
 
+  const shouldBlockEdit = () =>
+    isRowEdit.value && !!config.value?.onlyOne && editKeys.value.length > 0
+
+  const rejectOnlyOne = () => {
+    const keys = [...editKeys.value]
+    if (config.value?.onOnlyOneReject) {
+      config.value.onOnlyOneReject(keys)
+    } else {
+      message.warning('同一时间只能编辑一行')
+    }
+  }
+
   const startEdit = (rowKey: Key, columnKey?: Key) => {
     if (!enabled.value) return false
     if (columnKey !== undefined) {
@@ -220,7 +233,12 @@ export const useProvideEditable = (
       return true
     }
     if (isRowEdit.value && !editKeys.value.includes(rowKey)) {
+      if (shouldBlockEdit()) {
+        rejectOnlyOne()
+        return false
+      }
       editKeys.value = [...editKeys.value, rowKey]
+      syncEditKeySets()
       editRowsMap.value[rowKey] = cloneDeep(getRecordByKey(rowKey))
       triggerRef(editRowsMap)
       emitKeysChange()
@@ -256,17 +274,22 @@ export const useProvideEditable = (
     editKeys.value = []
     editRowsMap.value = {}
     editingCells.value = {}
+    syncEditKeySets()
+    triggerRef(editingCells)
     emitKeysChange()
   }
 
   const addEditRow = (record: DefaultRecordType, position: 'top' | 'bottom' = 'bottom') => {
+    if (shouldBlockEdit()) {
+      rejectOnlyOne()
+      return false
+    }
     const rowKey = getRowKey.value(record, -1)
     if (rowKey === undefined || rowKey === null) return false
     if (position === 'top') rawData.value.unshift(record)
     else rawData.value.push(record)
     triggerRef(rawData)
-    startEdit(rowKey)
-    return true
+    return startEdit(rowKey)
   }
 
   provide(EditableKey, {
@@ -304,8 +327,8 @@ export const useProvideEditable = (
   }
 }
 
-export const useInjectEditable = () => {
-  return inject(EditableKey, {
+function createDefaultEditableContext(): EditableContextProps {
+  return {
     enabled: computed(() => false),
     mode: computed<EditableMode>(() => 'cell'),
     trigger: computed<EditableTrigger>(() => 'click'),
@@ -317,5 +340,9 @@ export const useInjectEditable = () => {
     setEditingCell: () => {},
     isEditing: () => false,
     startEdit: () => false,
-  })
+  }
+}
+
+export const useInjectEditable = () => {
+  return inject<EditableContextProps | null>(EditableKey, null) ?? createDefaultEditableContext()
 }

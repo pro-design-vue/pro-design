@@ -175,33 +175,18 @@ export default defineComponent({
         editableCtx.editRowsMap.value[props.rowKey!] = { ...props.item }
         triggerRef(editableCtx.editRowsMap)
       }
-      editableCtx.setEditingCell(
-        {
-          recordIndexs: recordIndexs.value,
-          column: props.column,
-          rowKey: props.rowKey!,
-          originRecord: props.item,
-          rowIndex: props.rowIndex,
-          columnKey: props.column.columnKey!,
-          validateEdit,
-        },
-        true,
-      )
+      editableCtx.setEditingCell({
+        recordIndexs: recordIndexs.value,
+        column: props.column,
+        rowKey: props.rowKey!,
+        originRecord: props.item,
+        rowIndex: props.rowIndex,
+        columnKey: props.column.columnKey!,
+        validateEdit,
+      })
     })
 
     onUnmounted(() => {
-      editableCtx.setEditingCell(
-        {
-          recordIndexs: recordIndexs.value,
-          column: props.column,
-          rowKey: props.rowKey!,
-          originRecord: props.item,
-          rowIndex: props.rowIndex,
-          columnKey: props.column.columnKey!,
-          validateEdit,
-        },
-        false,
-      )
       config.value?.onEdited?.(cellParams.value)
     })
 

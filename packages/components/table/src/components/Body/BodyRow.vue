@@ -23,7 +23,6 @@ import { ExpandColumnKey } from '../../hooks/useColumns'
 import { RenderSlot } from '../../utils/renderVNode'
 import { useInjectHover } from '../../hooks/useHover'
 import { addClass, removeClass } from '../../utils/class'
-import { useInjectEditable } from '../../hooks/useEditable'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import ResizeObserver from 'resize-observer-polyfill'
 import eagerComputed from '../../utils/eagerComputed'
@@ -68,17 +67,8 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const rowInstance = getCurrentInstance()
     const { table } = useProConfigInject()
-    const { mode, editKeys } = useInjectEditable()
-    const isRowEdit = computed(() => mode.value === 'row')
     let isUnmount = false
     const bodyRow = ref()
-
-    const isCurrentEditRow = computed(() => {
-      if (isRowEdit.value) {
-        return editKeys.value.includes(props.rowKey)
-      }
-      return true
-    })
 
     const calMaxHeight = () => {
       if (isUnmount) return
@@ -324,7 +314,6 @@ export default defineComponent({
       rowStyle,
       cellClass,
       tableContext,
-      isCurrentEditRow,
       mergedRowHeights,
       handleCellBlur,
       handleCellHover,

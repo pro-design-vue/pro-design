@@ -84,7 +84,7 @@ table/tool-bar
 
 #### 整行编辑
 
-每行操作列提供「编辑 / 保存 / 取消」按钮，点击单元格也可直接进入该行的编辑态。
+每行操作列提供「编辑 / 保存 / 取消」按钮；示例开启 `onlyOne`，已有行编辑时会阻止新增或切换并提示。校验失败会阻止保存，并在表格上方显示结果。
 
 :::demo
 
@@ -94,7 +94,7 @@ table/editable
 
 #### 单元格编辑
 
-所有数据列均可编辑，编辑器默认占满单元格宽度；顶部提供校验和保存按钮。
+所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用 `defaultEdit` 让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。
 
 :::demo
 
@@ -110,6 +110,8 @@ table/cell-editable
 | trigger         | 单元格编辑触发事件                                  | `'click' \| 'dblclick'`                                    | `'click'` |
 | editKeys        | 行编辑模式下处于编辑态的行 key                      | `Key[]`                                                    | `[]`     |
 | defaultEditKeys | 非受控模式下的初始编辑行                            | `Key[]`                                                    | `[]`     |
+| onlyOne         | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示 | `boolean`                                          | `false`  |
+| onOnlyOneReject | `onlyOne` 阻止编辑时触发，未配置时使用默认提示      | `(keys: Key[]) => void`                                    | -        |
 | applyOnSave     | 保存成功后是否写回 dataSource                       | `boolean`                                                  | `true`   |
 | onChange        | 编辑行变化时触发                                    | `(keys: Key[]) => void`                                    | -        |
 | onSave          | 保存时触发，返回 `false` 可中止写回                 | `(changes: EditableChange[]) => void \| boolean \| Promise` | -        |
@@ -122,7 +124,7 @@ table/cell-editable
 | ------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
 | component     | 编辑组件，缺省时使用 `Input`                        | `Component`                                                | -       |
 | trigger       | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
-| defaultEdit   | 单元格默认进入编辑态                                | `boolean`                                                  | `false` |
+| defaultEdit   | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
 | keepEdit      | 始终保持编辑态                                      | `boolean`                                                  | `false` |
 | editable      | 按单元格判断是否可编辑                              | `(context) => boolean`                                     | -       |
 | props         | 透传给编辑组件的属性，支持函数形式                  | `object \| (context) => object`                            | -       |
@@ -134,6 +136,8 @@ table/cell-editable
 | inlineError   | 校验错误内联显示                                    | `boolean`                                                  | `false` |
 | valueGetter   | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
 | valueSetter   | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
+
+Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > props.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
 
 #### 编辑实例方法
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getVirtualSliceLimit } from '../src/utils/virtual'
+import { getTableSliceEndIndex, getVirtualSliceLimit } from '../src/utils/virtual'
 
 test('getVirtualSliceLimit keeps the default 2000 row cap', () => {
   assert.equal(getVirtualSliceLimit({}, 0, 5000), 2000)
@@ -17,4 +17,12 @@ test('getVirtualSliceLimit never exceeds the visible range', () => {
 
 test('getVirtualSliceLimit guards against invalid caps', () => {
   assert.equal(getVirtualSliceLimit({ virtualMaxCount: 0 }, 10, 100), 11)
+})
+
+test('getTableSliceEndIndex keeps the full range for non-virtual tables', () => {
+  assert.equal(getTableSliceEndIndex({ virtual: false, virtualMaxCount: 10 }, 0, 5000), 5001)
+})
+
+test('getTableSliceEndIndex applies the cap for virtual tables', () => {
+  assert.equal(getTableSliceEndIndex({ virtual: true, virtualMaxCount: 10 }, 5, 5000), 15)
 })

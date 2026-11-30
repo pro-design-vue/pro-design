@@ -9,12 +9,12 @@
 import type { PropType } from 'vue'
 import type { FinallyColumnType, RowType } from '../interface'
 import type { EditableTrigger } from '../../utils/editable'
-import { defineComponent, computed, watch, onMounted } from 'vue'
+import { defineComponent, computed } from 'vue'
 import { get } from '@pro-design-vue/utils'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { getCellKey } from '../../utils/util'
-import { getColumnEditable } from '../../utils/editable'
+import { getColumnDefaultEdit, getColumnEditable } from '../../utils/editable'
 import BodyTextCell from './BodyTextCell'
 import BodyEditCell from './BodyEditCell'
 
@@ -70,14 +70,13 @@ export default defineComponent({
       return Array.isArray(trigger) ? trigger : [trigger]
     })
 
-    const openEditor = () => editableCtx.openEditor(key.value)
-    const closeEditor = () => editableCtx.closeEditor(key.value)
+    const defaultEdit = computed(() => getColumnDefaultEdit(config.value, cellParams.value))
 
     const isEditing = computed(() => {
       if (!editable.value) return false
       if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
-      if (config.value?.keepEdit) return true
-      return editableCtx.editCellKeys.value.includes(key.value)
+      if (config.value?.keepEdit || defaultEdit.value) return true
+      return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
     })
 
     const onCellEvent = (e: MouseEvent, trigger: EditableTrigger) => {
@@ -87,19 +86,11 @@ export default defineComponent({
           editableCtx.startEdit(props.rowKey!)
         }
       } else {
-        openEditor()
+        editableCtx.startEdit(props.rowKey!, props.column.columnKey)
       }
       e.stopPropagation()
       e.preventDefault()
     }
-
-    watch(key, () => {
-      if (config.value?.defaultEdit && !isRowEdit.value) openEditor()
-    })
-
-    onMounted(() => {
-      if (config.value?.defaultEdit && !isRowEdit.value) openEditor()
-    })
 
     return {
       props,
@@ -109,7 +100,6 @@ export default defineComponent({
       editRow,
       isRowEdit,
       onCellEvent,
-      closeEditor,
     }
   },
 })

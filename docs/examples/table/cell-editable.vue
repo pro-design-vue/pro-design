@@ -10,10 +10,6 @@ import {
 
 const tableRef = ref<ProTableInstance>()
 const validateResult = ref('')
-const statusOptions = [
-  { label: '启用', value: '1' },
-  { label: '禁用', value: '0' },
-]
 
 const columns: ProTableColumnType[] = [
   {
@@ -21,6 +17,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'name',
     editable: {
       component: Input,
+      defaultEdit: ({ record }) => record.id === 1,
       rules: [{ required: true, message: '请输入姓名' }],
     },
   },
@@ -51,7 +48,6 @@ const columns: ProTableColumnType[] = [
     },
     editable: {
       component: Select,
-      props: { options: statusOptions },
     },
   },
 ]
