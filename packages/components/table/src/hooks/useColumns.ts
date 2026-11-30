@@ -357,7 +357,8 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (finallyColumn.__initialAutoWidth__) {
+            const columnResizable = finallyColumn.resizable ?? props.columnResizable
+            if (finallyColumn.__initialAutoWidth__ && !columnResizable) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth
@@ -391,9 +392,14 @@ export default function useColumns({
         ? autoWidthColumns
         : newLeftColumns
             .concat(newCenterColumns, newRightColumns)
-            .filter((column) => !column.resizable || !column.__Internal__Column__)
-      const widthDiffAverage = Math.floor(differenceWidth / nonResizableColumns.length)
-      if (differenceWidth > 0) {
+            .filter(
+              (column) =>
+                !(column.resizable ?? props.columnResizable) || !column.__Internal__Column__,
+            )
+      const widthDiffAverage = nonResizableColumns.length
+        ? Math.floor(differenceWidth / nonResizableColumns.length)
+        : 0
+      if (nonResizableColumns.length && differenceWidth > 0) {
         for (let i = 0, len = nonResizableColumns.length; i < len; i++) {
           const column = nonResizableColumns[i]!
           let finallyWidth = 0
