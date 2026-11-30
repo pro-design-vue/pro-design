@@ -272,6 +272,11 @@ export const useProvideEditable = (
     const editRow = nextRow ?? editRowsMap.value[rowKey]
     if (!editRow) return
     const indexs = getIndexsByKey(rowKey)
+    if (!indexs || !indexs.length) {
+      rawData.value.push(editRow)
+      triggerRef(rawData)
+      return
+    }
     if (indexs.length === 1) {
       rawData.value.splice(indexs[0]!, 1, editRow)
     } else if (indexs.length > 1) {
