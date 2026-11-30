@@ -9,11 +9,17 @@ import type {
   TableErrorListMap,
   TablePromiseErrorData,
 } from '../components/interface'
-import type { EditableChange, EditableMode, EditableTrigger } from '../utils/editable'
+import type {
+  EditErrorDisplay,
+  EditableChange,
+  EditableMode,
+  EditableTrigger,
+} from '../utils/editable'
 
 import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, set } from '@pro-design-vue/utils'
+import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { getTableEditable } from '../utils/editable'
 import { getCellKey } from '../utils/util'
 
@@ -37,6 +43,9 @@ export interface EditableContextProps {
   editCellKeys: Ref<string[]>
   editKeys: Ref<Key[]>
   editRowsMap: ShallowRef<Record<Key, Record<string, any>>>
+  errorDisplay: ComputedRef<EditErrorDisplay>
+  activeErrorCellKey: Ref<string | undefined>
+  setActiveErrorCell: (cellKey?: string) => void
   openEditor: (cellKey: string) => void
   closeEditor: (cellKey: string) => void
   setEditingCell: (cell: TableEditingCell, isEdit?: boolean) => void
@@ -63,6 +72,14 @@ export const useProvideEditable = (
   },
 ) => {
   const config = computed(() => getTableEditable(props.editable))
+  const { table: globalTableConfig } = useProConfigInject()
+  const errorDisplay = computed<EditErrorDisplay>(
+    () => config.value?.editErrorDisplay ?? globalTableConfig?.value?.editErrorDisplay ?? 'inline',
+  )
+  const activeErrorCellKey = shallowRef<string>()
+  const setActiveErrorCell = (cellKey?: string) => {
+    activeErrorCellKey.value = cellKey
+  }
   const enabled = computed(
     () => !!props.editable || allColumns.value.some((column) => !!column.editable),
   )
@@ -102,6 +119,9 @@ export const useProvideEditable = (
   const closeEditor = (cellKey: string) => {
     editCellKeys.value = editCellKeys.value.filter((key) => key !== cellKey)
     syncEditKeySets()
+    if (activeErrorCellKey.value === cellKey) {
+      activeErrorCellKey.value = undefined
+    }
     if (editingCells.value[cellKey] && !editingCells.value[cellKey]!.persistent) {
       delete editingCells.value[cellKey]
       triggerRef(editingCells)
@@ -141,8 +161,13 @@ export const useProvideEditable = (
         } as ErrorListObjectType
       }),
     )
+    const errorList = errors.filter((item) => item.errorList?.length)
+    const firstError = errorList[0]
+    setActiveErrorCell(
+      firstError ? getCellKey(firstError.rowKey!, firstError.columnKey!) : undefined,
+    )
     return {
-      errors: errors.filter((item) => item.errorList?.length),
+      errors: errorList,
       errorMap: getErrorListMapByErrors(errors),
     }
   }
@@ -298,6 +323,7 @@ export const useProvideEditable = (
     editingCells.value = {}
     syncEditKeySets()
     triggerRef(editingCells)
+    activeErrorCellKey.value = undefined
     emitKeysChange()
   }
 
@@ -321,6 +347,9 @@ export const useProvideEditable = (
     editCellKeys,
     editKeys,
     editRowsMap,
+    errorDisplay,
+    activeErrorCellKey,
+    setActiveErrorCell,
     openEditor,
     closeEditor,
     setEditingCell,
@@ -357,6 +386,9 @@ function createDefaultEditableContext(): EditableContextProps {
     editCellKeys: shallowRef<string[]>([]),
     editKeys: shallowRef<Key[]>([]),
     editRowsMap: shallowRef<Record<Key, Record<string, any>>>({}),
+    errorDisplay: computed<EditErrorDisplay>(() => 'inline'),
+    activeErrorCellKey: shallowRef<string>(),
+    setActiveErrorCell: () => {},
     openEditor: () => {},
     closeEditor: () => {},
     setEditingCell: () => {},
