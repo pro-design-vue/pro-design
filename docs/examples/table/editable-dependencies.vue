@@ -89,12 +89,12 @@ const dataSource = ref<ProTableProps['dataSource']>([
 <style scoped>
 .editable-dependencies-log {
   min-height: 72px;
-  margin: 0 0 12px;
   padding: 12px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  background: var(--vp-c-bg-soft);
+  margin: 0 0 12px;
   font-size: 12px;
   white-space: pre-wrap;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
 }
 </style>
