@@ -304,6 +304,19 @@ export const useProvideEditable = (
     emitKeysChange()
   }
 
+  const commitCellEdit = (
+    rowKey: Key,
+    dataIndex: string | number | readonly (string | number)[],
+    value: any,
+  ) => {
+    const originRecord = getRecordByKey(rowKey)
+    if (!originRecord) return
+    const nextRow = cloneDeep(originRecord)
+    set(nextRow, dataIndex as string, value)
+    updateRowData(rowKey, nextRow)
+    emitDataSourceChange(rawData.value)
+  }
+
   const stopEdit = (rowKey: Key, columnKey?: Key) => {
     if (columnKey !== undefined) {
       const cell = editingCells.value[getCellKey(rowKey, columnKey)]
@@ -454,11 +467,45 @@ export const useProvideEditable = (
     }
     const rowKey = getRowKey.value(record, -1)
     if (rowKey === undefined || rowKey === null) return false
-    if (position === 'top') rawData.value.unshift(record)
-    else rawData.value.push(record)
+
+    if (isRowEdit.value) {
+      editRowsMap.value[rowKey] = cloneDeep(record)
+      triggerRef(editRowsMap)
+      return startEdit(rowKey)
+    }
+
+    const nextRecord = cloneDeep(record)
+    if (position === 'top') rawData.value.unshift(nextRecord)
+    else rawData.value.push(nextRecord)
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
     return startEdit(rowKey)
+  }
+
+  const removeEditRow = (rowKey: Key): boolean => {
+    const indexs = getIndexsByKey(rowKey)
+    if (!indexs.length) return false
+
+    if (indexs.length === 1) {
+      rawData.value.splice(indexs[0]!, 1)
+    } else {
+      let current = rawData.value
+      for (let i = 0; i < indexs.length - 1; i += 1) {
+        const index = indexs[i]!
+        if (i === indexs.length - 2) {
+          current[index]?.children?.splice(indexs[indexs.length - 1]!, 1)
+          break
+        }
+        current = (current[index]?.children ?? []) as DefaultRecordType[]
+      }
+    }
+
+    delete editRowsMap.value[rowKey]
+    triggerRef(editRowsMap)
+    finishEdit(rowKey)
+    triggerRef(rawData)
+    emitDataSourceChange(rawData.value)
+    return true
   }
 
   provide(EditableKey, {
@@ -473,7 +520,7 @@ export const useProvideEditable = (
     setActiveErrorCell,
     clearValidateToken,
     clearValidateScope,
-    commitCellEdit: () => {},
+    commitCellEdit,
     openEditor,
     closeEditor,
     setEditingCell,
@@ -504,6 +551,7 @@ export const useProvideEditable = (
     getEditData,
     clearEdit,
     addEditRow,
+    removeEditRow,
   }
 }
 
