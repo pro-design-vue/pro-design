@@ -13,14 +13,21 @@ import type {
   EditErrorDisplay,
   EditableChange,
   EditableMode,
+  EditableSaveError,
   EditableTrigger,
+  EditableValidateScope,
 } from '../utils/editable'
 
 import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { getColumnEditable, getEditErrorDisplay, getTableEditable } from '../utils/editable'
+import {
+  getColumnEditable,
+  getEditErrorDisplay,
+  getTableEditable,
+  matchesValidateScope,
+} from '../utils/editable'
 import { getCellKey } from '../utils/util'
 
 function deleteEditValue(
@@ -46,6 +53,13 @@ export interface EditableContextProps {
   errorDisplay: ComputedRef<EditErrorDisplay>
   activeErrorCellKey: Ref<string | undefined>
   setActiveErrorCell: (cellKey?: string) => void
+  clearValidateToken: Ref<number>
+  clearValidateScope: Ref<EditableValidateScope | undefined>
+  commitCellEdit: (
+    rowKey: Key,
+    dataIndex: string | number | readonly (string | number)[],
+    value: any,
+  ) => void
   openEditor: (cellKey: string) => void
   closeEditor: (cellKey: string) => void
   setEditingCell: (cell: TableEditingCell, isEdit?: boolean) => void
@@ -84,6 +98,8 @@ export const useProvideEditable = (
   const setActiveErrorCell = (cellKey?: string) => {
     activeErrorCellKey.value = cellKey
   }
+  const clearValidateToken = shallowRef(0)
+  const clearValidateScope = shallowRef<EditableValidateScope | undefined>(undefined)
   const focusErrorCell = (cellKey?: string) => {
     if (!cellKey || typeof document === 'undefined') return
     const selector = `[data-cell-key="${CSS.escape(cellKey)}"]`
@@ -157,10 +173,14 @@ export const useProvideEditable = (
     return errorMap
   }
 
-  const validateCells = async (rowKey?: Key): Promise<TablePromiseErrorData> => {
-    const cellKeys = Object.keys(editingCells.value).filter((cellKey) =>
-      rowKey === undefined ? true : editingCells.value[cellKey]!.rowKey === rowKey,
-    )
+  const validateCells = async (scope?: EditableValidateScope): Promise<TablePromiseErrorData> => {
+    const cellKeys = Object.keys(editingCells.value).filter((cellKey) => {
+      const cell = editingCells.value[cellKey]!
+      return matchesValidateScope(scope, {
+        rowKey: cell.rowKey,
+        columnKey: cell.columnKey,
+      })
+    })
     const errors = await Promise.all(
       cellKeys.map(async (cellKey) => {
         const cell = editingCells.value[cellKey]!
@@ -190,10 +210,30 @@ export const useProvideEditable = (
     }
   }
 
-  const validateEdit = async (rowKey?: Key): Promise<TablePromiseErrorData> => {
-    const result = await validateCells(rowKey)
+  const validateEdit = async (scope?: EditableValidateScope): Promise<TablePromiseErrorData> => {
+    const result = await validateCells(scope)
     config.value?.onValidate?.(result)
     return result
+  }
+
+  const validateAll = () => validateEdit()
+
+  const clearValidate = (scope?: EditableValidateScope) => {
+    clearValidateScope.value = scope
+    clearValidateToken.value += 1
+
+    const activeKey = activeErrorCellKey.value
+    const activeCell = activeKey ? editingCells.value[activeKey] : undefined
+    if (
+      activeKey &&
+      (!activeCell ||
+        matchesValidateScope(scope, {
+          rowKey: activeCell.rowKey,
+          columnKey: activeCell.columnKey,
+        }))
+    ) {
+      activeErrorCellKey.value = undefined
+    }
   }
 
   const getAffectedRowKeys = (rowKey?: Key): Key[] => {
@@ -313,7 +353,7 @@ export const useProvideEditable = (
 
   const saveEdit = async (rowKey?: Key) => {
     if (!enabled.value) return false
-    const result = await validateEdit(rowKey)
+    const result = await validateEdit(rowKey === undefined ? undefined : { rowKey })
     if (result.errors.length) return false
     const keys = getAffectedRowKeys(rowKey)
     if (!keys.length) return false
@@ -368,6 +408,9 @@ export const useProvideEditable = (
     errorDisplay,
     activeErrorCellKey,
     setActiveErrorCell,
+    clearValidateToken,
+    clearValidateScope,
+    commitCellEdit: () => {},
     openEditor,
     closeEditor,
     setEditingCell,
@@ -390,6 +433,8 @@ export const useProvideEditable = (
     stopEdit,
     saveEdit,
     validateEdit,
+    validateAll,
+    clearValidate,
     getEditData,
     clearEdit,
     addEditRow,
@@ -407,6 +452,9 @@ function createDefaultEditableContext(): EditableContextProps {
     errorDisplay: computed<EditErrorDisplay>(() => 'inline'),
     activeErrorCellKey: shallowRef<string>(),
     setActiveErrorCell: () => {},
+    clearValidateToken: shallowRef(0),
+    clearValidateScope: shallowRef<EditableValidateScope | undefined>(undefined),
+    commitCellEdit: () => {},
     openEditor: () => {},
     closeEditor: () => {},
     setEditingCell: () => {},
