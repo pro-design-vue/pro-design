@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getColumnEditable, getTableEditable, withFullWidthStyle } from '../src/utils/editable'
+import {
+  getColumnDefaultEdit,
+  getColumnEditable,
+  getTableEditable,
+  withFullWidthStyle,
+} from '../src/utils/editable'
 
 test('getColumnEditable expands the boolean shorthand', () => {
   assert.deepEqual(getColumnEditable(true), {})
@@ -19,6 +24,7 @@ test('getTableEditable applies defaults to the boolean shorthand', () => {
     mode: 'cell',
     trigger: 'click',
     applyOnSave: true,
+    onlyOne: false,
     editKeys: [],
   })
   assert.equal(getTableEditable(false), undefined)
@@ -50,4 +56,32 @@ test('withFullWidthStyle merges object styles', () => {
     placeholder: '姓名',
     style: { width: '100%', color: 'red' },
   })
+})
+
+test('getColumnDefaultEdit supports boolean and function forms', () => {
+  const context = {
+    value: '',
+    record: { id: 1 },
+    recordIndexs: [0],
+    column: { dataIndex: 'name' },
+    updateValue: () => {},
+  }
+
+  assert.equal(getColumnDefaultEdit({ defaultEdit: true }, context), true)
+  assert.equal(getColumnDefaultEdit({ defaultEdit: false }, context), false)
+  assert.equal(
+    getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 1 }, context),
+    true,
+  )
+  assert.equal(
+    getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 2 }, context),
+    false,
+  )
+})
+
+test('getTableEditable trims initial edit keys when onlyOne is enabled', () => {
+  const result = getTableEditable({ onlyOne: true, defaultEditKeys: [1, 2, 3] })
+
+  assert.equal(result?.onlyOne, true)
+  assert.deepEqual(result?.editKeys, [1])
 })

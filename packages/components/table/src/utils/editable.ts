@@ -17,7 +17,7 @@ export interface EditableContext<T = Record<string, any>> {
 export interface EditableColumnConfig<T = Record<string, any>> {
   component?: any
   trigger?: EditableTrigger | EditableTrigger[]
-  defaultEdit?: boolean
+  defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
   keepEdit?: boolean
   inlineError?: boolean
   editable?: (context: EditableContext<T>) => boolean
@@ -44,6 +44,8 @@ export interface TableEditableConfig<T = Record<string, any>> {
   trigger?: EditableTrigger
   editKeys?: EditableKey[]
   defaultEditKeys?: EditableKey[]
+  onlyOne?: boolean
+  onOnlyOneReject?: (keys: EditableKey[]) => void
   applyOnSave?: boolean
   onChange?: (keys: EditableKey[]) => void
   onSave?: (
@@ -61,17 +63,27 @@ export function getColumnEditable<T extends Record<string, any>>(
   return editable
 }
 
+export function getColumnDefaultEdit<T extends Record<string, any>>(
+  config: EditableColumnConfig<T> | Record<string, never> | undefined,
+  context: EditableContext<T>,
+): boolean {
+  const value = (config as EditableColumnConfig<T> | undefined)?.defaultEdit
+  return typeof value === 'function' ? value(context) : !!value
+}
+
 export function getTableEditable<T>(
   editable?: boolean | TableEditableConfig<T>,
 ): TableEditableConfig<T> | undefined {
   if (!editable) return undefined
   const config = editable === true ? {} : editable
+  const editKeys = config.editKeys ?? config.defaultEditKeys ?? []
   return {
     mode: 'cell',
     trigger: 'click',
     applyOnSave: true,
+    onlyOne: false,
     ...config,
-    editKeys: config.editKeys ?? config.defaultEditKeys ?? [],
+    editKeys: config.onlyOne ? editKeys.slice(0, 1) : editKeys,
   }
 }
 
