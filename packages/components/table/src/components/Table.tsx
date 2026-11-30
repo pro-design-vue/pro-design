@@ -41,7 +41,7 @@ import type {
   SorterResult,
   TableRowSelection,
 } from './interface'
-import type { EditableValidateScope } from '../utils/editable'
+import type { EditableSaveError, EditableValidateScope } from '../utils/editable'
 import type { AppendCellRange } from '../hooks/RangeInterface'
 import type { CustomSlotsType } from '../utils/type'
 import type { ContextSlots } from './context/TableSlotsContext'
@@ -495,10 +495,14 @@ export default defineComponent({
         return tableRef.value?.stopEditRow(rowKey)
       },
       saveEdit: (rowKey?: Key) => {
-        return tableRef.value?.saveEdit(rowKey)
+        return tableRef.value?.saveEdit(rowKey) as Promise<
+          [EditableSaveError | undefined, Record<string, any>[]]
+        >
       },
       saveEditRow: (rowKey: Key) => {
-        return tableRef.value?.saveEditRow(rowKey)
+        return tableRef.value?.saveEditRow(rowKey) as Promise<
+          [EditableSaveError | undefined, Record<string, any>]
+        >
       },
       validateEdit: (scope?: EditableValidateScope) => {
         return tableRef.value?.validateEdit(scope)

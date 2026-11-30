@@ -64,8 +64,9 @@ const validateAll = async () => {
 }
 
 const saveAll = async () => {
-  const success = await tableRef.value?.saveEdit()
-  validateResult.value = success ? '已保存全部单元格' : '保存失败'
+  const result = await tableRef.value?.saveEdit()
+  const [err] = result ?? []
+  validateResult.value = err ? '保存失败' : '已保存全部单元格'
 }
 </script>
 
