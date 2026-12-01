@@ -14,13 +14,16 @@ export type Linkage = {
   allHiddenKeys: ComputedRef<(string | undefined)[]>
   disabledKeys: ShallowRef<string[]>
   allDisabledKeys: ComputedRef<(string | undefined)[]>
+  refreshTokens: ShallowRef<Record<string, number>>
   updateHiddenKeys: (fieldKey: string, keys: string | string[]) => void
   updateDisabledKeys: (fieldKey: string, keys: string | string[]) => void
+  updateRequestKeys: (keys: string | string[]) => void
 }
 
 export const useLinkage = (): Linkage => {
   const hiddenKeys = shallowRef<string[]>([])
   const disabledKeys = shallowRef<string[]>([])
+  const refreshTokens = shallowRef<Record<string, number>>({})
 
   const hiddenExcludeSet = computed(() => {
     const set = new Set<string>()
@@ -46,6 +49,15 @@ export const useLinkage = (): Linkage => {
 
   const updateDisabledKeys = (fieldKey: string, keys: string | string[]) => {
     disabledKeys.value = genNewKeys(disabledKeys.value, fieldKey, keys)
+  }
+
+  const updateRequestKeys = (keys: string | string[]) => {
+    const targets = Array.isArray(keys) ? keys : [keys]
+    const next = { ...refreshTokens.value }
+    targets.forEach((key) => {
+      if (key) next[key] = (next[key] ?? 0) + 1
+    })
+    refreshTokens.value = next
   }
 
   const allHiddenKeys = computed(() => {
@@ -81,7 +93,9 @@ export const useLinkage = (): Linkage => {
     hiddenKeys,
     allDisabledKeys,
     disabledKeys,
+    refreshTokens,
     updateHiddenKeys,
     updateDisabledKeys,
+    updateRequestKeys,
   }
 }

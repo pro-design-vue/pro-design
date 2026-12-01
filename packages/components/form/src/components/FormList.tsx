@@ -16,6 +16,7 @@ import { useInjectFormList } from '../context/FormListContext'
 import FormColWrapper from './FormColWrapper'
 import FormTitle from './FormTitle'
 import FormListContainer from './FormListContainer'
+import { shouldRenderFormList } from '../utils/formList'
 import { omitUndefined, pickKeys, runFunction } from '@pro-design-vue/utils'
 
 export interface ListOperations {
@@ -173,7 +174,7 @@ export default defineComponent({
       default: undefined,
     },
   },
-  emits: ['after-add', 'after-remvoe'],
+  emits: ['after-add', 'after-remvoe', 'after-remove'],
   setup(props, { slots }) {
     const { formatItems, formData, prefixCls, readonly } = useInjectForm()
     const listContext = useInjectFormList()
@@ -221,7 +222,18 @@ export default defineComponent({
     }
 
     return () => {
-      if (!props.name?.length || !items.value.length) return null
+      const canAdd =
+        !mergeReadonly.value &&
+        props.creatorButtonProps !== false &&
+        items.value.length < (props.max ?? Number.MAX_SAFE_INTEGER)
+      if (
+        !shouldRenderFormList(props.name, items.value, {
+          canAdd,
+          hasSlot: Boolean(slots.creator || slots.item || slots.action),
+        })
+      ) {
+        return null
+      }
       const rules = props.isValidateList
         ? [
             {

@@ -88,12 +88,7 @@ export default defineComponent({
       params: props.params,
     })
 
-    const value = computed(() => {
-      if (props.request && loading.value) {
-        return undefined
-      }
-      return props.value
-    })
+    const value = computed(() => props.value)
 
     const readValue = computed(() => {
       if (!value.value) {

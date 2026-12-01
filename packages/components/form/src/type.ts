@@ -19,7 +19,7 @@ import type { VNode } from 'vue'
 
 export type Theme = 'default' | 'custom'
 export type Entity = Record<string, any>
-export type NamePath = string | string[]
+export type NamePath = string | number | (string | number)[]
 export type Key = string | number
 export type ProVNode = string | number | boolean | VNode | null | undefined
 export interface Option {
@@ -287,7 +287,7 @@ export type ExtraSItemType = {
     disabled?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
     hidden?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
     clear?: NamePath[] | ((value: any, formData: any, rowData?: Entity) => NamePath[])
-    request?: Key[] | ((value: any) => Key[])
+    request?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
   }
 } & Pick<ProFormGridConfig, 'rowProps' | 'colProps'>
 

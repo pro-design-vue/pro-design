@@ -12,9 +12,12 @@ import { defineComponent, computed, watch, ref } from 'vue'
 import { Form } from 'ant-design-vue'
 import { useInjectSlots } from '../context/FormSlotsContext'
 import { useInjectForm } from '../context/FormContext'
-import { useFieldValue } from '../hooks/useFieldValue'
 import { useInjectFormList } from '../context/FormListContext'
+import { useProvideFormFieldKey } from '../context/FormFieldContext'
+import { useFieldValue } from '../hooks/useFieldValue'
 import { fieldComponentMap } from '../fieldMap'
+import { normalizeFieldType } from '../utils/fieldType'
+import { getLinkageTargetKeys, shouldApplyLinkageDisabled } from '../utils/formLinkage'
 import {
   get,
   isEqual,
@@ -84,10 +87,13 @@ export default defineComponent({
       onPressEnter,
       updateHiddenKeys,
       updateDisabledKeys,
+      updateRequestKeys,
     } = useInjectForm()
     const { isList, listKey, listName, rowData } = useInjectFormList()
     const formSlotsContext = useInjectSlots()
     const formItemContext = Form.useInjectFormItemContext()
+    const fieldLinkageKey = computed(() => String(props.item.key ?? ''))
+    useProvideFormFieldKey(fieldLinkageKey)
     const { fieldValue, onValueChange } = useFieldValue<any>({
       isList,
       namePath: computed(() => props.item.name!),
@@ -97,7 +103,10 @@ export default defineComponent({
     })
     const fieldRef = ref()
     const mergeGrid = computed(() => props.grid ?? grid?.value)
-    const fieldType = computed(() => props.item.fieldType ?? 'text')
+    const fieldType = computed(() => {
+      const rawType = props.item.fieldType ?? 'text'
+      return fieldComponentMap[rawType] ? rawType : normalizeFieldType(rawType)
+    })
     const mergeReadonly = computed(() => {
       const readonlyProp = props.item.readonly ?? readonly?.value
       if (typeof readonlyProp === 'function') {
@@ -108,8 +117,12 @@ export default defineComponent({
     const mergeReadonlyProps = computed(() =>
       merge({}, readonlyProps?.value, props.item.readonlyProps),
     )
-    const linkageDisabledKeys = computed(() => disabledKeys.value.map((key) => key.split(':')[1]))
-    const linkageHiddenKeys = computed(() => hiddenKeys.value.map((key) => key.split(':')[1]))
+    const linkageDisabledKeys = computed(() =>
+      getLinkageTargetKeys(disabledKeys.value, fieldLinkageKey.value),
+    )
+    const linkageHiddenKeys = computed(() =>
+      getLinkageTargetKeys(hiddenKeys.value, fieldLinkageKey.value),
+    )
     const isIgnoreWidth = computed(
       () => props.item.ignoreWidth ?? IGNORE_WIDTH_VALUE_TYPE.includes(fieldType.value),
     )
@@ -143,14 +156,17 @@ export default defineComponent({
         if (clearNamePaths.length > 0) {
           let changed = false
           clearNamePaths.forEach((namePath) => {
+            const formPath = covertFormName(namePath)
+            if (!formPath || formPath.length === 0) return
             const path = isList
-              ? [...(listName?.value ?? [])!, ...covertFormName(namePath)!]
+              ? [...(listName?.value ?? [])!, ...formPath]
                   .filter((item) => item !== undefined)
                   .flat(1)
-              : covertFormName(namePath)
+              : formPath
             const value = get(formData.value, path!)
             if (typeof value !== 'undefined') {
               set(formData.value, path!, undefined)
+              action.clearValidate(path!.map(String))
               changed = true
             }
           })
@@ -172,8 +188,10 @@ export default defineComponent({
       const mergeProps = {
         ...baseProps,
         id: baseProps?.id ?? `form-${formKey.value ?? ''}-${props.item.key}`,
-        disabled:
-          (disabled ?? allDisabledKeys.value.includes(props.item.key as string)) ? true : disabled,
+        disabled: shouldApplyLinkageDisabled(
+          disabled,
+          allDisabledKeys.value.includes(fieldLinkageKey.value),
+        ),
         placeholder: props.item.placeholder ?? baseProps?.placeholder,
         options: props.item.options ?? baseProps?.options ?? baseProps?.treeData,
         allowClear: props.item.allowClear ?? baseProps?.allowClear ?? true,
@@ -263,17 +281,19 @@ export default defineComponent({
       return temp
     })
 
+    let linkageInitialized = false
     watch(
       fieldValue,
       (newValue) => {
         const { linkage } = props.item
-        if (linkage) {
-          const { hidden, disabled } = linkage
+        const sourceKey = fieldLinkageKey.value
+        if (linkage && sourceKey) {
+          const { hidden, disabled, request } = linkage
           if (hidden) {
             const hiddenKeys = runFunction(hidden, newValue, formData.value, rowData?.value) ?? []
             if (!isEqual(hiddenKeys, linkageHiddenKeys.value)) {
               updateHiddenKeys(
-                props.item.key as string,
+                sourceKey,
                 isList ? hiddenKeys.map((key) => `${listKey}_${key}`) : hiddenKeys,
               )
             }
@@ -284,12 +304,21 @@ export default defineComponent({
               runFunction(disabled, newValue, formData.value, rowData?.value) ?? []
             if (!isEqual(disabledKeys, linkageDisabledKeys.value)) {
               updateDisabledKeys(
-                props.item.key as string,
+                sourceKey,
                 isList ? disabledKeys.map((key) => `${listKey}_${key}`) : disabledKeys,
               )
             }
           }
+
+          if (request && linkageInitialized) {
+            const requestKeys = runFunction(request, newValue, formData.value, rowData?.value) ?? []
+            if (requestKeys.length > 0) {
+              const targetKeys = requestKeys.map(String)
+              updateRequestKeys(isList ? targetKeys.map((key) => `${listKey}_${key}`) : targetKeys)
+            }
+          }
         }
+        linkageInitialized = true
       },
       {
         immediate: true,

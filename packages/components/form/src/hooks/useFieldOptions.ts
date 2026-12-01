@@ -14,12 +14,22 @@ import type {
 } from '../type'
 import type { DebouncedFunc } from 'lodash-unified'
 
-import { ref, watch, computed, onMounted } from 'vue'
+import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
 import { useInjectForm } from '../context/FormContext'
-import { useFetchData } from './useFetchData'
+import { useInjectFormFieldKey } from '../context/FormFieldContext'
+import { FETCH_ABORTED, useFetchData } from './useFetchData'
 import { useInjectFormList } from '../context/FormListContext'
-import { debounce, get, isObject, merge, runFunction, set } from '@pro-design-vue/utils'
+import { debounce, get, merge, runFunction } from '@pro-design-vue/utils'
 import { useState } from '@pro-design-vue/hooks'
+import {
+  formatOptions,
+  normalizeFieldRequestResult,
+  resolveValueEnum,
+  setDependencyParam,
+  shouldTrackDependencyValue,
+} from '../utils/fieldOptions'
+
+export { formatOptions }
 
 type SelectOptionType = Partial<RequestOptionsType>[]
 
@@ -82,32 +92,6 @@ export const fieldParsingValueEnumToArray = (
   return enumArray
 }
 
-export const formatOptions = (
-  options: (string | number | RequestOptionsType)[],
-  fieldNames: { label: string; value: string; children: string },
-) => {
-  return options?.map((opt) => {
-    if (!isObject(opt)) {
-      return { label: opt, value: opt } as RequestOptionsType
-    }
-    opt.label = opt[fieldNames.label]
-    opt.value = opt[fieldNames.value]
-    opt.children = opt[fieldNames.children]
-
-    if (opt?.text) {
-      opt.label = opt?.text
-    }
-    if (Array.isArray(opt.options) && opt.options.length) {
-      opt.options = formatOptions(opt.options, fieldNames)
-    }
-
-    if (Array.isArray(opt.children) && opt.children.length) {
-      opt.children = formatOptions(opt.children, fieldNames)
-    }
-    return opt
-  }) as SelectOptionType
-}
-
 export function useFieldOptions({
   options,
   request,
@@ -133,7 +117,8 @@ export function useFieldOptions({
   innerParams: Ref<Record<string, any>>
   setInnerParams: (val: Record<string, any>) => void
 } {
-  const { formData } = useInjectForm()
+  const { formData, refreshTokens } = useInjectForm()
+  const fieldKey = useInjectFormFieldKey()
   const { index, rowData } = useInjectFormList()
   const loading = ref(true)
   const total = ref(0)
@@ -154,17 +139,10 @@ export function useFieldOptions({
     if (Array.isArray(dependencies)) {
       dependencies.forEach((namePath) => {
         const value = get(formData.value, namePath)
-        if (value) {
-          if (Array.isArray(namePath)) {
-            set(query, namePath.join('-'), value)
-          } else {
-            set(query, namePath, value)
-          }
+        if (shouldTrackDependencyValue(value)) {
+          setDependencyParam(query, namePath, value)
         }
       })
-      if (paginationConfig?.value) {
-        setInnerParams({ ...innerParams?.value, current: 1 })
-      }
     }
     if (innerParams?.value) {
       merge(query, innerParams?.value)
@@ -172,14 +150,22 @@ export function useFieldOptions({
     return query
   })
 
+  if (paginationConfig?.value && Array.isArray(dependencies)) {
+    watch(
+      () => dependencies.map((namePath) => get(formData.value, namePath)),
+      () => setInnerParams({ ...innerParams.value, current: 1 }),
+      { deep: true },
+    )
+  }
+
+  const runValueEnum = computed(() => resolveValueEnum(valueEnum, formData.value, rowData?.value))
   watch(
-    [() => valueEnum, () => runOptions.value],
+    [() => valueEnum, () => runOptions.value, runValueEnum],
     () => {
       if (Array.isArray(runOptions.value) && runOptions.value?.length > 0) {
         mergeOptions.value = formatOptions(runOptions.value, fieldNames.value)
       } else {
-        const optionsEnum = runFunction(valueEnum, formData.value)
-        mergeOptions.value = fieldParsingValueEnumToArray(optionsEnum)
+        mergeOptions.value = fieldParsingValueEnumToArray(runValueEnum.value)
       }
     },
     {
@@ -188,15 +174,37 @@ export function useFieldOptions({
   )
 
   const fetchData = useFetchData({ request })
+  const requestToken = ref(0)
 
   const requestOptions = debounce(async () => {
+    const token = ++requestToken.value
     loading.value = true
-    const result = await fetchData(mergeParams.value, index?.value)
-    if (Array.isArray(result)) {
-      mergeOptions.value = formatOptions(result, fieldNames.value)
+    try {
+      const result = await fetchData(mergeParams.value, index?.value)
+      if (token !== requestToken.value) return
+      const normalized = normalizeFieldRequestResult(result, fieldNames.value)
+      total.value = normalized.total
+      mergeOptions.value = normalized.options
+    } catch (error) {
+      if (token !== requestToken.value) return
+      if (error !== FETCH_ABORTED) {
+        console.error(error)
+      }
+    } finally {
+      if (token === requestToken.value) {
+        loading.value = false
+      }
     }
-    loading.value = false
   }, 200)
+
+  if (fieldKey && refreshTokens) {
+    watch(
+      () => refreshTokens.value?.[fieldKey.value],
+      (token) => {
+        if (token !== undefined && request) requestOptions()
+      },
+    )
+  }
 
   watch(
     mergeParams,
@@ -214,6 +222,12 @@ export function useFieldOptions({
     if (!request) {
       loading.value = false
     }
+  })
+
+  onUnmounted(() => {
+    requestToken.value += 1
+    requestOptions.cancel()
+    fetchData.cancel()
   })
 
   return {

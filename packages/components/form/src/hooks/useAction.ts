@@ -29,9 +29,9 @@ function isPlainObj(itemValue: any) {
   if (itemValue.constructor === RegExp) return false
   if (itemValue instanceof Map) return false
   if (itemValue instanceof Set) return false
-  if (itemValue instanceof HTMLElement) return false
-  if (itemValue instanceof Blob) return false
-  if (itemValue instanceof File) return false
+  if (typeof HTMLElement !== 'undefined' && itemValue instanceof HTMLElement) return false
+  if (typeof Blob !== 'undefined' && itemValue instanceof Blob) return false
+  if (typeof File !== 'undefined' && itemValue instanceof File) return false
   if (Array.isArray(itemValue)) return false
   return true
 }
@@ -101,7 +101,10 @@ export const transformKeySubmitValue = <T extends object = any>(
       }
       const key = parentsKey ? [parentsKey, entityKey].flat(1) : [entityKey].flat(1)
       const itemValue = (tempValues as any)[entityKey]
-      const transformFunction = transformerMap.get(entityKey)?.transform
+      const normalizedKey = covertFormName(key as NamePath)?.join('.')
+      const transformFunction =
+        transformerMap.get(normalizedKey ?? '')?.transform ??
+        transformerMap.get(entityKey)?.transform
 
       const transform = () => {
         let tempKey,
@@ -134,7 +137,7 @@ export const transformKeySubmitValue = <T extends object = any>(
           finalValues = merge(finalValues, tempKey)
         } else if (typeof tempKey === 'object' && Array.isArray(finalValues)) {
           result = { ...result, ...tempKey }
-        } else if (tempKey !== null || tempKey !== undefined) {
+        } else if (tempKey !== null && tempKey !== undefined) {
           result = set(
             result,
             [tempKey],
@@ -178,19 +181,28 @@ export const convertKeyInitialValue = <T extends object = any>(
     return values
   }
 
-  const finalValues: any = {} as T
-  Object.keys(values).forEach((entityKey) => {
-    const itemValue = (values as any)[entityKey]
-    const convertValueFunction = transformerMap.get(entityKey)?.convertValue
-    if (typeof convertValueFunction === 'function') {
-      const convertResult = convertValueFunction?.(itemValue, entityKey)
-      finalValues[entityKey] = convertResult
-    } else {
-      finalValues[entityKey] = itemValue
-    }
-  })
+  const convert = (source: Entity, parentPath: string[] = []): Entity => {
+    const result: Entity = {}
+    Object.keys(source).forEach((entityKey) => {
+      const itemValue = source[entityKey]
+      const currentPath = [...parentPath, entityKey]
+      const normalizedKey = currentPath.join('.')
+      const convertValueFunction =
+        transformerMap.get(normalizedKey)?.convertValue ??
+        transformerMap.get(entityKey)?.convertValue
 
-  return finalValues
+      if (typeof convertValueFunction === 'function') {
+        result[entityKey] = convertValueFunction(itemValue, entityKey)
+      } else if (isPlainObj(itemValue)) {
+        result[entityKey] = convert(itemValue, currentPath)
+      } else {
+        result[entityKey] = itemValue
+      }
+    })
+    return result
+  }
+
+  return convert(values as Entity) as T
 }
 
 export function useAction({
@@ -323,20 +335,18 @@ export function useAction({
   }
 
   const submit = () => {
-    validateFields()
-      .then((values) => {
-        if (onFinish) {
-          try {
-            onFinish(values)
-          } catch (err) {
-            console.error(err)
-          }
+    return validateFields()
+      .then(async (values) => {
+        if (!onFinish) return
+        try {
+          await onFinish(values)
+        } catch (err) {
+          console.error(err)
+          onFinishFailed?.(err)
         }
       })
       .catch((e) => {
-        if (onFinishFailed) {
-          onFinishFailed(e)
-        }
+        onFinishFailed?.(e)
       })
   }
 

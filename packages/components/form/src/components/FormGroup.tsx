@@ -15,8 +15,8 @@ import { isString, RenderVNode, runFunction } from '@pro-design-vue/utils'
 
 import FormRowWrapper from './FormRowWrapper'
 import FormColWrapper from './FormColWrapper'
-import FormItems from './FormItems'
 import FormTitle from './FormTitle'
+import { useInjectFormItemsRenderer } from '../context/FormItemsRendererContext'
 import getSlot from '../utils/getSlot'
 
 export default defineComponent({
@@ -61,6 +61,7 @@ export default defineComponent({
     },
   },
   setup(props) {
+    const FormItems = useInjectFormItemsRenderer()
     const formSlotsContext = useInjectSlots()
     const { formatItems, prefixCls, formData } = useInjectForm()
     const items = computed(() => {
@@ -87,14 +88,14 @@ export default defineComponent({
     return () => {
       const renderFormItem = getSlot(props.item.renderFormItem, formSlotsContext)
       if (!items.value.length && !renderFormItem) return null
-      let defaultDom = (
+      let defaultDom = FormItems ? (
         <FormItems
           spaceProps={props.spaceProps}
           list={items.value}
           type="space"
           grid={props.grid}
         ></FormItems>
-      )
+      ) : null
 
       if (renderFormItem) {
         defaultDom = (

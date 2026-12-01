@@ -124,6 +124,7 @@ export default defineComponent({
         if (success) {
           setStep(0)
           formArrayRef.value.forEach((form) => form?.reset())
+          formDataRef.clear()
         }
       } catch (error) {
         console.log(error)

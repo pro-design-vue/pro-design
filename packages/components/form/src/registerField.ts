@@ -5,16 +5,19 @@
  * @LastEditTime: 2025-07-26 11:42:22
  * @Description:
  */
-import { isString, kebabCase } from '@pro-design-vue/utils'
+import { isString } from '@pro-design-vue/utils'
 import { fieldComponentMap } from './fieldMap'
+import { normalizeFieldType } from './utils/fieldType'
 
 export const registerField = (customFieldType: string, fieldComponent: any) => {
   if (!isString(customFieldType)) {
     return
   }
-  const fieldType = kebabCase(customFieldType)
-  const isExist = fieldComponentMap[fieldType]
-  if (!isExist) {
-    fieldComponentMap[fieldType] = fieldComponent
+  const normalizedType = normalizeFieldType(customFieldType)
+  if (!fieldComponentMap[normalizedType]) {
+    fieldComponentMap[normalizedType] = fieldComponent
+  }
+  if (customFieldType !== normalizedType && !fieldComponentMap[customFieldType]) {
+    fieldComponentMap[customFieldType] = fieldComponent
   }
 }

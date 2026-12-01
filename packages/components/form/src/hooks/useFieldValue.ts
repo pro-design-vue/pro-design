@@ -8,9 +8,10 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { NamePath, SearchConvertKeyFn, SearchTransformKeyFn } from '../type'
 
-import { computed, shallowRef, watch } from 'vue'
+import { shallowRef, watch } from 'vue'
 import { useInjectForm } from '../context/FormContext'
 import { set, get, cloneDeep } from '@pro-design-vue/utils'
+import { createFieldModelValue } from '../utils/fieldValue'
 
 export function useFieldValue<T>({
   namePath,
@@ -30,10 +31,7 @@ export function useFieldValue<T>({
 
   const { formData, formDataVersion, initialValues } = useInjectForm()
 
-  const modelValue = computed(() => {
-    void formDataVersion.value
-    return get(formData.value, namePath.value) as T
-  })
+  const modelValue = createFieldModelValue<T>(formData, namePath)
 
   const onValueChange = (value: T) => {
     set(formData.value, namePath.value, value)
