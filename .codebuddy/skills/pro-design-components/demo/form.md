@@ -210,3 +210,136 @@ const formItems: ProFormItemType[] = [
   <ProForm :items="formItems" layout="vertical" />
 </template>
 ```
+
+## 动态表单列表
+
+FormList 的增删复制配置放在对应表单项的 `fieldProps`，子项放在 `children`。行内字段的 `valueEnum`、`options` 等函数可拿到 `rowData`；`params` 收到完整 `formData`，`request(params, index)` 的第二个参数是行索引。
+
+```vue
+<script setup lang="ts">
+import { h } from 'vue'
+import { CopyOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { ProForm, ProFieldType, type ProFormItemType } from 'pro-design-vue'
+
+const formItems: ProFormItemType[] = [
+  {
+    name: 'users',
+    title: '成员',
+    fieldType: ProFieldType.FORM_LIST,
+    fieldProps: {
+      min: 1,
+      max: 5,
+      creatorRecord: () => ({ name: '', role: undefined, status: 'enabled' }),
+      creatorButtonProps: { creatorButtonText: '添加成员' },
+      copyIconProps: { icon: h(CopyOutlined), tooltipText: '复制该成员' },
+      deleteIconProps: { icon: h(DeleteOutlined), tooltipText: '删除该成员' },
+      actionGuard: {
+        beforeAddRow: (_record, _index, count) => (count ?? 0) < 5,
+        beforeRemoveRow: (_index, count) => count > 1,
+      },
+      onAfterAdd: (record, index, count) => console.log('add', record, index, count),
+      onAfterRemove: (indexes, count) => console.log('remove', indexes, count),
+    },
+    children: [
+      { name: 'name', title: '姓名', width: 'md' },
+      {
+        name: 'role',
+        title: '角色',
+        width: 'sm',
+        fieldType: ProFieldType.SELECT,
+        valueEnum: (_formData, rowData) => ({
+          admin: { text: `管理员（${rowData?.name || '未命名'}）` },
+          user: { text: '普通用户' },
+        }),
+      },
+      {
+        name: 'status',
+        title: '状态',
+        fieldType: ProFieldType.SELECT,
+        options: ['enabled', 'disabled'],
+      },
+      {
+        key: 'city',
+        name: 'city',
+        title: '城市',
+        fieldType: ProFieldType.SELECT,
+        dependencies: ['status'],
+        request: async (params, index) => {
+          const status = params?.users?.[index ?? 0]?.status
+          return status === 'disabled'
+            ? []
+            : [
+                { value: 'hz', label: '杭州' },
+                { value: 'sh', label: '上海' },
+              ]
+        },
+      },
+      {
+        name: 'level',
+        title: '级别',
+        fieldType: ProFieldType.SELECT,
+        options: ['normal', 'vip'],
+        linkage: {
+          // 行内 linkage.request：level 变化时刷新 benefit
+          request: () => ['benefit'],
+        },
+      },
+      {
+        key: 'benefit',
+        name: 'benefit',
+        title: '权益',
+        fieldType: ProFieldType.SELECT,
+        params: (formData) => ({ users: formData.users }),
+        request: async (params, index) => {
+          const level = params?.users?.[index ?? 0]?.level
+          return level === 'vip'
+            ? [{ value: 'vip', label: '专属客服' }]
+            : [{ value: 'normal', label: '基础权益' }]
+        },
+      },
+    ],
+  },
+]
+</script>
+
+<template>
+  <ProForm :items="formItems" layout="vertical" />
+</template>
+```
+
+## linkage.request 主动刷新远程选项
+
+`dependencies` 由值变化触发刷新并注入参数；`linkage.request` 由源字段主动指定目标表单项 `key`，目标项通过自己的 `params` 读取表单值。
+
+```vue
+<script setup lang="ts">
+import { ProForm, ProFieldType, type ProFormItemType } from 'pro-design-vue'
+
+const formItems: ProFormItemType[] = [
+  {
+    name: 'category',
+    title: '分类',
+    fieldType: ProFieldType.SELECT,
+    options: ['book', 'digital'],
+    linkage: {
+      request: () => ['goods'],
+    },
+  },
+  {
+    key: 'goods',
+    name: 'goods',
+    title: '商品',
+    fieldType: ProFieldType.SELECT,
+    params: (formData) => ({ category: formData.category }),
+    request: async (params) =>
+      params.category === 'book'
+        ? [{ value: 'b1', label: 'Vue 设计与实现' }]
+        : [{ value: 'd1', label: '键盘' }],
+  },
+]
+</script>
+
+<template>
+  <ProForm :items="formItems" />
+</template>
+```

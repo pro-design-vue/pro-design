@@ -69,6 +69,37 @@ const formItems: ProFormItemType[] = [
       ].filter((item) => item.province === params.province)
     },
   },
+  {
+    name: 'category',
+    title: '商品分类',
+    width: 'md',
+    fieldType: ProFieldType.SELECT,
+    options: ['digital', 'book'],
+    linkage: {
+      // category 变化时主动刷新 goods 的远程 options
+      request: () => ['goods'],
+    },
+  },
+  {
+    key: 'goods',
+    name: 'goods',
+    title: '商品',
+    width: 'md',
+    fieldType: ProFieldType.SELECT,
+    params: (formData) => ({ category: formData.category }),
+    request: async (params) => {
+      await sleep(300)
+      return params.category === 'book'
+        ? [
+            { value: 'b1', label: 'Vue 设计与实现' },
+            { value: 'b2', label: '深入浅出 Vue.js' },
+          ]
+        : [
+            { value: 'd1', label: '键盘' },
+            { value: 'd2', label: '显示器' },
+          ]
+    },
+  },
 ]
 
 const handleFinish = async (val) => {

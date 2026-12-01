@@ -82,6 +82,7 @@ All Pro components use the `Pro*` prefix.
 
 - Most Pro components extend `ant-design-vue` 4.x and accept its props.
 - Pro components add business features such as Button `tooltip`/`confirm`/`dropdown`/`accessCode`, Form JSON-schema fields and linkage, and Table `request`/query form/toolbar/virtual scroll.
+- For `ProForm` `formList`, add/remove/copy options belong to that item's `fieldProps`; row children belong to `children`. Check `docs/form.md` for the full option table.
 - Some components filter or override `ant-design-vue` props (`ProButton`, `ProTable`, `ProConfigProvider`). Do not assume every `ant-design-vue` prop passes through unchanged; check the corresponding reference file.
 
 ## Common Exports
@@ -124,10 +125,10 @@ import {
 
 ## Demos
 
-| File            | Covered scenarios                                                                    |
-| --------------- | ------------------------------------------------------------------------------------ |
-| `demo/form.md`  | Basic form / grid / linkage / remote data / custom render                            |
-| `demo/table.md` | Basic table / remote data / query form / toolbar / virtual scroll / tree / selection |
+| File            | Covered scenarios                                                                      |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `demo/form.md`  | Basic form / grid / linkage / linkage.request / FormList / remote data / custom render |
+| `demo/table.md` | Basic table / remote data / query form / toolbar / virtual scroll / tree / selection   |
 
 ## Notes
 
