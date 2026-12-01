@@ -25,6 +25,7 @@ import { useMergedState } from '@pro-design-vue/hooks'
 import { merge, runFunction } from '@pro-design-vue/utils'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
+import { createRequestKey, watchRequestKeyChange } from '../utils/requestKey'
 
 export type PageInfo = {
   pageSize: number
@@ -386,7 +387,17 @@ export const useFetchData = (
     },
   )
 
-  watch(sorters, () => {
+  const requestKey = computed(() =>
+    createRequestKey(
+      props.params,
+      innerParams.value,
+      formSearch.value,
+      sorters.value,
+      filter.value,
+    ),
+  )
+
+  watchRequestKeyChange(requestKey, () => {
     setPagination({
       ...pagination.value,
       current: 1,
@@ -394,60 +405,6 @@ export const useFetchData = (
     abortFetch()
     fetchListDebounce(false)
   })
-
-  watch(filter, () => {
-    setPagination({
-      ...pagination.value,
-      current: 1,
-    })
-    abortFetch()
-    fetchListDebounce(false)
-  })
-
-  watch(
-    () => props.params,
-    () => {
-      setPagination({
-        ...pagination.value,
-        current: 1,
-      })
-      abortFetch()
-      fetchListDebounce(false)
-    },
-    {
-      deep: true,
-    },
-  )
-
-  watch(
-    innerParams,
-    () => {
-      setPagination({
-        ...pagination.value,
-        current: 1,
-      })
-      abortFetch()
-      fetchListDebounce(false)
-    },
-    {
-      deep: true,
-    },
-  )
-
-  watch(
-    formSearch,
-    () => {
-      setPagination({
-        ...pagination.value,
-        current: 1,
-      })
-      abortFetch()
-      fetchListDebounce(false)
-    },
-    {
-      immediate: true,
-    },
-  )
 
   const onTableChange: ProTableProps['onChange'] = (pageInfo, filt, sort, extra) => {
     if (extra.action === 'paginate') {

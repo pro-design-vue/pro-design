@@ -5,7 +5,7 @@
  * @LastEditTime: 2026-05-08 17:18:53
  * @Description:
  */
-import type { PropType } from 'vue'
+import type { CSSProperties, PropType } from 'vue'
 import type { Bordered, SearchConfig } from '../interface'
 import type {
   ProFormActionType,
@@ -87,28 +87,38 @@ export default defineComponent({
         isCard.value && isBordered('search', props.cardBordered),
     }))
 
+    const wrapperStyle = computed<CSSProperties>(() => ({
+      marginBlockEnd: isCard.value ? '16px' : '',
+    }))
+
+    const queryFilterProps = computed(() =>
+      omit(props.search || {}, [
+        'cardProps',
+        'tabName',
+        'items',
+        'loading',
+        'onReset',
+        'onFinish',
+        'onValuesChange',
+        'onInit',
+        'onCollapse',
+      ]),
+    )
+
+    const queryFilterStyle = computed<CSSProperties>(() => ({
+      marginBlockEnd: isCard.value ? 0 : '16px',
+      ...props.search?.style,
+    }))
+
     return () => {
       return (
-        <div class={className.value} style={{ marginBlockEnd: isCard.value ? '16px' : '' }}>
+        <div class={className.value} style={wrapperStyle.value}>
           <ProQueryFilter
             class={`${props.prefixCls}-form`}
-            {...omit(props.search || {}, [
-              'cardProps',
-              'tabName',
-              'items',
-              'loading',
-              'onReset',
-              'onFinish',
-              'onValuesChange',
-              'onInit',
-              'onCollapse',
-            ])}
+            {...queryFilterProps.value}
             items={props.items}
             loading={props.loading}
-            style={{
-              marginBlockEnd: isCard.value ? 0 : '16px',
-              ...props.search?.style,
-            }}
+            style={queryFilterStyle.value}
             onReset={props.onReset}
             onFinish={(values) => {
               submit(values, false)

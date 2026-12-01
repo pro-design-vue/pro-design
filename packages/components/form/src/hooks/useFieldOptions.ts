@@ -19,7 +19,7 @@ import { useInjectForm } from '../context/FormContext'
 import { useInjectFormFieldKey } from '../context/FormFieldContext'
 import { FETCH_ABORTED, useFetchData } from './useFetchData'
 import { useInjectFormList } from '../context/FormListContext'
-import { debounce, get, merge, runFunction } from '@pro-design-vue/utils'
+import { debounce, get, isEqual, merge, runFunction } from '@pro-design-vue/utils'
 import { useState } from '@pro-design-vue/hooks'
 import {
   formatOptions,
@@ -124,6 +124,11 @@ export function useFieldOptions({
   const total = ref(0)
   const runOptions = computed(() => runFunction(options, formData.value, rowData?.value))
   const mergeOptions = ref<SelectOptionType>([])
+  const setMergeOptions = (options: SelectOptionType) => {
+    if (!isEqual(mergeOptions.value, options)) {
+      mergeOptions.value = options
+    }
+  }
   const fieldNames = computed(() => {
     return { label: 'label', value: 'value', children: 'children', ...fieldNamesConfig }
   })
@@ -163,9 +168,9 @@ export function useFieldOptions({
     [() => valueEnum, () => runOptions.value, runValueEnum],
     () => {
       if (Array.isArray(runOptions.value) && runOptions.value?.length > 0) {
-        mergeOptions.value = formatOptions(runOptions.value, fieldNames.value)
+        setMergeOptions(formatOptions(runOptions.value, fieldNames.value))
       } else {
-        mergeOptions.value = fieldParsingValueEnumToArray(runValueEnum.value)
+        setMergeOptions(fieldParsingValueEnumToArray(runValueEnum.value))
       }
     },
     {
@@ -184,7 +189,7 @@ export function useFieldOptions({
       if (token !== requestToken.value) return
       const normalized = normalizeFieldRequestResult(result, fieldNames.value)
       total.value = normalized.total
-      mergeOptions.value = normalized.options
+      setMergeOptions(normalized.options)
     } catch (error) {
       if (token !== requestToken.value) return
       if (error !== FETCH_ABORTED) {
