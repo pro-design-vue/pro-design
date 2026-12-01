@@ -46,7 +46,6 @@ button/access
 | items           | 下拉菜单项，mode值为`dropdown`时有效 | `{ key: string \| number, label: string, accessCode?: string, hidden?: boolean \| ((data: any) => boolean), disabled?: boolean \| ((data: any) => boolean), [key: string]: any }[]` | - |
 | popconfirmProps | [Antv Popconfirm](https://www.antdv.com/components/popconfirm-cn#api) 的所有属性，mode值为`popconfirm`时有效                         | `PopconfirmProps`                                                 | -           |
 | confirmProps    | [Antv Modal.confirm](https://www.antdv.com/components/modal-cn#modal-method) 的所有属性，mode值为`confirm`时有效 | `Omit<ModalFuncProps, "type" | "onCancel" | "onOk"> & { type?: "danger" | "warning" }` | - |
-| icon-style      | 按钮图标的style                                                                                                                      | `CSSProperties`                                                   | -           |
 | block           | 将按钮宽度调整为其父宽度的选项                                                                                                       | `boolean`                                                         | `false`     |
 | danger          | 设置危险按钮                                                                                                                         | `boolean`                                                         | `false`     |
 | disabled        | 按钮失效状态                                                                                                                         | `boolean`                                                         | `false`     |
@@ -66,7 +65,7 @@ button/access
 | click      | 点击按钮时的回调，mode值为`default`时生效                 | `(event: MouseEvent, data?: any) => void`                  |
 | confirm    | 点击确定时的回调，mode值为`popconfirm` \| `confirm`时生效 | `(data?: any) => void`                       |
 | cancel     | 点击取消时的回调，mode值为`popconfirm` \| `confirm`时生效 | `(data?: any) => void`                       |
-| menu-click | 点击下拉菜单项时的回调，mode值为`dropdown`时生效          | `(item: any, key: string, keyPath: string[], data?: any) => void` |
+| menu-click | 点击下拉菜单项时的回调，mode值为`dropdown`时生效          | `(info: MenuInfo, data?: any) => void` |
 
 ### Slots
 

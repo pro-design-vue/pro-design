@@ -2,6 +2,7 @@
 
 ```vue
 <script setup lang="tsx">
+import { ref } from 'vue'
 import { ProForm, ProFieldType, type ProFormItemType } from 'pro-design-vue'
 import type { ProFormActionType } from 'pro-design-vue'
 
@@ -185,6 +186,7 @@ const fetchDetail = async (params: Record<string, any>) => {
 
 ```vue
 <script setup lang="tsx">
+import { Input } from 'ant-design-vue'
 import { ProForm, type ProFormItemType } from 'pro-design-vue'
 
 const formItems: ProFormItemType[] = [
@@ -193,7 +195,7 @@ const formItems: ProFormItemType[] = [
     title: '自定义控件',
     // 使用 renderFormItem 自定义渲染表单项内部控件
     renderFormItem: ({ value, onChange }) => {
-      return <a-input v-model:value={value} onChange={onChange} placeholder="自定义输入" />
+      return <Input v-model:value={value} onChange={onChange} placeholder="自定义输入" />
     },
   },
   {

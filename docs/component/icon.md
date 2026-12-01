@@ -30,4 +30,4 @@ icon/basic
 
 | 插槽名    | 说明                         | 类型 |
 | --------- | ---------------------------- | ---- |
-| component | 自定义 SVG 图标，用于 Icon 组件 | -    |
+| component | 自定义 SVG 图标，用于 Icon 组件 | `{ svgProps: Record<string, any> }` |

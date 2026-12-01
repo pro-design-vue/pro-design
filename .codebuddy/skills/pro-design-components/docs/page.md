@@ -7,7 +7,6 @@
 | 参数                | 说明                                           | 类型                                       | 默认值  |
 | ------------------- | ---------------------------------------------- | ------------------------------------------ | ------- |
 | title               | 页面标题                                       | `string`                                   | -       |
-| page-style          | 页面容器样式                                   | `CSSProperties`                            | -       |
 | description         | 页面描述（标题下的内容）                       | `string`                                   | -       |
 | content-class       | 内容区域的 class                               | `string`                                   | -       |
 | content-style       | 内容区域的 style                               | `CSSProperties`                            | -       |
@@ -22,12 +21,6 @@
 | tab-props           | Antv Tabs 的所有属性                           | `TabsProps`                                | -       |
 | loading             | 页面级加载状态                                 | `boolean \| SpinProps`                     | -       |
 | content-loading     | 内容级加载状态                                 | `boolean \| SpinProps`                     | -       |
-
-### Events
-
-| 事件名     | 说明            | 类型                  |
-| ---------- | --------------- | --------------------- |
-| tab-change | 切换 tab 的回调 | `(activeKey) => void` |
 
 ### Slots
 

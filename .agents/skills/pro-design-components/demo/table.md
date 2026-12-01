@@ -54,7 +54,7 @@ const dataSource = ref(
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ProTable, type ProTableColumnType } from 'pro-design-vue'
+import { ProFieldType, ProTable, type ProTableColumnType } from 'pro-design-vue'
 import type { ProTableExposeType } from 'pro-design-vue'
 
 const tableRef = ref<ProTableExposeType>()
@@ -63,7 +63,7 @@ const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
   { title: '年龄', dataIndex: 'age', sorter: true },
   { title: '邮箱', dataIndex: 'email' },
-  { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime' },
+  { title: '创建时间', dataIndex: 'createTime', fieldType: ProFieldType.DATE },
 ]
 
 const request = async (params: any, sorters: any, filter: any) => {
@@ -132,12 +132,14 @@ const columns: ProTableColumnType[] = [
 
 ```vue
 <script setup lang="ts">
-import type { ProTableColumnType } from 'pro-design-vue'
+import { ProButton, ProTable, type ProTableColumnType } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
   { title: '年龄', dataIndex: 'age' },
 ]
+
+const request = async () => ({ data: [], success: true, total: 0 })
 
 const options = {
   density: true, // 显示密度切换
@@ -160,7 +162,14 @@ const options = {
 
 ```vue
 <script setup lang="ts">
-import type { ProTableColumnType } from 'pro-design-vue'
+import { ProTable, type ProTableColumnType } from 'pro-design-vue'
+
+const largeDataSet = Array.from({ length: 10000 }, (_, index) => ({
+  id: index,
+  index,
+  col1: `列1-${index}`,
+  col2: `列2-${index}`,
+}))
 
 const columns: ProTableColumnType[] = [
   { title: '序号', dataIndex: 'index', width: 80 },
@@ -225,7 +234,11 @@ const dataSource = [
 
 ```vue
 <script setup lang="ts">
-import type { ProTableColumnType } from 'pro-design-vue'
+import { ProButton, ProTable, type ProTableColumnType } from 'pro-design-vue'
+
+const dataSource = [{ id: 1, name: '张三', age: 18 }]
+
+const batchDelete = (keys: (string | number)[]) => console.log(keys)
 
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },

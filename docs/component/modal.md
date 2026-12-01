@@ -25,7 +25,7 @@ modal/basic
 | ------------------- | ------------------------------------------------- | --------------------------------------------------------------- | --------------------- |
 | description         | 对话框描述                                        | `string`                                                        | -                     |
 | top                 | 距离页面顶部的距离（px）                        | `number`                                                        | 100                   |
-| show-fullscreen     | 显示全屏按钮                                      | `boolean`                                                       | `true`                |
+| show-fullscreen     | 显示全屏按钮                                      | `boolean`                                                       | `false`               |
 | default-fullscreen  | 默认全屏显示                                      | `boolean`                                                       | `false`               |
 | draggable           | 开启对话框页头拖动                                | `boolean`                                                       | `false`               |
 | after-close         | Modal 完全关闭后的回调                            | `function`                                                      | -                     |
@@ -36,7 +36,7 @@ modal/basic
 | closable            | 是否显示右上角的关闭按钮                          | `boolean`                                                       | `true`                |
 | confirm-loading     | 确定按钮 loading                                  | `boolean`                                                       | -                     |
 | destroy-on-close    | 关闭时销毁 Modal 里的子元素                       | `boolean`                                                       | `true`               |
-| footer              | 当不需要默认底部按钮时，可以设为 `:footer="null"` | `string`                                                        | `确定取消按钮`        |
+| footer              | 当不需要默认底部按钮时，可以设为 `:footer="null"` | `string \| VNode \| (() => VNode) \| null`                        | `确定取消按钮`        |
 | force-render        | 强制渲染 Modal                                    | `boolean`                                                       | `false`               |
 | get-container       | 指定 Modal 挂载的 HTML 节点                       | `(instance): HTMLElement`                                       | `() => document.body` |
 | keyboard            | 是否支持键盘 esc 关闭                             | `boolean`                                                       | `true`                |

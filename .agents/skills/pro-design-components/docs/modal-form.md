@@ -21,8 +21,8 @@
 | -------------- | ------------------------------------ | -------------------------------------------------- |
 | finish         | 提交数据时触发，返回 true 会关闭浮层 | `(values: T) => Promise<void \| boolean \| any>`   |
 | init           | 表单初始化后回调，可获取 form action | `(values: any, action: ProFormActionType) => void` |
-| reset          | 点击重置按钮的回调                   | `() => void`                                       |
-| finish-failed  | 提交且验证失败后回调                 | `({ values, errorFields }) => void`                |
+| reset          | 点击重置按钮的回调                   | `(formData: T) => void`                            |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`                             |
 | values-change  | 字段值变化时的回调                   | `(values: any) => void`                            |
 | loading-change | 加载动画变化后的回调                 | `(loading: boolean) => void`                       |
 | open-change    | 浮层打开关闭后的回调                 | `(open: boolean) => void`                          |
@@ -35,4 +35,3 @@
 | title     | 浮层的标题                               |
 | closeIcon | 自定义关闭图标（ProModalForm 有效）      |
 | extra     | 浮层右上角额外内容（ProDrawerForm 有效） |
-| footer    | 自定义底部内容                           |

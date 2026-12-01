@@ -13,6 +13,6 @@
 
 ### Exposes
 
-| 名称             | 说明                             | 类型                                                                |
-| ---------------- | -------------------------------- | ------------------------------------------------------------------- |
-| getCroppedCanvas | 获取裁剪后的 canvas，返回 base64 | `(file: File, options?: Cropper.GetCroppedCanvasOptions) => string` |
+| 名称             | 说明                                                         | 类型                                                                             |
+| ---------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| getCroppedCanvas | 获取裁剪后的 canvas，返回 base64；未初始化时返回 `undefined` | `(file: File, options?: Cropper.GetCroppedCanvasOptions) => string \| undefined` |

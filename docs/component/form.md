@@ -122,11 +122,11 @@ form/list
 
 ### 表单方法调用
 
-你可以通过 `formRef` 获取到表单实例的引用，通过引用可以调用表单方法实现表单重置，设置表单，获取表单值等功能。仅在 `ProForm标准模式下`和`ProQueryFilter` 中支持。
+你可以通过 `formRef` 获取到表单实例的引用，通过引用可以调用表单方法实现表单重置，设置表单，获取表单值等功能。标准模式、`ProQueryFilter`、`ProModalForm` 和 `ProDrawerForm` 均支持。
 
-在`ProModalForm|ProDrawerForm` 浮层表单中，由于默认浮层内部的Form是不渲染的，只有打开后才渲染，关闭后销毁，所以无法直接获取到表单实例，可以通过`init` 自定义事件的第二个参数 `action` 调用表单方法。
+`ProModalForm` / `ProDrawerForm` 会代理内部表单方法；浮层未打开时内部表单尚未渲染，可通过 `init` 事件的第二个参数 `action` 调用表单方法。
 
-在`ProStepsForm` 分步表单中，无法直接获取内部表单实例，通过`formRef.value.formArrayRef[current]`方式获取当前步骤表单实例。
+`ProStepsForm` 暴露 `formArrayRef`，可通过 `formRef.value.formArrayRef[current]` 获取当前步骤表单实例。
 
 表单项配置`onChange`事件最后一个参数都是`action`，可以在`onChange`事件内直接使用表单方法，不需要使用`formRef`，这个所有布局都支持。
 
@@ -406,7 +406,7 @@ const onConfirm = () => {
 | colon             | 配置 Form.Item 的 colon 的默认值 (只有在属性 layout 为 horizontal 时有效)                                                                                                | `boolean`                                                                                                    | `true`                               |
 | disabled          | 设置全部表单项禁用，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
 | required-mark    | 是否展示必选标记，支持 `optional` 表示可选                                                                                                                               | `boolean \| 'optional'`                                                                                       | -                                    |
-| label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | `'right'`                            |
+| label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | -                                    |
 | label-col         | label 标签布局，[Antv Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}` | `ColProps`                                                                                                   | -                                    |
 | label-wrap        | label 标签的文本换行方式                                                                                                                                                 | `boolean`                                                                                                    | `false`                              |
 | layout            | 表单布局                                                                                                                                                                 | `horizontal`\|`vertical`                                                                                     | `'horizontal'`                       |
@@ -437,22 +437,22 @@ const onConfirm = () => {
 | omit-nil           | 提交和重置时是否删除值为 `null`/`undefined` 的字段                                              | `boolean`                                                                                                    | `true`                               |
 | is-key-press-submit | 是否支持回车键提交表单                                                                         | `boolean`                                                                                                    | -                                    |
 | close-on-finish    | 提交成功后是否自动关闭（Modal/Drawer 表单时有效）                                               | `boolean`                                                                                                    | `true`                               |
-| auto-focus         | 是否自动聚焦第一个表单项                                                                        | `boolean`                                                                                                    | `false`                              |
 | preserve           | 表单卸载后是否保留字段值                                                                        | `boolean`                                                                                                    | `true`（QueryFilter）                |
 | layout-type       | 使用的表单布局模式                                                                                                                                                       | `Form` \| `DrawerForm` \| `ModalForm` \| `QueryFilter` \| `StepForm`                                         | `'Form'`                             |
-| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'default'` \| `'custom'`                                                                                    | `'default'`                          |
-| date-formatter    | 日期格式化字符串，与 dayjs 的 format 格式一致                                                                                                                            | `string`                                                                                                     | `'YYYY-MM-DD'`                       |
+| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'custom'`                                                                                                   | `'custom'`                           |
+| date-formatter    | 日期格式化模式                                                                                                                                                          | `'string'` \| `'number'` \| `false`                                                                          | `'string'`                           |
 
 ### Events
 
 | 事件名         | 说明                             | 类型                                    |
 | -------------- | -------------------------------- | --------------------------------------- |
 | init           | 表单初始化后回调事件             | `(values: any, action: ProFormActionType) => void` |
-| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void \| void>`   |
-| reset          | 点击重置按钮的回调               | `() => void`                            |
-| finish-failed  | 提交表单且数据验证失败后回调事件 | `({ values, errorFields }) => void`     |
+| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>`          |
+| reset          | 点击重置按钮的回调               | `(formData: T) => void`                 |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`               |
 | values-change  | 表单字段值变化时的回调，200ms 防抖后返回一次全量值 | `(values: any) => void`                 |
 | loading-change | 加载动画变化后的回调事件         | `(loading: boolean) => void`            |
+| open-change    | 浮层打开关闭后的回调（模态/抽屉表单有效） | `(open: boolean) => void`         |
 
 ### Slots
 

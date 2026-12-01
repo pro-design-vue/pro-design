@@ -55,7 +55,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | default-collapsed         | 默认状态下是否折叠超出的表单项                                                                               | `boolean`                                  | `true`    |
 | label-width               | label 宽度                                                                                                   | `number` \| `'auto'`                       | -         |
 | span                      | 表单项宽度，支持数字或响应式对象配置                                                                         | `number \| { xs, sm, md, lg, xl, xxl }`    | -         |
-| search-text               | 搜索按钮文本                                                                                                 | `string`                                   | `'查询'`  |
+| search-text               | 搜索按钮文本                                                                                                 | `string`                                   | `'搜索'`  |
 | reset-text                | 重置按钮文本                                                                                                 | `string`                                   | `'重置'`  |
 | ignore-rules              | 忽略所有表单项 rule                                                                                          | `boolean`                                  | -         |
 | reset-on-submit           | 重置时是否执行提交                                                                                           | `boolean`                                  | `false`   |
@@ -71,10 +71,10 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | -------------- | -------------------------------- | ----------------------------------------- |
 | collapse       | 切换表单折叠状态时的回调         | `(collapsed: boolean) => void`            |
 | resize         | 宽高变化时的回调                 | `(width: number, height: number) => void` |
-| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void \| void>`     |
+| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>`             |
 | init           | 表单初始化后回调事件             | `(values: any, action: ProFormActionType) => void` |
-| reset          | 点击重置按钮的回调               | `() => void`                              |
-| finish-failed  | 提交表单且数据验证失败后回调事件 | `({ values, errorFields }) => void`       |
+| reset          | 点击重置按钮的回调               | `(formData: T) => void`                   |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`                 |
 | values-change  | 表单字段值变化时的回调           | `(values: any) => void`                   |
 | loading-change | 加载动画变化后的回调事件         | `(loading: boolean) => void`              |
 
@@ -94,8 +94,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | --------------------- | -------------------------------- | ------------ |
 | `≧ 1352px`            | 4 列                             | `horizontal` |
 | `≧ 1062px`            | 3 列                             | `horizontal` |
-| `≧ 701px && < 1063px` | 3 列                             | `horizontal` |
-| `≧ 701px && < 1063px` | 3 列                             | `horizontal` |
+| `≧ 701px && < 1062px` | 3 列                             | `horizontal` |
 | `≧ 513px && < 701px`  | 2 列                             | `vertical`   |
 | `< 513px`             | 1 列                             | `vertical`   |
 

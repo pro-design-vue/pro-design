@@ -24,7 +24,6 @@ page/basic
 | 参数                | 说明                                                                | 类型                           | 默认值  |
 | ------------------- | ------------------------------------------------------------------- | ------------------------------ | ------- |
 | title               | 页面标题                                                            | `string`                                     | -       |
-| page-style          | 页面容器样式                                                        | `CSSProperties`                              | -       |
 | description         | 页面描述（标题下的内容）                                            | `string`                                     | -       |
 | content-class       | 内容区域的class                                                     | `string`                                     | -       |
 | content-style       | 内容区域的style                                                     | `CSSProperties`                              | -       |
@@ -39,12 +38,6 @@ page/basic
 | tab-props           | [Antv Tabs](https://www.antdv.com/components/tabs-cn#api)的所有属性 | `TabsProps`                    | -       |
 | loading             | 页面级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
 | content-loading     | 内容级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
-
-### Events
-
-| 事件名     | 说明          | 类型                  |
-| ---------- | ------------- | --------------------- |
-| tab-change | 切换tab的回调 | `(activeKey) => void` |
 
 ### Slots
 

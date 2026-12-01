@@ -19,7 +19,6 @@
 | items           | 下拉菜单项，mode=`dropdown`时有效                                                        | `{ key, label, accessCode?, hidden?, disabled?, ... }[]`            | -           |
 | popconfirmProps | mode=`popconfirm` 时有效，Antv Popconfirm 所有属性                                       | `PopconfirmProps`                                                   | -           |
 | confirmProps    | mode=`confirm` 时有效，Antv Modal.confirm 所有属性                                       | `ModalFuncProps & { type?: 'danger' \| 'warning' }`                 | -           |
-| icon-style      | 按钮图标的 style                                                                         | `CSSProperties`                                                     | -           |
 | block           | 将按钮宽度调整为其父宽度的选项                                                           | `boolean`                                                           | `false`     |
 | danger          | 设置危险按钮                                                                             | `boolean`                                                           | `false`     |
 | disabled        | 按钮失效状态                                                                             | `boolean`                                                           | `false`     |
@@ -39,7 +38,7 @@
 | click      | 点击按钮时的回调，mode=`default` 时生效             | `(event: MouseEvent, data?: any) => void` |
 | confirm    | 点击确定时的回调，mode=`popconfirm\|confirm` 时生效 | `(data?: any) => void`                    |
 | cancel     | 点击取消时的回调，mode=`popconfirm\|confirm` 时生效 | `(data?: any) => void`                    |
-| menu-click | 点击下拉菜单项时的回调，mode=`dropdown` 时生效      | `(item, key, keyPath, data?) => void`     |
+| menu-click | 点击下拉菜单项时的回调，mode=`dropdown` 时生效      | `(info: MenuInfo, data?: any) => void`    |
 
 ### Slots
 

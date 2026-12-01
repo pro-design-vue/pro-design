@@ -94,4 +94,3 @@ ProModalForm或ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API，�
 | title     | 浮层的标题                                         | -    |
 | closeIcon | 自定义关闭图标（ProModalForm 有效）                | -    |
 | extra     | 浮层右上角额外内容（ProDrawerForm 有效）           | -    |
-| footer    | 自定义底部内容                                     | -    |

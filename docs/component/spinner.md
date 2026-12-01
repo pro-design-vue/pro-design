@@ -25,3 +25,4 @@ spinner/basic
 | -------------- | -------------- | --------- | ------ |
 | spinning       | 是否为加载中状态 | `boolean` | -      |
 | minLoadingTime | 最小加载时间（ms）| `number`  | 50     |
+| class          | 自定义类名       | `string`  | -      |

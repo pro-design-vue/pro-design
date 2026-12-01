@@ -10,7 +10,7 @@
 | default-collapsed         | 默认状态下是否折叠                     | `boolean`                               | `true`   |
 | label-width               | label 宽度                             | `number \| 'auto'`                      | -        |
 | span                      | 表单项宽度，支持响应式对象             | `number \| { xs, sm, md, lg, xl, xxl }` | -        |
-| search-text               | 搜索按钮文本                           | `string`                                | `'查询'` |
+| search-text               | 搜索按钮文本                           | `string`                                | `'搜索'` |
 | reset-text                | 重置按钮文本                           | `string`                                | `'重置'` |
 | ignore-rules              | 忽略所有表单项 rule                    | `boolean`                               | -        |
 | reset-on-submit           | 重置时是否执行提交                     | `boolean`                               | `false`  |
@@ -22,16 +22,16 @@
 
 ### Events
 
-| 事件名         | 说明                         | 类型                                          |
-| -------------- | ---------------------------- | --------------------------------------------- |
-| collapse       | 切换表单折叠状态时的回调     | `(collapsed: boolean) => void`                |
-| resize         | 宽高变化时的回调             | `(width, height) => void`                     |
-| finish         | 提交表单且数据验证成功后回调 | `(values: T) => Promise<void>`                |
-| init           | 表单初始化后回调事件         | `(values, action: ProFormActionType) => void` |
-| reset          | 点击重置按钮的回调           | `() => void`                                  |
-| finish-failed  | 提交且验证失败后回调         | `({ values, errorFields }) => void`           |
-| values-change  | 字段值变化时的回调           | `(values: any) => void`                       |
-| loading-change | 加载动画变化后的回调         | `(loading: boolean) => void`                  |
+| 事件名         | 说明                                 | 类型                                          |
+| -------------- | ------------------------------------ | --------------------------------------------- |
+| collapse       | 切换表单折叠状态时的回调             | `(collapsed: boolean) => void`                |
+| resize         | 宽高变化时的回调                     | `(width, height) => void`                     |
+| finish         | 提交表单且数据验证成功后回调         | `(values: T) => Promise<void>`                |
+| init           | 表单初始化后回调事件                 | `(values, action: ProFormActionType) => void` |
+| reset          | 点击重置按钮的回调                   | `(formData: T) => void`                       |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`                        |
+| values-change  | 字段值变化时的回调                   | `(values: any) => void`                       |
+| loading-change | 加载动画变化后的回调                 | `(loading: boolean) => void`                  |
 
 ### Slots
 

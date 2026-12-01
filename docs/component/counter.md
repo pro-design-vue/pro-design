@@ -34,6 +34,7 @@ counter/basic
 | useEasing  | 是否开启动画   | `boolean` | `true`     |
 | transition | 动画效果       | `string`  | `'linear'` |
 | decimals   | 保留小数点位数 | `number`  | 0          |
+| decimal    | 小数分隔符     | `string`  | `'.'`      |
 
 ### Events
 

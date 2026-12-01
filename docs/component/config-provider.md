@@ -79,14 +79,13 @@ const token = ref({
 | intl | 用于 Pro 组件的国际化类型配置，内部会根据 antd locale key 自动匹配对应的国际化文案 | `{ locale: string, getMessage: (id: string, defaultMessage: string) => string }` | - |
 | locale | 语言包配置，语言包可到 [ant-design-vue/es/locale](http://unpkg.com/ant-design-vue/es/locale/) 目录下寻找 | `object`| - |
 | page | 设置 Page 组件的通用属性 | `{ contentClass?: string, pageStyle?: CSSProperties, contentStyle?: CSSProperties, autoContentHeight?: boolean, headerClass?: string, footerClass?: string, heightOffset?: number, contentPadding?: number }` | - |
-| pageHeader| 统一设置 pageHeader 的 ghost| `{ ghost: boolean }` | `true`|
 | prefixCls | 设置统一样式前缀。注意：需要配合 `less` 变量 `@ant-prefix` 使用 | `string` | `'ant'` |
 | proPrefixCls | 设置`pro`组件统一样式前缀。注意：需要配合 `less` 变量 `@pro-prefix` 使用 | `string`| `'pro'` |
 | space | 设置 Space 的 `size`，参考 [Space](https://www.antdv.com/components/space-cn#api)| `{ size: 'small' \| 'middle' \| 'large' \| 'number' }`| - |
 | transformCellText | Table 数据渲染前可以再次改变，一般用户空数据的默认配置 | `Function({ text, column, record, index }) => any` | - |
 | virtual | 设置 `false` 时关闭虚拟滚动 | `boolean`  | - |
 | wave | 设置水波纹特效  | `{ disabled?: boolean }`| -  |
-| table | 设置 Table 组件的通用属性 | `{ animateRows?: boolean, bordered?: boolean, cardBordered?: Bordered, childrenColumnName?: string, columnDrag?: boolean, columnResizable?: boolean, expandIconType?: ExpandIconType, expandRowByClick?: boolean, selectRowByClick?: boolean, rowKey?: string, cardProps?: boolean, size?: DensitySize, rowHover?: boolean, summaryFixed?: boolean, columnEmptyText?: string, highlightSelectRow?: boolean, options?: OptionConfig \| false, pagination?: ProTablePaginationConfig }` | - |
+| table | 设置 Table 组件的通用属性 | `{ animateRows?: boolean, bordered?: boolean, cardBordered?: Bordered, childrenColumnName?: string, columnDrag?: boolean, columnResizable?: boolean, editErrorDisplay?: 'tooltip' \| 'feedback', expandIconType?: ExpandIconType, expandRowByClick?: boolean, selectRowByClick?: boolean, rowKey?: string, cardProps?: boolean, size?: DensitySize, rowHover?: boolean, summaryFixed?: boolean, columnEmptyText?: string, highlightSelectRow?: boolean, options?: OptionConfig \| false, pagination?: ProTablePaginationConfig }` | - |
 | modal | 设置 Modal 组件的通用属性 | `{ draggable?: boolean, showFullscreen?: boolean }`| - |
 | drawer | 设置 Drawer 组件的通用属性 | `{ showFullscreen?: boolean }`| - |
 | app | 设置 App 组件的通用属性 | `{ message?: { top?: number \| string, duration?: number, prefixCls?: string, getContainer?: () => HTMLElement, transitionName?: string, maxCount?: number, rtl?: boolean }, notification?: { top?: number \| string, bottom?: number \| string, prefixCls?: string, getContainer?: () => HTMLElement, placement?: NotificationPlacement, maxCount?: number, rtl?: boolean } }` | - |

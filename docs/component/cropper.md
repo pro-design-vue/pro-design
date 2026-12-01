@@ -32,4 +32,4 @@ cropper/basic
 
 | 名称              | 说明                             | 类型                                                           |
 | ----------------- | -------------------------------- | -------------------------------------------------------------- |
-| getCroppedCanvas  | 获取裁剪后的 canvas，返回 base64 | `(file: File, options?: Cropper.GetCroppedCanvasOptions) => string` |
+| getCroppedCanvas  | 获取裁剪后的 canvas，返回 base64；cropper 未初始化时返回 `undefined` | `(file: File, options?: Cropper.GetCroppedCanvasOptions) => string \| undefined` |

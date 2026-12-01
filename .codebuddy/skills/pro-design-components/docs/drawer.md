@@ -7,7 +7,7 @@
 | 参数                  | 说明                                     | 类型                                        | 默认值              |
 | --------------------- | ---------------------------------------- | ------------------------------------------- | ------------------- |
 | description           | 抽屉描述                                 | `string`                                    | -                   |
-| show-fullscreen       | 显示全屏按钮                             | `boolean`                                   | `true`              |
+| show-fullscreen       | 显示全屏按钮                             | `boolean`                                   | `false`             |
 | default-fullscreen    | 默认全屏显示                             | `boolean`                                   | `false`             |
 | autofocus             | 抽屉展开后是否将焦点切换至其 Dom 节点    | `boolean`                                   | `false`             |
 | body-style            | 设置 Drawer 内容部分的样式               | `CSSProperties`                             | -                   |
