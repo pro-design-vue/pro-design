@@ -116,32 +116,32 @@
 
 基于 antdv Table Column 扩展。
 
-| 参数                 | 说明                              | 类型                                                | 默认值   |
-| -------------------- | --------------------------------- | --------------------------------------------------- | -------- |
-| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套   | `string \| number \| readonly (string \| number)[]` | -        |
-| title                | 列标题                            | `string \| VNode \| ((column, type) => VNode)`      | -        |
-| key                  | 列唯一标识                        | `string`                                            | -        |
-| width                | 列宽度                            | `string \| number`                                  | -        |
-| minWidth             | 最小列宽                          | `number`                                            | `50`     |
-| maxWidth             | 最大列宽                          | `number`                                            | -        |
-| fixed                | 列是否固定                        | `'left' \| 'right' \| true`                         | `false`  |
-| align                | 列对齐方式                        | `'left' \| 'right' \| 'center'`                     | `'left'` |
-| ellipsis             | 超出宽度自动省略，支持多行        | `boolean \| { showTitle?: boolean, line?: number }` | -        |
-| tooltip              | 单元格 tooltip                    | `boolean \| CellTooltip`                            | -        |
-| header-tooltip       | 表头提示                          | `boolean \| TooltipProps`                           | -        |
-| valueEnum            | 值枚举映射                        | `Record<string, { text, color? }> \| Map`           | -        |
-| children             | 子列（表头分组）                  | `ProTableColumnType[]`                              | -        |
-| colSpan              | 表头合并列数                      | `number`                                            | -        |
-| hideInTable          | 在表格中隐藏                      | `boolean`                                           | `false`  |
-| hideInSearch         | 在查询表单中隐藏                  | `boolean`                                           | `false`  |
-| sorter               | 排序配置                          | `boolean \| { compare, multiple? }`                 | -        |
-| filters              | 表头筛选配置                      | `{ text, value }[]`                                 | -        |
-| defaultSortOrder     | 默认排序                          | `'asc' \| 'desc'`                                   | -        |
-| defaultFilteredValue | 默认筛选值                        | `(string \| number)[]`                              | -        |
-| search               | 搜索表单中为此列单独配置          | `ProFormItemType`                                   | -        |
-| fieldType            | 查询表单组件类型                  | `ProFieldType`                                      | -        |
-| initialValue         | 查询表单项初始值                  | `any`                                               | -        |
-| render               | 自定义渲染单元格（推荐使用）      | `(text, record, index) => VNode \| string`          | -        |
-| customRender         | 同 antdv customRender             | `(opts) => VNode`                                   | -        |
-| formItemProps        | 传递给查询表单 Form.Item 的 props | `Record<string, any>`                               | -        |
-| fieldProps           | 传递给查询表单控件的 props        | `Record<string, any>`                               | -        |
+| 参数                 | 说明                                 | 类型                                                | 默认值   |
+| -------------------- | ------------------------------------ | --------------------------------------------------- | -------- |
+| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套      | `string \| number \| readonly (string \| number)[]` | -        |
+| title                | 列标题                               | `string \| VNode \| ((column, type) => VNode)`      | -        |
+| key                  | 列唯一标识                           | `string`                                            | -        |
+| width                | 列宽度；显式设置后不会被容器宽度拉伸 | `string \| number`                                  | -        |
+| minWidth             | 最小列宽，拖拽列宽时生效             | `number`                                            | `50`     |
+| maxWidth             | 最大列宽，拖拽列宽时生效             | `number`                                            | -        |
+| fixed                | 列是否固定                           | `'left' \| 'right' \| true`                         | `false`  |
+| align                | 列对齐方式                           | `'left' \| 'right' \| 'center'`                     | `'left'` |
+| ellipsis             | 超出宽度自动省略，支持多行           | `boolean \| { showTitle?: boolean, line?: number }` | -        |
+| tooltip              | 单元格 tooltip                       | `boolean \| CellTooltip`                            | -        |
+| header-tooltip       | 表头提示                             | `boolean \| TooltipProps`                           | -        |
+| valueEnum            | 值枚举映射                           | `Record<string, { text, color? }> \| Map`           | -        |
+| children             | 子列（表头分组）                     | `ProTableColumnType[]`                              | -        |
+| colSpan              | 表头合并列数                         | `number`                                            | -        |
+| hideInTable          | 在表格中隐藏                         | `boolean`                                           | `false`  |
+| hideInSearch         | 在查询表单中隐藏                     | `boolean`                                           | `false`  |
+| sorter               | 排序配置                             | `boolean \| { compare, multiple? }`                 | -        |
+| filters              | 表头筛选配置                         | `{ text, value }[]`                                 | -        |
+| defaultSortOrder     | 默认排序                             | `'asc' \| 'desc'`                                   | -        |
+| defaultFilteredValue | 默认筛选值                           | `(string \| number)[]`                              | -        |
+| search               | 搜索表单中为此列单独配置             | `ProFormItemType`                                   | -        |
+| fieldType            | 查询表单组件类型                     | `ProFieldType`                                      | -        |
+| initialValue         | 查询表单项初始值                     | `any`                                               | -        |
+| render               | 自定义渲染单元格（推荐使用）         | `(text, record, index) => VNode \| string`          | -        |
+| customRender         | 同 antdv customRender                | `(opts) => VNode`                                   | -        |
+| formItemProps        | 传递给查询表单 Form.Item 的 props    | `Record<string, any>`                               | -        |
+| fieldProps           | 传递给查询表单控件的 props           | `Record<string, any>`                               | -        |

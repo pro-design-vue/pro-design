@@ -152,6 +152,33 @@
     }
   }
 
+  &-header-container {
+    position: relative;
+    width: 100%;
+    min-width: max-content;
+
+    &::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 4;
+      height: 1px;
+      pointer-events: none;
+      content: '';
+      background: @table-border-color;
+    }
+  }
+
+  &-body-container > &-fix-right:not(&-no-columns),
+  &-header-container > &-fix-right:not(&-no-columns) {
+    margin-left: auto;
+  }
+
+  &-summary-cell-first-fixed-right {
+    margin-left: auto;
+  }
+
   &-body-viewport-container,
   &-body-container {
     -webkit-overflow-scrolling: touch;

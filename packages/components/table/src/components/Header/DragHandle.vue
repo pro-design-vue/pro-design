@@ -14,6 +14,7 @@ import type { RafFrame } from '../../utils/raf'
 import { defineComponent, onUnmounted, computed, getCurrentInstance, ref } from 'vue'
 import { useInjectTable } from '../context/TableContext'
 import { defaultMinWidth } from '../../hooks/useColumns'
+import { clampColumnResizeWidth } from '../../utils/columnWidth'
 import raf from '../../utils/raf'
 import addEventListenerWrap from '../../utils/addEventListener'
 
@@ -87,7 +88,7 @@ export default defineComponent({
 
     const getWidth = (e: HandleEvent) => {
       const delta = getClientX(e) - startX
-      return Math.min(Math.max(baseWidth + delta, minWidth.value), maxWidth.value)
+      return clampColumnResizeWidth(baseWidth + delta, minWidth.value, maxWidth.value)
     }
 
     const updateGhost = (e: HandleEvent, action: ResizeActionType) => {

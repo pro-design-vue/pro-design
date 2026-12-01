@@ -42,6 +42,7 @@ import useLicense from '../hooks/useLicense'
 import devWarning from '../utils/devWarning'
 import eagerComputed from '../utils/eagerComputed'
 import getScrollBarSize from '../utils/getScrollBarSize'
+import { clampColumnResizeWidth } from '../utils/columnWidth'
 import useColumns from '../hooks/useColumns'
 import useSorter from '../hooks/useSorter'
 import useFilter from '../hooks/useFilter'
@@ -717,11 +718,12 @@ export default defineComponent({
           props.onResizeColumn?.(w, col, action)
           return
         }
-        const width = col.width
-        const result = props.onResizeColumn?.(w, col, action)
+        const previousWidth = col.width
+        const width = clampColumnResizeWidth(w, col.minWidth, col.maxWidth)
+        const result = props.onResizeColumn?.(width, col, action)
         if (result !== false) {
-          if (!(width === w && col.width === w)) {
-            col.width = w
+          if (!(previousWidth === width && col.width === width)) {
+            col.width = width
             col.__initialAutoWidth__ = false
             triggerRef(rawColumns)
           }

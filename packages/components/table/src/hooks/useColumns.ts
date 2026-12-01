@@ -401,30 +401,6 @@ export default function useColumns({
           availableWidth -= targetWidth
           remainingCount -= 1
         })
-      } else {
-        const fallbackColumns = newLeftColumns
-          .concat(newCenterColumns, newRightColumns)
-          .filter((column) => !column.resizable || !column.__Internal__Column__)
-        let differenceWidth = bodyScrollWidth.value - finallyWidthTotal
-        const widthDiffAverage = fallbackColumns.length
-          ? Math.floor(differenceWidth / fallbackColumns.length)
-          : 0
-        if (fallbackColumns.length && differenceWidth > 0) {
-          for (let i = 0, len = fallbackColumns.length; i < len; i++) {
-            const column = fallbackColumns[i]!
-            let finallyWidth = 0
-            if (i == len - 1 && differenceWidth > widthDiffAverage) {
-              finallyWidth = column.finallyWidth! + differenceWidth
-            } else {
-              finallyWidth = Math.max(
-                Math.min(column.finallyWidth! + widthDiffAverage, column.maxWidth ?? 1 / 0),
-                column.minWidth ?? 50,
-              )
-            }
-            differenceWidth -= finallyWidth - column.finallyWidth!
-            column.finallyWidth = finallyWidth
-          }
-        }
       }
       if (props.headerHeight !== undefined) {
         if (Array.isArray(props.headerHeight)) {

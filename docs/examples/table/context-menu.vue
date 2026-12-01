@@ -6,9 +6,9 @@ import { ProTable, type ProTableColumnType } from 'pro-design-vue'
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name', key: 'name', width: 120 },
   { title: '年龄', dataIndex: 'age', key: 'age', width: 100 },
-  { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
-  { title: '邮箱', dataIndex: 'email', key: 'email', width: 200 },
-  { title: '操作', dataIndex: 'action', key: 'action', width: 150 },
+  { title: '状态', dataIndex: 'status', key: 'status', minWidth: 100 },
+  { title: '邮箱', dataIndex: 'email', key: 'email', width: 2000 },
+  { title: '操作', dataIndex: 'action', key: 'action', width: 150, fixed: 'right' },
 ]
 
 const dataSource = ref(
