@@ -463,6 +463,8 @@ table/sorter-filter
 
 根据 HTML 标准规范， Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
 
+设置表格属性 `select-row-by-click` 后，点击整行即可切换选中状态；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
+
 多选模式下，设置表格属性 `alwaysShowAlert`， 是否显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`。
 
 设置表格属性 `highlightSelectRow`， 启用高亮选中行。
@@ -499,7 +501,7 @@ table/polling
 
 ### 列状态保持
 
-配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。
+配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。列顺序持久化需开启 `columnDrag`，列宽持久化需开启 `columnResizable` 或为列设置 `resizable`。
 
 :::demo
 
@@ -543,6 +545,7 @@ table/context-menu
 | row-class-name            | 表格行的类名                                                                                                     | `(record, index) => string`                                                                                                                              | -                                                               |
 | row-key                   | 表格行 key 的取值，可以是字符串或一个函数                                                                        | `string` \| `(record) => string`                                                                                                                         | `'id'`                                                          |
 | row-selection             | 列表项是否可选择，[配置项](#rowselection)                                                                        | `object`                                                                                                                                                 | `null`                                                          |
+| select-row-by-click       | 是否允许点击整行切换选中状态                                                                                     | `boolean`                                                                                                                                                | `false`                                                         |
 | scroll                    | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)                                                    | `object `                                                                                                                                                | -                                                               |
 | show-header               | 是否显示表头                                                                                                     | `boolean`                                                                                                                                                | `true`                                                          |
 | show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性                             | `boolean` \| [TooltipProps](#tooltip)                                                                                                                    | `true`                                                          |
@@ -605,7 +608,6 @@ table/context-menu
 | rowDragEnd         | 拖拽行结束时触发                                           | `(opt: [DragRowEventInfo](#dragroweventinfo)) => boolean \| Promise \| void`          |
 | columnDragEnd      | 拖拽列结束时触发                                           | `(opt: [DragColumnEventInfo](#dragcolumneventinfo)) => boolean \| Promise \| void`    |
 | cellClick          | 单元格点击事件                                             | `(event: MouseEvent, params: [CellRenderArgs](#cellrenderargs)) => void`              |
-| cellKeydown       | 单元格按键事件                                             | `(event: KeyboardEvent, params: CellRenderArgs) => void`                              |
 | load               | 数据加载完成时触发                                          | `(dataSource: RecordType[], extra: any) => void`                                      |
 | loadingChange      | loading 状态变化时触发                                      | `(loading: boolean \\| SpinProps) => void`                                             |
 | requestError       | 请求出错时触发                                              | `(error: Error) => void`                                                              |
@@ -634,7 +636,6 @@ table/context-menu
 | paginationRef   | 分页组件 ref                                           | `Ref<any>`                                                                                                                            |
 | cleanSelected   | 清空选中项                                             | `(keys?: Key[]) => void`                                                                                                              |
 | setSelected     | 设置选中项                                             | `(keys: Key[]) => void`                                                                                                               |
-| appendCellToSelectedRange | 将单元格加入选中区域                           | `(rowKey: Key, columnKey: Key) => void`                                                                                               |
 | calcTableHeight | 重新计算表格高度                                       | `() => Promise<void>`                                                                                                                 |
 | formAction      | 查询表单 action                                        | `ProFormActionType`                                                                                                                   |
 | formSearchSubmit | 提交查询表单                                          | `() => void`                                                                                                                          |

@@ -26,7 +26,6 @@ import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 
 const BUTTON_OMIT_KEYS = [
   'items',
-  'permission',
   'iconStyle',
   'icon',
   'stop',
@@ -106,10 +105,6 @@ export default defineComponent({
     },
     iconStyle: {
       type: Object as PropType<CSSProperties>,
-    },
-    permission: {
-      type: String,
-      default: '',
     },
     data: {
       type: [String, Boolean, Number, Array, Object] as PropType<any>,

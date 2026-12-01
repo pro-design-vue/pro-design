@@ -164,6 +164,10 @@ export default defineComponent({
       return tableContext.props.rowSelection?.type
     })
 
+    const selectRowByClick = computed(
+      () => tableContext.props.selectRowByClick ?? table?.value?.selectRowByClick,
+    )
+
     const isExpanded = ref(false)
     const expandedRowKeys = computed(() => tableContext.expandedRowKeys.value)
     const expandIconType = computed(() => tableContext.expandIconType.value)
@@ -321,6 +325,9 @@ export default defineComponent({
         const expandRowByClick =
           tableContext.props.expandRowByClick ?? table?.value?.expandRowByClick
         expandRowByClick && mergedExpandable.value && onInternalTriggerExpand(props.record, event)
+        if (selectRowByClick.value && tableContext.mergedRowSelection.value) {
+          tableContext.selection.toggleRowSelectionByClick(props.rowKey, event)
+        }
       },
       rowSelectionType,
       nestExpandable,

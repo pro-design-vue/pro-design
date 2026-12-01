@@ -29,6 +29,7 @@
 | tool-bar              | 是否显示工具栏                    | `boolean`                                                                                                        | `true`       |
 | options               | 工具栏选项控制                    | `OptionConfig \| false`                                                                                          | -            |
 | row-selection         | 列表项是否可选择                  | `RowSelectionProps`                                                                                              | -            |
+| select-row-by-click   | 是否点击整行切换选中状态          | `boolean`                                                                                                        | `false`      |
 | children-column-name  | 树形结构的列名                    | `string`                                                                                                         | `'children'` |
 | indent-size           | 树形数据每层缩进宽度              | `number`                                                                                                         | `15`         |
 | expand-row-by-click   | 通过点击行来展开子行              | `boolean`                                                                                                        | `false`      |

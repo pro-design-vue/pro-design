@@ -32,12 +32,14 @@ const dataSource = ref(
     :search="false"
     bordered
     row-key="id"
+    column-drag
+    column-resizable
     :columns-state="{
       persistenceType: 'localStorage',
       persistenceKey: 'table-columns-state-demo',
     }"
     :max-height="400"
   >
-    <template #toolbar>列宽和顺序调整后刷新页面将保持。</template>
+    <template #toolbar>拖拽表头调整顺序、拖拽列边缘调整宽度，刷新页面后仍保持。</template>
   </ProTable>
 </template>

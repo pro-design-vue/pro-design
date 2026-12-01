@@ -16,7 +16,6 @@ import type {
   ColumnType,
   FixedType,
 } from '../components/interface'
-import type { RangeCell } from './RangeInterface'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 
 import { shallowRef, watchEffect, computed, watch, ref } from 'vue'
@@ -137,7 +136,6 @@ export default function useColumns({
   bodyWidth,
   xVirtual,
   draggingColumnKey,
-  latestRangeStartCell,
 }: {
   props: ProTableProps
   rawColumns: Ref<ColumnsType>
@@ -152,7 +150,6 @@ export default function useColumns({
   bodyWidth: Ref<number>
   xVirtual: Ref<boolean>
   draggingColumnKey: Ref<Key>
-  latestRangeStartCell: ShallowRef<RangeCell | null>
 }): UseColumnsType {
   const leftColumns = shallowRef<FinallyColumnType[]>([])
   const rightColumns = shallowRef<FinallyColumnType[]>([])
@@ -624,16 +621,6 @@ export default function useColumns({
         ([] as FinallyColumnType[]).concat(autoHeightVisibleColumns, visibleColumns),
       )
 
-      if (latestRangeStartCell.value?.column) {
-        const column = keyColumnMap.value.get(latestRangeStartCell.value?.column.columnKey)
-        if (
-          column &&
-          !column.fixed &&
-          !visibleCenterColumns.value.find((col) => col.columnKey === column.columnKey)
-        ) {
-          visibleCenterColumns.value.splice(0, 0, column)
-        }
-      }
       visibleColumnsRefresh.value = !visibleColumnsRefresh.value
     },
   )

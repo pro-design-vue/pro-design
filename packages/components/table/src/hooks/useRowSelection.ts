@@ -22,6 +22,7 @@ import type { DataEntity } from '../utils/conductUtil'
 import type { KeyEntities } from './useFlattenRecords'
 import { computed, shallowRef, ref, watch, watchEffect } from 'vue'
 import { conductCheck } from '../utils/conductUtil'
+import { toggleRowSelectionByClick as toggleRowSelection } from '../utils/rowSelection'
 import devWarning from '../utils/devWarning'
 import { useMergedState, useState } from '@pro-design-vue/hooks'
 
@@ -49,6 +50,7 @@ export type SelectionsRes = {
   derivedSelectedKeys: Ref<Key[]>
   setSelectedKeys: (keys: Key[]) => void
   triggerSingleSelection: (key: Key, selected: boolean, keys: Key[], event: Event) => void
+  toggleRowSelectionByClick: (key: Key, event: Event) => void
   mergedSelections: Ref<SelectionItem[] | null>
   lastSelectedKey: Ref<Key>
   setLastSelectedKey: (key: Key) => void
@@ -63,10 +65,7 @@ export type SelectionsRes = {
   checkedCurrentSome: Ref<boolean>
 }
 export type INTERNAL_SELECTION_ITEM =
-  | SelectionItem
-  | typeof SELECTION_ALL
-  | typeof SELECTION_INVERT
-  | typeof SELECTION_NONE
+  SelectionItem | typeof SELECTION_ALL | typeof SELECTION_INVERT | typeof SELECTION_NONE
 export default function useSelection<RecordType = DefaultRecordType>(
   props: ProTableProps,
   mergedRowSelection: Ref<TableRowSelection>,
@@ -280,12 +279,64 @@ export default function useSelection<RecordType = DefaultRecordType>(
     setSelectedKeys(keys)
   }
 
+  const toggleRowSelectionByClick = (key: Key, event: Event) => {
+    const rowSelection = mergedRowSelection.value
+    if (!rowSelection) return
+
+    const disabled = !!configRef.checkboxPropsMap.value.get(key)?.disabled
+    const selectedKeys = derivedSelectedKeys.value ?? []
+    const currentSelected = derivedSelectedKeySet.value.has(key)
+    const { type, checkStrictly, allowCancelRadio } = rowSelection
+
+    if (type === 'radio' || checkStrictly) {
+      const result = toggleRowSelection({
+        selectedKeys,
+        rowKey: key,
+        type,
+        allowCancelRadio,
+        disabled,
+      })
+      if (result.changed) {
+        triggerSingleSelection(key, result.selected, result.keys, event)
+        setLastSelectedKey(key)
+      }
+      return
+    }
+
+    if (disabled) return
+
+    const { checkedKeys, halfCheckedKeys } = conductCheck(
+      [...selectedKeys, key],
+      true,
+      configRef.keyEntities.value,
+      levelEntities.value,
+      maxLevel.value,
+      isCheckboxDisabled,
+    )
+    let allCheckedKeys = checkedKeys
+    if (currentSelected) {
+      const checkedKeysSet = new Set(checkedKeys)
+      checkedKeysSet.delete(key)
+      allCheckedKeys = conductCheck(
+        Array.from(checkedKeysSet),
+        { checked: false, halfCheckedKeys },
+        configRef.keyEntities.value,
+        levelEntities.value,
+        maxLevel.value,
+        isCheckboxDisabled,
+      ).checkedKeys
+    }
+    triggerSingleSelection(key, !currentSelected, allCheckedKeys, event)
+    setLastSelectedKey(key)
+  }
+
   return {
     derivedSelectedKeySet,
     derivedSelectedKeys,
     derivedHalfSelectedKeySet,
     setSelectedKeys,
     triggerSingleSelection,
+    toggleRowSelectionByClick,
     mergedSelections: mergedSelections,
     lastSelectedKey: lastSelectedKey,
     setLastSelectedKey,

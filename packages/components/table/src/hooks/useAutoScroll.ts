@@ -5,8 +5,21 @@
  * @LastEditTime: 2025-07-28 09:23:08
  * @Description:
  */
-import { computed, onUnmounted } from 'vue'
-import type { AutoScrollParams } from './RangeInterface'
+import { computed, onUnmounted, type Ref } from 'vue'
+
+interface AutoScrollParams {
+  scrollContainer: Ref<HTMLDivElement | undefined>
+  scrollAxis: string | string[]
+  scrollByTick?: Ref<number>
+  onScrollCallback?: () => void
+  getVerticalPosition: () => number
+  setVerticalPosition: (pos: number) => void
+  getHorizontalPosition: () => number
+  setHorizontalPosition: (pos: number) => void
+  showVerticalScrollbar: Ref<boolean>
+  showHorizontalScrollbar: Ref<boolean>
+}
+
 export const useAutoScroll = (params: AutoScrollParams) => {
   const {
     scrollContainer,

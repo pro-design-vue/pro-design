@@ -77,7 +77,6 @@ import type {
   TableAction,
 } from './interface'
 import type { CustomSlotsType } from '../utils/type'
-import type { RangeCell } from '../hooks/RangeInterface'
 import type { SortState } from '../hooks/useSorter'
 import type { FilterState } from '../hooks/useFilter'
 import type { ContextSlots } from './context/TableSlotsContext'
@@ -126,7 +125,6 @@ export default defineComponent({
     'expandedRowsChange',
     'resizeColumn',
     'update:dataSource',
-    'cellKeydown',
     'data-change',
   ],
   slots: {} as CustomSlotsType<ContextSlots>,
@@ -145,7 +143,6 @@ export default defineComponent({
     const insertToRowKey = ref<Key | null>(null)
     const dragColumnsHandle = new Map<Key, Set<HTMLDivElement>>()
     const draggingColumnKey = ref<Key>('')
-    const latestRangeStartCell = shallowRef<RangeCell | null>(null)
     const mergedSummaryFixed = computed(() =>
       props.summaryFixed === true || props.summaryFixed === ('' as any)
         ? 'bottom'
@@ -365,7 +362,6 @@ export default defineComponent({
       bodyWidth,
       xVirtual,
       draggingColumnKey,
-      latestRangeStartCell,
     })
 
     const { sortedData, sorterStates, sorter, changeSorter } = useSorter(
@@ -557,7 +553,6 @@ export default defineComponent({
       draggingRowKey,
       useAnimate,
       getRowFlattenIndexByKey,
-      latestRangeStartCell,
     )
 
     const pingedLeft = ref(false)

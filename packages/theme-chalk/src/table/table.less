@@ -182,10 +182,6 @@
     transition: opacity 0.3s ease-in-out;
   }
 
-  &-unselectable {
-    user-select: none;
-  }
-
   &-header-container &-center-container {
     height: 100%;
   }
@@ -378,9 +374,6 @@
     }
     &.@{table-prefix-cls}-row-selected {
       background-color: @table-selected-row-bg;
-      .@{table-prefix-cls}-cell:not(.@{table-prefix-cls}-body-cell-range-selected) {
-        background-color: inherit;
-      }
       &.@{table-prefix-cls}-row-hover {
         background: @table-selected-row-hover-bg;
       }
@@ -512,42 +505,6 @@
 
   &-body-cell {
     border: 1px solid transparent;
-  }
-
-  &-body &-body-cell {
-    &-range-selected:not(&-inline-edit) {
-      background-color: hsl(var(--pro-primary-900));
-    }
-
-    &-range-selected-2:not(&-inline-edit) {
-      background-color: hsl(var(--pro-primary-800));
-    }
-
-    &-range-selected-3:not(&-inline-edit) {
-      background-color: hsl(var(--pro-primary-700));
-    }
-
-    &-range-selected-4:not(&-inline-edit) {
-      background-color: hsl(var(--pro-primary-600));
-    }
-
-    &-range-selected {
-      &.@{table-prefix-cls}-body-cell-range-left {
-        border-left-color: hsl(var(--pro-primary));
-      }
-      &.@{table-prefix-cls}-body-cell-range-right {
-        border-right-color: hsl(var(--pro-primary));
-      }
-      &.@{table-prefix-cls}-body-cell-range-top {
-        border-top-color: hsl(var(--pro-primary));
-      }
-      &.@{table-prefix-cls}-body-cell-range-bottom {
-        border-bottom-color: hsl(var(--pro-primary));
-      }
-      &.@{table-prefix-cls}-body-cell-range-single-cell {
-        border-color: hsl(var(--pro-primary));
-      }
-    }
   }
 
   // &-no-height &-cell:not(&-extra-cell) {
@@ -1106,7 +1063,7 @@
     }
   }
 
-  &-expanded-row &-cell:not(.@{table-prefix-cls}-body-cell-range-selected) {
+  &-expanded-row &-cell {
     &,
     &:hover {
       background: @table-expanded-row-bg;

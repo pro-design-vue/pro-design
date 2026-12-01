@@ -257,6 +257,7 @@ const rowSelection = {
     :dataSource
     :rowSelection
     :tool-bar="false"
+    select-row-by-click
     highlight-select-row
     always-show-alert
   >

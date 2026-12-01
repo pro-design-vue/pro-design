@@ -1,12 +1,6 @@
 import type { TooltipProps } from 'ant-design-vue/es/tooltip'
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type { CSSProperties, ExtractPropTypes, HTMLAttributes, PropType, Ref, VNode } from 'vue'
-import type {
-  AppendCellRange,
-  FormatRangeCellTextParams,
-  KeydownPayload,
-  SelectedRangeItem,
-} from '../hooks/RangeInterface'
 import type { INTERNAL_SELECTION_ITEM } from '../hooks/useRowSelection'
 import type { DOWN, LEFT, RIGHT, UP } from './Drag/constant'
 import type { TablePaginationConfig, TablePaginationPosition } from './PaginationConfig'
@@ -432,14 +426,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: [Boolean, Function] as PropType<boolean | ((autoHeight: number) => number)>,
     default: false,
   },
-  rangeSelection: {
-    type: [String, Boolean] as PropType<boolean | 'single'>,
-    default: false,
-  },
-  copyDelimiter: {
-    type: String,
-    default: '',
-  },
   rowDrag: {
     type: [Boolean],
   },
@@ -451,10 +437,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   hasContextmenuPopup: Boolean,
-  formatRangeCellText: {
-    type: Function as PropType<(params: FormatRangeCellTextParams) => string>,
-  },
-
   columnEmptyText: {
     type: [String, Boolean] as PropType<string | false>,
     default: undefined,
@@ -534,10 +516,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   },
   onColumnDragEnd: {
     type: Function as PropType<(opt: DragColumnEventInfo) => boolean | Promise<any> | void>,
-    default: undefined,
-  },
-  onCellKeydown: {
-    type: Function as PropType<(e: KeyboardEvent, opt: KeydownPayload) => boolean | void>,
     default: undefined,
   },
   onCellClick: {
@@ -889,11 +867,7 @@ export interface TableExposeType {
   rootRef: HTMLDivElement
   paginationRef: HTMLDivElement
   formAction: ProFormActionType
-  getSelectedRange: () => SelectedRangeItem[]
-  clearAllSelectedRange: () => void
   clearDataSource: () => void
-  copySelectedRange: () => void
-  appendCellToSelectedRange: (cell: AppendCellRange) => void
   reload: (resetPageIndex?: boolean) => Promise<void>
   reset: () => void
   calcTableHeight: () => Promise<void>

@@ -42,7 +42,6 @@ import type {
   TableRowSelection,
 } from './interface'
 import type { EditableSaveError, EditableValidateScope } from '../utils/editable'
-import type { AppendCellRange } from '../hooks/RangeInterface'
 import type { CustomSlotsType } from '../utils/type'
 import type { ContextSlots } from './context/TableSlotsContext'
 import { OPERATION_COLUMN_KEY, SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
@@ -546,9 +545,6 @@ export default defineComponent({
       },
       cleanSelected: onCleanSelected,
       setSelected: setRowSelected,
-      appendCellToSelectedRange: (params: AppendCellRange) => {
-        return tableRef.value?.appendCellToSelectedRange(params)
-      },
       reload,
       reset: () => {
         reset()

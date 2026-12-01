@@ -6,8 +6,7 @@
  * @Description:
  */
 import type { FlatRecord, Key, ProTableProps } from '../components/interface'
-import type { Ref, ShallowRef } from 'vue'
-import type { RangeCell } from './RangeInterface'
+import type { Ref } from 'vue'
 
 import { shallowRef, watch } from 'vue'
 import { findIndex } from '@pro-design-vue/utils'
@@ -22,7 +21,6 @@ export default function useData(
   draggingRowKey: Ref<Key | null>,
   useAnimate: Ref<boolean>,
   getRowFlattenIndexByKey: (key: Key) => number | undefined,
-  latestRangeStartCell: ShallowRef<RangeCell | null>,
 ): {
   data: Ref<any[]>
   pos: Ref<number[]>
@@ -55,13 +53,6 @@ export default function useData(
         sliceRowPosition.push(rowPosition.value[flattenIndex]!)
       }
 
-      if (latestRangeStartCell.value) {
-        const rowIndex = latestRangeStartCell.value.rowIndex
-        if (flattenData.value[rowIndex] && (rowIndex < startIndex.value || rowIndex >= lastIndex)) {
-          sliceData.push(flattenData.value[rowIndex])
-          sliceRowPosition.push(rowPosition.value[rowIndex]!)
-        }
-      }
       sliceData.forEach((record, index) => {
         const rowKeyIndex = rowKeyIndexMap[record.rowKey]
         if (rowKeyIndex !== undefined) {
