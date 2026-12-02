@@ -18,6 +18,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      'pro-design-vue': fileURLToPath(
+        new URL('../packages/pro-design-vue/index.ts', import.meta.url),
+      ),
     },
   },
   server: {
