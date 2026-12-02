@@ -40,3 +40,9 @@
 | 插槽名  | 说明   |
 | ------- | ------ |
 | default | 子内容 |
+
+## 全局配置
+
+ProConfigProvider 按组件分组提供全局配置：table、form、modal、drawer、page、app。按钮通过顶层 `accessCodes` 控制权限。
+
+配置字段以 `packages/components/config-provider/src/typing.ts` 为准。完整说明见官网文档 `docs/component/config-provider.md`。

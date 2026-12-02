@@ -46,3 +46,7 @@
 | ------- | -------------- |
 | default | 自定义默认内容 |
 | icon    | 自定义图标组件 |
+
+## 全局配置
+
+ProButton 通过 `ProConfigProvider.accessCodes` 控制权限码。完整说明见 `docs/component/config-provider.md#button`。

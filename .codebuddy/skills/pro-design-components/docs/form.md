@@ -167,3 +167,7 @@ interface ListOperations {
 | `group` | `ProFieldType.GROUP` | 表单项分组（children 中配置子项） |
 | `formList` | `ProFieldType.FORM_LIST` | 动态增减表单项列表 |
 | `formSet` | `ProFieldType.FORM_SET` | 动态增减表单项集合 |
+
+## 全局配置
+
+ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、校验文案和提交行为。`searchText`、`resetText`、`resetOnSubmit`、`labelWidth` 仅在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效。完整说明见 `docs/component/config-provider.md#form`。

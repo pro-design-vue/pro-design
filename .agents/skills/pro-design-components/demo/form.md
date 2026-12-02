@@ -345,3 +345,27 @@ const formItems: ProFormItemType[] = [
   <ProForm :items="formItems" />
 </template>
 ```
+
+## 表单全局配置
+
+```vue
+<script setup lang="ts">
+import { ProConfigProvider, ProForm } from 'pro-design-vue'
+
+const formConfig = {
+  labelWidth: 100,
+  requiredMark: true,
+  colon: true,
+  searchText: '查询',
+  resetText: '重置',
+}
+</script>
+
+<template>
+  <ProConfigProvider :form="formConfig">
+    <ProForm layout-type="QueryFilter" :items="items" />
+  </ProConfigProvider>
+</template>
+```
+
+`searchText`、`resetText` 等查询表单文案只在 `QueryFilter` 布局下生效。
