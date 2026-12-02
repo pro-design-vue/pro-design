@@ -58,11 +58,36 @@ test('publish workflow uses push-to-main, OIDC and no npm token', () => {
   assert.doesNotMatch(workflow, /registry-url/)
 })
 
-test('release workflow pins an npm version compatible with Node 22.14', () => {
+test('all workflows pin Node 22.23.5 and release uses npm 12', () => {
+  const workflows = [
+    '.github/workflows/publish-npm.yml',
+    '.github/workflows/publish-docs-deploy.yml',
+    '.github/workflows/publish-docs-deploy-manual.yml',
+    '.github/workflows/staging-docs.yml',
+  ]
+
+  for (const file of workflows) {
+    const content = read(file)
+    assert.doesNotMatch(content, /node-version:\s*(?:22\.14\.0|22)\s*$/m)
+    assert.match(content, /node-version:\s*22\.23\.5/)
+  }
+
+  const publish = read('.github/workflows/publish-npm.yml')
+  assert.equal((publish.match(/node-version: 22\.23\.5/g) || []).length, 2)
+  assert.match(publish, /npm install -g npm@12\b/)
+  assert.doesNotMatch(publish, /npm install -g npm@(?:11\.21\.3|latest)\b/)
+})
+
+test('local node version files pin 22.23.5', () => {
+  assert.equal(read('.node-version').trim(), '22.23.5')
+  assert.equal(read('.nvmrc').trim(), '22.23.5')
+})
+
+test('release workflow pins an npm version compatible with Node 22.23.5', () => {
   const workflow = read('.github/workflows/publish-npm.yml')
 
   assert.doesNotMatch(workflow, /npm install -g npm@latest/)
-  assert.match(workflow, /npm install -g npm@11\.21\.3/)
+  assert.match(workflow, /npm install -g npm@12\b/)
 })
 
 test('docs deploy workflow runs after GitHub release', () => {
