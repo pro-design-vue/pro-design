@@ -42,6 +42,7 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
         { text: '国际化', link: '/development/i18n' },
         { text: '微前端', link: '/development/micro-app' },
         { text: '构建和部署', link: '/development/build' },
+        { text: '自动发布', link: '/development/auto-publish' },
       ],
     },
   ]
