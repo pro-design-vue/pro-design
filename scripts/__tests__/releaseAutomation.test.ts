@@ -51,6 +51,7 @@ test('publish workflow uses push-to-main, OIDC and no npm token', () => {
   assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- main/)
   assert.match(workflow, /id-token: write/)
   assert.match(workflow, /changesets\/action@v1/)
+  assert.match(workflow, /version: pnpm changeset version && pnpm install --lockfile-only/)
   assert.match(workflow, /createGithubReleases: false/)
   assert.doesNotMatch(workflow, /NPM_TOKEN/)
   assert.doesNotMatch(workflow, /NODE_AUTH_TOKEN/)
@@ -64,11 +65,12 @@ test('docs deploy workflow runs after GitHub release', () => {
   assert.doesNotMatch(workflow, /workflow_run/)
 })
 
-test('changesets uses main as base branch and ignores private docs package', () => {
+test('changesets uses main as base branch and keeps published dependency ranges stable', () => {
   const config = JSON.parse(read('.changeset/config.json'))
 
   assert.equal(config.baseBranch, 'main')
   assert.deepEqual(config.ignore, ['@pro-design-vue/docs'])
+  assert.equal(config.bumpVersionsWithWorkspaceProtocolOnly, true)
 })
 
 test('package version is a stable semantic version', () => {

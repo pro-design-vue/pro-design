@@ -109,7 +109,7 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          version: pnpm changeset version
+          version: pnpm changeset version && pnpm install --lockfile-only
           publish: pnpm release:publish
           commit: 'chore: release'
           title: 'chore: release'
