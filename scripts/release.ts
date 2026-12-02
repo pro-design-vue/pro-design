@@ -15,6 +15,39 @@ export function isPublishedVersion(output: string, version: string): boolean {
   return output.split('\n').some((line) => line.trim() === version.trim())
 }
 
+export function formatAlreadyPublishedMessage(version: string): string {
+  return `${packageName}@${version} is already published, skipping npm publish`
+}
+
+export function confirmPublishedVersion(
+  version: string,
+  viewVersion: (version: string) => string = (target) =>
+    execFileSync(
+      'npm',
+      ['view', `${packageName}@${target}`, 'version', '--registry=https://registry.npmjs.org'],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      },
+    ),
+  wait: () => void = () => {
+    execFileSync('sleep', ['5'])
+  },
+): boolean {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      if (isPublishedVersion(viewVersion(version), version)) {
+        return true
+      }
+    } catch {}
+    if (attempt < 2) {
+      wait()
+    }
+  }
+  return false
+}
+
 export function buildReleaseNotesFromChangelog(changelog: string, version: string): string {
   const lines = changelog.split('\n')
   let start = -1
@@ -90,8 +123,7 @@ export async function main(): Promise<void> {
   const version = getPackageVersion()
 
   if (isAlreadyPublished(version)) {
-    console.log(`${packageName}@${version} is already published, skipping npm publish`)
-    console.log(`New tag: ${packageName}@${version}`)
+    console.log(formatAlreadyPublishedMessage(version))
     return
   }
 
@@ -106,6 +138,10 @@ export async function main(): Promise<void> {
   run('npm', ['publish', '--provenance'], {
     cwd: path.resolve(root, 'dist/pro-design-vue'),
   })
+
+  if (!confirmPublishedVersion(version)) {
+    throw new Error(`${packageName}@${version} was not found on npm registry after publish`)
+  }
 
   console.log(`New tag: ${packageName}@${version}`)
 }

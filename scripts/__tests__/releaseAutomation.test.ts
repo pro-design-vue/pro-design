@@ -5,6 +5,8 @@ import { test } from 'node:test'
 
 import {
   buildReleaseNotesFromChangelog,
+  confirmPublishedVersion,
+  formatAlreadyPublishedMessage,
   isPublishedVersion,
   normalizeReleaseVersion,
 } from '../release'
@@ -121,4 +123,38 @@ test('docs dependency uses a stable published version', () => {
   const docs = JSON.parse(read('docs/package.json'))
 
   assert.match(docs.dependencies['pro-design-vue'], /^\d+\.\d+\.\d+$/)
+})
+
+test('formatAlreadyPublishedMessage does not emit a new tag line', () => {
+  assert.doesNotMatch(formatAlreadyPublishedMessage('1.6.0'), /New tag:/)
+})
+
+test('confirmPublishedVersion retries until registry reports the version', () => {
+  const outputs = ['', '1.5.6\n', '1.6.0\n']
+  let calls = 0
+
+  const confirmed = confirmPublishedVersion(
+    '1.6.0',
+    () => outputs[calls++] ?? '',
+    () => {},
+  )
+
+  assert.equal(confirmed, true)
+  assert.equal(calls, 3)
+})
+
+test('confirmPublishedVersion stops after three attempts', () => {
+  let calls = 0
+
+  const confirmed = confirmPublishedVersion(
+    '1.6.0',
+    () => {
+      calls += 1
+      return ''
+    },
+    () => {},
+  )
+
+  assert.equal(confirmed, false)
+  assert.equal(calls, 3)
 })
