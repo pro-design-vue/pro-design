@@ -58,6 +58,13 @@ test('publish workflow uses push-to-main, OIDC and no npm token', () => {
   assert.doesNotMatch(workflow, /registry-url/)
 })
 
+test('release workflow pins an npm version compatible with Node 22.14', () => {
+  const workflow = read('.github/workflows/publish-npm.yml')
+
+  assert.doesNotMatch(workflow, /npm install -g npm@latest/)
+  assert.match(workflow, /npm install -g npm@11\.21\.3/)
+})
+
 test('docs deploy workflow runs after GitHub release', () => {
   const workflow = read('.github/workflows/publish-docs-deploy.yml')
 
