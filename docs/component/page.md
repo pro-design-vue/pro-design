@@ -50,3 +50,13 @@ page/basic
 | extra       | 自定义页面扩展 | -                                                                    |
 | footer      | 自定义页面底部 | -                                                                    |
 | tabs        | 自定义标签内容 | `{activeKey: string\|number, offset: {top: number, bottom: number}}` |
+
+## 全局配置
+
+ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `page` 字段统一设置。
+
+:::demo 页面容器全局配置
+page/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。

@@ -71,3 +71,13 @@ drawer/basic
 | footer      | 抽屉的页脚           | -    |
 
 `description` 与 `extra` 依赖标题区域渲染：只有设置了 `title` 或 `title` 插槽时才会显示。
+
+## 全局配置
+
+ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏按钮。
+
+:::demo 抽屉全局配置
+drawer/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#drawer)。

@@ -145,3 +145,9 @@
 | customRender         | 同 antdv customRender                | `(opts) => VNode`                                   | -        |
 | formItemProps        | 传递给查询表单 Form.Item 的 props    | `Record<string, any>`                               | -        |
 | fieldProps           | 传递给查询表单控件的 props           | `Record<string, any>`                               | -        |
+
+## 全局配置
+
+ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列拖拽、列宽调整、工具栏和分页。组件 props 优先级更高。
+
+注意 `pagination.fieldNames` 会改变 `request` 收到的分页参数名。完整说明见 `docs/component/config-provider.md#table`。

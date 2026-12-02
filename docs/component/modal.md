@@ -69,3 +69,13 @@ modal/basic
 | description | 对话框的描述           | -    |
 | extra       | 对话框右上角的操作区域 | -    |
 | footer      | 对话框的页脚           | -    |
+
+## 全局配置
+
+ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽和全屏按钮。
+
+:::demo 弹窗全局配置
+modal/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#modal)。

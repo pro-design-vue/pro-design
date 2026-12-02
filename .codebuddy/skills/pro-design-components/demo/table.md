@@ -287,3 +287,29 @@ const rowSelection = {
   />
 </template>
 ```
+
+## 表格全局配置
+
+```vue
+<script setup lang="ts">
+import { ProConfigProvider, ProTable } from 'pro-design-vue'
+
+const tableConfig = {
+  bordered: true,
+  rowKey: 'id',
+  columnDrag: true,
+  columnResizable: true,
+  pagination: {
+    pageSize: 10,
+  },
+}
+</script>
+
+<template>
+  <ProConfigProvider :table="tableConfig">
+    <ProTable :columns :data-source="dataSource" />
+  </ProConfigProvider>
+</template>
+```
+
+注意：`pagination.fieldNames` 会改变 `request` 收到的分页参数名。

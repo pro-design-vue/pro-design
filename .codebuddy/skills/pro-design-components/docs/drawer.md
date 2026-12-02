@@ -52,3 +52,7 @@
 | description | 抽屉的描述       |
 | extra       | 右上角的操作区域 |
 | footer      | 抽屉的页脚       |
+
+## 全局配置
+
+ProDrawer 可通过 `ProConfigProvider.drawer` 统一配置全屏按钮。完整说明见 `docs/component/config-provider.md#drawer`。

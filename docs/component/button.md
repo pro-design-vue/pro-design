@@ -73,3 +73,13 @@ button/access
 | ------- | -------------- | ---- |
 | default | 自定义默认内容 | -    |
 | icon    | 自定义图标组件 | -    |
+
+## 全局配置
+
+ProButton 通过 `ProConfigProvider` 顶层的 `accessCodes` 控制权限码，没有独立配置分组。
+
+:::demo 按钮权限码全局配置
+button/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#button)。

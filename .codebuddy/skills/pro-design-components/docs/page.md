@@ -33,3 +33,7 @@
 | extra       | 自定义页面扩展 | -                                        |
 | footer      | 自定义页面底部 | -                                        |
 | tabs        | 自定义标签内容 | `{ activeKey, offset: { top, bottom } }` |
+
+## 全局配置
+
+ProPage 可通过 `ProConfigProvider.page` 统一样式、class 和高度计算。完整说明见 `docs/component/config-provider.md#page`。

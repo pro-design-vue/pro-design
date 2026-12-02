@@ -596,3 +596,21 @@ fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不�
 | `group`             | `ProFieldType.GROUP`               | 分组             |
 | `formSet`           | `ProFieldType.FORM_SET`            | 表单集合         |
 | `formList`          | `ProFieldType.FORM_LIST`           | 表单列表         |
+
+## 全局配置
+
+ProForm 的标签和校验提示可以通过 `ProConfigProvider` 的 `form` 字段统一设置。`searchText`、`resetText`、`resetOnSubmit`、`labelWidth` 只在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效。
+
+:::demo 表单全局配置
+form/global-config
+:::
+
+| 配置 | 作用 |
+| --- | --- |
+| labelWidth / labelAlign / labelCol / wrapperCol | 标签和栅格布局 |
+| requiredMark / colon | 必填标记与冒号 |
+| resetOnSubmit | 提交后是否重置 |
+| searchText / resetText | 查询、重置按钮文案 |
+| validateMessages | 校验提示文案 |
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#form)。
