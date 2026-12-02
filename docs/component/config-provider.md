@@ -5,11 +5,11 @@ outline: deep
 
 # ProConfigProvider 全局化配置
 
-基于Antv `ConfigProvider` 和 `App` 组件的二次包装，为组件提供统一的全局化配置。
+`ProConfigProvider` 用来给 Pro 组件设置统一默认值。只需要在应用外层包裹一次，内部的表格、表单、弹窗等组件都会读取这些配置。
+
+组件上显式传入的 props 优先级更高。
 
 ## 使用演示
-
-ConfigProvider 使用 Vue 的 `provide / inject` 特性，只需在应用外围包裹一次即可全局生效。
 
 ```vue
 <script setup lang="ts">
@@ -32,21 +32,11 @@ const token = ref({
       showFullscreen: true,
       draggable: false,
     }"
-    :drawer="{
-      showFullscreen: true,
-    }"
-    :form="{
-      resetOnSubmit: true,
-    }"
     :table="{
       bordered: true,
       pagination: {
         pageSize: 25,
         pageSizeOptions: ['5', '10', '25', '50'],
-        fieldNames: {
-          current: 'pageNum',
-          pageSize: 'limit',
-        },
       },
     }"
   >
@@ -55,37 +45,130 @@ const token = ref({
 </template>
 ```
 
-## API
+::: warning
+`table.pagination.fieldNames` 会改变 `request` 收到的分页参数名。例如设置 `current: 'pageNum'` 后，请求参数会变成 `pageNum`，如果示例里使用 `params.current` 读取页码，就会拿不到值。
+:::
 
-### Props
+## 全局配置分组
+
+### table
+
+给所有 ProTable 设置默认配置。
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| animateRows | 行变化动画 | `boolean` |
+| bordered | 表格边框 | `boolean` |
+| cardBordered | 卡片边框 | `Bordered` |
+| childrenColumnName | 树形数据子节点字段名 | `string` |
+| expandRowByClick | 点击行展开 | `boolean` |
+| selectRowByClick | 点击行选择 | `boolean` |
+| rowKey | 默认行 key | `string` |
+| cardProps | 卡片容器 | `boolean` |
+| size | 表格尺寸 | `DensitySize` |
+| columnDrag | 列拖拽 | `boolean` |
+| columnResizable | 列宽调整 | `boolean` |
+| editErrorDisplay | 编辑错误展示方式 | `'inline' \| 'focused'` |
+| expandIconType | 展开图标类型 | `ExpandIconType` |
+| rowHover | 行 hover 高亮 | `boolean` |
+| summaryFixed | 汇总行固定 | `boolean` |
+| columnEmptyText | 空单元格文本 | `string` |
+| highlightSelectRow | 选中行高亮 | `boolean` |
+| options | 工具栏配置 | `OptionConfig \| false` |
+| pagination | 分页配置 | `TablePaginationConfig` |
+
+详细示例见 [ProTable 全局配置](./table.md#全局配置)。
+
+### form
+
+给 Pro 表单组件设置默认配置。`labelWidth`、`searchText`、`resetText`、`resetOnSubmit` 只在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效；普通 `ProForm` 主要使用 `colon`、`requiredMark`、`validateMessages`、`labelAlign`、`labelCol`、`wrapperCol`。
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| validateMessages | 校验提示文案 | `ValidateMessages` |
+| requiredMark | 必填标记 | `boolean \| 'optional'` |
+| colon | label 后是否显示冒号 | `boolean` |
+| resetOnSubmit | 提交后是否重置 | `boolean` |
+| labelWidth | label 宽度 | `number \| 'auto'` |
+| searchText | 查询按钮文案 | `string` |
+| resetText | 重置按钮文案 | `string` |
+| labelAlign | label 对齐 | `FormLabelAlign` |
+| labelCol | label 栅格 | `ColProps` |
+| wrapperCol | 内容栅格 | `ColProps` |
+
+详细示例见 [ProForm 全局配置](./form.md#全局配置)。
+
+### modal
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| draggable | 弹窗是否可拖拽 | `boolean` |
+| showFullscreen | 是否显示全屏按钮 | `boolean` |
+
+详细示例见 [ProModal 全局配置](./modal.md#全局配置)。
+
+### drawer
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| showFullscreen | 是否显示全屏按钮 | `boolean` |
+
+详细示例见 [ProDrawer 全局配置](./drawer.md#全局配置)。
+
+### page
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| contentClass | 内容区 class | `string` |
+| pageStyle | 页面容器样式 | `CSSProperties` |
+| contentStyle | 内容区样式 | `CSSProperties` |
+| autoContentHeight | 内容区自动高度 | `boolean` |
+| headerClass | 头部 class | `string` |
+| footerClass | 底部 class | `string` |
+| heightOffset | 高度偏移 | `number` |
+| contentPadding | 内容区内边距 | `number` |
+
+详细示例见 [ProPage 全局配置](./page.md#全局配置)。
+
+### app
+
+`app` 用来配置全局 Message 和 Notification。
+
+| 分组 | 参数 | 说明 |
+| --- | ---- | --- |
+| message | top / duration / prefixCls / getContainer / transitionName / maxCount / rtl | 全局消息配置 |
+| notification | top / bottom / prefixCls / getContainer / placement / maxCount / rtl | 全局通知配置 |
+
+:::demo 消息和通知的全局配置
+config-provider/app
+:::
+
+### button
+
+按钮没有独立配置分组，通过顶层 `accessCodes` 控制权限码。
+
+示例见 [ProButton 全局配置](./button.md#全局配置)。
+
+## 顶层 Props
 
 | 参数 | 说明 | 类型 | 默认值 |
-| --- | ---- | ---| --- |
-| autoInsertSpaceInButton  | 设置为 `false` 时，移除按钮中 2 个汉字之间的空格 | `boolean`| `true`|
-| accessCodes | 权限码集合，用于按钮、标签页等组件的权限控制 | `Set<string>` | - |
-| dark | 暗黑模式，内部实现`theme.darkAlgorithm` | `boolean`| - |
-| compact | 紧凑模式算法，内部实现`theme.compactAlgorithm` | `boolean`| - |
-| contentOffsetTop | 内容区域距离顶部的偏移量，用于 Layout 中计算内容区域的高度偏移 | `number` | - |
-| token | 同`theme.token` | `AliasToken` | - |
-| theme | 设置主题，参考 [定制主题](https://www.antdv.com/docs/vue/customize-theme-cn) | `Theme` | - |
-| componentSize | 设置 antd 组件大小  | `'small'` \| `'middle'` \| `'large'`| - |
-| csp | 设置 [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) 配置 | `{ nonce: string }` | - |
-| direction| 设置文本展示方向。| `ltr` \| `rtl`| `ltr` |
-| dropdownMatchSelectWidth | 下拉菜单和选择器同宽。默认将设置 `min-width`，当值小于选择框宽度时会被忽略。`false` 时会关闭虚拟滚动     | boolean \| `number`  | - |
-| form | 设置 Form 组件的通用属性 | `{ validateMessages?: ValidateMessages, requiredMark?: boolean \| 'optional', colon?: boolean, resetOnSubmit?: boolean, labelWidth?: number \| 'auto', searchText?: string, resetText?: string, labelAlign?: FormLabelAlign, labelCol?: ColProps, wrapperCol?: ColProps }` | - |
-| getPopupContainer| 弹出框（Select, Tooltip, Menu 等等）渲染父节点，默认渲染到 body 上。| `Function(triggerNode, dialogContext)`| `() => document.body` |
-| getTargetContainer | 配置 Affix、Anchor 滚动监听容器。 | `() => HTMLElement` | `() => window`|
-| input| 设置 Input 组件的通用属性 | `{ autocomplete?: string }` | - |
-| intl | 用于 Pro 组件的国际化类型配置，内部会根据 antd locale key 自动匹配对应的国际化文案 | `{ locale: string, getMessage: (id: string, defaultMessage: string) => string }` | - |
-| locale | 语言包配置，语言包可到 [ant-design-vue/es/locale](http://unpkg.com/ant-design-vue/es/locale/) 目录下寻找 | `object`| - |
-| page | 设置 Page 组件的通用属性 | `{ contentClass?: string, pageStyle?: CSSProperties, contentStyle?: CSSProperties, autoContentHeight?: boolean, headerClass?: string, footerClass?: string, heightOffset?: number, contentPadding?: number }` | - |
-| prefixCls | 设置统一样式前缀。注意：需要配合 `less` 变量 `@ant-prefix` 使用 | `string` | `'ant'` |
-| proPrefixCls | 设置`pro`组件统一样式前缀。注意：需要配合 `less` 变量 `@pro-prefix` 使用 | `string`| `'pro'` |
-| space | 设置 Space 的 `size`，参考 [Space](https://www.antdv.com/components/space-cn#api)| `{ size: 'small' \| 'middle' \| 'large' \| 'number' }`| - |
-| transformCellText | Table 数据渲染前可以再次改变，一般用户空数据的默认配置 | `Function({ text, column, record, index }) => any` | - |
-| virtual | 设置 `false` 时关闭虚拟滚动 | `boolean`  | - |
-| wave | 设置水波纹特效  | `{ disabled?: boolean }`| -  |
-| table | 设置 Table 组件的通用属性 | `{ animateRows?: boolean, bordered?: boolean, cardBordered?: Bordered, childrenColumnName?: string, columnDrag?: boolean, columnResizable?: boolean, editErrorDisplay?: 'tooltip' \| 'feedback', expandIconType?: ExpandIconType, expandRowByClick?: boolean, selectRowByClick?: boolean, rowKey?: string, cardProps?: boolean, size?: DensitySize, rowHover?: boolean, summaryFixed?: boolean, columnEmptyText?: string, highlightSelectRow?: boolean, options?: OptionConfig \| false, pagination?: ProTablePaginationConfig }` | - |
-| modal | 设置 Modal 组件的通用属性 | `{ draggable?: boolean, showFullscreen?: boolean }`| - |
-| drawer | 设置 Drawer 组件的通用属性 | `{ showFullscreen?: boolean }`| - |
-| app | 设置 App 组件的通用属性 | `{ message?: { top?: number \| string, duration?: number, prefixCls?: string, getContainer?: () => HTMLElement, transitionName?: string, maxCount?: number, rtl?: boolean }, notification?: { top?: number \| string, bottom?: number \| string, prefixCls?: string, getContainer?: () => HTMLElement, placement?: NotificationPlacement, maxCount?: number, rtl?: boolean } }` | - |
+| --- | ---- | --- | --- |
+| intl | Pro 组件国际化配置 | `IntlType` | - |
+| proPrefixCls | Pro 组件样式前缀 | `string` | `'pro'` |
+| contentOffsetTop | 内容区域顶部偏移 | `number` | - |
+| dark | 暗黑模式 | `boolean` | - |
+| token | 主题 token | `Partial<AliasToken>` | - |
+| accessCodes | 权限码集合 | `Set<string>` | - |
+| compact | 紧凑模式 | `boolean` | - |
+| prefixCls | Ant Design Vue 样式前缀 | `string` | `'ant'` |
+| locale | 语言包 | `object` | - |
+| theme | 主题配置 | `Theme` | - |
+| componentSize | 组件尺寸 | `'small' \| 'middle' \| 'large'` | - |
+| direction | 文本方向 | `'ltr' \| 'rtl'` | `'ltr'` |
+| csp | CSP 配置 | `{ nonce: string }` | - |
+| getPopupContainer | 浮层容器 | `Function(triggerNode)` | `() => document.body` |
+| space | Space 配置 | `{ size: 'small' \| 'middle' \| 'large' \| number }` | - |
+| virtual | 是否开启虚拟滚动 | `boolean` | - |
+| wave | 水波纹配置 | `{ disabled?: boolean }` | - |
+
+其余 Ant Design Vue `ConfigProvider` props 会继续透传。

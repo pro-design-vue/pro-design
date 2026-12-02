@@ -943,3 +943,23 @@ interface FilterDropdownProps {
   column: ColumnType
 }
 ```
+
+## 全局配置
+
+ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
+
+:::demo 表格全局配置
+table/global-config
+:::
+
+| 配置 | 作用 |
+| --- | --- |
+| bordered / cardBordered | 表格与卡片边框 |
+| rowKey | 默认行 key |
+| columnDrag / columnResizable | 列拖拽与列宽调整 |
+| options | 工具栏按钮配置 |
+| pagination.fieldNames | 修改 request 收到的分页参数名 |
+
+`pagination.fieldNames` 会让 `request` 的参数名发生变化，例如改成 `pageNum` 后，`params.current` 就拿不到页码。
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#table)。
