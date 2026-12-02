@@ -10,6 +10,8 @@
   "scripts": {
     "prepare": "lefthook install",
     "dev": "pnpm -C play dev",
+    "changeset": "changeset",
+    "release:publish": "tsx scripts/release.ts",
     "gen:version": "tsx scripts/gen-version.ts",
     "update:version": "tsx scripts/update-version.ts",
     "clean": "pnpm run clean:dist && pnpm run -r --parallel clean",
@@ -24,7 +26,7 @@
     "typecheck:web": "vue-tsc -p tsconfig.web.json --noEmit",
     "typecheck:play": "vue-tsc -p tsconfig.play.json --composite false --noEmit",
     "typecheck:node": "tsc -p tsconfig.node.json --noEmit",
-    "test:unit": "tsx --test packages/utils/__tests__/*.test.ts packages/components/table/__tests__/*.test.ts packages/components/form/__tests__/*.test.ts play/src/router/__tests__/*.test.ts",
+    "test:unit": "tsx --test packages/utils/__tests__/*.test.ts packages/components/table/__tests__/*.test.ts packages/components/form/__tests__/*.test.ts play/src/router/__tests__/*.test.ts scripts/__tests__/*.test.ts",
     "docs:dev": "pnpm run -C docs dev",
     "docs:build": "pnpm run -C docs build",
     "docs:serve": "pnpm run -C docs serve",

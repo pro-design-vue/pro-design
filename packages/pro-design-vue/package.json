@@ -1,6 +1,6 @@
 {
   "name": "pro-design-vue",
-  "version": "0.0.0-dev.1",
+  "version": "1.5.6",
   "description": "A Component Library for Vue 3",
   "keywords": [
     "pro design",
@@ -61,7 +61,7 @@
   "homepage": "https://pro-design.shene.org.cn/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pro-design-vue/pro-design"
+    "url": "git+https://github.com/pro-design-vue/pro-design.git"
   },
   "bugs": {
     "url": "https://github.com/pro-design-vue/pro-design/issues"

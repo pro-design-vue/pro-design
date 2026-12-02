@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { test } from 'node:test'
+
+import {
+  buildReleaseNotesFromChangelog,
+  isPublishedVersion,
+  normalizeReleaseVersion,
+} from '../release'
+
+const root = resolve(process.cwd())
+const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
+
+test('normalizeReleaseVersion accepts tags with and without v prefix', () => {
+  assert.equal(normalizeReleaseVersion('1.6.0'), '1.6.0')
+  assert.equal(normalizeReleaseVersion('v1.6.0'), '1.6.0')
+})
+
+test('isPublishedVersion matches exact npm version output', () => {
+  assert.equal(isPublishedVersion('1.6.0\n', '1.6.0'), true)
+  assert.equal(isPublishedVersion('1.5.6\n', '1.6.0'), false)
+  assert.equal(isPublishedVersion('', '1.6.0'), false)
+})
+
+test('buildReleaseNotesFromChangelog extracts the matching version section', () => {
+  const changelog = [
+    '# Changelog',
+    '',
+    '## 1.6.0',
+    '',
+    '### Minor Changes',
+    '',
+    '- feat: add editable table APIs',
+    '',
+    '## 1.5.6',
+    '',
+    '- fix: previous release',
+  ].join('\n')
+
+  assert.equal(
+    buildReleaseNotesFromChangelog(changelog, '1.6.0'),
+    '### Minor Changes\n\n- feat: add editable table APIs',
+  )
+  assert.equal(buildReleaseNotesFromChangelog(changelog, '1.7.0'), '')
+})
+
+test('publish workflow uses push-to-main, OIDC and no npm token', () => {
+  const workflow = read('.github/workflows/publish-npm.yml')
+
+  assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- main/)
+  assert.match(workflow, /id-token: write/)
+  assert.match(workflow, /changesets\/action@v1/)
+  assert.match(workflow, /createGithubReleases: false/)
+  assert.doesNotMatch(workflow, /NPM_TOKEN/)
+  assert.doesNotMatch(workflow, /NODE_AUTH_TOKEN/)
+})
+
+test('docs deploy workflow runs after GitHub release', () => {
+  const workflow = read('.github/workflows/publish-docs-deploy.yml')
+
+  assert.match(workflow, /release:\s*\n\s*types:\s*\[published\]/)
+  assert.doesNotMatch(workflow, /workflow_run/)
+})
+
+test('changesets uses main as base branch and ignores private docs package', () => {
+  const config = JSON.parse(read('.changeset/config.json'))
+
+  assert.equal(config.baseBranch, 'main')
+  assert.deepEqual(config.ignore, ['@pro-design-vue/docs'])
+})
+
+test('package version is a stable semantic version', () => {
+  const pkg = JSON.parse(read('packages/pro-design-vue/package.json'))
+
+  assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
+})
+
+test('package repository url matches the GitHub repository', () => {
+  const pkg = JSON.parse(read('packages/pro-design-vue/package.json'))
+
+  assert.equal(pkg.repository.url, 'git+https://github.com/pro-design-vue/pro-design.git')
+})
+
+test('docs dependency uses a stable published version', () => {
+  const docs = JSON.parse(read('docs/package.json'))
+
+  assert.match(docs.dependencies['pro-design-vue'], /^\d+\.\d+\.\d+$/)
+})

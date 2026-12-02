@@ -1,20 +1,19 @@
 name: Publish Docs Deploy
 
 on:
-  workflow_run:
-    workflows: ['Publish to NPM registry']
-    types: [completed]
+  release:
+    types: [published]
 
 jobs:
   deploy-docs:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'release' }}
+    if: ${{ github.repository_owner == 'pro-design-vue' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.release.tag_name }}
           persist-credentials: false
 
       - name: Setup pnpm

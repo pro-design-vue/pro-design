@@ -11,6 +11,7 @@ node_modules
 # Bundle
 dist
 packages/pro-design-vue/version.ts
+RELEASE_NOTES.md
 
 # local env files
 *.local

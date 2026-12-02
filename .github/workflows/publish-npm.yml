@@ -1,19 +1,27 @@
 name: Publish to NPM registry
 
 on:
-  release:
-    types: [created]
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Add dev branch
-        run: git branch dev origin/dev
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -21,16 +29,15 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.com/
+          node-version: 22.14.0
+          registry-url: https://registry.npmjs.org/
 
       - name: Get pnpm store directory
         id: pnpm-cache
-        run: |
-          echo "pnpm_cache_dir=$(pnpm store path)" >> $GITHUB_OUTPUT
+        run: echo "pnpm_cache_dir=$(pnpm store path)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v4
-        name: Setup pnpm cache
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
         with:
           path: ${{ steps.pnpm-cache.outputs.pnpm_cache_dir }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -40,45 +47,105 @@ jobs:
       - name: Install dependencies
         run: pnpm i --frozen-lockfile
 
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Lint
         run: pnpm lint
 
-  publish:
-    needs: test
+      - name: Unit tests
+        run: pnpm test:unit
+
+      - name: Build playground
+        run: pnpm -C play build-only
+
+      - name: Build theme
+        run: pnpm build:theme
+
+      - name: Build components
+        run: pnpm build
+
+      - name: Build docs
+        run: pnpm docs:build
+        env:
+          DOC_ENV: production
+          NODE_OPTIONS: --max-old-space-size=4096
+
+  release:
+    needs: verify
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
+
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.com/
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Get version
-        run: echo "TAG_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
-
-      - name: Get git head
-        run: echo "GIT_HEAD=${GITHUB_SHA}" >> $GITHUB_ENV
-
-      - name: Gen npmrc
-        run: echo "//registry.npmjs.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> ./.npmrc
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          registry-url: https://registry.npmjs.org/
 
       - name: Update npm
-        run: npm install npm@10 -g
+        run: npm install -g npm@latest
 
-      - name: Build&publish
-        run: sh ./scripts/publish.sh
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        run: echo "pnpm_cache_dir=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.pnpm_cache_dir }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        run: pnpm i --frozen-lockfile
+
+      - name: Create release pull request or publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          publish: pnpm release:publish
+          commit: 'chore: release'
+          title: 'chore: release'
+          createGithubReleases: false
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
-          TAG_VERSION: ${{env.TAG_VERSION}}
-          GIT_HEAD: ${{env.GIT_HEAD}}
-          REGISTRY: https://registry.npmjs.com/
-          FORCE_COLOR: 2
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Resolve published version
+        id: published
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          VERSION=$(node -e "const packages=JSON.parse(process.env.PACKAGES || '[]'); const pkg=packages.find(item => item.name === 'pro-design-vue'); if (!pkg) process.exit(1); process.stdout.write(pkg.version)")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+        env:
+          PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
+
+      - name: Create GitHub release
+        if: steps.changesets.outputs.published == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "Tag $VERSION already exists"
+          else
+            git tag "$VERSION"
+            git push origin "$VERSION"
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists"
+          elif [ -f RELEASE_NOTES.md ]; then
+            gh release create "$VERSION" --title "$VERSION" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$VERSION" --title "$VERSION" --generate-notes
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.published.outputs.version }}
