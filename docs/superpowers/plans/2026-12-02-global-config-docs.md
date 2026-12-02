@@ -573,7 +573,7 @@ const token = ref({ colorPrimary: '#1677ff' })
 | message | top / duration / prefixCls / getContainer / transitionName / maxCount / rtl | 全局消息配置 |
 | notification | top / bottom / prefixCls / getContainer / placement / maxCount / rtl | 全局通知配置 |
 
-:::demo-example src="../examples/config-provider/app.vue" title="Message 和 Notification 全局配置"
+:::example-block src="../examples/config-provider/app.vue" title="Message 和 Notification 全局配置"
 
 ### button
 
@@ -583,7 +583,7 @@ const token = ref({ colorPrimary: '#1677ff' })
 | --- | ---- | --- |
 | accessCodes | 权限码集合 | `Set<string>` |
 
-:::demo-example src="../examples/button/global-config.vue" title="按钮权限码全局配置"
+:::example-block src="../examples/button/global-config.vue" title="按钮权限码全局配置"
 
 ## Props
 
@@ -615,7 +615,7 @@ Append the following sections to the end of each target component doc.
 
 ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
 
-:::demo-example src="../examples/table/global-config.vue" title="表格全局配置"
+:::example-block src="../examples/table/global-config.vue" title="表格全局配置"
 
 | 配置 | 作用 |
 | --- | --- |
@@ -636,7 +636,7 @@ ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统�
 
 ProForm 的标签、按钮文案、校验提示可以通过 `ProConfigProvider` 的 `form` 字段统一设置。
 
-:::demo-example src="../examples/form/global-config.vue" title="表单全局配置"
+:::example-block src="../examples/form/global-config.vue" title="表单全局配置"
 
 | 配置 | 作用 |
 | --- | --- |
@@ -656,7 +656,7 @@ ProForm 的标签、按钮文案、校验提示可以通过 `ProConfigProvider` 
 
 ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽和全屏按钮。
 
-:::demo-example src="../examples/modal/global-config.vue" title="弹窗全局配置"
+:::example-block src="../examples/modal/global-config.vue" title="弹窗全局配置"
 
 完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#modal)。
 ```
@@ -668,7 +668,7 @@ ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽�
 
 ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏按钮。
 
-:::demo-example src="../examples/drawer/global-config.vue" title="抽屉全局配置"
+:::example-block src="../examples/drawer/global-config.vue" title="抽屉全局配置"
 
 完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#drawer)。
 ```
@@ -680,7 +680,7 @@ ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏
 
 ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `page` 字段统一设置。
 
-:::demo-example src="../examples/page/global-config.vue" title="页面容器全局配置"
+:::example-block src="../examples/page/global-config.vue" title="页面容器全局配置"
 
 完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。
 ```
@@ -692,7 +692,7 @@ ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `p
 
 ProButton 没有独立配置分组，通过顶层 `accessCodes` 控制按钮权限。
 
-:::demo-example src="../examples/button/global-config.vue" title="按钮权限码全局配置"
+:::example-block src="../examples/button/global-config.vue" title="按钮权限码全局配置"
 
 完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#button)。
 ```
