@@ -7,10 +7,12 @@ import { componentMenu } from '../router/componentRoutes'
 
 const route = useRoute()
 
-const component = computed(() => componentMenu.find((item) => item.key === route.params.component))
+const component = computed(() =>
+  componentMenu.find((item) => item.key === String(route.meta.componentKey ?? '')),
+)
 
 const example = computed(() =>
-  component.value?.examples.find((item) => item.key === route.params.example),
+  component.value?.examples.find((item) => item.key === String(route.meta.exampleKey ?? '')),
 )
 </script>
 
