@@ -56,10 +56,6 @@ const handleDark = () => {
       pagination: {
         pageSize: 25,
         pageSizeOptions: ['5', '10', '25', '50'],
-        fieldNames: {
-          current: 'pageNum',
-          pageSize: 'size',
-        },
       },
     }"
   >
