@@ -12,6 +12,7 @@ node_modules
 dist
 packages/pro-design-vue/version.ts
 RELEASE_NOTES.md
+docs/public/skills/*.zip
 
 # local env files
 *.local

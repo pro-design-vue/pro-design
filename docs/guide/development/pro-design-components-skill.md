@@ -2,7 +2,7 @@
 
 `pro-design-components` 是 Pro Design Vue 仓库提供的项目级 skill，用来快速查询组件能力、选择组件，并生成符合组件约定的代码。
 
-它是**项目级 skill，不会全局安装**。在用户自己的项目中使用时，必须先把对应目录复制到该项目中。
+它是**项目级 skill，不会全局安装**。使用时从本文档下载对应工具的 zip，解压到你自己的项目根目录的 `.codebuddy/skills/` 或 `.agents/skills/` 下，不需要下载组件库源码。
 
 ## 1. 它能做什么
 
@@ -17,41 +17,49 @@
 
 它不会替你安装包、改代码或运行构建；它只提供组件知识和代码建议。
 
-## 2. 复制到你的项目
+## 2. 下载并安装到你的项目
+
+文档站提供两个压缩包：
+
+- CodeBuddy：[下载 pro-design-components-codebuddy.zip](/skills/pro-design-components-codebuddy.zip)
+- opencode：[下载 pro-design-components-opencode.zip](/skills/pro-design-components-opencode.zip)
+
+压缩包内已经包含 `pro-design-components/` 目录。解压到对应目录后，最终路径必须是：
+
+- CodeBuddy：`.codebuddy/skills/pro-design-components/SKILL.md`
+- opencode：`.agents/skills/pro-design-components/SKILL.md`
 
 ### 2.1 CodeBuddy
 
-把 Pro Design Vue 仓库中的 `.codebuddy/skills/pro-design-components` 整个目录复制到你的项目：
+在你的项目根目录执行：
 
 ```bash
-PRO_DESIGN_REPO=/path/to/pro-design-vue
-YOUR_PROJECT=/path/to/your-project
-
-mkdir -p "$YOUR_PROJECT/.codebuddy/skills"
-cp -R "$PRO_DESIGN_REPO/.codebuddy/skills/pro-design-components" \
-  "$YOUR_PROJECT/.codebuddy/skills/"
+mkdir -p .codebuddy/skills
+unzip ~/Downloads/pro-design-components-codebuddy.zip -d .codebuddy/skills/
 ```
 
-复制后确认文件存在：
+确认文件存在：
 
 ```bash
-ls "$YOUR_PROJECT/.codebuddy/skills/pro-design-components/SKILL.md"
+ls .codebuddy/skills/pro-design-components/SKILL.md
 ```
 
 ### 2.2 opencode
 
-如果使用 opencode，复制另一份：
+如果使用 opencode：
 
 ```bash
-PRO_DESIGN_REPO=/path/to/pro-design-vue
-YOUR_PROJECT=/path/to/your-project
-
-mkdir -p "$YOUR_PROJECT/.agents/skills"
-cp -R "$PRO_DESIGN_REPO/.agents/skills/pro-design-components" \
-  "$YOUR_PROJECT/.agents/skills/"
+mkdir -p .agents/skills
+unzip ~/Downloads/pro-design-components-opencode.zip -d .agents/skills/
 ```
 
-两份 skill 内容需要保持一致；你只需要复制自己实际使用的工具对应的那一份。
+确认文件存在：
+
+```bash
+ls .agents/skills/pro-design-components/SKILL.md
+```
+
+Windows 用户可以用图形界面把 zip 解压到项目根目录的 `.codebuddy/skills/` 或 `.agents/skills/`。你只需要安装自己实际使用的工具对应的那一份。
 
 ## 3. 在 CodeBuddy IDE 中调用
 
@@ -67,7 +75,7 @@ cp -R "$PRO_DESIGN_REPO/.agents/skills/pro-design-components" \
 
 > `@` 用于添加文件、代码、终端、Git 变更等上下文，不是调用 skill 的入口。
 
-调用后直接用自然语言提问即可。如果刚复制完 skill 没有出现在列表里，重新打开对话或 IDE 工作区。
+调用后直接用自然语言提问即可。如果刚解压完 skill 没有出现在列表里，重新打开对话或 IDE 工作区。
 
 ## 4. 可以怎么问
 
@@ -145,13 +153,13 @@ skill 会遵循以下约定：
 
 只改其中一份会造成 AI 回答与官方文档不一致。新增组件能力时，也要确认两处 skill 与组件实现对齐。
 
-作为使用方，当 Pro Design Vue 仓库更新了 skill 内容后，需要重新复制对应目录到你的项目，才能拿到最新 API 参考。
+作为使用方，当 Pro Design Vue 发布新版本文档后，回到本页面重新下载对应 zip 并解压覆盖，才能拿到最新 API 参考。
 
 ## 8. 常见问题
 
 **调用后没有选中 skill？**
 
-先确认已经把 skill 目录复制到当前项目，且 `.codebuddy/skills/pro-design-components/SKILL.md` 存在。刚复制完可以重新打开对话或 IDE 工作区，再在 `/` 列表中搜索 `pro-design-components`。
+先确认已经把 zip 解压到当前项目，且 `.codebuddy/skills/pro-design-components/SKILL.md` 存在。刚解压完可以重新打开对话或 IDE 工作区，再在 `/` 列表中搜索 `pro-design-components`。
 
 **回答与组件实际行为不一致？**
 
