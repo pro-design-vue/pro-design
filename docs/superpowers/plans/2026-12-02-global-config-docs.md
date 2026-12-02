@@ -517,7 +517,7 @@ const token = ref({ colorPrimary: '#1677ff' })
 | options | 工具栏配置 | `OptionConfig \| false` | - |
 | pagination | 分页配置 | `TablePaginationConfig` | - |
 
-详细示例见 [ProTable 全局配置](./table.md#全局配置)。
+详细示例见 `docs/component/table.md#全局配置`。
 
 ### form
 
@@ -536,7 +536,7 @@ const token = ref({ colorPrimary: '#1677ff' })
 | labelCol | label 栅格 | `ColProps` | - |
 | wrapperCol | 内容栅格 | `ColProps` | - |
 
-详细示例见 [ProForm 全局配置](./form.md#全局配置)。
+详细示例见 `docs/component/form.md#全局配置`。
 
 ### modal
 
@@ -626,7 +626,7 @@ ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统�
 | options | 工具栏按钮配置 |
 | pagination.fieldNames | 修改 request 收到的分页参数名 |
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#table)。
+完整字段请参考 `docs/component/config-provider.md#table`。
 ```
 
 `docs/component/form.md`:
@@ -646,7 +646,7 @@ ProForm 的标签、按钮文案、校验提示可以通过 `ProConfigProvider` 
 | searchText / resetText | 查询、重置按钮文案 |
 | validateMessages | 校验提示文案 |
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#form)。
+完整字段请参考 `docs/component/config-provider.md#form`。
 ```
 
 `docs/component/modal.md`:
@@ -658,7 +658,7 @@ ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽�
 
 :::example-block src="../examples/modal/global-config.vue" title="弹窗全局配置"
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#modal)。
+完整字段请参考 `docs/component/config-provider.md#modal`。
 ```
 
 `docs/component/drawer.md`:
@@ -670,7 +670,7 @@ ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏
 
 :::example-block src="../examples/drawer/global-config.vue" title="抽屉全局配置"
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#drawer)。
+完整字段请参考 `docs/component/config-provider.md#drawer`。
 ```
 
 `docs/component/page.md`:
@@ -682,7 +682,7 @@ ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `p
 
 :::example-block src="../examples/page/global-config.vue" title="页面容器全局配置"
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。
+完整字段请参考 `docs/component/config-provider.md#page`。
 ```
 
 `docs/component/button.md`:
@@ -694,7 +694,7 @@ ProButton 没有独立配置分组，通过顶层 `accessCodes` 控制按钮权�
 
 :::example-block src="../examples/button/global-config.vue" title="按钮权限码全局配置"
 
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#button)。
+完整字段请参考 `docs/component/config-provider.md#button`。
 ```
 
 - [ ] **Step 3: Commit docs**
