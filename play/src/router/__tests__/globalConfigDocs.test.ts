@@ -60,7 +60,7 @@ test('config provider doc is grouped and has no wrong editErrorDisplay values', 
 test('skill docs mirror the global config sections', () => {
   skillRoots.forEach((skillRoot) => {
     requiredComponentDocs.forEach((path) => {
-      const fileName = path.split('/').at(-1) ?? ''
+      const fileName = path.split('/').pop() ?? ''
       const source = readFileSync(resolveRoot(`${skillRoot}/docs/${fileName}`), 'utf8')
       assert.match(
         source,
