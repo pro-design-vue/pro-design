@@ -42,7 +42,16 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
         { text: '国际化', link: '/development/i18n' },
         { text: '微前端', link: '/development/micro-app' },
         { text: '构建和部署', link: '/development/build' },
-        { text: '自动发布', link: '/development/auto-publish' },
+        {
+          text: '自动发布',
+          link: '/development/auto-publish',
+          items: [
+            {
+              text: '组件 Skill 使用指南',
+              link: '/development/pro-design-components-skill',
+            },
+          ],
+        },
       ],
     },
   ]
