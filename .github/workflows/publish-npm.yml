@@ -145,5 +145,5 @@ jobs:
             gh release create "$VERSION" --title "$VERSION" --generate-notes
           fi
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.PRO_BOT_TOKEN }}
           VERSION: ${{ steps.published.outputs.version }}

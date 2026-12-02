@@ -93,10 +93,12 @@ permissions:
 
 | Secret | 用途 |
 | --- | --- |
-| `GITHUB_TOKEN` | Changesets 创建 PR、创建 tag / Release、部署 GitHub Pages |
-| `PRO_BOT_TOKEN` | 部署文档到 `pro-design-vue/staging` 仓库 |
+| `GITHUB_TOKEN` | Changesets 创建版本 PR、部署 GitHub Pages |
+| `PRO_BOT_TOKEN` | 创建 GitHub Release（需要触发文档部署）、部署文档到 `pro-design-vue/staging` 仓库 |
 
 不需要配置 npm token。
+
+> GitHub 规定：用 `GITHUB_TOKEN` 触发的事件不会再启动其他 workflow（`workflow_dispatch` 和 `repository_dispatch` 除外）。因此 Release 必须通过 `PRO_BOT_TOKEN` 创建，否则 `release: published` 不会触发文档部署。标签创建仍可用 `GITHUB_TOKEN`。
 
 ### 2.3 分支保护
 
@@ -236,6 +238,8 @@ Release Notes 优先级：
 
 docs 依赖 `pro-design-vue` 使用已发布的 semver 版本，而不是 `workspace:*`。生产模式文档构建依赖已发布包中的 `theme-chalk/src/index.less`，因此不能改成 workspace 协议。
 
+该自动触发依赖 Release 由 `PRO_BOT_TOKEN` 创建；若改回 `GITHUB_TOKEN`，`release: published` 不会启动此 workflow。
+
 ### 5.3 staging 文档部署
 
 `staging-docs.yml` 在每次推送 `dev` 时触发，使用 `0.0.0-staging.<sha>` 版本构建并部署到 staging 仓库。它不发布 npm。
@@ -348,7 +352,11 @@ curl -s https://registry.npmjs.org/pro-design-vue | node -e "let s='';process.st
 
 ### 8.6 文档部署未触发
 
-检查 `publish-docs-deploy.yml` 是否由 `release: published` 触发，以及 Release 是否为 published 状态。若需要立即恢复，运行 `Publish Docs Deploy (Manual)`。
+按以下顺序检查：
+
+1. `publish-docs-deploy.yml` 是否由 `release: published` 触发，且 Release 为 published 状态。
+2. `publish-npm.yml` 创建 Release 时是否使用 `PRO_BOT_TOKEN`。若使用 `GITHUB_TOKEN`，GitHub 不会启动文档 workflow。
+3. 若需要立即恢复本次文档，运行 `Publish Docs Deploy (Manual)`。
 
 ### 8.7 本地 `pnpm build` 被 safe-delete 拦截
 

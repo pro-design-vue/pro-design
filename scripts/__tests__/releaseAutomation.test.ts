@@ -60,6 +60,13 @@ test('publish workflow uses push-to-main, OIDC and no npm token', () => {
   assert.doesNotMatch(workflow, /registry-url/)
 })
 
+test('release creation uses a token that can trigger docs deployment', () => {
+  const workflow = read('.github/workflows/publish-npm.yml')
+
+  assert.match(workflow, /GH_TOKEN: \$\{\{ secrets\.PRO_BOT_TOKEN \}\}/)
+  assert.doesNotMatch(workflow, /GH_TOKEN: \$\{\{ secrets\.GITHUB_TOKEN \}\}/)
+})
+
 test('all workflows pin Node 22.23.5 and release uses npm 12', () => {
   const workflows = [
     '.github/workflows/publish-npm.yml',
