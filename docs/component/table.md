@@ -207,7 +207,7 @@ Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueE
 表格不作为 Form 受控字段，不新增 `value` / `onChange`。Form 提交时通过 `Form.Item` 的 `rules.validator` 调用表格校验：
 
 ```ts
-import { createProTableValidator } from '@pro-design-vue/components'
+import { createProTableValidator } from 'pro-design-vue'
 
 const rules = [{ validator: createProTableValidator(tableRef) }]
 

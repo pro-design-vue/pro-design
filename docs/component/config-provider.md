@@ -15,7 +15,7 @@ outline: deep
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterView } from 'vue-router'
-import { ProConfigProvider } from '@pro-design-vue/components'
+import { ProConfigProvider } from 'pro-design-vue'
 
 const token = ref({
   colorPrimary: '#1677ff',

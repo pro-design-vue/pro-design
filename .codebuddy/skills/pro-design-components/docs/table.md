@@ -61,6 +61,16 @@
 
 表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 返回 `false` 或 `{ success: false }` 可中止保存。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
 
+#### Form.Item 校验
+
+表格不作为 Form 受控字段。通过 `createProTableValidator(tableRef)` 生成 `Form.Item` 的 `validator`：
+
+```ts
+import { createProTableValidator } from 'pro-design-vue'
+
+const rules = [{ validator: createProTableValidator(tableRef) }]
+```
+
 ### Events
 
 | 事件名        | 说明               | 类型                                    |
