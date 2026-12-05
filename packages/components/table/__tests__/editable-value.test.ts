@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import dayjs from 'dayjs'
+
+import {
+  fromEditorDateValue,
+  getDateValueKind,
+  getDefaultDateFormat,
+  toEditorDateValue,
+} from '../src/utils/editable'
+
+test('getDateValueKind classifies date/time/range components', () => {
+  assert.equal(getDateValueKind({ name: 'ADatePicker' }), 'date')
+  assert.equal(getDateValueKind({ name: 'TimePicker' }), 'time')
+  assert.equal(getDateValueKind({ name: 'ARangePicker' }), 'range-date')
+  assert.equal(getDateValueKind({ name: 'TimeRangePicker' }), 'range-time')
+  assert.equal(getDateValueKind({ name: 'ASelect' }), undefined)
+})
+
+test('getDefaultDateFormat per kind', () => {
+  assert.equal(getDefaultDateFormat('date'), 'YYYY-MM-DD')
+  assert.equal(getDefaultDateFormat('time'), 'HH:mm:ss')
+  assert.equal(getDefaultDateFormat('range-date'), 'YYYY-MM-DD')
+  assert.equal(getDefaultDateFormat('range-time'), 'HH:mm:ss')
+})
+
+test('toEditorDateValue parses string to dayjs and keeps dayjs', () => {
+  const parsed = toEditorDateValue('2026-12-05', 'date')
+  assert.equal(dayjs.isDayjs(parsed), true)
+  assert.equal(parsed.format('YYYY-MM-DD'), '2026-12-05')
+
+  const existing = dayjs('2026-12-05')
+  assert.equal(toEditorDateValue(existing, 'date'), existing)
+})
+
+test('toEditorDateValue handles range arrays', () => {
+  const parsed = toEditorDateValue(['2026-12-01', '2026-12-05'], 'range-date')
+  assert.equal(parsed.length, 2)
+  assert.equal(dayjs.isDayjs(parsed[0]), true)
+  assert.equal(parsed[1].format('YYYY-MM-DD'), '2026-12-05')
+})
+
+test('fromEditorDateValue formats dayjs back to string with format override', () => {
+  assert.equal(fromEditorDateValue(dayjs('2026-12-05'), 'date'), '2026-12-05')
+  assert.equal(
+    fromEditorDateValue(dayjs('2026-12-05 10:30:00'), 'date', 'YYYY/MM/DD HH:mm'),
+    '2026/12/05 10:30',
+  )
+  assert.deepEqual(fromEditorDateValue([dayjs('2026-12-01'), dayjs('2026-12-05')], 'range-date'), [
+    '2026-12-01',
+    '2026-12-05',
+  ])
+  assert.equal(fromEditorDateValue('', 'date'), '')
+})
+
+test('toEditorDateValue honors custom format on input', () => {
+  const parsed = toEditorDateValue('05/12/2026', 'date', 'DD/MM/YYYY')
+  assert.equal(dayjs.isDayjs(parsed), true)
+  assert.equal(parsed.format('YYYY-MM-DD'), '2026-12-05')
+})
+
+test('toEditorDateValue keeps invalid date strings unchanged', () => {
+  const value = '2026-13-99'
+  const parsed = toEditorDateValue(value, 'date')
+  assert.equal(parsed, value)
+  assert.equal(dayjs.isDayjs(parsed), false)
+})
+
+test('fromEditorDateValue keeps invalid dayjs unchanged', () => {
+  const invalid = dayjs('bad-input')
+  assert.equal(invalid.isValid(), false)
+  assert.notEqual(fromEditorDateValue(invalid, 'date'), 'Invalid Date')
+})
+
+test('toEditorDateValue preserves empty and null values', () => {
+  assert.equal(toEditorDateValue('', 'date'), '')
+  assert.deepEqual(toEditorDateValue([], 'range-date'), [])
+  assert.equal(toEditorDateValue(null, 'date'), null)
+})
+
+test('toEditorDateValue normalizes empty strings in range arrays to null', () => {
+  const parsed = toEditorDateValue(['', '2026-12-05'], 'range-date')
+  assert.equal(parsed.length, 2)
+  assert.equal(parsed[0], null)
+  assert.equal(dayjs.isDayjs(parsed[1]), true)
+  assert.equal(parsed[1].format('YYYY-MM-DD'), '2026-12-05')
+})

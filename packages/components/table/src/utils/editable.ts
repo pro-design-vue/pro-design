@@ -1,8 +1,13 @@
+import dayjs from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat.js'
+
 import type {
   ErrorListObjectType,
   TableErrorListMap,
   TablePromiseErrorData,
 } from '../components/interface'
+
+dayjs.extend(customParseFormat)
 
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
@@ -166,6 +171,57 @@ export function getComponentName(component?: any): string | undefined {
     component.name ??
     (typeof component === 'string' ? component : undefined)
   )
+}
+
+export type DateValueKind = 'date' | 'time' | 'range-date' | 'range-time'
+
+const DATE_COMPONENT_KINDS: Record<string, DateValueKind> = {
+  ADatePicker: 'date',
+  DatePicker: 'date',
+  datePicker: 'date',
+  ATimePicker: 'time',
+  TimePicker: 'time',
+  timePicker: 'time',
+  ARangePicker: 'range-date',
+  RangePicker: 'range-date',
+  rangePicker: 'range-date',
+  ATimeRangePicker: 'range-time',
+  TimeRangePicker: 'range-time',
+  timeRangePicker: 'range-time',
+}
+
+export function getDateValueKind(component?: any): DateValueKind | undefined {
+  const name = getComponentName(component)
+  return name ? DATE_COMPONENT_KINDS[name] : undefined
+}
+
+export function getDefaultDateFormat(kind: DateValueKind): string {
+  return kind === 'time' || kind === 'range-time' ? 'HH:mm:ss' : 'YYYY-MM-DD'
+}
+
+export function toEditorDateValue(value: any, kind: DateValueKind, format?: string): any {
+  const fmt = format ?? getDefaultDateFormat(kind)
+  const parse = (item: any) => {
+    if (typeof item !== 'string' || !item) return item
+    const parsed = dayjs(item, fmt, true)
+    // dayjs strict parsing still rollovers out-of-range parts (e.g. 2026-13-99),
+    // so also verify the formatted value matches the original input.
+    return parsed.isValid() && parsed.format(fmt) === item ? parsed : item
+  }
+  if (kind === 'range-date' || kind === 'range-time') {
+    return Array.isArray(value) ? value.map((item) => (item === '' ? null : parse(item))) : value
+  }
+  return parse(value)
+}
+
+export function fromEditorDateValue(value: any, kind: DateValueKind, format?: string): any {
+  const fmt = format ?? getDefaultDateFormat(kind)
+  const formatOne = (item: any) =>
+    dayjs.isDayjs(item) ? (item.isValid() ? item.format(fmt) : item) : item
+  if (kind === 'range-date' || kind === 'range-time') {
+    return Array.isArray(value) ? value.map(formatOne) : value
+  }
+  return formatOne(value)
 }
 
 const NON_FILL_COMPONENTS = [
@@ -333,8 +389,10 @@ export function getEditorValueProps(component: any, value: any, onChange: (value
       'onUpdate:checked': onChange,
     }
   }
+  const normalizedValue =
+    value === '' && name && SELECT_PLACEHOLDER_COMPONENTS.includes(name) ? undefined : value
   return {
-    value,
+    value: normalizedValue,
     'onUpdate:value': onChange,
   }
 }
@@ -373,6 +431,15 @@ const POPUP_SELECTOR = [
   '[class*="-tooltip"]',
   '.ant-cascader-menu',
 ].join(',')
+
+export function collectOtherEditingCells<T>(
+  editingCells: Record<string, T>,
+  activeCellKey: string,
+): T[] {
+  return Object.entries(editingCells)
+    .filter(([key]) => key !== activeCellKey)
+    .map(([, cell]) => cell)
+}
 
 export function isFocusOutsideEditor(event: FocusEvent, container: HTMLElement | null): boolean {
   const target = event.relatedTarget as any
