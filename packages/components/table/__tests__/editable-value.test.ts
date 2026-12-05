@@ -27,16 +27,16 @@ test('getDefaultDateFormat per kind', () => {
 
 test('normalizeDateFormat uses string and first array format', () => {
   assert.equal(normalizeDateFormat('YYYY/MM/DD', 'YYYY-MM-DD'), 'YYYY/MM/DD')
-  assert.equal(
-    normalizeDateFormat(['YYYY/MM/DD', 'YYYY-MM-DD'], 'YYYY-MM-DD'),
-    'YYYY/MM/DD',
-  )
+  assert.equal(normalizeDateFormat(['YYYY/MM/DD', 'YYYY-MM-DD'], 'YYYY-MM-DD'), 'YYYY/MM/DD')
 })
 
 test('normalizeDateFormat falls back for invalid formats', () => {
   assert.equal(normalizeDateFormat(undefined, 'HH:mm:ss'), 'HH:mm:ss')
   assert.equal(normalizeDateFormat({ format: () => '' }, 'HH:mm:ss'), 'HH:mm:ss')
-  assert.equal(normalizeDateFormat(() => '', 'HH:mm:ss'), 'HH:mm:ss')
+  assert.equal(
+    normalizeDateFormat(() => '', 'HH:mm:ss'),
+    'HH:mm:ss',
+  )
   assert.equal(normalizeDateFormat([{}], 'HH:mm:ss'), 'HH:mm:ss')
 })
 
@@ -112,9 +112,6 @@ test('date conversion normalizes array and custom formats', () => {
   assert.equal(fallbackArrayValue.format('YYYY-MM-DD'), '2026-12-05')
 
   const customFormat = { format: () => '2026-12-05', parse: () => undefined }
-  assert.equal(
-    fromEditorDateValue(dayjs('2026-12-05'), 'date', customFormat as any),
-    '2026-12-05',
-  )
+  assert.equal(fromEditorDateValue(dayjs('2026-12-05'), 'date', customFormat as any), '2026-12-05')
   assert.equal(fromEditorDateValue(dayjs('2026-12-05'), 'date', (() => '') as any), '2026-12-05')
 })
