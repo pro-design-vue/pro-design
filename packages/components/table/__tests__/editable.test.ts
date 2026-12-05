@@ -35,6 +35,10 @@ test('getTableEditable applies defaults to the boolean shorthand', () => {
   assert.equal(getTableEditable(false), undefined)
 })
 
+test('getTableEditable allows singleActive override', () => {
+  assert.equal(getTableEditable({ singleActive: true })?.singleActive, true)
+})
+
 test('getTableEditable keeps defaultEditKeys when editKeys is absent', () => {
   const result = getTableEditable({ defaultEditKeys: [1] })
 
@@ -247,6 +251,14 @@ test('isFocusOutsideEditor detects focus outside editor container', () => {
 
   assert.equal(isFocusOutsideEditor(evt(null), container), true)
 
-  const dropdown = createStubNode('ant-select-dropdown')
-  assert.equal(isFocusOutsideEditor(evt(dropdown), container), false)
+  ;[
+    'ant-select-dropdown',
+    'ant-picker-dropdown',
+    'some-popup',
+    'some-popover',
+    'some-tooltip',
+  ].forEach((cls) => {
+    const popup = createStubNode(cls)
+    assert.equal(isFocusOutsideEditor(evt(popup), container), false, cls)
+  })
 })
