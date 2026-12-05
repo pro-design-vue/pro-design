@@ -9,19 +9,26 @@ import type { PropType } from 'vue'
 import type { AllValidateResult, FinallyColumnType, Key, ValueEnumType } from '../interface'
 import type { EditableValidateScope } from '../../utils/editable'
 
-import { defineComponent, ref, computed, watch, triggerRef, onMounted, onUnmounted } from 'vue'
+import { defineComponent, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { set, isFunction, get, runFunction, isEqual, debounce } from '@pro-design-vue/utils'
-import { Input, Popover } from 'ant-design-vue'
+import { Input, Tooltip } from 'ant-design-vue'
+import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
-import { validate } from '../../utils/form-model'
+import { isValueEmpty, validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
 import {
   getColumnDefaultEdit,
   getColumnEditable,
+  getComponentName,
   getEditErrorDisplay,
+  getEditorValueProps,
+  getEditPlaceholderKind,
+  isFocusOutsideEditor,
   matchesValidateScope,
+  resolveEditComponent,
+  withDefaultEditProps,
   withFullWidthStyle,
 } from '../../utils/editable'
 
@@ -63,6 +70,7 @@ export default defineComponent({
     item: { type: Object as PropType<any>, default: () => ({}) },
   },
   setup(props) {
+    const intl = useIntl()
     const tableContext = useInjectTable()
     const editableCtx = useInjectEditable()
     const config = computed(() => getColumnEditable(props.column?.editable))
@@ -73,21 +81,6 @@ export default defineComponent({
       getEditErrorDisplay(config.value, editableCtx.errorDisplay.value),
     )
     const isInlineError = computed(() => errorDisplay.value === 'inline')
-    const showPopover = computed(
-      () =>
-        !isInlineError.value &&
-        !!errorMessage.value &&
-        editableCtx.activeErrorCellKey.value === cellKey.value,
-    )
-    const showErrorIcon = computed(
-      () => !isInlineError.value && !!errorMessage.value && !showPopover.value,
-    )
-    const isFocused = ref(false)
-    watch(errorMessage, (message) => {
-      if (message && isFocused.value && !isInlineError.value) {
-        editableCtx.setActiveErrorCell(cellKey.value)
-      }
-    })
     watch(
       () => [editableCtx.clearValidateToken.value, editableCtx.clearValidateScope.value] as const,
       ([, scope]) => {
@@ -97,9 +90,6 @@ export default defineComponent({
         }
         if (!matchesValidateScope(scope as EditableValidateScope | undefined, target)) return
         errorList.value = []
-        if (editableCtx.activeErrorCellKey.value === cellKey.value) {
-          editableCtx.setActiveErrorCell(undefined)
-        }
       },
     )
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
@@ -112,6 +102,8 @@ export default defineComponent({
     const requestVersion = ref(0)
     const validateVersion = ref(0)
     const editValue = ref<any>()
+    const editorRef = ref<any>()
+    const editorContainerRef = ref<HTMLElement>()
 
     const valueEnum = computed(() =>
       parsingValueEnumToArray(runFunction(props.column?.valueEnum, props.item)),
@@ -139,6 +131,9 @@ export default defineComponent({
       },
     }))
 
+    const component = computed(() =>
+      resolveEditComponent(config.value?.component, cellParams.value, Input),
+    )
     const persistent = computed(
       () => !!config.value?.keepEdit || getColumnDefaultEdit(config.value, cellParams.value),
     )
@@ -155,14 +150,33 @@ export default defineComponent({
       delete tmpProps.onChange
       delete tmpProps.value
       delete tmpProps.options
-      return withFullWidthStyle(tmpProps)
+
+      const placeholderKind = getEditPlaceholderKind(component.value)
+      let defaultPlaceholder: string | string[] | undefined
+      if (placeholderKind === 'input') {
+        defaultPlaceholder = intl.getMessage('form.inputPlaceholder', '请输入')
+      } else if (placeholderKind === 'select') {
+        defaultPlaceholder = intl.getMessage('form.selectPlaceholder', '请选择')
+      } else if (placeholderKind === 'range') {
+        const selectPlaceholder = intl.getMessage('form.selectPlaceholder', '请选择')
+        defaultPlaceholder = [selectPlaceholder, selectPlaceholder]
+      }
+
+      return withFullWidthStyle(
+        withDefaultEditProps(component.value, tmpProps, defaultPlaceholder),
+        component.value,
+      )
     })
 
     const updateEditRow = () => {
-      const row = { ...editRow.value }
-      set(row, props.column.dataIndex!, editValue.value)
-      editableCtx.editRowsMap.value[props.rowKey!] = row
-      triggerRef(editableCtx.editRowsMap)
+      const row = editableCtx.editRowsMap.value[props.rowKey!]
+      if (row) {
+        set(row, props.column.dataIndex!, editValue.value)
+        return
+      }
+      const nextRow = { ...editRow.value }
+      set(nextRow, props.column.dataIndex!, editValue.value)
+      editableCtx.editRowsMap.value[props.rowKey!] = nextRow
     }
 
     const validateEdit = async (version?: number): Promise<true | AllValidateResult[]> => {
@@ -171,10 +185,7 @@ export default defineComponent({
         errorList.value = []
         return true
       }
-      if (
-        isEqual(originValue, submittedValue) &&
-        !(originValue === undefined || originValue === null || originValue === '')
-      ) {
+      if (isEqual(originValue, submittedValue) && !isValueEmpty(originValue)) {
         errorList.value = []
         return true
       }
@@ -206,6 +217,15 @@ export default defineComponent({
     }, 200)
 
     const onEditChange = async (val: any, ...args: any[]) => {
+      if (
+        getComponentName(component.value) === 'ASlider' &&
+        typeof val === 'number' &&
+        editValue.value !== val
+      ) {
+        editValue.value = val
+        updateEditRow()
+      }
+
       const valueSetter = config.value?.valueSetter
       if (valueSetter) {
         valueSetter(cellParams.value)
@@ -232,23 +252,46 @@ export default defineComponent({
       { immediate: true },
     )
 
-    watch(editRow, (newRow, oldRow) => {
-      if (!config.value?.request || !config.value?.dependencies?.length) return
-      const changed = config.value.dependencies.some((dataIndex) => {
-        return !isEqual(get(newRow, dataIndex), get(oldRow, dataIndex))
-      })
-      if (!changed) return
-      editValue.value = undefined
-      errorList.value = []
-      fetchOptions.value = undefined
-      updateEditRow()
-      requestOptions(newRow)
-    })
+    watch(
+      () => (config.value?.dependencies ?? []).map((dataIndex) => get(editRow.value, dataIndex)),
+      (newDeps, oldDeps) => {
+        if (!config.value?.request || !newDeps.length) return
+        const changed = newDeps.some((value, index) => !isEqual(value, oldDeps[index]))
+        if (!changed) return
+        editValue.value = undefined
+        errorList.value = []
+        fetchOptions.value = undefined
+        updateEditRow()
+        requestOptions(editRow.value)
+      },
+    )
+
+    const focusEditor = async () => {
+      await nextTick()
+      const instance = editorRef.value
+      if (instance && typeof instance.focus === 'function') {
+        instance.focus()
+        return
+      }
+      const container = editorContainerRef.value
+      const focusable = container?.querySelector<HTMLElement>(
+        'input, textarea, [tabindex]:not([tabindex="-1"])',
+      )
+      focusable?.focus()
+    }
+
+    const handleFocusOut = async (event: FocusEvent) => {
+      if (!editableCtx.singleActive.value) return
+      if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
+      const valid = await validateEdit()
+      if (valid === true) {
+        editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
+      }
+    }
 
     onMounted(() => {
       if (!isRowEdit.value && !editableCtx.editRowsMap.value[props.rowKey!]) {
         editableCtx.editRowsMap.value[props.rowKey!] = { ...props.item }
-        triggerRef(editableCtx.editRowsMap)
       }
       editableCtx.setEditingCell({
         recordIndexs: recordIndexs.value,
@@ -260,6 +303,7 @@ export default defineComponent({
         persistent: persistent.value,
         validateEdit,
       })
+      if (editableCtx.singleActive.value) focusEditor()
     })
 
     onUnmounted(() => {
@@ -267,35 +311,41 @@ export default defineComponent({
     })
 
     return () => {
-      const Component = config.value?.component ?? Input
+      const Component = component.value
       const tmpListeners = { ...editOnListeners.value }
       delete tmpListeners.onChange
 
+      const errorTriangle =
+        !isInlineError.value && errorMessage.value ? (
+          <Tooltip
+            color="red"
+            title={errorMessage.value}
+            placement="topLeft"
+            overlayClassName={`${props.prefixCls}-cell-error-tooltip`}
+          >
+            <span class={`${props.prefixCls}-cell-error-triangle`} />
+          </Tooltip>
+        ) : null
+
       const editor = (
         <div
+          ref={editorContainerRef}
+          onFocusout={handleFocusOut}
           class={{
             [`${props.prefixCls}-cell-inner`]: true,
+            [`${props.prefixCls}-cell-editing`]: true,
             [`${props.prefixCls}-cell-with-inline-error`]:
               isInlineError.value && !!errorMessage.value,
           }}
           title={isInlineError.value ? errorMessage.value : undefined}
-          onFocusin={() => {
-            isFocused.value = true
-            if (errorMessage.value) editableCtx.setActiveErrorCell(cellKey.value)
-          }}
-          onFocusout={() => {
-            isFocused.value = false
-            if (editableCtx.activeErrorCellKey.value === cellKey.value) {
-              editableCtx.setActiveErrorCell(undefined)
-            }
-          }}
         >
+          {errorTriangle}
           <Component
-            value={editValue.value}
-            onUpdate:value={(value: any) => {
+            ref={editorRef}
+            {...getEditorValueProps(Component, editValue.value, (value: any) => {
               editValue.value = value
               updateEditRow()
-            }}
+            })}
             onChange={onEditChange}
             {...componentProps.value}
             {...tmpListeners}
@@ -308,7 +358,6 @@ export default defineComponent({
               {errorMessage.value}
             </span>
           ) : null}
-          {showErrorIcon.value ? <span class={`${props.prefixCls}-cell-error-icon`}>!</span> : null}
         </div>
       )
 
@@ -321,19 +370,7 @@ export default defineComponent({
           data-cell-key={cellKey.value}
           data-column-key={columnKey.value}
         >
-          {isInlineError.value ? (
-            editor
-          ) : (
-            <Popover
-              open={showPopover.value}
-              trigger="focus"
-              placement="bottomLeft"
-              overlayClassName={`${props.prefixCls}-cell-error`}
-              content={errorMessage.value}
-            >
-              {editor}
-            </Popover>
-          )}
+          {editor}
         </div>
       )
     }
