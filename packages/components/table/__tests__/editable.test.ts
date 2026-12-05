@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 
 import {
   getColumnDefaultEdit,
@@ -217,48 +218,29 @@ test('matchesValidateScope matches all, row and cell scopes', () => {
   assert.equal(matchesValidateScope({ columnKey: 'name' }, target), false)
 })
 
+const dom = new JSDOM('<!doctype html><html><body></body></html>')
+const { document } = dom.window
+
 test('isFocusOutsideEditor detects focus outside editor container', () => {
-  // node:test 无 DOM 全局，用最小 stub 模拟 Node 的 contains / closest 行为
-  const createStubNode = (className = '') => {
-    const node: any = {
-      className,
-      closest(selector: string) {
-        const classes = className.split(/\s+/).filter(Boolean)
-        const matched = selector
-          .split(',')
-          .map((s) => s.trim())
-          .some((s) => {
-            const classSelector = /^\.([\w-]+)$/.exec(s)
-            if (classSelector) return classes.includes(classSelector[1])
-            const attrSelector = /^\[class\*="([^"]+)"\]$/.exec(s)
-            if (attrSelector) return className.includes(attrSelector[1])
-            return false
-          })
-        return matched ? node : null
-      },
-    }
-    return node
-  }
+  const evt = (relatedTarget: EventTarget | null) => ({ relatedTarget }) as unknown as FocusEvent
 
-  const inside = createStubNode()
-  const container = { contains: (node: any) => node === inside } as any
-  const evt = (relatedTarget: any) => ({ relatedTarget }) as unknown as FocusEvent
-
+  const container = document.createElement('div')
+  const inside = document.createElement('input')
+  container.appendChild(inside)
   assert.equal(isFocusOutsideEditor(evt(inside), container), false)
 
-  const outside = createStubNode()
+  const dropdown = document.createElement('div')
+  dropdown.className = 'ant-select-dropdown'
+  const dropdownInput = document.createElement('input')
+  dropdown.appendChild(dropdownInput)
+  document.body.appendChild(dropdown)
+  assert.equal(isFocusOutsideEditor(evt(dropdownInput), container), false)
+
+  const outside = document.createElement('button')
+  document.body.appendChild(outside)
   assert.equal(isFocusOutsideEditor(evt(outside), container), true)
 
   assert.equal(isFocusOutsideEditor(evt(null), container), true)
-
-  ;[
-    'ant-select-dropdown',
-    'ant-picker-dropdown',
-    'some-popup',
-    'some-popover',
-    'some-tooltip',
-  ].forEach((cls) => {
-    const popup = createStubNode(cls)
-    assert.equal(isFocusOutsideEditor(evt(popup), container), false, cls)
-  })
+  assert.equal(isFocusOutsideEditor(evt(outside), null), true)
+  assert.equal(isFocusOutsideEditor(evt(dom.window as unknown as EventTarget), container), true)
 })

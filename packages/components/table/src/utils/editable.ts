@@ -371,15 +371,15 @@ const POPUP_SELECTOR = [
   '[class*="-popup"]',
   '[class*="-popover"]',
   '[class*="-tooltip"]',
-  '.ant-select-dropdown',
-  '.ant-picker-dropdown',
   '.ant-cascader-menu',
 ].join(',')
 
 export function isFocusOutsideEditor(event: FocusEvent, container: HTMLElement | null): boolean {
-  // 使用 duck typing 而非 instanceof，保证在无 DOM 的 node:test 环境中也可测试
   const target = event.relatedTarget as any
   if (!target || typeof target !== 'object') return true
+  const isNode =
+    typeof Node !== 'undefined' ? target instanceof Node : typeof target?.nodeType === 'number'
+  if (!isNode) return true
   if (container && typeof container.contains === 'function' && container.contains(target))
     return false
   if (typeof target.closest === 'function' && target.closest(POPUP_SELECTOR)) return false
