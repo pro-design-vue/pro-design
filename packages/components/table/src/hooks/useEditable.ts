@@ -18,16 +18,11 @@ import type {
   EditableValidateScope,
 } from '../utils/editable'
 
-import { computed, inject, provide, shallowRef, triggerRef } from 'vue'
+import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import {
-  getColumnEditable,
-  getEditErrorDisplay,
-  getTableEditable,
-  matchesValidateScope,
-} from '../utils/editable'
+import { getTableEditable, insertRecord, matchesValidateScope } from '../utils/editable'
 import { getCellKey } from '../utils/util'
 
 function deleteEditValue(
@@ -65,6 +60,8 @@ export interface EditableContextProps {
   setEditingCell: (cell: TableEditingCell, isEdit?: boolean) => void
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
+  singleActive: ComputedRef<boolean>
+  exitCellEdit: (rowKey: Key, columnKey: Key) => void
 }
 
 const EditableKey: InjectionKey<EditableContextProps> = Symbol('editable-table')
@@ -77,7 +74,6 @@ export const useProvideEditable = (
     getRowKey,
     getIndexsByKey,
     getRecordByKey,
-    rootRef,
     emitDataSourceChange,
   }: {
     rawData: ShallowRef<DefaultRecordType[]>
@@ -92,7 +88,7 @@ export const useProvideEditable = (
   const config = computed(() => getTableEditable(props.editable))
   const { table: globalTableConfig } = useProConfigInject()
   const errorDisplay = computed<EditErrorDisplay>(
-    () => config.value?.editErrorDisplay ?? globalTableConfig?.value?.editErrorDisplay ?? 'inline',
+    () => config.value?.editErrorDisplay ?? globalTableConfig?.value?.editErrorDisplay ?? 'tooltip',
   )
   const activeErrorCellKey = shallowRef<string>()
   const setActiveErrorCell = (cellKey?: string) => {
@@ -100,22 +96,19 @@ export const useProvideEditable = (
   }
   const clearValidateToken = shallowRef(0)
   const clearValidateScope = shallowRef<EditableValidateScope | undefined>(undefined)
-  const focusErrorCell = (cellKey?: string) => {
-    if (!cellKey || typeof document === 'undefined') return
-    const selector = `[data-cell-key="${CSS.escape(cellKey)}"]`
-    const cell = rootRef?.value?.querySelector(selector) ?? document.querySelector(selector)
-    cell?.querySelector<HTMLElement>('input, textarea, [contenteditable="true"]')?.focus()
-  }
   const enabled = computed(
     () => !!props.editable || allColumns.value.some((column) => !!column.editable),
   )
   const mode = computed<EditableMode>(() => config.value?.mode ?? 'cell')
   const trigger = computed<EditableTrigger>(() => config.value?.trigger ?? 'click')
   const isRowEdit = computed(() => mode.value === 'row')
+  const singleActive = computed(
+    () => !isRowEdit.value && !!config.value?.singleActive,
+  )
 
   const editCellKeys = shallowRef<string[]>([])
   const editKeys = shallowRef<Key[]>([...(config.value?.editKeys ?? [])])
-  const editRowsMap = shallowRef<Record<Key, Record<string, any>>>({})
+  const editRowsMap = shallowRef<Record<Key, Record<string, any>>>(reactive({}))
   const editingCells = shallowRef<Record<string, TableEditingCell>>({})
 
   const editCellKeySet = shallowRef(new Set<string>())
@@ -149,6 +142,15 @@ export const useProvideEditable = (
       activeErrorCellKey.value = undefined
     }
     if (editingCells.value[cellKey] && !editingCells.value[cellKey]!.persistent) {
+      delete editingCells.value[cellKey]
+      triggerRef(editingCells)
+    }
+  }
+
+  const exitCellEdit = (rowKey: Key, columnKey: Key) => {
+    const cellKey = getCellKey(rowKey, columnKey)
+    closeEditor(cellKey)
+    if (editingCells.value[cellKey]) {
       delete editingCells.value[cellKey]
       triggerRef(editingCells)
     }
@@ -192,18 +194,6 @@ export const useProvideEditable = (
       }),
     )
     const errorList = errors.filter((item) => item.errorList?.length)
-    const firstError = errorList[0]
-    const firstErrorKey = firstError
-      ? getCellKey(firstError.rowKey!, firstError.columnKey!)
-      : undefined
-    setActiveErrorCell(firstErrorKey)
-    const firstErrorDisplay = firstError
-      ? getEditErrorDisplay(
-          getColumnEditable((firstError.column as any)?.editable),
-          errorDisplay.value,
-        )
-      : errorDisplay.value
-    if (firstErrorDisplay === 'focused') focusErrorCell(firstErrorKey)
     return {
       errors: errorList,
       errorMap: getErrorListMapByErrors(errors),
@@ -305,7 +295,6 @@ export const useProvideEditable = (
     )
     cellKeys.forEach(closeEditor)
     delete editRowsMap.value[rowKey]
-    triggerRef(editRowsMap)
     emitKeysChange()
   }
 
@@ -333,7 +322,6 @@ export const useProvideEditable = (
       if (originValue === undefined) deleteEditValue(row, dataIndex)
       else set(row, dataIndex, originValue)
       if (Object.keys(row).length === 0) delete editRowsMap.value[rowKey]
-      triggerRef(editRowsMap)
       return true
     }
     const wasRowEditing = editKeys.value.includes(rowKey)
@@ -348,7 +336,6 @@ export const useProvideEditable = (
     const hasEditRow = editRowsMap.value[rowKey] !== undefined
     if (hasEditRow) {
       delete editRowsMap.value[rowKey]
-      triggerRef(editRowsMap)
     }
     if (!wasRowEditing && !cellKeys.length && !hasEditRow) return false
     if (wasRowEditing) {
@@ -386,7 +373,6 @@ export const useProvideEditable = (
       if (!editRowsMap.value[rowKey]) {
         editRowsMap.value[rowKey] = cloneDeep(getRecordByKey(rowKey) ?? {})
       }
-      triggerRef(editRowsMap)
       emitKeysChange()
     }
     return true
@@ -457,7 +443,7 @@ export const useProvideEditable = (
   const clearEdit = () => {
     editCellKeys.value = []
     editKeys.value = []
-    editRowsMap.value = {}
+    editRowsMap.value = reactive({})
     editingCells.value = {}
     syncEditKeySets()
     triggerRef(editingCells)
@@ -475,18 +461,13 @@ export const useProvideEditable = (
     const rowKey = getRowKey.value(record, -1)
     if (rowKey === undefined || rowKey === null) return false
 
-    if (isRowEdit.value) {
-      editRowsMap.value[rowKey] = cloneDeep(record)
-      triggerRef(editRowsMap)
-      return startEdit(rowKey)
-    }
-
     const nextRecord = cloneDeep(record)
-    if (position === 'top') rawData.value.unshift(nextRecord)
-    else rawData.value.push(nextRecord)
+    editRowsMap.value[rowKey] = cloneDeep(record)
+    rawData.value = insertRecord(rawData.value, nextRecord, position)
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
-    return startEdit(rowKey)
+    void nextTick(() => startEdit(rowKey))
+    return true
   }
 
   const removeEditRow = (rowKey: Key): boolean => {
@@ -508,7 +489,6 @@ export const useProvideEditable = (
     }
 
     delete editRowsMap.value[rowKey]
-    triggerRef(editRowsMap)
     finishEdit(rowKey)
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
@@ -533,12 +513,16 @@ export const useProvideEditable = (
     setEditingCell,
     isEditing,
     startEdit,
+    singleActive,
+    exitCellEdit,
   })
 
   return {
     enabled,
     mode,
     isRowEdit,
+    singleActive,
+    exitCellEdit,
     editCellKeys,
     editKeys,
     editRowsMap,
@@ -569,8 +553,8 @@ function createDefaultEditableContext(): EditableContextProps {
     trigger: computed<EditableTrigger>(() => 'click'),
     editCellKeys: shallowRef<string[]>([]),
     editKeys: shallowRef<Key[]>([]),
-    editRowsMap: shallowRef<Record<Key, Record<string, any>>>({}),
-    errorDisplay: computed<EditErrorDisplay>(() => 'inline'),
+    editRowsMap: shallowRef<Record<Key, Record<string, any>>>(reactive({})),
+    errorDisplay: computed<EditErrorDisplay>(() => 'tooltip'),
     activeErrorCellKey: shallowRef<string>(),
     setActiveErrorCell: () => {},
     clearValidateToken: shallowRef(0),
@@ -581,6 +565,8 @@ function createDefaultEditableContext(): EditableContextProps {
     setEditingCell: () => {},
     isEditing: () => false,
     startEdit: () => false,
+    singleActive: computed(() => false),
+    exitCellEdit: () => {},
   }
 }
 
