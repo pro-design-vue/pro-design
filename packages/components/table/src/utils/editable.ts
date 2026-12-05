@@ -314,7 +314,11 @@ export function extractChangeValue(component: any, value: any): any {
   if (['ARadioGroup', 'RadioGroup', 'radioGroup'].includes(name)) {
     return value?.target?.value ?? value
   }
-  if (['ASwitch', 'Switch', 'switch'].includes(name) && typeof value === 'object' && value !== null) {
+  if (
+    ['ASwitch', 'Switch', 'switch'].includes(name) &&
+    typeof value === 'object' &&
+    value !== null
+  ) {
     return value?.target?.checked ?? value
   }
   return value
@@ -519,12 +523,17 @@ const POPUP_SELECTOR = [
   '.ant-cascader-menu',
 ].join(',')
 
-export function collectOtherEditingCells<T>(
+export function collectOtherEditingCells<T extends object>(
   editingCells: Record<string, T>,
   activeCellKey: string,
+  options?: { excludePersistent?: boolean },
 ): T[] {
   return Object.entries(editingCells)
-    .filter(([key]) => key !== activeCellKey)
+    .filter(([key, cell]) => {
+      if (key === activeCellKey) return false
+      if (options?.excludePersistent && (cell as { persistent?: boolean }).persistent) return false
+      return true
+    })
     .map(([, cell]) => cell)
 }
 

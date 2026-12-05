@@ -22,7 +22,12 @@ import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef }
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { getTableEditable, insertRecord, matchesValidateScope } from '../utils/editable'
+import {
+  collectOtherEditingCells,
+  getTableEditable,
+  insertRecord,
+  matchesValidateScope,
+} from '../utils/editable'
 import { getCellKey } from '../utils/util'
 
 function deleteEditValue(
@@ -102,14 +107,13 @@ export const useProvideEditable = (
   const mode = computed<EditableMode>(() => config.value?.mode ?? 'cell')
   const trigger = computed<EditableTrigger>(() => config.value?.trigger ?? 'click')
   const isRowEdit = computed(() => mode.value === 'row')
-  const singleActive = computed(
-    () => !isRowEdit.value && !!config.value?.singleActive,
-  )
+  const singleActive = computed(() => !isRowEdit.value && !!config.value?.singleActive)
 
   const editCellKeys = shallowRef<string[]>([])
   const editKeys = shallowRef<Key[]>([...(config.value?.editKeys ?? [])])
   const editRowsMap = shallowRef<Record<Key, Record<string, any>>>(reactive({}))
   const editingCells = shallowRef<Record<string, TableEditingCell>>({})
+  const singleActiveToken = shallowRef(0)
 
   const editCellKeySet = shallowRef(new Set<string>())
   const editKeySet = shallowRef(new Set<Key>(editKeys.value))
@@ -149,6 +153,7 @@ export const useProvideEditable = (
 
   const exitCellEdit = (rowKey: Key, columnKey: Key) => {
     const cellKey = getCellKey(rowKey, columnKey)
+    if (editingCells.value[cellKey]?.persistent) return
     closeEditor(cellKey)
     if (editingCells.value[cellKey]) {
       delete editingCells.value[cellKey]
@@ -360,7 +365,20 @@ export const useProvideEditable = (
   const startEdit = (rowKey: Key, columnKey?: Key) => {
     if (!enabled.value) return false
     if (columnKey !== undefined) {
-      openEditor(getCellKey(rowKey, columnKey))
+      const cellKey = getCellKey(rowKey, columnKey)
+      if (singleActive.value) {
+        const token = ++singleActiveToken.value
+        collectOtherEditingCells(editingCells.value, cellKey, { excludePersistent: true }).forEach(
+          (cell) => {
+            void cell.validateEdit().then((result) => {
+              if (token !== singleActiveToken.value) return
+              if (result !== true) return
+              exitCellEdit(cell.rowKey, cell.columnKey)
+            })
+          },
+        )
+      }
+      openEditor(cellKey)
       return true
     }
     if (isRowEdit.value && !editKeys.value.includes(rowKey)) {

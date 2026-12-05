@@ -3,6 +3,7 @@ import test from 'node:test'
 import dayjs from 'dayjs'
 
 import {
+  collectOtherEditingCells,
   extractChangeValue,
   formatDisplayValue,
   fromEditorDateValue,
@@ -186,4 +187,15 @@ test('extractChangeValue unwraps checkbox/radio events', () => {
   assert.equal(extractChangeValue({ name: 'RadioGroup' }, { target: { value: 'b' } }), 'b')
   assert.equal(extractChangeValue({ name: 'ASwitch' }, true), true)
   assert.equal(extractChangeValue({ name: 'AInput' }, 'text'), 'text')
+})
+
+test('collectOtherEditingCells excludes persistent cells when requested', () => {
+  const cells = {
+    '1_name': { rowKey: 1, columnKey: 'name', persistent: false },
+    '1_locked': { rowKey: 1, columnKey: 'locked', persistent: true },
+    '2_name': { rowKey: 2, columnKey: 'name', persistent: false },
+  }
+  const others = collectOtherEditingCells(cells, '1_name', { excludePersistent: true })
+  assert.equal(others.length, 1)
+  assert.equal(others[0]!.rowKey, 2)
 })

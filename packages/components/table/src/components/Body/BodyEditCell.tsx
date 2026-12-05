@@ -139,7 +139,9 @@ export default defineComponent({
       resolveEditComponent(config.value?.component, cellParams.value, Input),
     )
     const persistent = computed(
-      () => !!config.value?.keepEdit || getColumnDefaultEdit(config.value, cellParams.value),
+      () =>
+        !!config.value?.keepEdit ||
+        (!editableCtx.singleActive.value && getColumnDefaultEdit(config.value, cellParams.value)),
     )
     const rules = computed(() => runFunction(config.value?.rules, cellParams.value) ?? [])
     const validateEnabled = computed(() => rules.value.length > 0)
@@ -301,6 +303,7 @@ export default defineComponent({
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
       if (shouldSkipFocusOutExit(component.value)) return
+      if (persistent.value) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
       const submittedValue = editValue.value
       const version = ++validateVersion.value
