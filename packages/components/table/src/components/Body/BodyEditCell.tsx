@@ -19,9 +19,11 @@ import { isValueEmpty, validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
 import {
+  fromEditorDateValue,
   getColumnDefaultEdit,
   getColumnEditable,
   getComponentName,
+  getDateValueKind,
   getEditErrorDisplay,
   getEditorValueProps,
   getEditPlaceholderKind,
@@ -235,7 +237,9 @@ export default defineComponent({
       if (valueSetter) {
         valueSetter(cellParams.value)
       } else {
-        editProps.value?.onChange?.(val, ...args, cellParams.value)
+        const kind = getDateValueKind(component.value)
+        const resolvedVal = kind ? fromEditorDateValue(val, kind, editProps.value?.format) : val
+        editProps.value?.onChange?.(resolvedVal, ...args, cellParams.value)
         editOnListeners.value?.onChange?.(cellParams.value)
         updateEditRow()
       }

@@ -199,8 +199,14 @@ export function getDefaultDateFormat(kind: DateValueKind): string {
   return kind === 'time' || kind === 'range-time' ? 'HH:mm:ss' : 'YYYY-MM-DD'
 }
 
-export function toEditorDateValue(value: any, kind: DateValueKind, format?: string): any {
-  const fmt = format ?? getDefaultDateFormat(kind)
+export function normalizeDateFormat(format?: any, fallback?: string): string {
+  if (typeof format === 'string') return format
+  if (Array.isArray(format) && typeof format[0] === 'string') return format[0]
+  return fallback ?? 'YYYY-MM-DD'
+}
+
+export function toEditorDateValue(value: any, kind: DateValueKind, format?: any): any {
+  const fmt = normalizeDateFormat(format, getDefaultDateFormat(kind))
   const parse = (item: any) => {
     if (typeof item !== 'string' || !item) return item
     const parsed = dayjs(item, fmt, true)
@@ -214,8 +220,8 @@ export function toEditorDateValue(value: any, kind: DateValueKind, format?: stri
   return parse(value)
 }
 
-export function fromEditorDateValue(value: any, kind: DateValueKind, format?: string): any {
-  const fmt = format ?? getDefaultDateFormat(kind)
+export function fromEditorDateValue(value: any, kind: DateValueKind, format?: any): any {
+  const fmt = normalizeDateFormat(format, getDefaultDateFormat(kind))
   const formatOne = (item: any) =>
     dayjs.isDayjs(item) ? (item.isValid() ? item.format(fmt) : item) : item
   if (kind === 'range-date' || kind === 'range-time') {
@@ -385,7 +391,7 @@ export function getEditorValueProps(
   component: any,
   value: any,
   onChange: (value: any) => void,
-  format?: string,
+  format?: any,
 ) {
   const name = getComponentName(component)
   if (name && ['ASwitch', 'Switch', 'switch', 'ACheckbox', 'Checkbox', 'checkbox'].includes(name)) {

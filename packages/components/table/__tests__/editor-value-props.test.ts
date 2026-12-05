@@ -43,14 +43,14 @@ test('getEditorValueProps keeps empty string for input editors', () => {
 
 test('getEditorValueProps parses date strings for editor and formats back on change', () => {
   let written: any
-  const props = getEditorValueProps(
-    { name: 'ADatePicker' },
-    '2026-12-05',
-    (value) => { written = value },
-  )
+  const props = getEditorValueProps({ name: 'ADatePicker' }, '2026-12-05', (value) => {
+    written = value
+  })
   assert.equal(dayjs.isDayjs(props.value), true)
   assert.equal(props.value.format('YYYY-MM-DD'), '2026-12-05')
-  props['onUpdate:value']!(dayjs('2026-12-06'))
+  const update = props['onUpdate:value']
+  assert.ok(update)
+  update(dayjs('2026-12-06'))
   assert.equal(written, '2026-12-06')
 })
 
@@ -59,10 +59,14 @@ test('getEditorValueProps respects format override', () => {
   const props = getEditorValueProps(
     { name: 'ADatePicker' },
     '2026/12/05',
-    (value) => { written = value },
+    (value) => {
+      written = value
+    },
     'YYYY/MM/DD',
   )
   assert.equal(props.value.format('YYYY/MM/DD'), '2026/12/05')
-  props['onUpdate:value']!(dayjs('2026-12-06'))
+  const update = props['onUpdate:value']
+  assert.ok(update)
+  update(dayjs('2026-12-06'))
   assert.equal(written, '2026/12/06')
 })
