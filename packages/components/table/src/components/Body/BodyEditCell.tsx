@@ -31,6 +31,7 @@ import {
   isFocusOutsideEditor,
   matchesValidateScope,
   resolveEditComponent,
+  shouldKeepEditing,
   shouldSkipFocusOutExit,
   withDefaultEditProps,
   withFullWidthStyle,
@@ -138,11 +139,18 @@ export default defineComponent({
     const component = computed(() =>
       resolveEditComponent(config.value?.component, cellParams.value, Input),
     )
-    const persistent = computed(
-      () =>
-        !!config.value?.keepEdit ||
-        (!editableCtx.singleActive.value && getColumnDefaultEdit(config.value, cellParams.value)),
+    const persistent = computed(() =>
+      shouldKeepEditing({
+        singleActive: editableCtx.singleActive.value,
+        keepEdit: config.value?.keepEdit,
+        defaultEdit: getColumnDefaultEdit(config.value, cellParams.value),
+      }),
     )
+    // `setEditingCell` snapshots `persistent` on mount. Keep the registered
+    // cell in sync when `singleActive` (or the config) changes at runtime.
+    watch(persistent, (value) => {
+      editableCtx.updateCellPersistent(props.rowKey!, props.column.columnKey!, value)
+    })
     const rules = computed(() => runFunction(config.value?.rules, cellParams.value) ?? [])
     const validateEnabled = computed(() => rules.value.length > 0)
     const editProps = computed(() => {

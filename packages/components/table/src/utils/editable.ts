@@ -137,6 +137,27 @@ export function getColumnDefaultEdit<T extends Record<string, any>>(
   return typeof value === 'function' ? value(context) : !!value
 }
 
+/**
+ * Whether a cell should stay in edit mode because of its static configuration.
+ *
+ * Under `singleActive` only an explicit `keepEdit` keeps the editor open:
+ * `defaultEdit` merely decides the initial render and must not make the cell
+ * persistent, otherwise it would block the single-active hand-off. Without
+ * `singleActive`, either `keepEdit` or `defaultEdit` keeps the editor open.
+ */
+export function shouldKeepEditing({
+  singleActive,
+  keepEdit,
+  defaultEdit,
+}: {
+  singleActive: boolean
+  keepEdit?: boolean
+  defaultEdit: boolean
+}): boolean {
+  if (singleActive) return !!keepEdit
+  return !!keepEdit || !!defaultEdit
+}
+
 export function getTableEditable<T>(
   editable?: boolean | TableEditableConfig<T>,
 ): TableEditableConfig<T> | undefined {

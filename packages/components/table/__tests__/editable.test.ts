@@ -10,6 +10,7 @@ import {
   isFocusOutsideEditor,
   matchesValidateScope,
   resolveEditComponent,
+  shouldKeepEditing,
   withDefaultEditProps,
   withFullWidthStyle,
 } from '../src/utils/editable'
@@ -197,6 +198,41 @@ test('getColumnDefaultEdit supports boolean and function forms', () => {
   assert.equal(getColumnDefaultEdit({ defaultEdit: false }, context), false)
   assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 1 }, context), true)
   assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 2 }, context), false)
+})
+
+test('shouldKeepEditing honors keepEdit under singleActive', () => {
+  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: true, defaultEdit: false }), true)
+  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: true, defaultEdit: true }), true)
+})
+
+test('shouldKeepEditing ignores defaultEdit under singleActive', () => {
+  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: false, defaultEdit: true }), false)
+  assert.equal(shouldKeepEditing({ singleActive: true, defaultEdit: true }), false)
+})
+
+test('shouldKeepEditing honors keepEdit when singleActive is off', () => {
+  assert.equal(
+    shouldKeepEditing({ singleActive: false, keepEdit: true, defaultEdit: false }),
+    true,
+  )
+})
+
+test('shouldKeepEditing honors defaultEdit when singleActive is off', () => {
+  assert.equal(
+    shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: true }),
+    true,
+  )
+})
+
+test('shouldKeepEditing returns false when neither flag keeps the editor', () => {
+  assert.equal(
+    shouldKeepEditing({ singleActive: true, keepEdit: false, defaultEdit: false }),
+    false,
+  )
+  assert.equal(
+    shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: false }),
+    false,
+  )
 })
 
 test('getTableEditable trims initial edit keys when onlyOne is enabled', () => {

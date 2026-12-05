@@ -63,6 +63,7 @@ export interface EditableContextProps {
   openEditor: (cellKey: string) => void
   closeEditor: (cellKey: string) => void
   setEditingCell: (cell: TableEditingCell, isEdit?: boolean) => void
+  updateCellPersistent: (rowKey: Key, columnKey: Key, persistent: boolean) => void
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   singleActive: ComputedRef<boolean>
@@ -164,6 +165,14 @@ export const useProvideEditable = (
   const setEditingCell = (cell: TableEditingCell) => {
     const cellKey = getCellKey(cell.rowKey, cell.columnKey)
     editingCells.value[cellKey] = cell
+    triggerRef(editingCells)
+  }
+
+  const updateCellPersistent = (rowKey: Key, columnKey: Key, persistent: boolean) => {
+    const cellKey = getCellKey(rowKey, columnKey)
+    const cell = editingCells.value[cellKey]
+    if (!cell || cell.persistent === persistent) return
+    cell.persistent = persistent
     triggerRef(editingCells)
   }
 
@@ -370,11 +379,14 @@ export const useProvideEditable = (
         const token = ++singleActiveToken.value
         collectOtherEditingCells(editingCells.value, cellKey, { excludePersistent: true }).forEach(
           (cell) => {
-            void cell.validateEdit().then((result) => {
-              if (token !== singleActiveToken.value) return
-              if (result !== true) return
-              exitCellEdit(cell.rowKey, cell.columnKey)
-            })
+            void cell
+              .validateEdit()
+              .then((result) => {
+                if (token !== singleActiveToken.value) return
+                if (result !== true) return
+                exitCellEdit(cell.rowKey, cell.columnKey)
+              })
+              .catch(() => {})
           },
         )
       }
@@ -529,6 +541,7 @@ export const useProvideEditable = (
     openEditor,
     closeEditor,
     setEditingCell,
+    updateCellPersistent,
     isEditing,
     startEdit,
     singleActive,
@@ -581,6 +594,7 @@ function createDefaultEditableContext(): EditableContextProps {
     openEditor: () => {},
     closeEditor: () => {},
     setEditingCell: () => {},
+    updateCellPersistent: () => {},
     isEditing: () => false,
     startEdit: () => false,
     singleActive: computed(() => false),

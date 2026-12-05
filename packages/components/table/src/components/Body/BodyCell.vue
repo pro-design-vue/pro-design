@@ -14,7 +14,11 @@ import { get } from '@pro-design-vue/utils'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { getCellKey } from '../../utils/util'
-import { getColumnDefaultEdit, getColumnEditable } from '../../utils/editable'
+import {
+  getColumnDefaultEdit,
+  getColumnEditable,
+  shouldKeepEditing,
+} from '../../utils/editable'
 import BodyTextCell from './BodyTextCell'
 import BodyEditCell from './BodyEditCell'
 
@@ -75,11 +79,15 @@ export default defineComponent({
     const isEditing = computed(() => {
       if (!editable.value) return false
       if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
-      if (editableCtx.singleActive.value) {
-        if (config.value?.keepEdit) return true
-        return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
+      if (
+        shouldKeepEditing({
+          singleActive: editableCtx.singleActive.value,
+          keepEdit: config.value?.keepEdit,
+          defaultEdit: defaultEdit.value,
+        })
+      ) {
+        return true
       }
-      if (config.value?.keepEdit || defaultEdit.value) return true
       return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
     })
 
