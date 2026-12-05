@@ -216,6 +216,11 @@ export default defineComponent({
       }
     }, 200)
 
+    const commitCurrentValue = (value: any) => {
+      if (isRowEdit.value) return
+      editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, value)
+    }
+
     const onEditChange = async (val: any, ...args: any[]) => {
       if (
         getComponentName(component.value) === 'ASlider' &&
@@ -239,9 +244,7 @@ export default defineComponent({
       const version = ++validateVersion.value
       const valid = await validateEdit(version)
       if (version !== validateVersion.value) return
-      if (valid === true && !isRowEdit.value) {
-        editableCtx.commitCellEdit(props.rowKey!, props.column.dataIndex!, submittedValue)
-      }
+      if (valid === true) commitCurrentValue(submittedValue)
     }
 
     watch(
@@ -290,10 +293,12 @@ export default defineComponent({
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
+      const submittedValue = editValue.value
       const version = ++validateVersion.value
       const valid = await validateEdit(version)
       if (version !== validateVersion.value) return
       if (valid === true) {
+        commitCurrentValue(submittedValue)
         editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
       }
     }
