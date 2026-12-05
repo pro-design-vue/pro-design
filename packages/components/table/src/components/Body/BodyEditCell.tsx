@@ -19,6 +19,7 @@ import { isValueEmpty, validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
 import {
+  extractChangeValue,
   fromEditorDateValue,
   getColumnDefaultEdit,
   getColumnEditable,
@@ -30,6 +31,7 @@ import {
   isFocusOutsideEditor,
   matchesValidateScope,
   resolveEditComponent,
+  shouldSkipFocusOutExit,
   withDefaultEditProps,
   withFullWidthStyle,
 } from '../../utils/editable'
@@ -238,7 +240,9 @@ export default defineComponent({
         valueSetter(cellParams.value)
       } else {
         const kind = getDateValueKind(component.value)
-        const resolvedVal = kind ? fromEditorDateValue(val, kind, editProps.value?.format) : val
+        const resolvedVal = kind
+          ? fromEditorDateValue(val, kind, editProps.value?.format)
+          : extractChangeValue(component.value, val)
         editProps.value?.onChange?.(resolvedVal, ...args, cellParams.value)
         editOnListeners.value?.onChange?.(cellParams.value)
         updateEditRow()
@@ -296,6 +300,7 @@ export default defineComponent({
 
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
+      if (shouldSkipFocusOutExit(component.value)) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
       const submittedValue = editValue.value
       const version = ++validateVersion.value

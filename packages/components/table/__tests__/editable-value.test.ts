@@ -3,11 +3,13 @@ import test from 'node:test'
 import dayjs from 'dayjs'
 
 import {
+  extractChangeValue,
   formatDisplayValue,
   fromEditorDateValue,
   getDateValueKind,
   getDefaultDateFormat,
   normalizeDateFormat,
+  shouldSkipFocusOutExit,
   toEditorDateValue,
 } from '../src/utils/editable'
 
@@ -169,4 +171,19 @@ test('formatDisplayValue passes through primitives', () => {
   assert.equal(formatDisplayValue(123), 123)
   assert.equal(formatDisplayValue(null), null)
   assert.equal(formatDisplayValue(undefined), undefined)
+})
+
+test('shouldSkipFocusOutExit for interactive non-fill components', () => {
+  assert.equal(shouldSkipFocusOutExit({ name: 'ASwitch' }), true)
+  assert.equal(shouldSkipFocusOutExit({ name: 'Checkbox' }), true)
+  assert.equal(shouldSkipFocusOutExit({ name: 'RadioGroup' }), true)
+  assert.equal(shouldSkipFocusOutExit({ name: 'ARate' }), true)
+  assert.equal(shouldSkipFocusOutExit({ name: 'AInput' }), false)
+})
+
+test('extractChangeValue unwraps checkbox/radio events', () => {
+  assert.equal(extractChangeValue({ name: 'Checkbox' }, { target: { checked: true } }), true)
+  assert.equal(extractChangeValue({ name: 'RadioGroup' }, { target: { value: 'b' } }), 'b')
+  assert.equal(extractChangeValue({ name: 'ASwitch' }, true), true)
+  assert.equal(extractChangeValue({ name: 'AInput' }, 'text'), 'text')
 })

@@ -282,6 +282,44 @@ const NON_FILL_COMPONENTS = [
   'mentions',
 ]
 
+const INTERACTIVE_NON_FILL_COMPONENTS = [
+  'ASwitch',
+  'Switch',
+  'switch',
+  'ACheckbox',
+  'Checkbox',
+  'checkbox',
+  'ACheckboxGroup',
+  'CheckboxGroup',
+  'checkboxGroup',
+  'ARadioGroup',
+  'RadioGroup',
+  'radioGroup',
+  'ARate',
+  'Rate',
+  'rate',
+]
+
+export function shouldSkipFocusOutExit(component?: any): boolean {
+  const name = getComponentName(component)
+  return !!name && INTERACTIVE_NON_FILL_COMPONENTS.includes(name)
+}
+
+export function extractChangeValue(component: any, value: any): any {
+  const name = getComponentName(component)
+  if (!name) return value
+  if (['ACheckbox', 'Checkbox', 'checkbox'].includes(name)) {
+    return value?.target?.checked ?? value
+  }
+  if (['ARadioGroup', 'RadioGroup', 'radioGroup'].includes(name)) {
+    return value?.target?.value ?? value
+  }
+  if (['ASwitch', 'Switch', 'switch'].includes(name) && typeof value === 'object' && value !== null) {
+    return value?.target?.checked ?? value
+  }
+  return value
+}
+
 function isNonFillComponent(component?: any): boolean {
   const name = getComponentName(component)
   return !!name && NON_FILL_COMPONENTS.includes(name)
