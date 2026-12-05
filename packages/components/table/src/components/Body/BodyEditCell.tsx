@@ -266,8 +266,11 @@ export default defineComponent({
       },
     )
 
+    let editorDisposed = false
+
     const focusEditor = async () => {
       await nextTick()
+      if (editorDisposed) return
       const instance = editorRef.value
       if (instance && typeof instance.focus === 'function') {
         instance.focus()
@@ -275,15 +278,21 @@ export default defineComponent({
       }
       const container = editorContainerRef.value
       const focusable = container?.querySelector<HTMLElement>(
-        'input, textarea, [tabindex]:not([tabindex="-1"])',
+        'input, textarea, button, [contenteditable="true"], [tabindex]:not([tabindex="-1"])',
       )
       focusable?.focus()
+    }
+
+    const handleFocusIn = () => {
+      if (editableCtx.singleActive.value) validateVersion.value += 1
     }
 
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
-      const valid = await validateEdit()
+      const version = ++validateVersion.value
+      const valid = await validateEdit(version)
+      if (version !== validateVersion.value) return
       if (valid === true) {
         editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
       }
@@ -307,6 +316,7 @@ export default defineComponent({
     })
 
     onUnmounted(() => {
+      editorDisposed = true
       config.value?.onEdited?.(cellParams.value)
     })
 
@@ -330,6 +340,7 @@ export default defineComponent({
       const editor = (
         <div
           ref={editorContainerRef}
+          onFocusin={handleFocusIn}
           onFocusout={handleFocusOut}
           class={{
             [`${props.prefixCls}-cell-inner`]: true,
