@@ -7,7 +7,7 @@ import type {
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
 export type EditableTrigger = 'click' | 'dblclick'
-export type EditErrorDisplay = 'inline' | 'focused'
+export type EditErrorDisplay = 'inline' | 'tooltip'
 
 export type EditableValidateScope = {
   rowKey?: EditableKey
@@ -37,7 +37,7 @@ export interface EditableContext<T = Record<string, any>> {
 }
 
 export interface EditableColumnConfig<T = Record<string, any>> {
-  component?: any
+  component?: any | ((context: EditableContext<T>) => any)
   trigger?: EditableTrigger | EditableTrigger[]
   defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
   keepEdit?: boolean
@@ -70,6 +70,7 @@ export interface TableEditableConfig<T = Record<string, any>> {
   editKeys?: EditableKey[]
   defaultEditKeys?: EditableKey[]
   onlyOne?: boolean
+  singleActive?: boolean
   onOnlyOneReject?: (keys: EditableKey[]) => void
   onChange?: (keys: EditableKey[]) => void
   onSave?: (
@@ -104,7 +105,7 @@ export function getEditErrorDisplay(
   globalConfig?: EditErrorDisplay,
 ): EditErrorDisplay {
   const value = (columnConfig as EditableColumnConfig<any> | undefined)?.editErrorDisplay
-  return value ?? tableConfig ?? globalConfig ?? 'inline'
+  return value ?? tableConfig ?? globalConfig ?? 'tooltip'
 }
 
 export function isColumnRequired(column?: {
@@ -141,16 +142,246 @@ export function getTableEditable<T>(
     mode: 'cell',
     trigger: 'click',
     onlyOne: false,
+    singleActive: false,
     ...config,
     editKeys: config.onlyOne ? editKeys.slice(0, 1) : editKeys,
   }
 }
 
-export function withFullWidthStyle(props: Record<string, any> = {}) {
+const FULL_FILL_STYLE = {
+  width: 'calc(100% - 2px)',
+  height: 'calc(100% - 2px)',
+  margin: '1px',
+}
+
+const WIDTH_ONLY_FILL_STYLE = {
+  width: 'calc(100% - 2px)',
+  margin: '1px',
+}
+
+export function getComponentName(component?: any): string | undefined {
+  if (!component) return undefined
+  return (
+    component.displayName ??
+    component.name ??
+    (typeof component === 'string' ? component : undefined)
+  )
+}
+
+const NON_FILL_COMPONENTS = [
+  'ASwitch',
+  'Switch',
+  'switch',
+  'ACheckbox',
+  'Checkbox',
+  'checkbox',
+  'ACheckboxGroup',
+  'CheckboxGroup',
+  'checkboxGroup',
+  'ARadioGroup',
+  'RadioGroup',
+  'radioGroup',
+  'ARate',
+  'Rate',
+  'rate',
+  'AMentions',
+  'Mentions',
+  'mentions',
+]
+
+function isNonFillComponent(component?: any): boolean {
+  const name = getComponentName(component)
+  return !!name && NON_FILL_COMPONENTS.includes(name)
+}
+
+function isWidthOnlyFillComponent(component?: any): boolean {
+  const name = getComponentName(component)
+  return !!name && ['ASlider', 'Slider', 'slider'].includes(name)
+}
+
+const CLEARABLE_COMPONENTS = [
+  'ASelect',
+  'Select',
+  'select',
+  'ATreeSelect',
+  'TreeSelect',
+  'treeSelect',
+  'ACascader',
+  'Cascader',
+  'cascader',
+  'ADatePicker',
+  'DatePicker',
+  'datePicker',
+  'ARangePicker',
+  'RangePicker',
+  'rangePicker',
+  'ATimePicker',
+  'TimePicker',
+  'timePicker',
+  'ATimeRangePicker',
+  'TimeRangePicker',
+  'timeRangePicker',
+  'AAutoComplete',
+  'AutoComplete',
+  'autoComplete',
+  'AInput',
+  'Input',
+  'input',
+  'ATextarea',
+  'Textarea',
+  'textarea',
+  'AInputPassword',
+  'InputPassword',
+  'inputPassword',
+  'AInputNumber',
+  'InputNumber',
+  'inputNumber',
+  'AMentions',
+  'Mentions',
+  'mentions',
+]
+
+export type EditPlaceholderKind = 'input' | 'select' | 'range'
+
+const INPUT_PLACEHOLDER_COMPONENTS = [
+  'AInput',
+  'Input',
+  'input',
+  'ATextarea',
+  'Textarea',
+  'textarea',
+  'AInputPassword',
+  'InputPassword',
+  'inputPassword',
+  'AInputNumber',
+  'InputNumber',
+  'inputNumber',
+  'AMentions',
+  'Mentions',
+  'mentions',
+]
+
+const SELECT_PLACEHOLDER_COMPONENTS = [
+  'ASelect',
+  'Select',
+  'select',
+  'ATreeSelect',
+  'TreeSelect',
+  'treeSelect',
+  'ACascader',
+  'Cascader',
+  'cascader',
+  'AAutoComplete',
+  'AutoComplete',
+  'autoComplete',
+  'ADatePicker',
+  'DatePicker',
+  'datePicker',
+  'ATimePicker',
+  'TimePicker',
+  'timePicker',
+]
+
+const RANGE_PLACEHOLDER_COMPONENTS = [
+  'ARangePicker',
+  'RangePicker',
+  'rangePicker',
+  'ATimeRangePicker',
+  'TimeRangePicker',
+  'timeRangePicker',
+]
+
+export function resolveEditComponent<T = Record<string, any>>(
+  component: any | ((context: EditableContext<T>) => any) | undefined,
+  context: EditableContext<T>,
+  fallback: any,
+): any {
+  if (typeof component === 'function') return component(context)
+  return component ?? fallback
+}
+
+export function getEditPlaceholderKind(component?: any): EditPlaceholderKind | undefined {
+  const name = getComponentName(component)
+  if (!name) return undefined
+  if (RANGE_PLACEHOLDER_COMPONENTS.includes(name)) return 'range'
+  if (INPUT_PLACEHOLDER_COMPONENTS.includes(name)) return 'input'
+  if (SELECT_PLACEHOLDER_COMPONENTS.includes(name)) return 'select'
+  return undefined
+}
+
+export function withDefaultEditProps(
+  component: any,
+  props: Record<string, any> = {},
+  defaultPlaceholder?: string | string[],
+) {
+  const name = getComponentName(component)
+  const nextProps = { ...props }
+  if (name && CLEARABLE_COMPONENTS.includes(name) && nextProps.allowClear === undefined) {
+    nextProps.allowClear = true
+  }
+  if (nextProps.placeholder === undefined && defaultPlaceholder !== undefined) {
+    nextProps.placeholder = defaultPlaceholder
+  }
+  return nextProps
+}
+
+export function getEditorValueProps(component: any, value: any, onChange: (value: any) => void) {
+  const name = getComponentName(component)
+  if (name && ['ASwitch', 'Switch', 'switch', 'ACheckbox', 'Checkbox', 'checkbox'].includes(name)) {
+    return {
+      checked: value,
+      'onUpdate:checked': onChange,
+    }
+  }
+  return {
+    value,
+    'onUpdate:value': onChange,
+  }
+}
+
+export function insertRecord<T>(
+  source: T[],
+  record: T,
+  position: 'top' | 'bottom' = 'bottom',
+): T[] {
+  if (position === 'top') return [record, ...source]
+  return [...source, record]
+}
+
+export function withFullWidthStyle(props: Record<string, any> = {}, component?: any) {
   const { style, ...rest } = props
   const objectStyle = style && typeof style === 'object' && !Array.isArray(style) ? style : {}
+  if (isNonFillComponent(component)) {
+    return Object.keys(objectStyle).length ? { ...rest, style: objectStyle } : rest
+  }
+  if (isWidthOnlyFillComponent(component)) {
+    return {
+      ...rest,
+      style: { ...objectStyle, ...WIDTH_ONLY_FILL_STYLE },
+    }
+  }
   return {
     ...rest,
-    style: { width: '100%', ...objectStyle },
+    style: { ...objectStyle, ...FULL_FILL_STYLE },
   }
+}
+
+const POPUP_SELECTOR = [
+  '[class*="-dropdown"]',
+  '[class*="-popup"]',
+  '[class*="-popover"]',
+  '[class*="-tooltip"]',
+  '.ant-select-dropdown',
+  '.ant-picker-dropdown',
+  '.ant-cascader-menu',
+].join(',')
+
+export function isFocusOutsideEditor(event: FocusEvent, container: HTMLElement | null): boolean {
+  // 使用 duck typing 而非 instanceof，保证在无 DOM 的 node:test 环境中也可测试
+  const target = event.relatedTarget as any
+  if (!target || typeof target !== 'object') return true
+  if (container && typeof container.contains === 'function' && container.contains(target))
+    return false
+  if (typeof target.closest === 'function' && target.closest(POPUP_SELECTOR)) return false
+  return true
 }
