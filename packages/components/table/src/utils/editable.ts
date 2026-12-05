@@ -381,7 +381,12 @@ export function withDefaultEditProps(
   return nextProps
 }
 
-export function getEditorValueProps(component: any, value: any, onChange: (value: any) => void) {
+export function getEditorValueProps(
+  component: any,
+  value: any,
+  onChange: (value: any) => void,
+  format?: string,
+) {
   const name = getComponentName(component)
   if (name && ['ASwitch', 'Switch', 'switch', 'ACheckbox', 'Checkbox', 'checkbox'].includes(name)) {
     return {
@@ -391,6 +396,13 @@ export function getEditorValueProps(component: any, value: any, onChange: (value
   }
   const normalizedValue =
     value === '' && name && SELECT_PLACEHOLDER_COMPONENTS.includes(name) ? undefined : value
+  const kind = getDateValueKind(component)
+  if (kind) {
+    return {
+      value: toEditorDateValue(normalizedValue, kind, format),
+      'onUpdate:value': (next: any) => onChange(fromEditorDateValue(next, kind, format)),
+    }
+  }
   return {
     value: normalizedValue,
     'onUpdate:value': onChange,

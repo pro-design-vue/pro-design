@@ -358,10 +358,15 @@ export default defineComponent({
           {errorTriangle}
           <Component
             ref={editorRef}
-            {...getEditorValueProps(Component, editValue.value, (value: any) => {
-              editValue.value = value
-              updateEditRow()
-            })}
+            {...getEditorValueProps(
+              Component,
+              editValue.value,
+              (value: any) => {
+                editValue.value = value
+                updateEditRow()
+              },
+              editProps.value?.format,
+            )}
             onChange={onEditChange}
             {...componentProps.value}
             {...tmpListeners}
