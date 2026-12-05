@@ -15,6 +15,7 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectBody } from '../context/BodyContext'
 import { useInjectLevel } from '../../hooks/useLevel'
 import { isValidElement, ensureValidVNode } from '../../utils/util'
+import { formatDisplayValue } from '../../utils/editable'
 import { isEventSupported } from '../../utils/events'
 import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
@@ -184,10 +185,12 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
             cellValue = option.text
           }
         } else {
-          cellValue = value === null || value === undefined || value === '' ? emptyText : value
+          const display = formatDisplayValue(value, valueEnum)
+          cellValue = display === null || display === undefined || display === '' ? emptyText : display
         }
       } else {
-        cellValue = value === null || value === undefined || value === '' ? emptyText : value
+        const display = formatDisplayValue(value)
+        cellValue = display === null || display === undefined || display === '' ? emptyText : display
       }
     }
     bodyCell = [

@@ -3,6 +3,7 @@ import test from 'node:test'
 import dayjs from 'dayjs'
 
 import {
+  formatDisplayValue,
   fromEditorDateValue,
   getDateValueKind,
   getDefaultDateFormat,
@@ -114,4 +115,26 @@ test('date conversion normalizes array and custom formats', () => {
   const customFormat = { format: () => '2026-12-05', parse: () => undefined }
   assert.equal(fromEditorDateValue(dayjs('2026-12-05'), 'date', customFormat as any), '2026-12-05')
   assert.equal(fromEditorDateValue(dayjs('2026-12-05'), 'date', (() => '') as any), '2026-12-05')
+})
+
+test('formatDisplayValue renders arrays via valueEnum then join', () => {
+  assert.equal(formatDisplayValue(['a', 'b'], { a: { text: '甲' } }), '甲、b')
+  assert.equal(formatDisplayValue([1, 2], { '1': { text: '一' } }), '一、2')
+})
+
+test('formatDisplayValue renders boolean as 是/否', () => {
+  assert.equal(formatDisplayValue(true), '是')
+  assert.equal(formatDisplayValue(false), '否')
+})
+
+test('formatDisplayValue renders dayjs as string', () => {
+  assert.equal(formatDisplayValue(dayjs('2026-12-05')), '2026-12-05')
+  assert.equal(formatDisplayValue(dayjs('2026-12-05 10:30:00'), undefined, 'HH:mm:ss'), '10:30:00')
+})
+
+test('formatDisplayValue passes through primitives', () => {
+  assert.equal(formatDisplayValue('abc'), 'abc')
+  assert.equal(formatDisplayValue(123), 123)
+  assert.equal(formatDisplayValue(null), null)
+  assert.equal(formatDisplayValue(undefined), undefined)
 })

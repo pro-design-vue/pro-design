@@ -230,6 +230,25 @@ export function fromEditorDateValue(value: any, kind: DateValueKind, format?: an
   return formatOne(value)
 }
 
+export function formatDisplayValue(
+  value: any,
+  valueEnum?: Record<string, any>,
+  format?: string,
+): any {
+  if (value === null || value === undefined) return value
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        const option = valueEnum?.[item] ?? valueEnum?.[String(item)]
+        return option?.text ?? String(item)
+      })
+      .join('、')
+  }
+  if (typeof value === 'boolean') return value ? '是' : '否'
+  if (dayjs.isDayjs(value)) return value.format(normalizeDateFormat(format, getDefaultDateFormat('date')))
+  return value
+}
+
 const NON_FILL_COMPONENTS = [
   'ASwitch',
   'Switch',
