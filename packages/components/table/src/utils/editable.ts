@@ -237,15 +237,27 @@ export function formatDisplayValue(
 ): any {
   if (value === null || value === undefined) return value
   if (Array.isArray(value)) {
+    if (value.length === 0) return ''
     return value
       .map((item) => {
         const option = valueEnum?.[item] ?? valueEnum?.[String(item)]
-        return option?.text ?? String(item)
+        if (option != null) {
+          const label = typeof option === 'object' ? option.text : option
+          return label != null ? String(label) : String(item)
+        }
+        const formatted = formatDisplayValue(item, undefined, format)
+        if (typeof formatted === 'object' && formatted !== null) {
+          return String(formatted.label ?? formatted.text ?? formatted.value ?? '')
+        }
+        return String(formatted)
       })
       .join('、')
   }
   if (typeof value === 'boolean') return value ? '是' : '否'
-  if (dayjs.isDayjs(value)) return value.format(normalizeDateFormat(format, getDefaultDateFormat('date')))
+  if (dayjs.isDayjs(value)) {
+    if (!value.isValid()) return value
+    return value.format(normalizeDateFormat(format, getDefaultDateFormat('date')))
+  }
   return value
 }
 

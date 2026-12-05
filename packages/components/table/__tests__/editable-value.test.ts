@@ -122,6 +122,14 @@ test('formatDisplayValue renders arrays via valueEnum then join', () => {
   assert.equal(formatDisplayValue([1, 2], { '1': { text: '一' } }), '一、2')
 })
 
+test('formatDisplayValue maps string valueEnum entries', () => {
+  assert.equal(formatDisplayValue(['a', 'b'], { a: '甲' }), '甲、b')
+})
+
+test('formatDisplayValue renders empty array as empty string', () => {
+  assert.equal(formatDisplayValue([]), '')
+})
+
 test('formatDisplayValue renders boolean as 是/否', () => {
   assert.equal(formatDisplayValue(true), '是')
   assert.equal(formatDisplayValue(false), '否')
@@ -130,6 +138,30 @@ test('formatDisplayValue renders boolean as 是/否', () => {
 test('formatDisplayValue renders dayjs as string', () => {
   assert.equal(formatDisplayValue(dayjs('2026-12-05')), '2026-12-05')
   assert.equal(formatDisplayValue(dayjs('2026-12-05 10:30:00'), undefined, 'HH:mm:ss'), '10:30:00')
+})
+
+test('formatDisplayValue keeps invalid dayjs unchanged', () => {
+  const invalid = dayjs('bad-input')
+  assert.equal(invalid.isValid(), false)
+  const display = formatDisplayValue(invalid)
+  assert.notStrictEqual(display, 'Invalid Date')
+  assert.strictEqual(dayjs.isDayjs(display), true)
+})
+
+test('formatDisplayValue renders object array items via label or text', () => {
+  assert.equal(formatDisplayValue([{ label: 'x', value: 1 }]), 'x')
+  assert.equal(formatDisplayValue([{ text: 'y' }]), 'y')
+})
+
+test('formatDisplayValue renders boolean array items as 是/否', () => {
+  assert.equal(formatDisplayValue([true, false]), '是、否')
+})
+
+test('formatDisplayValue renders dayjs array items with custom format', () => {
+  assert.equal(
+    formatDisplayValue([dayjs('2026-12-05 10:30:00')], undefined, 'HH:mm:ss'),
+    '10:30:00',
+  )
 })
 
 test('formatDisplayValue passes through primitives', () => {

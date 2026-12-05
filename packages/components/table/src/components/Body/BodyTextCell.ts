@@ -15,7 +15,12 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectBody } from '../context/BodyContext'
 import { useInjectLevel } from '../../hooks/useLevel'
 import { isValidElement, ensureValidVNode } from '../../utils/util'
-import { formatDisplayValue } from '../../utils/editable'
+import {
+  formatDisplayValue,
+  getColumnEditable,
+  getDateValueKind,
+  getDefaultDateFormat,
+} from '../../utils/editable'
 import { isEventSupported } from '../../utils/events'
 import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
@@ -79,6 +84,14 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   } = props
   const columnKey = column!.columnKey
   const valueEnum = runFunction(column?.valueEnum, props.item)
+  const editConfig = getColumnEditable(column!.editable)
+  const editableComponent = editConfig?.component
+  const dateKind = getDateValueKind(editableComponent)
+  const editProps =
+    editConfig?.props && typeof editConfig.props === 'object' ? editConfig.props : undefined
+  const displayFormat = dateKind
+    ? editProps?.format ?? getDefaultDateFormat(dateKind)
+    : undefined
   const rowDrag =
     typeof column!.rowDrag == 'function'
       ? column!.rowDrag({ record: item, column: column!.originColumn! })
@@ -185,12 +198,14 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
             cellValue = option.text
           }
         } else {
-          const display = formatDisplayValue(value, valueEnum)
-          cellValue = display === null || display === undefined || display === '' ? emptyText : display
+          const display = formatDisplayValue(value, valueEnum, displayFormat)
+          cellValue =
+            display === null || display === undefined || display === '' ? emptyText : display
         }
       } else {
-        const display = formatDisplayValue(value)
-        cellValue = display === null || display === undefined || display === '' ? emptyText : display
+        const display = formatDisplayValue(value, undefined, displayFormat)
+        cellValue =
+          display === null || display === undefined || display === '' ? emptyText : display
       }
     }
     bodyCell = [
