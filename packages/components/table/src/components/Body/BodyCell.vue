@@ -75,6 +75,9 @@ export default defineComponent({
     const isEditing = computed(() => {
       if (!editable.value) return false
       if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
+      if (editableCtx.singleActive.value) {
+        return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
+      }
       if (config.value?.keepEdit || defaultEdit.value) return true
       return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
     })
