@@ -102,6 +102,18 @@ table/cell-editable
 
 :::
 
+#### 编辑组件
+
+可编辑列支持直接使用 antd 表单控件作为 `editable.component`：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。日期时间类字段值需用 `dayjs` 对象；Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.props.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.props.placeholder` 覆盖。编辑态下 InputNumber 数字垂直居中、TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
+
+:::demo
+
+form/editable-components
+
+:::
+
+大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格自行校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格。该开关仅对 cell 模式生效，开启后会忽略列级 `defaultEdit` 与 `keepEdit` 的常驻效果。
+
 #### 联动选项
 
 `dependencies` 中声明依赖字段后，对应列的 `request` 会在依赖值变化时触发，`params` 会包含当前 `rowKey` 和所有依赖字段值。依赖变化时当前单元格值会自动清空；相同 `request` 且参数完全一致（含 `rowKey`）时会复用请求结果，避免同一单元格重复远程调用。下例中修改省份后，城市值会被清空并重新请求，表格上方展示调用次数和收到的参数。
@@ -118,7 +130,8 @@ table/editable-dependencies
 | --------------- | --------------------------------------------------- | ---------------------------------------------------------- | -------- |
 | mode            | 编辑模式                                            | `'cell' \| 'row'`                                          | `'cell'` |
 | trigger         | 单元格编辑触发事件                                  | `'click' \| 'dblclick'`                                    | `'click'` |
-| editErrorDisplay | 校验错误展示方式                                   | `'inline' \| 'focused'`                                    | `'inline'` |
+| editErrorDisplay | 校验错误展示方式                                   | `'inline' \| 'tooltip'`                                    | `'tooltip'` |
+| singleActive  | cell 模式下同时只激活一个单元格，校验失败保持编辑态；开启后忽略 defaultEdit/keepEdit | `boolean` | `false` |
 | editKeys        | 行编辑模式下处于编辑态的行 key                      | `Key[]`                                                    | `[]`     |
 | defaultEditKeys | 非受控模式下的初始编辑行                            | `Key[]`                                                    | `[]`     |
 | onlyOne         | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示 | `boolean`                                          | `false`  |
@@ -132,7 +145,7 @@ table/editable-dependencies
 
 | 属性          | 说明                                                | 类型                                                       | 默认值  |
 | ------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| component     | 编辑组件，缺省时使用 `Input`                        | `Component`                                                | -       |
+| component     | 编辑组件，缺省时使用 `Input`，支持函数形式按行数据选择 | `Component \| (context) => Component`                     | -       |
 | trigger       | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
 | defaultEdit   | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
 | keepEdit      | 始终保持编辑态                                      | `boolean`                                                  | `false` |
@@ -143,9 +156,37 @@ table/editable-dependencies
 | onEdited      | 编辑器卸载时触发                                    | `(context) => void`                                        | -       |
 | request       | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
 | dependencies  | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
+
+`props`、`rules`、`defaultEdit`、`editable`、`on` 的函数形式接收同一个 context：`{ value, record, recordIndexs, column, updateValue }`，其中 `record` 是当前行数据。例如按行数据动态设置输入框是否禁用：
+
+```ts
+{
+  title: '备注',
+  dataIndex: 'remark',
+  editable: {
+    props: ({ record }) => ({
+      placeholder: record.locked ? '该行已锁定' : '请输入备注',
+      disabled: !!record.locked,
+    }),
+  },
+}
+```
+
+`component` 也可以按行数据渲染不同的表单项组件：
+
+```ts
+{
+  title: '值',
+  dataIndex: 'value',
+  editable: {
+    component: ({ record }) =>
+      record.valueType === 'number' ? InputNumber : Input,
+  },
+}
+```
 | inlineError   | 校验错误内联显示                                    | `boolean`                                                  | `false` |
 | required      | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
-| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                 | `'inline' \| 'focused'`                                    | -       |
+| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                 | `'inline' \| 'tooltip'`                                    | -       |
 | valueGetter   | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
 | valueSetter   | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
 
@@ -153,10 +194,10 @@ Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueE
 
 #### 可编辑校验错误展示
 
-`editable.editErrorDisplay` 支持 `inline` 和 `focused`，默认 `inline`。列级 `editable.editErrorDisplay` 可覆盖表格级配置，表格级配置可覆盖 ConfigProvider 的 `table.editErrorDisplay`。
+`editable.editErrorDisplay` 支持 `inline` 和 `tooltip`，默认 `tooltip`。列级 `editable.editErrorDisplay` 可覆盖表格级配置，表格级配置可覆盖 ConfigProvider 的 `table.editErrorDisplay`。
 
 - `inline`：错误文本显示在单元格右侧并垂直居中，不撑高行高，超长时省略，hover 显示完整内容。
-- `focused`：同一时刻只显示当前错误单元格的浮层，其他错误单元格显示红框和 `!`。
+- `tooltip`：每个校验失败的单元格显示红色三角（紧贴单元格左上角），鼠标移到三角上时显示红底白字的错误提示。可编辑态的组件会撑满单元格并保留 1px 间距，`Switch` 等紧凑组件保持原尺寸，`Slider` 只撑满宽度。
 
 旧的 `inlineError` 仅为兼容保留，当前实际由 `editErrorDisplay` 控制校验错误展示方式。
 
@@ -164,7 +205,7 @@ Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueE
 
 ```vue
 <ProTable
-  :editable="{ editErrorDisplay: 'focused' }"
+  :editable="{ editErrorDisplay: 'tooltip' }"
   :columns="[
     {
       title: '姓名',

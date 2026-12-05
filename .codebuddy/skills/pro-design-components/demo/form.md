@@ -182,6 +182,240 @@ const fetchDetail = async (params: Record<string, any>) => {
 </template>
 ```
 
+## 集成可编辑表格
+
+`renderFormItem` 插槽可以把二次封装的表格组件作为自定义表单项嵌入 `ProForm`。自定义组件用 `Form.useInjectFormItemContext()` 接入 `Form.Item`，单元格编辑和增删行后通过 `emit('change')` 把最新数据同步到表单（`value/onChange` 契约），提交时直接使用表单数据，无需 `saveEdit()`。
+
+校验交给表格自身处理：列级 `rules` + `defaultEdit: true`，并设置 `editable.editErrorDisplay: 'tooltip'`，每个校验失败的单元格都会红框、左上角显示红色三角，鼠标悬停三角时显示红底 tooltip。不要把表格校验放进表单项的 `rules.validator`——否则 `Form.Item` 的 `status=error` 会传给表格内所有输入控件导致整表变红，且数据变更时会立即触发校验。提交校验改用 `submitter.onSubmit`：调用自定义组件 `defineExpose` 暴露的 `validate()`，失败返回 `false` 阻止提交。
+
+注意：表格内部维护 rawData，增删行后只把数据 emit 给表单即可。不要在 `update:dataSource` 里回写 `:data-source` 绑定的数组，也不要用 `props.value` 的 watch 回写表格数据——数组引用变化会触发表格 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。删除行后调用 `clearValidate({ rowKey })` 清理残留校验状态。
+
+editable-table-field.vue（封装的可编辑表格）：
+
+```vue
+<script setup lang="ts">
+import { Button as AButton, Form, Input, Select } from 'ant-design-vue'
+import { ProTable, type ProTableColumnType, type ProTableInstance } from 'pro-design-vue'
+import { h, ref } from 'vue'
+
+interface Member {
+  id: number
+  name: string
+  role: string
+  email: string
+}
+
+const props = defineProps<{
+  value?: Member[]
+  name?: string
+}>()
+
+const emit = defineEmits<{
+  change: [value: Member[]]
+  'update:value': [value: Member[]]
+}>()
+
+const formItemContext = Form.useInjectFormItemContext()
+const tableRef = ref<ProTableInstance>()
+const innerData = ref<Member[]>(props.value ? props.value.map((item) => ({ ...item })) : [])
+const nextId = ref(100)
+
+const roleOptions = [
+  { label: '管理员', value: 'admin' },
+  { label: '成员', value: 'member' },
+]
+
+const syncToForm = (data: Member[]) => {
+  const next = data.map((item) => ({ ...item }))
+  emit('change', next)
+  emit('update:value', next)
+  formItemContext.onFieldChange()
+}
+
+const onDataSourceChange = (data: Record<string, any>[]) => {
+  // 表格内部已维护 rawData，这里只把数据同步给表单，避免回写 dataSource 触发 clearEdit
+  syncToForm(data as Member[])
+}
+
+const validate = async () => {
+  const result = await tableRef.value?.validateAll()
+  if (!result?.errors?.length) return true
+  const firstError = result.errors[0]
+  throw new Error(firstError?.errorList?.[0]?.message || '表格校验未通过')
+}
+
+defineExpose({ validate })
+
+const addRow = () => {
+  tableRef.value?.addEditRow({
+    id: nextId.value++,
+    name: '',
+    role: 'member',
+    email: '',
+  })
+}
+
+const removeRow = (id: number) => {
+  tableRef.value?.removeEditRow(id)
+  tableRef.value?.clearValidate({ rowKey: id })
+}
+
+const columns: ProTableColumnType[] = [
+  {
+    title: '姓名',
+    dataIndex: 'name',
+    editable: {
+      component: Input,
+      required: true,
+      defaultEdit: true,
+      rules: [{ required: true, message: '请输入姓名' }],
+    },
+  },
+  {
+    title: '角色',
+    dataIndex: 'role',
+    width: 140,
+    valueEnum: {
+      admin: { text: '管理员', status: 'success' },
+      member: { text: '成员' },
+    },
+    editable: {
+      component: Select,
+      defaultEdit: true,
+      props: { options: roleOptions },
+    },
+  },
+  {
+    title: '邮箱',
+    dataIndex: 'email',
+    editable: {
+      component: Input,
+      defaultEdit: true,
+      rules: [{ type: 'email', message: '邮箱格式不正确' }],
+    },
+  },
+  {
+    title: '操作',
+    key: 'action',
+    width: 90,
+    fixed: 'right',
+    customRender: ({ record }) =>
+      h(
+        AButton,
+        {
+          type: 'link',
+          size: 'small',
+          danger: true,
+          onClick: () => removeRow(record.id as number),
+        },
+        { default: () => '删除' },
+      ),
+  },
+]
+</script>
+
+<template>
+  <div>
+    <AButton type="dashed" style="margin-bottom: 8px" @click="addRow">新增成员</AButton>
+    <ProTable
+      ref="tableRef"
+      row-key="id"
+      :columns="columns"
+      :data-source="innerData"
+      :editable="{ mode: 'cell', trigger: 'click', editErrorDisplay: 'tooltip' }"
+      :search="false"
+      :pagination="false"
+      @update:data-source="onDataSourceChange"
+    />
+  </div>
+</template>
+```
+
+主表单：
+
+```vue
+<script setup lang="ts">
+import { message } from 'ant-design-vue'
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+import { ref, useTemplateRef } from 'vue'
+import EditableTableField from './editable-table-field.vue'
+
+interface Member {
+  id: number
+  name: string
+  role: string
+  email: string
+}
+
+interface TableFieldExpose {
+  validate: () => Promise<boolean>
+}
+
+const submitted = ref<Member[]>([])
+const tableFieldRef = useTemplateRef<TableFieldExpose>('tableField')
+
+const initialMembers: Member[] = [
+  { id: 1, name: '张三', role: 'admin', email: 'zhangsan@example.com' },
+  { id: 2, name: '李四', role: 'member', email: 'lisi@example.com' },
+]
+
+const formItems: ProFormItemType[] = [
+  {
+    name: 'projectName',
+    title: '项目名称',
+    width: 'md',
+    rules: [{ required: true, message: '请输入项目名称' }],
+  },
+  {
+    name: 'members',
+    title: '项目成员',
+    renderFormItem: '::editableTable',
+  },
+]
+
+const handleSubmit = async (values: Record<string, any>) => {
+  try {
+    await tableFieldRef.value?.validate()
+  } catch {
+    return false
+  }
+  submitted.value = values.members ?? []
+  console.log('submit', values)
+  message.success(`提交成功：${values.projectName}，共 ${submitted.value.length} 位成员`)
+  return false
+}
+</script>
+
+<template>
+  <ProForm
+    :items="formItems"
+    layout="vertical"
+    :initial-values="{ members: initialMembers }"
+    :submitter="{ onSubmit: handleSubmit }"
+  >
+    <template #editableTable="{ value, onChange }">
+      <EditableTableField ref="tableField" name="members" :value="value" @change="onChange" />
+    </template>
+  </ProForm>
+  <pre v-if="submitted.length">{{ submitted }}</pre>
+</template>
+```
+
+### 可编辑表格支持的表单控件
+
+`editable.component` 可直接使用 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。
+
+- 日期/时间类字段值需用 `dayjs` 对象，不能用字符串。
+- Switch/Checkbox 由表格自动适配 `checked` 绑定，无需特殊处理。
+- Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.props` 中传 `allowClear: false` 覆盖。
+- 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.props` 中传 `placeholder` 覆盖。
+- `editable.props` 支持函数形式 `({ record, value, column, recordIndexs, updateValue }) => object`，可按行数据动态设置组件属性，例如 `props: ({ record }) => ({ disabled: !!record.locked })`。
+- `editable.component` 也支持函数形式 `({ record }) => Component`，可按行数据渲染不同表单项，例如 `component: ({ record }) => record.valueType === 'number' ? InputNumber : Input`。
+- 这些控件均可通过 `defaultEdit: true` 常驻编辑态，并使用相同的 `rules` 校验和 tooltip 错误展示。编辑态下 InputNumber 数字居中、TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
+- 大批量可编辑单元格用 `editable.singleActive: true`：默认普通渲染，点击激活并自动聚焦，失焦自检通过退出、失败保持；仅 cell 模式生效，开启后 `defaultEdit`/`keepEdit` 不再常驻。
+
+完整示例见 `docs/examples/form/editable-components.vue`。
+
 ## 自定义渲染
 
 ```vue
