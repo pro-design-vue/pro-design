@@ -199,11 +199,13 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           const display = formatDisplayValue(value, valueEnum, displayFormat)
           cellValue =
             display === null || display === undefined || display === '' ? emptyText : display
+          if (typeof display === 'string' && display !== value) tooltipTitle = display
         }
       } else {
         const display = formatDisplayValue(value, undefined, displayFormat)
         cellValue =
           display === null || display === undefined || display === '' ? emptyText : display
+        if (typeof display === 'string' && display !== value) tooltipTitle = display
       }
     }
     bodyCell = [
