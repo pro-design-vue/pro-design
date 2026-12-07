@@ -134,6 +134,8 @@ export default defineComponent({
       updateValue: (value: any) => {
         editValue.value = value
       },
+      updateRecord: () => {},
+      setFieldValue: () => {},
     }))
 
     const component = computed(() =>

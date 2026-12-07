@@ -61,6 +61,8 @@ export default defineComponent({
       recordIndexs: tableContext.getIndexsByKey(props.rowKey!),
       value: cellValue.value,
       updateValue: () => {},
+      updateRecord: () => {},
+      setFieldValue: () => {},
     }))
 
     const editable = computed(() => {
