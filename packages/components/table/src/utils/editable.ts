@@ -443,7 +443,12 @@ export function extractOptionText(
   const isArray = Array.isArray(value)
   const values = isArray ? value : [value]
   const texts = values
-    .map((item) => findOptionText(item, options, kind) ?? (isArray ? String(item) : undefined))
+    .map((item) => {
+      const found = findOptionText(item, options, kind)
+      if (found) return found
+      if (isArray && (typeof item === 'string' || typeof item === 'number')) return String(item)
+      return undefined
+    })
     .filter((text): text is string => !!text)
   return texts.length ? texts.join('、') : undefined
 }
