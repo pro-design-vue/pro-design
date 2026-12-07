@@ -559,6 +559,74 @@
     border: none !important;
   }
 
+  &-cell-editing {
+    height: 100%;
+    align-items: center;
+
+    .@{ant-prefix}-select,
+    .@{ant-prefix}-picker,
+    .@{ant-prefix}-cascader {
+      width: calc(100% - 2px);
+      height: calc(100% - 2px);
+      margin: 1px;
+
+      .@{ant-prefix}-select-selector,
+      .@{ant-prefix}-picker-input,
+      .@{ant-prefix}-cascader-picker {
+        height: 100%;
+        align-items: center;
+      }
+    }
+
+    .@{ant-prefix}-input-number {
+      .@{ant-prefix}-input-number-input-wrap {
+        display: flex;
+        height: 100%;
+        align-items: center;
+      }
+
+      .@{ant-prefix}-input-number-input {
+        height: 100%;
+      }
+
+      .@{ant-prefix}-input-number-handler-wrap {
+        height: 100%;
+        align-items: stretch;
+      }
+    }
+
+    .@{ant-prefix}-select-auto-complete .@{ant-prefix}-select-selector input {
+      height: 100%;
+      line-height: normal;
+    }
+
+    textarea {
+      height: 100% !important;
+      min-height: 100% !important;
+      resize: none;
+    }
+
+    .@{ant-prefix}-checkbox-group,
+    .@{ant-prefix}-radio-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      height: 100%;
+      white-space: nowrap;
+
+      .@{ant-prefix}-checkbox-wrapper,
+      .@{ant-prefix}-radio-wrapper {
+        margin-right: 8px;
+        white-space: nowrap;
+      }
+    }
+
+    .@{ant-prefix}-rate {
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+
   &-cell-with-inline-error {
     input,
     textarea {
@@ -582,15 +650,27 @@
     transform: translateY(-50%);
   }
 
-  &-cell-error-icon {
+  &-cell-error-triangle {
     position: absolute;
-    top: 50%;
-    right: 8px;
-    font-weight: 700;
-    color: hsl(var(--pro-error));
-    pointer-events: none;
-    user-select: none;
-    transform: translateY(-50%);
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 0;
+    height: 0;
+    border-top: 10px solid hsl(var(--pro-error));
+    border-right: 10px solid transparent;
+    cursor: help;
+  }
+
+  &-cell-error-tooltip {
+    .@{ant-prefix}-tooltip-inner {
+      color: #fff;
+      background: hsl(var(--pro-error));
+    }
+
+    .@{ant-prefix}-tooltip-arrow::before {
+      background: hsl(var(--pro-error));
+    }
   }
 
   // &-cell-inner &-cell-content {
