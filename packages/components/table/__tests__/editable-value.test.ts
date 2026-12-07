@@ -224,6 +224,17 @@ test('extractChangeValue unwraps checkbox/radio events', () => {
   assert.equal(extractChangeValue({ name: 'AInput' }, 'text'), 'text')
 })
 
+test('extractChangeValue unwraps native input events', () => {
+  assert.equal(
+    extractChangeValue({ name: 'AInput' }, { target: { value: '复现测试' } }),
+    '复现测试',
+  )
+  assert.equal(
+    extractChangeValue({ name: 'AInput' }, { target: { checked: false, value: '文本优先' } }),
+    '文本优先',
+  )
+})
+
 test('collectOtherEditingCells excludes persistent cells when requested', () => {
   const cells = {
     '1_name': { rowKey: 1, columnKey: 'name', persistent: false },

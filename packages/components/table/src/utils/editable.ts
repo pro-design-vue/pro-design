@@ -110,6 +110,7 @@ export const EDITABLE_FIELD_COMPONENT_MAP: Record<EditableFieldType, any> = {
 }
 
 const EDITABLE_FIELD_TYPE_SET = new Set<string>(Object.keys(EDITABLE_FIELD_COMPONENT_MAP))
+const BUILTIN_EDITABLE_COMPONENTS = new Set<any>(Object.values(EDITABLE_FIELD_COMPONENT_MAP))
 
 export function normalizeEditableFieldType(fieldType?: string): EditableFieldType {
   if (!fieldType) return 'text'
@@ -522,6 +523,13 @@ export function extractChangeValue(component: any, value: any): any {
   ) {
     return value?.target?.checked ?? value
   }
+  if (typeof value === 'object' && value !== null && 'target' in value) {
+    const target = (value as any).target
+    if (target && typeof target === 'object') {
+      if ('value' in target) return target.value
+      if ('checked' in target) return target.checked
+    }
+  }
   return value
 }
 
@@ -645,9 +653,10 @@ export function resolveEditableEditor<T = Record<string, any>>(
   fallback: any,
 ): ResolvedEditableEditor {
   if (config?.component) {
+    const Component = resolveEditComponent(config.component, context, fallback)
     return {
-      Component: resolveEditComponent(config.component, context, fallback),
-      isCustom: true,
+      Component,
+      isCustom: !BUILTIN_EDITABLE_COMPONENTS.has(Component),
     }
   }
 

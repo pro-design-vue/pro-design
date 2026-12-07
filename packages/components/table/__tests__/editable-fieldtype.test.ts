@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { Switch } from 'ant-design-vue'
+
 import {
   EDITABLE_FIELD_COMPONENT_MAP,
   normalizeEditableFieldType,
@@ -50,6 +52,17 @@ test('resolveEditableEditor gives component highest priority', () => {
   assert.equal(result.Component, Custom)
   assert.equal(result.isCustom, true)
   assert.equal(result.fieldType, undefined)
+})
+
+test('resolveEditableEditor keeps built-in antd components non-custom', () => {
+  const result = resolveEditableEditor(
+    { component: Switch },
+    context,
+    EDITABLE_FIELD_COMPONENT_MAP.text,
+  )
+
+  assert.equal(result.Component, Switch)
+  assert.equal(result.isCustom, false)
 })
 
 test('resolveEditableEditor maps fieldType and falls back to text', () => {
