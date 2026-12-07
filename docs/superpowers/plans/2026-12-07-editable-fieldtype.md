@@ -179,11 +179,11 @@ test('resolveEditableEditor maps fieldType and falls back to text', () => {
   const fallback = EDITABLE_FIELD_COMPONENT_MAP.text
 
   assert.equal(
-    resolveEditableEditor({ fieldType: 'tree-select' }, context, fallback).Component,
+    resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
     EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
   )
   assert.equal(resolveEditableEditor({}, context, fallback).Component, fallback)
-  assert.equal(resolveEditableEditor({ fieldType: 'bad' }, context, fallback).Component, fallback)
+  assert.equal(resolveEditableEditor({ fieldType: 'bad' as any }, context, fallback).Component, fallback)
 })
 ```
 
@@ -1196,8 +1196,8 @@ Expected: PASS。
 Run:
 
 ```bash
-grep -RIn "props:" docs packages .codebuddy/skills/pro-design-components .agents/skills/pro-design-components | grep -i editable || true
-grep -RInE "editProps\.value\?\.onChange|config\.value\?\.on\?\." packages/components/table/src || true
+grep -RIn "editable\.props" docs packages .codebuddy/skills/pro-design-components .agents/skills/pro-design-components --exclude-dir=dist --exclude-dir=superpowers || true
+grep -RIn "config\.value\?\.on\?\." packages/components/table/src || true
 ```
 
 Expected: 无输出。
