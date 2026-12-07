@@ -65,11 +65,11 @@ ProTable editable 的选项类组件仍有几处不一致，影响可用性：
 **文本提取工具** `extractOptionText(value, options, kind)`（纯函数）：
 
 - 输入：`value`（单值或数组）、`options`（统一 shape）、组件 kind。
-- 输出：显示文本字符串；数组以 `、` 连接。
+- 输出：显示文本字符串；数组以 `、` 连接，数组中未匹配到选项的字符串/数字项回退为原始值文本。
 - 优先取 antd onChange 的 args 中的 option/labelList/selectedOptions（Select / TreeSelect / Cascader），回退从 `options` 按 value 反查 `label`（RadioGroup / CheckboxGroup / valueEnum / request 结果）。
 - Cascader 嵌套 options：递归查找路径，取路径上各节点 label 以 ` / ` 连接。
 - TreeSelect：从 `treeData` 递归查找 `title` 或 `label`。
-- 找不到文本时：不写 `${dataIndex}Text`。
+- 单值找不到文本时：不写 `${dataIndex}Text`；数组中未匹配的字符串/数字项按原始值文本写入。
 
 **写入链路**：
 

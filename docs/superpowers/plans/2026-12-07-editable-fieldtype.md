@@ -616,9 +616,15 @@ export function extractOptionText(
   options: any[] = [],
   kind?: EditableFieldType,
 ): string | undefined {
-  const values = Array.isArray(value) ? value : [value]
+  const isArray = Array.isArray(value)
+  const values = isArray ? value : [value]
   const texts = values
-    .map((item) => findOptionText(item, options, kind))
+    .map((item) => {
+      const found = findOptionText(item, options, kind)
+      if (found) return found
+      if (isArray && (typeof item === 'string' || typeof item === 'number')) return String(item)
+      return undefined
+    })
     .filter((text): text is string => !!text)
   return texts.length ? texts.join('、') : undefined
 }
