@@ -395,7 +395,7 @@ git commit -m "feat(components): resolve editable field types"
 
 ```ts
 test('getEditorValueProps forces value contract for custom components', () => {
-  const props = getEditorValueProps({ name: 'MySwitch' }, true, () => {}, undefined, true)
+  const props = getEditorValueProps({ name: 'ASwitch' }, true, () => {}, undefined, true)
   assert.equal(props.value, true)
   assert.equal('checked' in props, false)
   assert.equal(typeof props['onUpdate:value'], 'function')
