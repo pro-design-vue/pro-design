@@ -670,6 +670,7 @@ git commit -m "feat(components): extract editable option display text"
 **Files:**
 - Modify: `packages/components/table/src/components/Body/BodyEditCell.tsx`
 - Modify: `packages/components/table/src/utils/editable.ts`
+- Modify: `packages/components/table/src/components/Body/BodyTextCell.ts`（仅最小 `props -> fieldProps` 读取，避免本任务类型检查失败；Task 6 完成完整改造）
 
 - [ ] **Step 1: 更新 imports 与配置类型**
 
@@ -691,6 +692,8 @@ import type {
   props?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
   on?: (context: EditableContext<T>) => Record<string, (...args: any[]) => void>
 ```
+
+同时把 `BodyTextCell.ts` 中现有的 `editConfig?.props` 读取临时改为 `editConfig?.fieldProps`，仅用于消除类型错误；Task 6 会完整替换该段。
 
 把 utils import 列表中的 `resolveEditComponent` 替换为 `resolveEditableEditor`，并加入 `extractOptionText`：
 
