@@ -291,6 +291,7 @@ import {
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 
 import EditableColor from '../components/Body/EditableColor'
+import { noteOnce } from './warning'
 ```
 
 在 `EditableFieldType` 定义后加入：
@@ -319,19 +320,16 @@ export const EDITABLE_FIELD_COMPONENT_MAP: Record<EditableFieldType, any> = {
 }
 
 const EDITABLE_FIELD_TYPE_SET = new Set<string>(Object.keys(EDITABLE_FIELD_COMPONENT_MAP))
-const warnedEditableFieldTypes = new Set<string>()
 
 export function normalizeEditableFieldType(fieldType?: string): EditableFieldType {
   if (!fieldType) return 'text'
   const normalized = fieldType.includes('-') ? kebabToCamelCase(fieldType) : fieldType
   if (EDITABLE_FIELD_TYPE_SET.has(normalized)) return normalized as EditableFieldType
 
-  if (process.env.NODE_ENV !== 'production' && !warnedEditableFieldTypes.has(fieldType)) {
-    warnedEditableFieldTypes.add(fieldType)
-    console.warn(
-      `[pro-design-vue] Unsupported editable fieldType "${fieldType}", falling back to "text".`,
-    )
-  }
+  noteOnce(
+    false,
+    `[pro-design-vue] Unsupported editable fieldType "${fieldType}", falling back to "text".`,
+  )
   return 'text'
 }
 

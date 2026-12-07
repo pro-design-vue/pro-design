@@ -39,7 +39,7 @@
 | `on` 配置 | 删除；其他事件通过 `fieldProps.onXxx` 传入 |
 | `fieldProps` 函数签名 | 保持表格 context：`{ value, record, recordIndexs, column, updateValue, updateRecord, setFieldValue }` |
 | `fieldType` 来源 | 只读 `editable.fieldType`，不读列顶层 `fieldType` |
-| 非法 `fieldType` | 回退 `text` / `Input`，开发态 warn 一次 |
+| 非法 `fieldType` | 回退 `text` / `Input`，使用 `noteOnce` 对同一非法值 warn 一次 |
 | 自定义组件事件 | 统一 `value` / `onUpdate:value` / `change`，不再按组件名改成 `checked` |
 | `onChange` | 新增顶层 `editable.onChange`；`fieldProps.onChange` 存在时只调用它 |
 | `onChange` 时机 | 先写当前字段，再调用最终 `onChange`，再校验和提交 |
@@ -55,7 +55,7 @@
 - `EDITABLE_FIELD_COMPONENT_MAP`：`fieldType -> 组件` 的表格自有映射。
 - `normalizeEditableFieldType(raw)`：`kebab-case` 转 `camelCase`，校验合法性。
 - `resolveEditableEditor(config, context)`：返回 `{ Component, fieldType, isCustom }`。
-- `warnInvalidEditableFieldType(type)`：开发态对同一非法值只 warn 一次。
+- `normalizeEditableFieldType(raw)` 内部使用项目 `noteOnce` 机制，对同一非法值只 warn 一次。
 
 扩展 `EditableContext`：
 
@@ -156,7 +156,7 @@ export interface EditableColumnConfig<T = Record<string, any>> {
 
 `autoComplete` 是表格专用类型，Form 的 `ProFieldType` 当前没有该枚举。`color` 不复用 Form 的 `FieldColor`，避免引入 Form 上下文依赖；表格只做原生 `input[type=color]` 的轻量封装，满足基本编辑与值回写。
 
-`normalizeEditableFieldType()` 支持 `tree-select`、`date-range` 等 kebab 写法，统一转成 camelCase 后再查表。未配置或非法的 `fieldType` 均回退 `text`，非法值在开发态打印一次 warn，不阻断渲染。
+`normalizeEditableFieldType()` 支持 `tree-select`、`date-range` 等 kebab 写法，统一转成 camelCase 后再查表。未配置或非法的 `fieldType` 均回退 `text`，非法值通过项目 `noteOnce` 机制打印一次 warn，不阻断渲染。
 
 ### 3. 组件解析与自定义组件契约
 
@@ -303,7 +303,7 @@ await valueSetter(cellParams.value)
 - 纯函数单测：
   - `normalizeEditableFieldType`：正常值、kebab-case、非法值回退。
   - `resolveEditableEditor`：`component` 优先级、`fieldType` 映射、无配置回退 `Input`。
-  - 非法 `fieldType` 只 warn 一次。
+  - 非法 `fieldType` 通过 `noteOnce` 只 warn 一次。
 - 组件 / 浏览器端到端：
   - 各内置 `fieldType` 能正确渲染并回写值。
   - 自定义组件使用 `value` / `onUpdate:value` / `change` 正常工作。
