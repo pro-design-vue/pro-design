@@ -159,7 +159,7 @@ export default defineComponent({
         Object.entries(patch ?? {}).forEach(([key, value]) => set(row, key, value))
       },
       setFieldValue: (dataIndex: DataIndex, value: any) => {
-        set(ensureEditRow(), dataIndex as string, value)
+        set(ensureEditRow(), dataIndex as string | string[], value)
       },
     }))
 
@@ -213,12 +213,12 @@ export default defineComponent({
       const row = editableCtx.editRowsMap.value[props.rowKey!]
       if (row) {
         set(row, dataIndex, editValue.value)
-        if (text !== undefined) set(row, `${String(dataIndex)}Text`, text)
+        set(row, `${String(dataIndex)}Text`, text)
         return
       }
       const nextRow = { ...editRow.value }
       set(nextRow, dataIndex, editValue.value)
-      if (text !== undefined) set(nextRow, `${String(dataIndex)}Text`, text)
+      set(nextRow, `${String(dataIndex)}Text`, text)
       editableCtx.editRowsMap.value[props.rowKey!] = nextRow
     }
 
@@ -383,11 +383,10 @@ export default defineComponent({
 
     return () => {
       const Component = editor.value.Component
-      const groupDisabled = ['checkboxGroup', 'radioGroup'].includes(
-        editor.value.fieldType as string,
-      )
-        ? { disabled: loading.value }
-        : {}
+      const groupDisabled =
+        loading.value && ['checkboxGroup', 'radioGroup'].includes(editor.value.fieldType as string)
+          ? { disabled: true }
+          : {}
 
       const errorTriangle =
         !isInlineError.value && errorMessage.value ? (
