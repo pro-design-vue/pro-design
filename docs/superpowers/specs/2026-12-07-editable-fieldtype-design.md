@@ -216,7 +216,7 @@ type EditableChangeHandler<T> = (
 
 1. 编辑组件 emit `onUpdate:value`，更新 `editValue`。
 2. 未配置 `valueSetter` 时，`updateEditRow()` 将当前字段写入编辑行；配置 `valueSetter` 时由它负责写回，并等待其返回。
-3. 调用最终 `onChange(value, ...args, context)`。
+3. 调用最终 `onChange(value, ...rest)`，其中 `rest` 最后一项为 `context`。
 4. 执行校验。
 5. 校验通过后提交。
 

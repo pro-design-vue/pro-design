@@ -1071,7 +1071,7 @@ Expected: editable 配置块中不再出现 `props:`，全部为 `fieldProps:`�
 - 新增 `fieldType` 行：`ProFieldType 可编辑子集 | 'autoComplete'`，默认 `text`。
 - 把 `props` 行改为 `fieldProps`。
 - 删除 `on` 行。
-- 新增 `onChange` 行：`(value, ...args, context) => void`；说明 `fieldProps.onChange` 优先。
+- 新增 `onChange` 行：`(value, ...rest) => void`，`rest` 最后一项为 `context`；说明 `fieldProps.onChange` 优先。
 
 - [ ] **Step 3: 增加自定义组件契约表**
 
@@ -1103,7 +1103,8 @@ Expected: editable 配置块中不再出现 `props:`，全部为 `fieldProps:`�
     fieldType: 'select',
     fieldProps: {
       options: [{ label: '广州', value: 'gz' }],
-      onChange: (value, _args, context) => {
+      onChange: (value, ...rest) => {
+        const context = rest[rest.length - 1]
         context.setFieldValue('district', value === 'gz' ? '天河' : undefined)
       },
     },
