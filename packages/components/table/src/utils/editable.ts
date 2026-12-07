@@ -336,6 +336,19 @@ export function fromEditorDateValue(value: any, kind: DateValueKind, format?: an
   return formatOne(value)
 }
 
+function getValueEnumOption(valueEnum: Record<string, any> | undefined, value: any): any {
+  if (!valueEnum) return undefined
+  const direct = valueEnum[value] ?? valueEnum[String(value)]
+  if (direct !== undefined) return direct
+
+  const entry = Object.entries(valueEnum).find(([, option]) => {
+    if (!option || typeof option !== 'object') return false
+    const candidate = (option as any).value
+    return candidate !== null && candidate !== undefined && String(candidate) === String(value)
+  })
+  return entry?.[1]
+}
+
 export function formatDisplayValue(
   value: any,
   valueEnum?: Record<string, any>,
@@ -346,7 +359,7 @@ export function formatDisplayValue(
     if (value.length === 0) return ''
     return value
       .map((item) => {
-        const option = valueEnum?.[item] ?? valueEnum?.[String(item)]
+        const option = getValueEnumOption(valueEnum, item)
         if (option != null) {
           const label = typeof option === 'object' ? option.text : option
           return label != null ? String(label) : String(item)
@@ -359,12 +372,80 @@ export function formatDisplayValue(
       })
       .join('、')
   }
+  const singleOption = getValueEnumOption(valueEnum, value)
+  if (singleOption !== undefined) {
+    const label = typeof singleOption === 'object' ? singleOption.text : singleOption
+    return label ?? value
+  }
   if (typeof value === 'boolean') return value ? '是' : '否'
   if (dayjs.isDayjs(value)) {
     if (!value.isValid()) return value
     return value.format(normalizeDateFormat(format, getDefaultDateFormat('date')))
   }
   return value
+}
+
+function findOptionNode(options: any[], target: string): any | undefined {
+  for (const option of options ?? []) {
+    if (!option || typeof option !== 'object') {
+      if (String(option) === target) return { label: String(option) }
+      continue
+    }
+    if (String(option.value ?? option.key ?? '') === target) return option
+    const children = option.children ?? option.options ?? option.treeData
+    if (Array.isArray(children)) {
+      const child = findOptionNode(children, target)
+      if (child) return child
+    }
+  }
+  return undefined
+}
+
+function findCascaderPath(options: any[], target: string): any[] | undefined {
+  for (const option of options ?? []) {
+    if (!option || typeof option !== 'object') continue
+    const children = option.children ?? option.options
+    if (String(option.value ?? option.key ?? '') === target) return [option]
+    if (Array.isArray(children)) {
+      const childPath = findCascaderPath(children, target)
+      if (childPath) return [option, ...childPath]
+    }
+  }
+  return undefined
+}
+
+function findOptionText(value: any, options: any[], kind?: EditableFieldType): string | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+  if (typeof value === 'object') {
+    return value.label ?? value.text ?? value.title ?? undefined
+  }
+
+  const target = String(value)
+  if (kind === 'cascader') {
+    const path = findCascaderPath(options, target)
+    return (
+      path
+        ?.map((node) => node.label ?? node.text ?? node.title)
+        .filter(Boolean)
+        .join(' / ') || undefined
+    )
+  }
+
+  const option = findOptionNode(options, target)
+  return option ? (option.label ?? option.text ?? option.title) : undefined
+}
+
+export function extractOptionText(
+  value: any,
+  options: any[] = [],
+  kind?: EditableFieldType,
+): string | undefined {
+  const isArray = Array.isArray(value)
+  const values = isArray ? value : [value]
+  const texts = values
+    .map((item) => findOptionText(item, options, kind) ?? (isArray ? String(item) : undefined))
+    .filter((text): text is string => !!text)
+  return texts.length ? texts.join('、') : undefined
 }
 
 const NON_FILL_COMPONENTS = [

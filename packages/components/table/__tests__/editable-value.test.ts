@@ -5,6 +5,7 @@ import dayjs from 'dayjs'
 import {
   collectOtherEditingCells,
   extractChangeValue,
+  extractOptionText,
   formatDisplayValue,
   fromEditorDateValue,
   getDateValueKind,
@@ -172,6 +173,31 @@ test('formatDisplayValue passes through primitives', () => {
   assert.equal(formatDisplayValue(123), 123)
   assert.equal(formatDisplayValue(null), null)
   assert.equal(formatDisplayValue(undefined), undefined)
+})
+
+test('extractOptionText resolves option labels and joins arrays', () => {
+  assert.equal(extractOptionText('a', [{ label: '甲', value: 'a' }], 'select'), '甲')
+  assert.equal(
+    extractOptionText(['a', 'b'], [{ label: '甲', value: 'a' }], 'checkboxGroup'),
+    '甲、b',
+  )
+  assert.equal(extractOptionText('x', [{ label: '甲', value: 'a' }], 'radioGroup'), undefined)
+})
+
+test('extractOptionText resolves cascader paths and tree labels', () => {
+  assert.equal(
+    extractOptionText(
+      'gz',
+      [{ label: '广东', value: 'gd', children: [{ label: '广州', value: 'gz' }] }],
+      'cascader',
+    ),
+    '广东 / 广州',
+  )
+  assert.equal(extractOptionText('gz', [{ title: '广州', value: 'gz' }], 'treeSelect'), '广州')
+})
+
+test('formatDisplayValue falls back to valueEnum value field', () => {
+  assert.equal(formatDisplayValue('a', { first: { value: 'a', text: '甲' } }), '甲')
 })
 
 test('shouldSkipFocusOutExit for interactive non-fill components', () => {
