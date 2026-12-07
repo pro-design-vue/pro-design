@@ -69,7 +69,7 @@ ProTable editable 的选项类组件仍有几处不一致，影响可用性：
 - 优先取 antd onChange 的 args 中的 option/labelList/selectedOptions（Select / TreeSelect / Cascader），回退从 `options` 按 value 反查 `label`（RadioGroup / CheckboxGroup / valueEnum / request 结果）。
 - Cascader 嵌套 options：递归查找路径，取路径上各节点 label 以 ` / ` 连接；原生路径数组按单条路径处理，不按多值展开。
 - TreeSelect：从 `treeData` 递归查找 `title` 或 `label`。
-- 单值找不到文本时：不写 `${dataIndex}Text`；数组中未匹配的字符串/数字项按原始值文本写入。
+- 单值找不到文本时：清除当前行的 `${dataIndex}Text`；数组中未匹配的字符串/数字项按原始值文本写入。
 
 **写入链路**：
 
@@ -95,4 +95,4 @@ ProTable editable 的选项类组件仍有几处不一致，影响可用性：
 
 - `ValueEnumType.value` 与 key 不一致时：选项的提交值以 `ValueEnumType.value` 为准（缺省回退 key）。为避免普通渲染与编辑态不一致，`formatDisplayValue` 的 valueEnum 查找顺序改为：先按 `String(value)` 直接取 key，未命中时遍历 valueEnum 各项、按 `item.value`（非 null 时）匹配 value 并取其 text。这样 key 与 value 两种形态都能正确显示文本。
 - `${dataIndex}Text` 字段写入可能触发 `dataSource` 更新事件；需确保不与 `clearEdit()` 冲突（沿用现有"不回写 dataSource"约定）。
-- AutoComplete 是输入+选项混合组件，其 request 返回的 options 用于下拉建议，`extractOptionText` 对自由输入值可能找不到文本——此时不写 Text 字段，符合预期。
+- AutoComplete 是输入+选项混合组件，其 request 返回的 options 用于下拉建议，`extractOptionText` 对自由输入值可能找不到文本——此时清除 Text 字段，符合预期。
