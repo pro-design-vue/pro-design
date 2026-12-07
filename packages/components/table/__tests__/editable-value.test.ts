@@ -194,9 +194,18 @@ test('extractOptionText resolves cascader paths and tree labels', () => {
     '广东 / 广州',
   )
   assert.equal(extractOptionText('gz', [{ title: '广州', value: 'gz' }], 'treeSelect'), '广州')
+  assert.equal(
+    extractOptionText(
+      ['gd', 'gz'],
+      [{ label: '广东', value: 'gd', children: [{ label: '广州', value: 'gz' }] }],
+      'cascader',
+    ),
+    '广东 / 广州',
+  )
 })
 
 test('formatDisplayValue falls back to valueEnum value field', () => {
+  assert.equal(formatDisplayValue('a', { a: null as any }), 'a')
   assert.equal(formatDisplayValue('a', { first: { value: 'a', text: '甲' } }), '甲')
 })
 

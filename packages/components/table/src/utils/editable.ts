@@ -339,7 +339,7 @@ export function fromEditorDateValue(value: any, kind: DateValueKind, format?: an
 function getValueEnumOption(valueEnum: Record<string, any> | undefined, value: any): any {
   if (!valueEnum) return undefined
   const direct = valueEnum[value] ?? valueEnum[String(value)]
-  if (direct !== undefined) return direct
+  if (direct != null) return direct
 
   const entry = Object.entries(valueEnum).find(([, option]) => {
     if (!option || typeof option !== 'object') return false
@@ -373,7 +373,7 @@ export function formatDisplayValue(
       .join('、')
   }
   const singleOption = getValueEnumOption(valueEnum, value)
-  if (singleOption !== undefined) {
+  if (singleOption != null) {
     const label = typeof singleOption === 'object' ? singleOption.text : singleOption
     return label ?? value
   }
@@ -440,6 +440,17 @@ export function extractOptionText(
   options: any[] = [],
   kind?: EditableFieldType,
 ): string | undefined {
+  if (kind === 'cascader' && Array.isArray(value)) {
+    const leaf = value[value.length - 1]
+    if (leaf === null || leaf === undefined) return undefined
+    const path = findCascaderPath(options, String(leaf))
+    const text = path
+      ?.map((node) => node.label ?? node.text ?? node.title)
+      .filter(Boolean)
+      .join(' / ')
+    return text || undefined
+  }
+
   const isArray = Array.isArray(value)
   const values = isArray ? value : [value]
   const texts = values
