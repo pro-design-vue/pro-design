@@ -27,7 +27,7 @@ const columns: ProTableColumnType[] = [
     width: 120,
     editable: {
       component: InputNumber,
-      props: { min: 0, max: 120 },
+      fieldProps: { min: 0, max: 120 },
     },
   },
   {

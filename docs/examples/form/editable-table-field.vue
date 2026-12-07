@@ -87,7 +87,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Select,
       defaultEdit: true,
-      props: { options: roleOptions },
+      fieldProps: { options: roleOptions },
     },
   },
   {

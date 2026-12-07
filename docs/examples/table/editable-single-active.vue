@@ -92,7 +92,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: TreeSelect,
       defaultEdit: true,
-      props: { treeData, treeCheckable: false },
+      fieldProps: { treeData, treeCheckable: false },
     },
   },
   {
@@ -102,7 +102,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: RadioGroup,
       defaultEdit: true,
-      props: {
+      fieldProps: {
         options: [
           { label: '男', value: 'male' },
           { label: '女', value: 'female' },
@@ -153,7 +153,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Input.TextArea,
       defaultEdit: true,
-      props: { autoSize: false },
+      fieldProps: { autoSize: false },
     },
   },
   {

@@ -288,6 +288,27 @@ const rowSelection = {
 </template>
 ```
 
+## 可编辑表格（联动写入）
+
+`fieldProps.onChange` 的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
+
+```vue
+{
+  title: '城市',
+  dataIndex: 'city',
+  editable: {
+    fieldType: 'select',
+    fieldProps: {
+      options: [{ label: '广州', value: 'gz' }],
+      onChange: (value, ...rest) => {
+        const context = rest[rest.length - 1]
+        context.setFieldValue('district', value === 'gz' ? '天河' : undefined)
+      },
+    },
+  },
+}
+```
+
 ## 表格全局配置
 
 ```vue

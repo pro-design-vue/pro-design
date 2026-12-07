@@ -220,7 +220,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Input.TextArea,
       defaultEdit: true,
-      props: { autoSize: false },
+      fieldProps: { autoSize: false },
       rules: requiredRule('请输入备注'),
     },
   },
@@ -231,7 +231,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: InputNumber,
       defaultEdit: true,
-      props: { min: 0, max: 100 },
+      fieldProps: { min: 0, max: 100 },
       rules: [{ type: 'number', min: 0, max: 100, message: '数字需在 0-100 之间' }],
     },
   },
@@ -242,7 +242,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Select,
       defaultEdit: true,
-      props: { options: selectOptions },
+      fieldProps: { options: selectOptions },
       rules: requiredRule('请选择下拉框'),
     },
   },
@@ -253,7 +253,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: TreeSelect,
       defaultEdit: true,
-      props: { treeData },
+      fieldProps: { treeData },
       rules: requiredRule('请选择树节点'),
     },
   },
@@ -264,7 +264,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Cascader,
       defaultEdit: true,
-      props: { options: cascaderOptions },
+      fieldProps: { options: cascaderOptions },
       rules: requiredRule('请选择级联项'),
     },
   },
@@ -275,7 +275,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: AutoComplete,
       defaultEdit: true,
-      props: { options: selectOptions },
+      fieldProps: { options: selectOptions },
       rules: requiredRule('请输入自动完成'),
     },
   },
@@ -293,7 +293,7 @@ const columns: ProTableColumnType[] = [
       required: true,
       component: CheckboxGroup,
       defaultEdit: true,
-      props: { options: selectOptions },
+      fieldProps: { options: selectOptions },
       rules: [{ type: 'array', min: 1, message: '请至少选择一项' }],
     },
   },
@@ -304,7 +304,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: RadioGroup,
       defaultEdit: true,
-      props: { options: selectOptions },
+      fieldProps: { options: selectOptions },
       rules: requiredRule('请选择单选组'),
     },
   },
@@ -377,7 +377,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Mentions,
       defaultEdit: true,
-      props: { options: selectOptions },
+      fieldProps: { options: selectOptions },
       rules: requiredRule('请输入提及'),
     },
   },

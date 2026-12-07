@@ -84,7 +84,7 @@ table/tool-bar
 
 所有编辑配置统一使用 `editable`：**列级 `editable`** 描述单元格如何编辑，**表格级 `editable`** 描述编辑模式、编辑行和保存行为。
 
-表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 支持 `boolean` 简写，`true` 使用默认输入组件。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `onChange`。
+表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 支持 `boolean` 简写，`true` 使用默认输入组件；也可用 `fieldType` 选择内置编辑器。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `change`（触发表格校验与提交），完整契约见下文。
 
 #### 整行编辑
 
@@ -108,7 +108,7 @@ table/cell-editable
 
 #### 编辑组件
 
-可编辑列支持直接使用 antd 表单控件作为 `editable.component`：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.props.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.props.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.props.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.props.options` 中重复配置。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
+可编辑列支持直接使用 antd 表单控件作为 `editable.component`：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
 
 :::demo
 
@@ -159,28 +159,34 @@ table/editable-dependencies
 
 #### 列级 editable 配置
 
-| 属性          | 说明                                                | 类型                                                       | 默认值  |
-| ------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| component     | 编辑组件，缺省时使用 `Input`，支持函数形式按行数据选择 | `Component \| (context) => Component`                     | -       |
-| trigger       | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
-| defaultEdit   | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
-| keepEdit      | 始终保持编辑态                                      | `boolean`                                                  | `false` |
-| editable      | 按单元格判断是否可编辑                              | `(context) => boolean`                                     | -       |
-| props         | 透传给编辑组件的属性，支持函数形式                  | `object \| (context) => object`                            | -       |
-| on            | 透传给编辑组件的事件                                | `(context) => Record<string, Function>`                    | -       |
-| rules         | 校验规则                                            | `EditRule[] \| (context) => EditRule[]`                    | -       |
-| onEdited      | 编辑器卸载时触发                                    | `(context) => void`                                        | -       |
-| request       | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
-| dependencies  | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
+| 属性            | 说明                                                | 类型                                                       | 默认值  |
+| --------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
+| component       | 自定义编辑器，优先级最高；存在时忽略 fieldType       | `Component \| (context) => Component`                     | -       |
+| fieldType       | 编辑器类型，取 ProFieldType 可编辑子集                | `ProFieldType 可编辑子集 \| 'autoComplete'`                | `text`  |
+| trigger         | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
+| defaultEdit     | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
+| keepEdit        | 始终保持编辑态                                      | `boolean`                                                  | `false` |
+| editable        | 按单元格判断是否可编辑                              | `(context) => boolean`                                     | -       |
+| fieldProps      | 透传给编辑组件的属性，支持函数形式                  | `object \| (context) => object`                            | -       |
+| onChange        | 编辑值变化回调，`rest` 最后一项为 `context`；`fieldProps.onChange` 优先 | `(value, ...rest) => void`                  | -       |
+| rules           | 校验规则                                            | `EditRule[] \| (context) => EditRule[]`                    | -       |
+| onEdited        | 编辑器卸载时触发                                    | `(context) => void`                                        | -       |
+| request         | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
+| dependencies    | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
+| inlineError     | 校验错误内联显示                                    | `boolean`                                                  | `false` |
+| required        | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
+| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                   | `'inline' \| 'tooltip'`                                    | -       |
+| valueGetter     | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
+| valueSetter     | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
 
-`props`、`rules`、`defaultEdit`、`editable`、`on` 的函数形式接收同一个 context：`{ value, record, recordIndexs, column, updateValue }`，其中 `record` 是当前行数据。例如按行数据动态设置输入框是否禁用：
+`fieldProps`、`rules`、`defaultEdit`、`editable` 的函数形式接收同一个 context：`{ value, record, recordIndexs, column, updateValue, updateRecord, setFieldValue }`，其中 `record` 是当前行数据；`onChange` 的 `rest` 最后一项也是该 context。`updateRecord(patch)` 与 `setFieldValue(dataIndex, value)` 只修改编辑态行，不递归触发 `onChange`。例如按行数据动态设置输入框是否禁用：
 
 ```ts
 {
   title: '备注',
   dataIndex: 'remark',
   editable: {
-    props: ({ record }) => ({
+    fieldProps: ({ record }) => ({
       placeholder: record.locked ? '该行已锁定' : '请输入备注',
       disabled: !!record.locked,
     }),
@@ -200,13 +206,53 @@ table/editable-dependencies
   },
 }
 ```
-| inlineError   | 校验错误内联显示                                    | `boolean`                                                  | `false` |
-| required      | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
-| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                 | `'inline' \| 'tooltip'`                                    | -       |
-| valueGetter   | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
-| valueSetter   | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
 
-Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > props.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
+`editable.component` 是自定义编辑器入口，优先级高于 `fieldType`。自定义组件需要遵循以下契约：
+
+| 类别 | 名称 | 说明 |
+| --- | --- | --- |
+| prop | `value` | 当前编辑值 |
+| prop | `options` | 由 request / fieldProps.options / valueEnum 解析出的选项 |
+| prop | `loading` | request 加载状态 |
+| prop | `status` | 校验错误时为 `error` |
+| event | `update:value` | 同步编辑值 |
+| event | `change` | 触发表格校验与提交，仅 `update:value` 不会提交 |
+| expose | `focus()` | 可选，供单元格自动聚焦 |
+
+`fieldProps.onChange`（或 `editable.onChange`）的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
+
+```vue
+{
+  title: '城市',
+  dataIndex: 'city',
+  editable: {
+    fieldType: 'select',
+    fieldProps: {
+      options: [{ label: '广州', value: 'gz' }],
+      onChange: (value, ...rest) => {
+        const context = rest[rest.length - 1]
+        context.setFieldValue('district', value === 'gz' ? '天河' : undefined)
+      },
+    },
+  },
+}
+```
+
+日期等需要转换的值可用 `valueGetter` / `valueSetter` 在读值和提交时互转：
+
+```vue
+{
+  title: '生效日期',
+  dataIndex: 'effectiveAt',
+  editable: {
+    fieldType: 'date',
+    valueGetter: ({ value }) => (value ? dayjs(value) : undefined),
+    valueSetter: ({ value }) => (value ? value.format('YYYY-MM-DD') : undefined),
+  },
+}
+```
+
+Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > fieldProps.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
 
 #### 可编辑校验错误展示
 
