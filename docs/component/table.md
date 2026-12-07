@@ -242,15 +242,23 @@ table/editable-dependencies
 
 ```vue
 {
-  title: '生效日期',
-  dataIndex: 'effectiveAt',
+  title: '标签',
+  dataIndex: 'tags',
   editable: {
-    fieldType: 'date',
-    valueGetter: ({ value }) => (value ? dayjs(value) : undefined),
-    valueSetter: ({ value }) => (value ? value.format('YYYY-MM-DD') : undefined),
+    fieldType: 'select',
+    fieldProps: {
+      mode: 'multiple',
+      options: [{ label: '设计', value: 'design' }, { label: '开发', value: 'dev' }],
+    },
+    valueGetter: ({ value }) => (typeof value === 'string' ? value.split(',') : value),
+    valueSetter: ({ value, updateValue }) => {
+      updateValue(Array.isArray(value) ? value.join(',') : value)
+    },
   },
 }
 ```
+
+说明：`valueSetter` 的返回值不会自动写回，必须通过 `updateValue` / `setFieldValue` / `updateRecord` 显式写回。
 
 Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > fieldProps.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
 

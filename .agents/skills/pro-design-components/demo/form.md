@@ -282,7 +282,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       component: Select,
       defaultEdit: true,
-      props: { options: roleOptions },
+      fieldProps: { options: roleOptions },
     },
   },
   {
@@ -407,9 +407,9 @@ const handleSubmit = async (values: Record<string, any>) => {
 
 - 日期/时间类字段值需用 `dayjs` 对象，不能用字符串。
 - Switch/Checkbox 由表格自动适配 `checked` 绑定，无需特殊处理。
-- Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.props` 中传 `allowClear: false` 覆盖。
-- 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.props` 中传 `placeholder` 覆盖。
-- `editable.props` 支持函数形式 `({ record, value, column, recordIndexs, updateValue }) => object`，可按行数据动态设置组件属性，例如 `props: ({ record }) => ({ disabled: !!record.locked })`。
+- Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。
+- 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。
+- `editable.fieldProps` 支持函数形式 `({ record, value, column, recordIndexs, updateValue }) => object`，可按行数据动态设置组件属性，例如 `fieldProps: ({ record }) => ({ disabled: !!record.locked })`。
 - `editable.component` 也支持函数形式 `({ record }) => Component`，可按行数据渲染不同表单项，例如 `component: ({ record }) => record.valueType === 'number' ? InputNumber : Input`。
 - 这些控件均可通过 `defaultEdit: true` 常驻编辑态，并使用相同的 `rules` 校验和 tooltip 错误展示。编辑态下 InputNumber 数字居中、TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
 - 大批量可编辑单元格用 `editable.singleActive: true`：默认普通渲染，点击激活并自动聚焦，失焦自检通过退出、失败保持；仅 cell 模式生效，开启后 `defaultEdit`/`keepEdit` 不再常驻。
