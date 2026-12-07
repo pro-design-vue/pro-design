@@ -1058,7 +1058,7 @@ git commit -m "style(theme-chalk): polish editable cell control spacing"
 对每个文件运行确认：
 
 ```bash
-rg -n "editable:|props:|fieldProps:" docs/component/table.md docs/examples/table docs/examples/form/editable-components.vue docs/examples/form/editable-table-field.vue .codebuddy/skills/pro-design-components/docs/table.md .codebuddy/skills/pro-design-components/demo/table.md .agents/skills/pro-design-components/docs/table.md .agents/skills/pro-design-components/demo/table.md
+grep -RInE "editable:|props:|fieldProps:" docs/component/table.md docs/examples/table docs/examples/form/editable-components.vue docs/examples/form/editable-table-field.vue .codebuddy/skills/pro-design-components/docs/table.md .codebuddy/skills/pro-design-components/demo/table.md .agents/skills/pro-design-components/docs/table.md .agents/skills/pro-design-components/demo/table.md
 ```
 
 Expected: editable 配置块中不再出现 `props:`，全部为 `fieldProps:`。
@@ -1183,8 +1183,8 @@ Expected: PASS。
 Run:
 
 ```bash
-rg -U -n "editable:\s*\{[\s\S]*?\bprops:" docs packages .codebuddy/skills/pro-design-components .agents/skills/pro-design-components || true
-rg -n "editProps\.value\?\.onChange|config\.value\?\.on\?\." packages/components/table/src || true
+grep -RIn "props:" docs packages .codebuddy/skills/pro-design-components .agents/skills/pro-design-components | grep -i editable || true
+grep -RInE "editProps\.value\?\.onChange|config\.value\?\.on\?\." packages/components/table/src || true
 ```
 
 Expected: 无输出。
