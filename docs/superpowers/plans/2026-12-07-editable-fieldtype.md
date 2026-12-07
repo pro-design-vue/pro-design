@@ -1046,10 +1046,13 @@ git commit -m "style(theme-chalk): polish editable cell control spacing"
 - Modify: `docs/examples/table/editable-single-active.vue`
 - Modify: `docs/examples/form/editable-components.vue`
 - Modify: `docs/examples/form/editable-table-field.vue`
+- Modify: `docs/component/form.md`
 - Modify: `.codebuddy/skills/pro-design-components/docs/table.md`
 - Modify: `.codebuddy/skills/pro-design-components/demo/table.md`
+- Modify: `.codebuddy/skills/pro-design-components/demo/form.md`
 - Modify: `.agents/skills/pro-design-components/docs/table.md`
 - Modify: `.agents/skills/pro-design-components/demo/table.md`
+- Modify: `.agents/skills/pro-design-components/demo/form.md`
 
 - [ ] **Step 1: 批量迁移 `props` 到 `fieldProps`**
 
@@ -1058,7 +1061,7 @@ git commit -m "style(theme-chalk): polish editable cell control spacing"
 对每个文件运行确认：
 
 ```bash
-grep -RInE "editable:|props:|fieldProps:" docs/component/table.md docs/examples/table docs/examples/form/editable-components.vue docs/examples/form/editable-table-field.vue .codebuddy/skills/pro-design-components/docs/table.md .codebuddy/skills/pro-design-components/demo/table.md .agents/skills/pro-design-components/docs/table.md .agents/skills/pro-design-components/demo/table.md
+grep -RInE "editable:|props:|fieldProps:" docs/component/table.md docs/component/form.md docs/examples/table docs/examples/form/editable-components.vue docs/examples/form/editable-table-field.vue .codebuddy/skills/pro-design-components/docs/table.md .codebuddy/skills/pro-design-components/demo/table.md .codebuddy/skills/pro-design-components/demo/form.md .agents/skills/pro-design-components/docs/table.md .agents/skills/pro-design-components/demo/table.md .agents/skills/pro-design-components/demo/form.md
 ```
 
 Expected: editable 配置块中不再出现 `props:`，全部为 `fieldProps:`。
@@ -1118,21 +1121,31 @@ Expected: editable 配置块中不再出现 `props:`，全部为 `fieldProps:`�
 
 ```vue
 {
-  title: '生效日期',
-  dataIndex: 'effectiveAt',
+  title: '标签',
+  dataIndex: 'tags',
   editable: {
-    fieldType: 'date',
-    valueGetter: ({ value }) => (value ? dayjs(value) : undefined),
-    valueSetter: ({ value }) => (value ? value.format('YYYY-MM-DD') : undefined),
+    fieldType: 'select',
+    fieldProps: {
+      mode: 'multiple',
+      options: [{ label: '设计', value: 'design' }, { label: '开发', value: 'dev' }],
+    },
+    valueGetter: ({ value }) => (typeof value === 'string' ? value.split(',') : value),
+    valueSetter: ({ value, updateValue }) => {
+      updateValue(Array.isArray(value) ? value.join(',') : value)
+    },
   },
 }
 ```
+
+说明：`valueSetter` 的返回值不会自动写回，必须通过 `updateValue` / `setFieldValue` / `updateRecord` 显式写回。
 
 - [ ] **Step 6: 同步 skill 文档**
 
 把 `.codebuddy/skills/pro-design-components/docs/table.md` 与 `.agents/skills/pro-design-components/docs/table.md` 的列级 editable 配置表、自定义组件契约和示例同步为 `docs/component/table.md` 的同等内容。
 
 把 `.codebuddy/skills/pro-design-components/demo/table.md` 与 `.agents/skills/pro-design-components/demo/table.md` 中的 `props:` 改为 `fieldProps:`，并加入联动写入示例。
+
+把 `docs/component/form.md`、`.codebuddy/skills/pro-design-components/demo/form.md` 与 `.agents/skills/pro-design-components/demo/form.md` 中所有 `editable.props` 文案改为 `editable.fieldProps`，并把可编辑表格示例里的 `props:` 改为 `fieldProps:`。
 
 - [ ] **Step 7: 文档构建确认**
 
