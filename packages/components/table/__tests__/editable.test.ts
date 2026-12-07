@@ -114,7 +114,6 @@ test('withDefaultEditProps enables allowClear by default for clearable component
     'ARangePicker',
     'ATimePicker',
     'ATimeRangePicker',
-    'AAutoComplete',
     'AInput',
     'ATextarea',
     'AInputPassword',
@@ -132,6 +131,15 @@ test('withDefaultEditProps lets users override allowClear', () => {
     allowClear: false,
   })
   assert.deepEqual(withDefaultEditProps({ name: 'ASwitch' }, {}), {})
+})
+
+test('withDefaultEditProps does not inject allowClear for AutoComplete', () => {
+  assert.deepEqual(withDefaultEditProps({ name: 'AAutoComplete' }, {}), {})
+  assert.deepEqual(withDefaultEditProps({ name: 'AutoComplete' }, {}), {})
+  assert.deepEqual(
+    withDefaultEditProps({ name: 'AAutoComplete' }, { allowClear: true }),
+    { allowClear: true },
+  )
 })
 
 test('getEditPlaceholderKind classifies antd components', () => {
