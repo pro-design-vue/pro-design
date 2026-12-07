@@ -1,11 +1,33 @@
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat.js'
 
+import {
+  AutoComplete,
+  Cascader,
+  Checkbox,
+  CheckboxGroup,
+  DatePicker,
+  Input,
+  InputNumber,
+  RadioGroup,
+  RangePicker,
+  Rate,
+  Select,
+  Slider,
+  Switch,
+  TimePicker,
+  TimeRangePicker,
+  TreeSelect,
+} from 'ant-design-vue'
+import { kebabToCamelCase } from '@pro-design-vue/utils'
+
 import type {
   ErrorListObjectType,
   TableErrorListMap,
   TablePromiseErrorData,
+  DataIndex,
 } from '../components/interface'
+import EditableColor from '../components/Body/EditableColor'
 
 dayjs.extend(customParseFormat)
 
@@ -37,12 +59,77 @@ export interface EditableContext<T = Record<string, any>> {
   value: any
   record: T
   recordIndexs: number[]
-  column: { key?: EditableKey; dataIndex?: string | number | readonly (string | number)[] }
+  column: { key?: EditableKey; dataIndex?: DataIndex }
   updateValue: (value: any) => void
+  updateRecord: (patch: Partial<T>) => void
+  setFieldValue: (dataIndex: DataIndex, value: any) => void
+}
+
+export type EditableFieldType =
+  | 'text'
+  | 'digit'
+  | 'textarea'
+  | 'password'
+  | 'select'
+  | 'treeSelect'
+  | 'cascader'
+  | 'autoComplete'
+  | 'checkbox'
+  | 'checkboxGroup'
+  | 'radioGroup'
+  | 'switch'
+  | 'slider'
+  | 'rate'
+  | 'color'
+  | 'date'
+  | 'dateRange'
+  | 'time'
+  | 'timeRange'
+
+export const EDITABLE_FIELD_COMPONENT_MAP: Record<EditableFieldType, any> = {
+  text: Input,
+  digit: InputNumber,
+  textarea: Input.TextArea,
+  password: Input.Password,
+  select: Select,
+  treeSelect: TreeSelect,
+  cascader: Cascader,
+  autoComplete: AutoComplete,
+  checkbox: Checkbox,
+  checkboxGroup: CheckboxGroup,
+  radioGroup: RadioGroup,
+  switch: Switch,
+  slider: Slider,
+  rate: Rate,
+  color: EditableColor,
+  date: DatePicker,
+  dateRange: RangePicker,
+  time: TimePicker,
+  timeRange: TimeRangePicker,
+}
+
+const EDITABLE_FIELD_TYPE_SET = new Set<string>(Object.keys(EDITABLE_FIELD_COMPONENT_MAP))
+const warnedEditableFieldTypes = new Set<string>()
+
+export function normalizeEditableFieldType(fieldType?: string): EditableFieldType {
+  if (!fieldType) return 'text'
+  const normalized = fieldType.includes('-') ? kebabToCamelCase(fieldType) : fieldType
+  if (EDITABLE_FIELD_TYPE_SET.has(normalized)) return normalized as EditableFieldType
+
+  if (process.env.NODE_ENV !== 'production' && !warnedEditableFieldTypes.has(fieldType)) {
+    warnedEditableFieldTypes.add(fieldType)
+    console.warn(
+      `[pro-design-vue] Unsupported editable fieldType "${fieldType}", falling back to "text".`,
+    )
+  }
+  return 'text'
 }
 
 export interface EditableColumnConfig<T = Record<string, any>> {
   component?: any | ((context: EditableContext<T>) => any)
+  fieldType?: EditableFieldType | `${EditableFieldType}`
+  fieldProps?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
+  onChange?: (value: any, ...args: [...any[], context: EditableContext<T>]) => void
   trigger?: EditableTrigger | EditableTrigger[]
   defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
   keepEdit?: boolean
@@ -451,6 +538,32 @@ export function resolveEditComponent<T = Record<string, any>>(
 ): any {
   if (typeof component === 'function') return component(context)
   return component ?? fallback
+}
+
+export interface ResolvedEditableEditor {
+  Component: any
+  fieldType?: EditableFieldType
+  isCustom: boolean
+}
+
+export function resolveEditableEditor<T = Record<string, any>>(
+  config: EditableColumnConfig<T> | Record<string, never> | undefined,
+  context: EditableContext<T>,
+  fallback: any,
+): ResolvedEditableEditor {
+  if (config?.component) {
+    return {
+      Component: resolveEditComponent(config.component, context, fallback),
+      isCustom: true,
+    }
+  }
+
+  const fieldType = normalizeEditableFieldType(config?.fieldType)
+  return {
+    Component: EDITABLE_FIELD_COMPONENT_MAP[fieldType] ?? fallback,
+    fieldType,
+    isCustom: false,
+  }
 }
 
 export function getEditPlaceholderKind(component?: any): EditPlaceholderKind | undefined {
