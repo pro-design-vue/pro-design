@@ -176,6 +176,8 @@ test('resolveEditComponent supports component by row data', () => {
     recordIndexs: [0],
     column: {},
     updateValue: () => {},
+    updateRecord: () => {},
+    setFieldValue: () => {},
   }
   const InputComponent = { name: 'AInput' }
   const NumberComponent = { name: 'AInputNumber' }
@@ -199,6 +201,8 @@ test('getColumnDefaultEdit supports boolean and function forms', () => {
     recordIndexs: [0],
     column: { dataIndex: 'name' },
     updateValue: () => {},
+    updateRecord: () => {},
+    setFieldValue: () => {},
   }
 
   assert.equal(getColumnDefaultEdit({ defaultEdit: true }, context), true)

@@ -594,9 +594,14 @@ export function getEditorValueProps(
   value: any,
   onChange: (value: any) => void,
   format?: any,
+  forceValue = false,
 ) {
   const name = getComponentName(component)
-  if (name && ['ASwitch', 'Switch', 'switch', 'ACheckbox', 'Checkbox', 'checkbox'].includes(name)) {
+  if (
+    !forceValue &&
+    name &&
+    ['ASwitch', 'Switch', 'switch', 'ACheckbox', 'Checkbox', 'checkbox'].includes(name)
+  ) {
     return {
       checked: value,
       'onUpdate:checked': onChange,

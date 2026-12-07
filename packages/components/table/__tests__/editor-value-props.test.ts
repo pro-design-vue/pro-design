@@ -70,3 +70,10 @@ test('getEditorValueProps respects format override', () => {
   update(dayjs('2026-12-06'))
   assert.equal(written, '2026/12/06')
 })
+
+test('getEditorValueProps forces value contract for custom components', () => {
+  const props = getEditorValueProps({ name: 'MySwitch' }, true, () => {}, undefined, true)
+  assert.equal(props.value, true)
+  assert.equal('checked' in props, false)
+  assert.equal(typeof props['onUpdate:value'], 'function')
+})
