@@ -499,9 +499,18 @@ test('extractOptionText resolves cascader paths and tree labels', () => {
     extractOptionText('gz', [{ title: '广州', value: 'gz' }], 'treeSelect'),
     '广州',
   )
+  assert.equal(
+    extractOptionText(
+      ['gd', 'gz'],
+      [{ label: '广东', value: 'gd', children: [{ label: '广州', value: 'gz' }] }],
+      'cascader',
+    ),
+    '广东 / 广州',
+  )
 })
 
 test('formatDisplayValue falls back to valueEnum value field', () => {
+  assert.equal(formatDisplayValue('a', { a: null as any }), 'a')
   assert.equal(
     formatDisplayValue('a', { first: { value: 'a', text: '甲' } }),
     '甲',
@@ -523,7 +532,7 @@ Expected: FAIL，`extractOptionText is not a function` 或 valueEnum 回退断�
 function getValueEnumOption(valueEnum: Record<string, any> | undefined, value: any): any {
   if (!valueEnum) return undefined
   const direct = valueEnum[value] ?? valueEnum[String(value)]
-  if (direct !== undefined) return direct
+  if (direct != null) return direct
 
   const entry = Object.entries(valueEnum).find(([, option]) => {
     if (!option || typeof option !== 'object') return false
@@ -550,7 +559,7 @@ function getValueEnumOption(valueEnum: Record<string, any> | undefined, value: a
 
 ```ts
   const singleOption = getValueEnumOption(valueEnum, value)
-  if (singleOption !== undefined) {
+  if (singleOption != null) {
     const label = typeof singleOption === 'object' ? singleOption.text : singleOption
     return label ?? value
   }
@@ -616,6 +625,17 @@ export function extractOptionText(
   options: any[] = [],
   kind?: EditableFieldType,
 ): string | undefined {
+  if (kind === 'cascader' && Array.isArray(value)) {
+    const leaf = value[value.length - 1]
+    if (leaf === null || leaf === undefined) return undefined
+    const path = findCascaderPath(options, String(leaf))
+    const text = path
+      ?.map((node) => node.label ?? node.text ?? node.title)
+      .filter(Boolean)
+      .join(' / ')
+    return text || undefined
+  }
+
   const isArray = Array.isArray(value)
   const values = isArray ? value : [value]
   const texts = values
