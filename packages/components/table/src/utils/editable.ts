@@ -135,8 +135,6 @@ export interface EditableColumnConfig<T = Record<string, any>> {
   required?: boolean
   editErrorDisplay?: EditErrorDisplay
   editable?: (context: EditableContext<T>) => boolean
-  props?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
-  on?: (context: EditableContext<T>) => Record<string, (...args: any[]) => void>
   rules?: any[] | ((context: EditableContext<T>) => any[])
   onEdited?: (context: EditableContext<T>) => void
   valueGetter?: (context: EditableContext<T>) => any

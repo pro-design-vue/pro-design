@@ -6,7 +6,13 @@
  * @Description: Editable table cell renderer
  */
 import type { PropType } from 'vue'
-import type { AllValidateResult, FinallyColumnType, Key, ValueEnumType } from '../interface'
+import type {
+  AllValidateResult,
+  DataIndex,
+  FinallyColumnType,
+  Key,
+  ValueEnumType,
+} from '../interface'
 import type { EditableValidateScope } from '../../utils/editable'
 
 import { defineComponent, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
@@ -20,6 +26,7 @@ import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
 import {
   extractChangeValue,
+  extractOptionText,
   fromEditorDateValue,
   getColumnDefaultEdit,
   getColumnEditable,
@@ -30,7 +37,7 @@ import {
   getEditPlaceholderKind,
   isFocusOutsideEditor,
   matchesValidateScope,
-  resolveEditComponent,
+  resolveEditableEditor,
   shouldKeepEditing,
   shouldSkipFocusOutExit,
   withDefaultEditProps,
@@ -47,9 +54,13 @@ export const parsingValueEnumToArray = (
     const value = valueEnum[key] as { text: string; disabled?: boolean }
     if (!value) return
     if (typeof value === 'object' && value?.text) {
+      const enumValue =
+        typeof (value as any).value === 'string' || typeof (value as any).value === 'number'
+          ? (value as any).value
+          : key
       enumArray.push({
         text: value.text as unknown as string,
-        value: key,
+        value: enumValue,
         label: value.text as unknown as string,
         disabled: value.disabled,
       })
@@ -126,6 +137,15 @@ export default defineComponent({
       [`${props.prefixCls}-cell-hidden`]: cellProps.value.rowSpan === 0,
     }))
 
+    const ensureEditRow = (): Record<string, any> => {
+      let row = editableCtx.editRowsMap.value[props.rowKey!]
+      if (!row) {
+        row = { ...editRow.value }
+        editableCtx.editRowsMap.value[props.rowKey!] = row!
+      }
+      return row!
+    }
+
     const cellParams = computed(() => ({
       column: props.column,
       record: editRow.value,
@@ -134,12 +154,17 @@ export default defineComponent({
       updateValue: (value: any) => {
         editValue.value = value
       },
-      updateRecord: () => {},
-      setFieldValue: () => {},
+      updateRecord: (patch: Partial<any>) => {
+        const row = ensureEditRow()
+        Object.entries(patch ?? {}).forEach(([key, value]) => set(row, key, value))
+      },
+      setFieldValue: (dataIndex: DataIndex, value: any) => {
+        set(ensureEditRow(), dataIndex as string, value)
+      },
     }))
 
-    const component = computed(() =>
-      resolveEditComponent(config.value?.component, cellParams.value, Input),
+    const editor = computed(() =>
+      resolveEditableEditor(config.value as any, cellParams.value, Input),
     )
     const persistent = computed(() =>
       shouldKeepEditing({
@@ -156,10 +181,9 @@ export default defineComponent({
     const rules = computed(() => runFunction(config.value?.rules, cellParams.value) ?? [])
     const validateEnabled = computed(() => rules.value.length > 0)
     const editProps = computed(() => {
-      const propsConfig = config.value?.props
+      const propsConfig = config.value?.fieldProps
       return isFunction(propsConfig) ? propsConfig(cellParams.value) : { ...(propsConfig ?? {}) }
     })
-    const editOnListeners = computed(() => config.value?.on?.(cellParams.value) ?? {})
     const options = computed(() => fetchOptions.value ?? editProps.value.options ?? valueEnum.value)
     const componentProps = computed(() => {
       const tmpProps = { ...editProps.value }
@@ -167,7 +191,7 @@ export default defineComponent({
       delete tmpProps.value
       delete tmpProps.options
 
-      const placeholderKind = getEditPlaceholderKind(component.value)
+      const placeholderKind = getEditPlaceholderKind(editor.value.Component)
       let defaultPlaceholder: string | string[] | undefined
       if (placeholderKind === 'input') {
         defaultPlaceholder = intl.getMessage('form.inputPlaceholder', '请输入')
@@ -179,19 +203,22 @@ export default defineComponent({
       }
 
       return withFullWidthStyle(
-        withDefaultEditProps(component.value, tmpProps, defaultPlaceholder),
-        component.value,
+        withDefaultEditProps(editor.value.Component, tmpProps, defaultPlaceholder),
+        editor.value.Component,
       )
     })
 
-    const updateEditRow = () => {
+    const updateEditRow = (text?: string) => {
+      const dataIndex = props.column.dataIndex!
       const row = editableCtx.editRowsMap.value[props.rowKey!]
       if (row) {
-        set(row, props.column.dataIndex!, editValue.value)
+        set(row, dataIndex, editValue.value)
+        if (text !== undefined) set(row, `${String(dataIndex)}Text`, text)
         return
       }
       const nextRow = { ...editRow.value }
-      set(nextRow, props.column.dataIndex!, editValue.value)
+      set(nextRow, dataIndex, editValue.value)
+      if (text !== undefined) set(nextRow, `${String(dataIndex)}Text`, text)
       editableCtx.editRowsMap.value[props.rowKey!] = nextRow
     }
 
@@ -238,27 +265,31 @@ export default defineComponent({
     }
 
     const onEditChange = async (val: any, ...args: any[]) => {
+      const Component = editor.value.Component
       if (
-        getComponentName(component.value) === 'ASlider' &&
+        getComponentName(Component) === 'ASlider' &&
         typeof val === 'number' &&
         editValue.value !== val
       ) {
         editValue.value = val
-        updateEditRow()
       }
 
+      const kind = getDateValueKind(Component)
+      const resolvedVal = kind
+        ? fromEditorDateValue(val, kind, editProps.value?.format)
+        : extractChangeValue(Component, val)
+      if (editValue.value !== resolvedVal) editValue.value = resolvedVal
+
+      const text = extractOptionText(resolvedVal, options.value, editor.value.fieldType)
       const valueSetter = config.value?.valueSetter
       if (valueSetter) {
-        valueSetter(cellParams.value)
+        await valueSetter(cellParams.value)
       } else {
-        const kind = getDateValueKind(component.value)
-        const resolvedVal = kind
-          ? fromEditorDateValue(val, kind, editProps.value?.format)
-          : extractChangeValue(component.value, val)
-        editProps.value?.onChange?.(resolvedVal, ...args, cellParams.value)
-        editOnListeners.value?.onChange?.(cellParams.value)
-        updateEditRow()
+        updateEditRow(text)
       }
+
+      const changeHandler = editProps.value?.onChange ?? config.value?.onChange
+      if (changeHandler) changeHandler(resolvedVal, ...args, cellParams.value)
 
       const submittedValue = editValue.value
       const version = ++validateVersion.value
@@ -312,7 +343,7 @@ export default defineComponent({
 
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
-      if (shouldSkipFocusOutExit(component.value)) return
+      if (shouldSkipFocusOutExit(editor.value.Component)) return
       if (persistent.value) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
       const submittedValue = editValue.value
@@ -339,6 +370,9 @@ export default defineComponent({
         persistent: persistent.value,
         validateEdit,
       })
+      if (config.value?.request && !(config.value.dependencies ?? []).length) {
+        requestOptions(editRow.value)
+      }
       if (editableCtx.singleActive.value) focusEditor()
     })
 
@@ -348,9 +382,12 @@ export default defineComponent({
     })
 
     return () => {
-      const Component = component.value
-      const tmpListeners = { ...editOnListeners.value }
-      delete tmpListeners.onChange
+      const Component = editor.value.Component
+      const groupDisabled = ['checkboxGroup', 'radioGroup'].includes(
+        editor.value.fieldType as string,
+      )
+        ? { disabled: loading.value }
+        : {}
 
       const errorTriangle =
         !isInlineError.value && errorMessage.value ? (
@@ -364,7 +401,7 @@ export default defineComponent({
           </Tooltip>
         ) : null
 
-      const editor = (
+      const editorNode = (
         <div
           ref={editorContainerRef}
           onFocusin={handleFocusIn}
@@ -385,15 +422,16 @@ export default defineComponent({
               editValue.value,
               (value: any) => {
                 editValue.value = value
-                updateEditRow()
+                updateEditRow(extractOptionText(value, options.value, editor.value.fieldType))
               },
               editProps.value?.format,
+              editor.value.isCustom,
             )}
             onChange={onEditChange}
             {...componentProps.value}
-            {...tmpListeners}
             options={options.value}
             loading={loading.value}
+            {...groupDisabled}
             status={errorMessage.value ? 'error' : undefined}
           />
           {isInlineError.value && errorMessage.value ? (
@@ -413,7 +451,7 @@ export default defineComponent({
           data-cell-key={cellKey.value}
           data-column-key={columnKey.value}
         >
-          {editor}
+          {editorNode}
         </div>
       )
     }

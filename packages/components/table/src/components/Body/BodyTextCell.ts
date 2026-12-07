@@ -88,7 +88,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const editableComponent = editConfig?.component
   const dateKind = getDateValueKind(editableComponent)
   const editProps =
-    editConfig?.props && typeof editConfig.props === 'object' ? editConfig.props : undefined
+    editConfig?.fieldProps && typeof editConfig.fieldProps === 'object'
+      ? editConfig.fieldProps
+      : undefined
   const displayFormat = dateKind ? (editProps?.format ?? getDefaultDateFormat(dateKind)) : undefined
   const rowDrag =
     typeof column!.rowDrag == 'function'
