@@ -136,10 +136,9 @@ test('withDefaultEditProps lets users override allowClear', () => {
 test('withDefaultEditProps does not inject allowClear for AutoComplete', () => {
   assert.deepEqual(withDefaultEditProps({ name: 'AAutoComplete' }, {}), {})
   assert.deepEqual(withDefaultEditProps({ name: 'AutoComplete' }, {}), {})
-  assert.deepEqual(
-    withDefaultEditProps({ name: 'AAutoComplete' }, { allowClear: true }),
-    { allowClear: true },
-  )
+  assert.deepEqual(withDefaultEditProps({ name: 'AAutoComplete' }, { allowClear: true }), {
+    allowClear: true,
+  })
 })
 
 test('getEditPlaceholderKind classifies antd components', () => {
@@ -219,17 +218,11 @@ test('shouldKeepEditing ignores defaultEdit under singleActive', () => {
 })
 
 test('shouldKeepEditing honors keepEdit when singleActive is off', () => {
-  assert.equal(
-    shouldKeepEditing({ singleActive: false, keepEdit: true, defaultEdit: false }),
-    true,
-  )
+  assert.equal(shouldKeepEditing({ singleActive: false, keepEdit: true, defaultEdit: false }), true)
 })
 
 test('shouldKeepEditing honors defaultEdit when singleActive is off', () => {
-  assert.equal(
-    shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: true }),
-    true,
-  )
+  assert.equal(shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: true }), true)
 })
 
 test('shouldKeepEditing returns false when neither flag keeps the editor', () => {
