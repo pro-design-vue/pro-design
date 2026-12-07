@@ -68,7 +68,7 @@ const token = ref({
 | size | 表格尺寸 | `DensitySize` |
 | columnDrag | 列拖拽 | `boolean` |
 | columnResizable | 列宽调整 | `boolean` |
-| editErrorDisplay | 编辑错误展示方式 | `'inline' \| 'focused'` |
+| editErrorDisplay | 编辑错误展示方式 | `'inline' \| 'tooltip'` |
 | expandIconType | 展开图标类型 | `ExpandIconType` |
 | rowHover | 行 hover 高亮 | `boolean` |
 | summaryFixed | 汇总行固定 | `boolean` |

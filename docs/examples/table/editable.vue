@@ -129,6 +129,7 @@ const dataSource = ref<ProTableProps['dataSource']>([
     }"
     :search="false"
     :pagination="false"
+    @update:data-source="dataSource = $event"
   >
     <template #toolbarActions>
       <Space>

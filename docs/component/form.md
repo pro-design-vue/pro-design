@@ -195,6 +195,28 @@ form/submitter
 
 :::
 
+### 集成可编辑表格
+
+`ProForm` 可通过 `renderFormItem` 插槽把二次封装的表格组件作为自定义表单项嵌入，实现“主表单 + 明细表格”的填写场景。自定义组件通过 `Form.useInjectFormItemContext()` 接入 `Form.Item`，在单元格编辑、增删行后把最新数据 `emit('change')` 同步给表单（`value/onChange` 契约）。这样表格数据就是表单字段值，提交时直接使用表单数据即可，无需再调用 `saveEdit()`。
+
+校验要交给表格自身处理：给可编辑列配置 `rules` 和 `defaultEdit: true`，并设置 `editable.editErrorDisplay: 'tooltip'`，这样每个校验失败的单元格都会红框、左上角显示红色三角，鼠标悬停三角时显示红底 tooltip。不要把表格校验放进表单项的 `rules.validator`——否则 `Form.Item` 的 `status=error` 会通过上下文传给表格内所有输入控件，导致整表变红，而且数据变更时也会立刻触发校验。提交校验改用 `submitter.onSubmit`：先调用自定义组件 `defineExpose` 暴露的 `validate()`（内部调用 `ProTable` 的 `validateAll()`），校验失败返回 `false` 阻止提交。
+
+注意：表格内部维护 `rawData`，增删行后只把数据 emit 给表单即可。不要在 `update:dataSource` 里回写 `:data-source` 绑定的数组，也不要用 `props.value` 的 watch 回写表格数据——数组引用变化会触发表格的 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。`removeEditRow` 后应调用 `clearValidate({ rowKey })` 清理已删除行的残留校验状态。
+
+:::demo
+
+form/editable-table
+
+:::
+
+可编辑表格支持将 antd 的表单控件直接作为 `editable.component` 使用，包括 Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions 等。日期时间类组件的值需要使用 `dayjs` 对象；Switch/Checkbox 由组件自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.props.allowClear: false` 覆盖。输入类默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 一致，走国际化），可通过 `editable.props.placeholder` 覆盖。
+
+:::demo
+
+form/editable-components
+
+:::
+
 ### 自定义渲染
 
 ProForm 内置了很多[Field](#fieldtype-列表)，基本能满足大多数业务场景，当然任何组件不支持自定义，那是不完美的，ProForm 不仅仅支持自定义 `Field`，还支持自定义`title、extra、render`等，并且所有都支持使用`函数|插槽` 两种方式实现，且参数一致。
