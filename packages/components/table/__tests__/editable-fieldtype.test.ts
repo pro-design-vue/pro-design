@@ -56,9 +56,12 @@ test('resolveEditableEditor maps fieldType and falls back to text', () => {
   const fallback = EDITABLE_FIELD_COMPONENT_MAP.text
 
   assert.equal(
-    resolveEditableEditor({ fieldType: 'tree-select' }, context, fallback).Component,
+    resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
     EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
   )
   assert.equal(resolveEditableEditor({}, context, fallback).Component, fallback)
-  assert.equal(resolveEditableEditor({ fieldType: 'bad' }, context, fallback).Component, fallback)
+  assert.equal(
+    resolveEditableEditor({ fieldType: 'bad' as any }, context, fallback).Component,
+    fallback,
+  )
 })
