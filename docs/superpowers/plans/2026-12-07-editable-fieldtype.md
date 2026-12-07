@@ -244,7 +244,7 @@ export interface EditableColumnConfig<T = Record<string, any>> {
   component?: any | ((context: EditableContext<T>) => any)
   fieldType?: EditableFieldType | `${EditableFieldType}`
   fieldProps?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
-  onChange?: (value: any, ...args: any[], context: EditableContext<T>) => void
+  onChange?: (value: any, ...args: [...any[], EditableContext<T>]) => void
   trigger?: EditableTrigger | EditableTrigger[]
   defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
   keepEdit?: boolean
