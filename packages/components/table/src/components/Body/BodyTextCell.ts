@@ -16,10 +16,12 @@ import { useInjectBody } from '../context/BodyContext'
 import { useInjectLevel } from '../../hooks/useLevel'
 import { isValidElement, ensureValidVNode } from '../../utils/util'
 import {
+  EDITABLE_FIELD_COMPONENT_MAP,
   formatDisplayValue,
   getColumnEditable,
   getDateValueKind,
   getDefaultDateFormat,
+  normalizeEditableFieldType,
 } from '../../utils/editable'
 import { isEventSupported } from '../../utils/events'
 import { isIOSUserAgent } from '../../utils/browser'
@@ -85,7 +87,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const columnKey = column!.columnKey
   const valueEnum = runFunction(column?.valueEnum, props.item)
   const editConfig = getColumnEditable(column!.editable)
-  const editableComponent = editConfig?.component
+  const fieldType = editConfig?.component
+    ? undefined
+    : normalizeEditableFieldType(editConfig?.fieldType)
+  const editableComponent =
+    editConfig?.component ?? EDITABLE_FIELD_COMPONENT_MAP[fieldType ?? 'text']
   const dateKind = getDateValueKind(editableComponent)
   const editProps =
     editConfig?.fieldProps && typeof editConfig.fieldProps === 'object'
