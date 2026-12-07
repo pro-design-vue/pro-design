@@ -38,7 +38,7 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     size?: DensitySize
     columnDrag?: boolean
     columnResizable?: boolean
-    editErrorDisplay?: 'inline' | 'focused'
+    editErrorDisplay?: 'inline' | 'tooltip'
     expandIconType?: ExpandIconType
     rowHover?: boolean
     summaryFixed?: boolean

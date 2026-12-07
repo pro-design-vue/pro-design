@@ -63,6 +63,9 @@ export function isValueEmpty(val: any): boolean {
   if (type === typeMap.Date) {
     return false
   }
+  if (Array.isArray(val)) {
+    return val.length === 0
+  }
   return isObject(val) ? isEmpty(val) : ['', undefined, null].includes(val)
 }
 
@@ -97,10 +100,17 @@ export async function validateOneRule(value: any, rule: any): Promise<any> {
   const keys = Object.keys(rule) as (keyof any)[]
   let vOptions: undefined | any[keyof any]
   let vValidateFun: any
+  const hasMinConstraint = rule.min !== undefined && rule.min > 0
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!
-    // 非必填选项，值为空，非自定义规则：无需校验，直接返回 true
-    if (!rule.required && isValueEmpty(value) && !rule.validator) {
+    // 非必填选项、值为空、非自定义规则：无需校验。
+    // 但空数组遇到 min > 0 时仍需校验（例如复选组至少选一项）。
+    if (
+      !rule.required &&
+      isValueEmpty(value) &&
+      !rule.validator &&
+      !(hasMinConstraint && Array.isArray(value))
+    ) {
       return validateResult
     }
 

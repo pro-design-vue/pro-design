@@ -4,10 +4,10 @@ import test from 'node:test'
 import { getEditErrorDisplay, isColumnRequired } from '../src/utils/editable'
 
 test('getEditErrorDisplay resolves column, table, global, then default', () => {
-  assert.equal(getEditErrorDisplay(undefined, undefined, undefined), 'inline')
-  assert.equal(getEditErrorDisplay(undefined, undefined, 'focused'), 'focused')
-  assert.equal(getEditErrorDisplay(undefined, 'inline', 'focused'), 'inline')
-  assert.equal(getEditErrorDisplay({ editErrorDisplay: 'focused' }, 'inline', 'focused'), 'focused')
+  assert.equal(getEditErrorDisplay(undefined, undefined, undefined), 'tooltip')
+  assert.equal(getEditErrorDisplay(undefined, undefined, 'tooltip'), 'tooltip')
+  assert.equal(getEditErrorDisplay(undefined, 'inline', 'tooltip'), 'inline')
+  assert.equal(getEditErrorDisplay({ editErrorDisplay: 'tooltip' }, 'inline', 'tooltip'), 'tooltip')
 })
 
 test('isColumnRequired supports explicit required and static rules', () => {
