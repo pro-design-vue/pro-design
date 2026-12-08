@@ -527,7 +527,7 @@ table/custom-style
 
 日期时间类 `valueType` 使用内置展示格式。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
 
-`valueEnum` 中原有的 `status` / `color` 元数据仍然保留，命中时会继续渲染 `Badge` / `Tag`。`bodyCell` 插槽和 `cellRender.children` 优先于 `valueType`；`renderText` 的返回值会继续交给 `valueType` 格式化。未列出的 `valueType` 退化为原有展示逻辑。
+`valueEnum` 中原有的 `status` / `color` 元数据仍然保留，命中时会继续渲染 `Badge` / `Tag`。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`；`renderText` 的返回值会继续交给 `valueType` 格式化。未列出的 `valueType` 退化为原有展示逻辑。
 
 `index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
 

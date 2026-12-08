@@ -233,7 +233,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式                                                                                      |
 | 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`                                 | 色块、行序号（跨页连续，不需要 `dataIndex`）、带边框且数字居中的序号（跨页连续，不需要 `dataIndex`）、头像、图片、进度条 |
 
-列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `cellRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
+列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
 
 `index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
 
