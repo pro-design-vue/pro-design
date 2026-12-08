@@ -89,7 +89,7 @@ valueType 全量示例文档上线后，用户反馈几处只读展示的视觉�
 
 ### image
 
-`Image` 的 `preview` 配置新增 `previewMask`，内容为眼睛图标 VNode：
+`Image` 新增顶层 `previewMask` prop（不是 `preview` 配置内的字段），内容为返回眼睛图标 VNode 的函数：
 
 - 使用 `@ant-design/icons-vue` 的 `EyeOutlined`
 - 遮罩保持半透明黑底、白色图标居中
