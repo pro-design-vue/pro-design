@@ -479,6 +479,32 @@ table/custom-style
 
 :::
 
+### 只读展示类型（valueType）
+
+列的 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；它只影响展示，不影响搜索和编辑。日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`；这是展示与编辑态解耦后的行为变化。
+
+```vue
+{
+  title: '创建时间',
+  dataIndex: 'createdAt',
+  valueType: 'date',
+},
+{
+  title: '完成率',
+  dataIndex: 'percent',
+  valueType: 'percent',
+},
+{
+  title: '状态',
+  dataIndex: 'status',
+  valueType: 'select',
+  valueEnum: {
+    open: { text: '进行中', status: 'Processing' },
+    closed: { text: '已关闭', status: 'Default' },
+  },
+}
+```
+
 ### 自定义表头/单元格
 
 表头标题默认使用 `title` 渲染，自定义标题则有以下 2 种方式：
@@ -839,6 +865,7 @@ table/context-menu
 | sortDirections    | 支持的排序方式，如 `['asc', 'desc']`                                                                                                                                                                                                         | `('asc' \\| 'desc')[]`                                                                                                                                           | `['asc', 'desc']`       |
 | search            | 搜索表单中为此列单独配置，可覆盖全局 search 的列配置                                                                                                                                                                                         | `ProFormItemType`                                                                                                                                                | -        |
 | fieldType         | 查询表单组件类型，参考 [表单 fieldType](/component/form#fieldtype-列表)                                                                                                                                                                      | `ProFieldType`                                                                                                                                                  | -        |
+| valueType         | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)` | -        |
 | initialValue      | 查询表单项的初始值                                                                                                                                                                                                                           | `any`                                                                                                                                                           | -        |
 | label             | 列的标签，表格和查询表单均可使用                                                                                                                                                                                                             | `string`                                                                                                                                                        | -        |
 | options           | 查询表单中 Select/Radio 等组件选项                                                                                                                                                                                                           | `{ label: string, value: any }[]`                                                                                                                               | -        |

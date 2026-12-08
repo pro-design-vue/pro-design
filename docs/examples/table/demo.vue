@@ -66,6 +66,16 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'graduateDate',
   },
   {
+    title: '日期',
+    dataIndex: 'date',
+    valueType: 'date',
+  },
+  {
+    title: '百分比',
+    dataIndex: 'percent',
+    valueType: 'percent',
+  },
+  {
     title: '状态',
     dataIndex: 'status',
     fieldType: ProFieldType.SELECT,
@@ -93,6 +103,8 @@ for (let i = 0; i < 2000; i++) {
       email: ['w.cezkdudy@qq.com', 'r.nmgw@qq.com', 'p.cumx@qq.com'][i % 3],
     },
     graduateDate: ['2024-01-01', '2012-02-01', '2025-03-01', '2002-04-01'][i % 4],
+    date: ['2024-01-01', '2012-02-01', '2025-03-01', '2002-04-01'][i % 4],
+    percent: [0.25, 0.5, 0.75, 1][i % 4],
   })
 }
 

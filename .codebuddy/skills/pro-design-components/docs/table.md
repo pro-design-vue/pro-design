@@ -235,11 +235,38 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | defaultFilteredValue | 默认筛选值                           | `(string \| number)[]`                              | -        |
 | search               | 搜索表单中为此列单独配置             | `ProFormItemType`                                   | -        |
 | fieldType            | 查询表单组件类型                     | `ProFieldType`                                      | -        |
+| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)` | -        |
 | initialValue         | 查询表单项初始值                     | `any`                                               | -        |
 | render               | 自定义渲染单元格（推荐使用）         | `(text, record, index) => VNode \| string`          | -        |
 | customRender         | 同 antdv customRender                | `(opts) => VNode`                                   | -        |
 | formItemProps        | 传递给查询表单 Form.Item 的 props    | `Record<string, any>`                               | -        |
 | fieldProps           | 传递给查询表单控件的 props           | `Record<string, any>`                               | -        |
+
+### 只读展示类型（valueType）
+
+日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`；这是展示与编辑态解耦后的行为变化。
+
+```vue
+{
+  title: '创建时间',
+  dataIndex: 'createdAt',
+  valueType: 'date',
+},
+{
+  title: '完成率',
+  dataIndex: 'percent',
+  valueType: 'percent',
+},
+{
+  title: '状态',
+  dataIndex: 'status',
+  valueType: 'select',
+  valueEnum: {
+    open: { text: '进行中', status: 'Processing' },
+    closed: { text: '已关闭', status: 'Default' },
+  },
+}
+```
 
 ## 全局配置
 

@@ -309,6 +309,32 @@ const rowSelection = {
 }
 ```
 
+## 只读展示类型（valueType）
+
+`valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`。
+
+```vue
+{
+  title: '创建时间',
+  dataIndex: 'createdAt',
+  valueType: 'date',
+},
+{
+  title: '完成率',
+  dataIndex: 'percent',
+  valueType: 'percent',
+},
+{
+  title: '状态',
+  dataIndex: 'status',
+  valueType: 'select',
+  valueEnum: {
+    open: { text: '进行中', status: 'Processing' },
+    closed: { text: '已关闭', status: 'Default' },
+  },
+}
+```
+
 ## 表格全局配置
 
 ```vue
