@@ -266,7 +266,8 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     !tableContext.isEditing(rowKey!, columnKey)
 
   if (shouldCopy) {
-    cellVNode = createVNode(ProClipboard, { text: copyText }, { default: () => cellVNode })
+    const copyCellVNode = cellVNode
+    cellVNode = createVNode(ProClipboard, { text: copyText }, { default: () => copyCellVNode })
   }
 
   let renderCellVNode: any = null
