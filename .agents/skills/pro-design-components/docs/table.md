@@ -214,6 +214,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                   | -        |
 | fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                      | -        |
 | valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`              | -        |
+| copy                 | 只读单元格整格点击复制原始值；自定义渲染和编辑态不生效                                       | `boolean`                                           | `false`  |
 | initialValue         | 查询表单项初始值                                                                             | `any`                                               | -        |
 | render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`          | -        |
 | customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                   | -        |

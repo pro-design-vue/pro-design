@@ -320,6 +320,10 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式。
 
+## 一键复制
+
+列配置 `copy: true` 后，只读单元格整格点击复制原始值。字符串原样，数字/布尔值用 `String`，dayjs 用 `YYYY-MM-DD HH:mm:ss`，数组/对象用 `JSON.stringify`。`renderText` 只影响展示，不影响复制。`bodyCell`、`customRender.children`、编辑态和序号列不启用复制。微前端复制复用 `ProClipboard` 的 `window.parent.navigator` 能力。
+
 ## 表格全局配置
 
 ```vue

@@ -419,6 +419,18 @@ table/tooltip
 
 :::
 
+### 一键复制
+
+给列配置 `copy: true` 后，只读单元格整格点击即可复制原始单元格值。复制内容由原始值序列化得到：字符串原样复制，数字/布尔值转为字符串，dayjs 按 `YYYY-MM-DD HH:mm:ss` 格式化，数组/对象用 `JSON.stringify`。
+
+`renderText` 只影响展示，不影响复制内容。`bodyCell` 插槽、`customRender.children`、编辑态和内建序号列不会启用复制。剪贴板不可用时保持原单元格；微前端 iframe 子应用复用 `ProClipboard` 的父窗口 navigator 能力。若同时配置 `column.tooltip`，单元格提示与复制提示各自独立。
+
+::::demo
+
+table/copy
+
+::::
+
 ### 单元格超出省略
 
 支持单元格文本超出省略，支持文本多行超出省略。表头标题超出自动省略，如果表头标题不想省略，参考自动高度。
@@ -865,6 +877,7 @@ table/context-menu
 | valueEnum         | 值的枚举，会自动转化把值当成 key 来取出要显示的内容，有color会生成`Tag`                                                                                                                                                                      | [valueEnum](#valueenum)                                                                                                                                         | -        |
 | valueStatus       | 单元格状态，设置颜色，内置`'success' \| 'processing' \| 'error' \| 'warning'`状态，还可以返回自定义颜色值                                                                                                                                    | `(value: any, row: RecordType) => 'success' \| 'processing' \| 'error' \| 'warning' \| string` \| `'success' \| 'processing' \| 'error' \| 'warning' \| string` | -        |
 | renderText        | 类似 table 的 render，但是必须返回 string，如果只是希望转化枚举，可以使用 valueEnum                                                                                                                                                          | `(text: any,record: T,rowIndex: number) => string`                                                                                                              | -        |
+| copy              | 只读单元格整格点击复制原始值；自定义渲染和编辑态不生效 | `boolean` | `false` |
 | hideInSearch      | 在查询表单中不展示此项                                                                                                                                                                                                                       | `boolean`                                                                                                                                                       | -        |
 | hideInTable       | 在 Table 中不展示此列                                                                                                                                                                                                                        | `boolean`                                                                                                                                                       | -        |
 | hideInSetting     | 在列设置中不展示此列                                                                                                                                                                                                                         | `boolean`                                                                                                                                                       | -        |
