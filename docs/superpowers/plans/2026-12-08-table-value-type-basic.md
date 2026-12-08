@@ -385,6 +385,8 @@ git commit -m "feat(components): render cells by valueType"
 | valueType | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 |
 ```
 
+补充说明：日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`；这是展示与编辑态解耦后的行为变化。
+
 在展示相关章节新增一个示例：
 
 ```vue
