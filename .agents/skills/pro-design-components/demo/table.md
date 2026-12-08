@@ -302,13 +302,15 @@ context.setFieldValue('district', value === 'gz' ? '天河' : undefined) }, }, }
 
 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。完整示例见 `docs/examples/table/value-type.vue`。
 
-| 分类       | valueType                                                                                      | 展示                                         |
-| ---------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、代码 |
-| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider`                            | valueEnum 反查、`是/否`、只读星级、只读滑块  |
-| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、级联路径                         |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | `YYYY-MM-DD` / `HH:mm:ss` 及区间             |
-| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`                                 | 色块、序号、头像、图片、进度条               |
+| 分类       | valueType                                                                                      | 展示                                                                                                                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、代码                                                                                                                                                              |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 反查、`是/否`                                                                                                                                                                                   |
+| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、级联路径                                                                                                                                                                                      |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | `YYYY-MM-DD` / `HH:mm:ss` 及区间                                                                                                                                                                          |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
+
+本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
 ```vue
 { title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:

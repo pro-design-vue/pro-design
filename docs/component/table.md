@@ -510,20 +510,22 @@ table/custom-style
 | 选择类 | `radioGroup` | 从 `valueEnum` 反查单选文本 |
 | 选择类 | `checkboxGroup` | 从 `valueEnum` 反查多选文本，以 `、` 连接 |
 | 选择类 | `switch` | 显示 `是` / `否` |
-| 选择类 | `rate` | 只读星级，支持半星 |
-| 选择类 | `slider` | 只读滑块 |
 | 树与级联 | `treeSelect` | 从 `valueEnum` 反查树节点文本 |
 | 树与级联 | `cascader` | 从数组 `valueEnum` 反查级联路径，例如 `广州 / 天河` |
 | 日期时间 | `date` | dayjs 值按 `YYYY-MM-DD` 展示 |
 | 日期时间 | `dateRange` | dayjs 区间按 `YYYY-MM-DD ~ YYYY-MM-DD` 展示 |
 | 日期时间 | `time` | dayjs 值按 `HH:mm:ss` 展示 |
 | 日期时间 | `timeRange` | dayjs 区间按 `HH:mm:ss ~ HH:mm:ss` 展示 |
-| 展示型 | `color` | 色块 + 色值 |
+| 展示型 | `color` | 18×18 色块 + 色值 |
 | 展示型 | `index` | 当前行序号，跨页连续，不需要 `dataIndex` |
-| 展示型 | `indexBorder` | 带边框且数字居中的当前行序号，跨页连续，不需要 `dataIndex` |
+| 展示型 | `indexBorder` | 浅蓝 pill 样式的当前行序号，跨页连续，不需要 `dataIndex` |
 | 展示型 | `avatar` | antdv `Avatar`，值作为图片地址 |
-| 展示型 | `image` | antdv `Image`，值作为图片地址 |
+| 展示型 | `image` | antdv `Image`，hover 只显示眼睛图标 |
 | 展示型 | `progress` | antdv `Progress`，值作为百分比 |
+| 展示型 | `rate` | 紧凑只读星级，支持半星 |
+| 展示型 | `slider` | 只读进度条 + 数值 |
+
+本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
 日期时间类 `valueType` 使用内置展示格式。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
 

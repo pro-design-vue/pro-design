@@ -225,13 +225,15 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 `valueType` 只控制只读单元格展示，支持字符串或 `(record, type) => valueType`；不影响搜索和编辑。搜索使用 `fieldType` / `fieldProps`，编辑使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
 
-| 分类       | 支持的 valueType                                                                               | 展示                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码                                                            |
-| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider`                            | valueEnum 文本反查、`是/否`、只读星级、只读滑块                                                                          |
-| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、数组 valueEnum 的级联路径                                                                                    |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式                                                                                      |
-| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`                                 | 色块、行序号（跨页连续，不需要 `dataIndex`）、带边框且数字居中的序号（跨页连续，不需要 `dataIndex`）、头像、图片、进度条 |
+| 分类       | 支持的 valueType                                                                               | 展示                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码                                                                                                                                               |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
+| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、数组 valueEnum 的级联路径                                                                                                                                                                       |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式                                                                                                                                                                         |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
+
+本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
 

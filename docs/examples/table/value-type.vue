@@ -49,7 +49,7 @@ const textColumns: ProTableColumnType[] = [
   { title: 'percent', dataIndex: 'percent', valueType: 'percent', width: 100 },
   { title: 'second', dataIndex: 'second', valueType: 'second', width: 140 },
   { title: 'code', dataIndex: 'code', valueType: 'code', width: 180 },
-  { title: 'jsonCode', dataIndex: 'jsonCode', valueType: 'jsonCode', width: 220 },
+  { title: 'jsonCode', dataIndex: 'jsonCode', valueType: 'jsonCode', autoHeight: true, width: 220 },
 ]
 
 const textData: ProTableProps['dataSource'] = [
@@ -174,7 +174,6 @@ const dateData: ProTableProps['dataSource'] = [
 
 const displayColumns: ProTableColumnType[] = [
   { title: 'index', dataIndex: 'id', valueType: 'index', width: 80 },
-  { title: '无 dataIndex 索引', key: 'plainIndex', valueType: 'index', width: 110 },
   { title: 'indexBorder', dataIndex: 'id', valueType: 'indexBorder', width: 110 },
   { title: 'color', dataIndex: 'color', valueType: 'color', width: 140 },
   { title: 'avatar', dataIndex: 'avatar', valueType: 'avatar', width: 90 },
