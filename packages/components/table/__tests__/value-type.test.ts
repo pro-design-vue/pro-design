@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Rate, Slider } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
 import {
@@ -42,9 +43,15 @@ test('normalizeDisplayOptions supports arrays and maps', () => {
 
 test('formatWithValueType formats display values', () => {
   assert.equal(formatWithValueType(dayjs('2026-12-08'), 'date'), '2026-12-08')
+  assert.equal(formatWithValueType(dayjs('2026-12-08T10:11:12'), 'date'), '2026-12-08')
+  assert.equal(formatWithValueType(dayjs('2026-12-08T10:11:12'), 'time'), '10:11:12')
   assert.equal(
     formatWithValueType([dayjs('2026-12-01'), dayjs('2026-12-08')], 'dateRange'),
     '2026-12-01 ~ 2026-12-08',
+  )
+  assert.equal(
+    formatWithValueType([dayjs('2026-12-08T10:11:12'), dayjs('2026-12-09T11:12:13')], 'timeRange'),
+    '10:11:12 ~ 11:12:13',
   )
   assert.equal(formatWithValueType(0.25, 'percent'), '25%')
   assert.equal(formatWithValueType(true, 'switch'), '是')
@@ -55,4 +62,11 @@ test('formatWithValueType formats display values', () => {
   assert.equal(formatWithValueType(3661, 'second'), '1小时1分1秒')
   assert.equal(formatWithValueType(dayjs('2026-12-08'), 'dateRange'), '2026-12-08')
   assert.equal(formatWithValueType(undefined, 'date'), undefined)
+  assert.equal(formatWithValueType(12345, 'digit'), '12,345')
+  assert.equal(formatWithValueType([1000, 2000], 'digitRange'), '1,000 ~ 2,000')
+  assert.equal(formatWithValueType('const a = 1', 'code').type, 'code')
+  assert.equal(formatWithValueType({ a: 1 }, 'jsonCode').type, 'pre')
+  assert.equal(formatWithValueType('#1677ff', 'color').type, 'span')
+  assert.equal(formatWithValueType(4.5, 'rate').type, Rate)
+  assert.equal(formatWithValueType(60, 'slider').type, Slider)
 })

@@ -1,5 +1,5 @@
 import { createVNode } from 'vue'
-import { Avatar, Image, Progress } from 'ant-design-vue'
+import { Avatar, Image, Progress, Rate, Slider } from 'ant-design-vue'
 import type { ProFieldType } from '@pro-design-vue/components/form'
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 import dayjs from 'dayjs'
@@ -83,6 +83,30 @@ function formatSeconds(value: any): any {
     : `${hours}小时`
 }
 
+function toFiniteNumber(value: any): number | undefined {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function formatNumber(value: any): any {
+  const number = toFiniteNumber(value)
+  return number === undefined ? value : number.toLocaleString('zh-CN')
+}
+
+function formatNumberRange(value: any): any {
+  if (!Array.isArray(value)) return formatNumber(value)
+  return value.map(formatNumber).join(' ~ ')
+}
+
+function stringifyJson(value: any): string {
+  if (typeof value === 'string') return value
+  try {
+    return JSON.stringify(value, null, 2) ?? String(value)
+  } catch {
+    return String(value)
+  }
+}
+
 function toTextValueEnum(valueEnum: Record<string, any> | undefined) {
   if (!valueEnum) return undefined
   return Object.fromEntries(
@@ -100,7 +124,6 @@ export function formatWithValueType(
   value: any,
   valueType: string,
   options?: any,
-  format?: string,
   context: { index?: number; valueEnum?: Record<string, any> } = {},
 ): any {
   if (value === null || value === undefined || value === '') return value
@@ -109,28 +132,84 @@ export function formatWithValueType(
   const valueEnum = normalizeDisplayOptions(options) ?? context.valueEnum
   const textValueEnum = toTextValueEnum(valueEnum)
 
-  if (normalized === 'date') return formatDateValue(value, format)
-  if (normalized === 'dateRange') return formatRangeValue(value, format ?? 'YYYY-MM-DD')
-  if (normalized === 'time') return formatDateValue(value, format ?? getDefaultDateFormat('time'))
-  if (normalized === 'timeRange')
-    return formatRangeValue(value, format ?? getDefaultDateFormat('time'))
+  if (normalized === 'date') return formatDateValue(value)
+  if (normalized === 'dateRange') return formatRangeValue(value)
+  if (normalized === 'time') return formatDateValue(value, getDefaultDateFormat('time'))
+  if (normalized === 'timeRange') return formatRangeValue(value, getDefaultDateFormat('time'))
 
   if (normalized === 'password') return '••••••'
   if (normalized === 'switch') return value ? '是' : '否'
+  if (normalized === 'digit') return formatNumber(value)
+  if (normalized === 'digitRange') return formatNumberRange(value)
   if (normalized === 'percent') {
     const number = Number(value)
     return Number.isFinite(number) ? `${Math.round(number * 10000) / 100}%` : value
   }
   if (normalized === 'second') return formatSeconds(value)
-  if (normalized === 'index' || normalized === 'indexBorder') return (context.index ?? 0) + 1
+  if (normalized === 'index') return (context.index ?? 0) + 1
+  if (normalized === 'indexBorder') {
+    return createVNode(
+      'span',
+      {
+        style: {
+          display: 'inline-block',
+          minWidth: 20,
+          padding: '0 5px',
+          border: '1px solid #d9d9d9',
+          borderRadius: 2,
+          textAlign: 'center',
+        },
+      },
+      String((context.index ?? 0) + 1),
+    )
+  }
 
   if (normalized === 'cascader' && Array.isArray(options)) {
     return extractOptionText(value, options, 'cascader') ?? value
   }
   if (['select', 'checkboxGroup', 'radioGroup', 'treeSelect', 'cascader'].includes(normalized)) {
-    return formatDisplayValue(value, textValueEnum, format)
+    return formatDisplayValue(value, textValueEnum)
   }
 
+  if (normalized === 'code') {
+    return createVNode(
+      'code',
+      { style: { whiteSpace: 'pre-wrap', wordBreak: 'break-all' } },
+      String(value),
+    )
+  }
+  if (normalized === 'jsonCode') {
+    return createVNode(
+      'pre',
+      { style: { margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' } },
+      stringifyJson(value),
+    )
+  }
+  if (normalized === 'color') {
+    return createVNode('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, [
+      createVNode('span', {
+        style: {
+          display: 'inline-block',
+          width: 14,
+          height: 14,
+          borderRadius: 2,
+          backgroundColor: String(value),
+          border: '1px solid rgba(0, 0, 0, 0.08)',
+        },
+      }),
+      createVNode('span', null, String(value)),
+    ])
+  }
+  if (normalized === 'rate') {
+    const number = toFiniteNumber(value)
+    if (number === undefined) return value
+    return createVNode(Rate, { value: number, allowHalf: true, disabled: true })
+  }
+  if (normalized === 'slider') {
+    const number = toFiniteNumber(value)
+    if (number === undefined) return value
+    return createVNode(Slider, { value: number, disabled: true, style: { width: 96 } })
+  }
   if (normalized === 'avatar') {
     return createVNode(Avatar, { src: value, size: 22, shape: 'circle' })
   }
@@ -138,8 +217,9 @@ export function formatWithValueType(
     return createVNode(Image, { src: value, width: 32, height: 32, preview: { src: value } })
   }
   if (normalized === 'progress') {
-    return createVNode(Progress, { percent: Number(value) || 0, size: 'small' })
+    const number = toFiniteNumber(value)
+    return createVNode(Progress, { percent: number ?? 0, size: 'small' })
   }
 
-  return formatDisplayValue(value, textValueEnum, format)
+  return formatDisplayValue(value, textValueEnum)
 }

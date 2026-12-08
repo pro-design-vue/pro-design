@@ -78,7 +78,7 @@ valueType?: ValueType | ValueTypeResolver
 
 - 读取 `column.valueType`
 - 解析函数形式
-- 读取 `column.valueEnum` 或 `fieldProps.options`
+- 读取 `column.valueEnum`
 - 调用 `formatWithValueType`
 - 保留 `render` / `renderText` 的最高优先级
 

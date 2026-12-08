@@ -481,7 +481,47 @@ table/custom-style
 
 ### 只读展示类型（valueType）
 
-列的 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；它只影响展示，不影响搜索和编辑。日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`；这是展示与编辑态解耦后的行为变化。
+列的 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；它只影响展示，不影响搜索和编辑。搜索仍使用列顶层 `fieldType` / `fieldProps`，编辑仍使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
+
+| 分类 | valueType | 只读展示 |
+| --- | --- | --- |
+| 文本与数值 | `text` | 原样展示文本 |
+| 文本与数值 | `textarea` | 原样展示长文本 |
+| 文本与数值 | `password` | 固定掩码 `••••••` |
+| 文本与数值 | `digit` | 数字千分位，例如 `12,345` |
+| 文本与数值 | `digitRange` | 数字区间，例如 `1,000 ~ 2,000` |
+| 文本与数值 | `percent` | 小数转百分比，例如 `0.256` 显示为 `25.6%` |
+| 文本与数值 | `second` | 秒数转可读时长，例如 `3661` 显示为 `1小时1分1秒` |
+| 文本与数值 | `code` | 行内代码样式 |
+| 文本与数值 | `jsonCode` | `JSON.stringify(value, null, 2)` 的块级代码样式 |
+| 选择类 | `select` | 从 `valueEnum` 反查单项文本 |
+| 选择类 | `radioGroup` | 从 `valueEnum` 反查单选文本 |
+| 选择类 | `checkboxGroup` | 从 `valueEnum` 反查多选文本，以 `、` 连接 |
+| 选择类 | `switch` | 显示 `是` / `否` |
+| 选择类 | `rate` | 只读星级，支持半星 |
+| 选择类 | `slider` | 只读滑块 |
+| 树与级联 | `treeSelect` | 从 `valueEnum` 反查树节点文本 |
+| 树与级联 | `cascader` | 从数组 `valueEnum` 反查级联路径，例如 `广州 / 天河` |
+| 日期时间 | `date` | dayjs 值按 `YYYY-MM-DD` 展示 |
+| 日期时间 | `dateRange` | dayjs 区间按 `YYYY-MM-DD ~ YYYY-MM-DD` 展示 |
+| 日期时间 | `time` | dayjs 值按 `HH:mm:ss` 展示 |
+| 日期时间 | `timeRange` | dayjs 区间按 `HH:mm:ss ~ HH:mm:ss` 展示 |
+| 展示型 | `color` | 色块 + 色值 |
+| 展示型 | `index` | 当前行序号 |
+| 展示型 | `indexBorder` | 带边框的当前行序号 |
+| 展示型 | `avatar` | antdv `Avatar`，值作为图片地址 |
+| 展示型 | `image` | antdv `Image`，值作为图片地址 |
+| 展示型 | `progress` | antdv `Progress`，值作为百分比 |
+
+日期时间类 `valueType` 使用内置展示格式。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
+
+`valueEnum` 中原有的 `status` / `color` 元数据仍然保留，命中时会继续渲染 `Badge` / `Tag`。`bodyCell` 插槽和 `cellRender.children` 优先于 `valueType`；`renderText` 的返回值会继续交给 `valueType` 格式化。未列出的 `valueType` 退化为原有展示逻辑。
+
+::::demo
+
+table/value-type
+
+::::
 
 ```vue
 {
@@ -495,14 +535,10 @@ table/custom-style
   valueType: 'percent',
 },
 {
-  title: '状态',
-  dataIndex: 'status',
-  valueType: 'select',
-  valueEnum: {
-    open: { text: '进行中', status: 'Processing' },
-    closed: { text: '已关闭', status: 'Default' },
-  },
-}
+  title: '动态类型',
+  dataIndex: 'value',
+  valueType: (record) => (record.kind === 'percent' ? 'percent' : 'text'),
+},
 ```
 
 ### 自定义表头/单元格

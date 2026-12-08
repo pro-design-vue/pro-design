@@ -82,14 +82,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     tooltipOpen,
   } = props
   const columnKey = column!.columnKey
-  const rawDisplayOptions =
-    runFunction(column?.valueEnum, props.item) ??
-    (isObject(column?.fieldProps) ? (column.fieldProps as Record<string, any>).options : undefined)
+  const rawDisplayOptions = runFunction(column?.valueEnum, props.item)
   const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
   const valueType = resolveValueType(column?.valueType, props.item)
-  const displayFormat = isObject(column?.fieldProps)
-    ? (column.fieldProps as Record<string, any>).format
-    : undefined
   const rowDrag =
     typeof column!.rowDrag == 'function'
       ? column!.rowDrag({ record: item, column: column!.originColumn! })
@@ -196,7 +191,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
             cellValue = option.text
           }
         } else {
-          const display = formatWithValueType(value, valueType, rawDisplayOptions, displayFormat, {
+          const display = formatWithValueType(value, valueType, rawDisplayOptions, {
             index: rowIndex,
             valueEnum,
           })
@@ -205,7 +200,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           if (typeof display === 'string' && display !== value) tooltipTitle = display
         }
       } else {
-        const display = formatWithValueType(value, valueType, undefined, displayFormat, {
+        const display = formatWithValueType(value, valueType, undefined, {
           index: rowIndex,
         })
         cellValue =

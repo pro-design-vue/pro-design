@@ -311,7 +311,15 @@ const rowSelection = {
 
 ## 只读展示类型（valueType）
 
-`valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`。
+`valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。完整示例见 `docs/examples/table/value-type.vue`。
+
+| 分类 | valueType | 展示 |
+| --- | --- | --- |
+| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、代码 |
+| 选择类 | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider` | valueEnum 反查、`是/否`、只读星级、只读滑块 |
+| 树与级联 | `treeSelect`、`cascader` | 树节点文本、级联路径 |
+| 日期时间 | `date`、`dateRange`、`time`、`timeRange` | `YYYY-MM-DD` / `HH:mm:ss` 及区间 |
+| 展示型 | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress` | 色块、序号、头像、图片、进度条 |
 
 ```vue
 {
@@ -325,15 +333,21 @@ const rowSelection = {
   valueType: 'percent',
 },
 {
-  title: '状态',
-  dataIndex: 'status',
-  valueType: 'select',
-  valueEnum: {
-    open: { text: '进行中', status: 'Processing' },
-    closed: { text: '已关闭', status: 'Default' },
-  },
-}
+  title: '级联',
+  dataIndex: 'area',
+  valueType: 'cascader',
+  valueEnum: [
+    { text: '广州', value: 'gz', children: [{ text: '天河', value: 'tianhe' }] },
+  ],
+},
+{
+  title: '动态类型',
+  dataIndex: 'value',
+  valueType: (record) => (record.kind === 'percent' ? 'percent' : 'text'),
+},
 ```
+
+列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式。
 
 ## 表格全局配置
 

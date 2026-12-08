@@ -814,7 +814,10 @@ export interface ColumnType<RecordType = DefaultRecordType>
     customRender?: string
     title?: string
   }
-  valueEnum?: ((row: RecordType) => Record<string, ValueEnumType>) | Record<string, ValueEnumType>
+  valueEnum?:
+    | ((row: RecordType) => Record<string, ValueEnumType>)
+    | Record<string, ValueEnumType>
+    | ValueEnumType[]
   valueStatus?:
     ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus) | ValueStatus
   renderText?: (

@@ -45,10 +45,12 @@ import {
 } from '../../utils/editable'
 
 export const parsingValueEnumToArray = (
-  valueEnum: Record<string, ValueEnumType>,
+  valueEnum: Record<string, ValueEnumType> | ValueEnumType[] | undefined,
 ): ValueEnumType[] | undefined => {
+  if (!valueEnum) return undefined
+  if (Array.isArray(valueEnum)) return valueEnum.length ? valueEnum : undefined
   const enumArray: ValueEnumType[] = []
-  const valueKeys = Object.keys(valueEnum ?? {})
+  const valueKeys = Object.keys(valueEnum)
   if (!valueKeys?.length) return undefined
   valueKeys.forEach((key) => {
     const value = valueEnum[key] as { text: string; disabled?: boolean }

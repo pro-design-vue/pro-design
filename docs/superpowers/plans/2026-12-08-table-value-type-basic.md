@@ -313,12 +313,9 @@ import {
 把第 88-100 行替换为：
 
 ```ts
-  const rawDisplayOptions =
-    runFunction(column?.valueEnum, props.item) ??
-    (isObject(column?.fieldProps) ? column.fieldProps.options : undefined)
+  const rawDisplayOptions = runFunction(column?.valueEnum, props.item)
   const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
   const valueType = resolveValueType(column?.valueType, props.item)
-  const displayFormat = isObject(column?.fieldProps) ? column.fieldProps.format : undefined
 ```
 
 - [ ] **Step 3: 替换格式化调用**
@@ -332,7 +329,7 @@ import {
 替换为：
 
 ```ts
-          const display = formatWithValueType(value, valueType, rawDisplayOptions, displayFormat, {
+          const display = formatWithValueType(value, valueType, rawDisplayOptions, {
             index: rowIndex,
             valueEnum,
           })
@@ -347,7 +344,7 @@ import {
 替换为：
 
 ```ts
-        const display = formatWithValueType(value, valueType, undefined, displayFormat, {
+        const display = formatWithValueType(value, valueType, undefined, {
           index: rowIndex,
         })
 ```
@@ -385,7 +382,7 @@ git commit -m "feat(components): render cells by valueType"
 | valueType | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 |
 ```
 
-补充说明：日期类 `valueType` 的只读展示格式来自列顶层 `fieldProps.format`，不再读取 `editable.fieldProps.format`；这是展示与编辑态解耦后的行为变化。
+补充说明：日期类 `valueType` 使用内置展示格式：`date`/`dateRange` 为 `YYYY-MM-DD`，`time`/`timeRange` 为 `HH:mm:ss`。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。
 
 在展示相关章节新增一个示例：
 
