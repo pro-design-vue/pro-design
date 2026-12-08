@@ -52,86 +52,64 @@
 
 可编辑表格统一使用 `editable`。列级 `editable` 描述单元格编辑器，表格级 `editable` 描述编辑模式、编辑行与保存行为。列级 `editable` 支持 `boolean` 简写，也可用 `fieldType` 选择内置编辑器；`component` 是自定义编辑器入口，优先级最高。
 
-| 配置              | 说明           | 关键字段                                                                                             |
-| ----------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| 配置              | 说明           | 关键字段                                                                                                                     |
+| ----------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `column.editable` | 单元格编辑配置 | `component`、`fieldType`、`fieldProps`、`onChange`、`trigger`、`defaultEdit`、`keepEdit`、`rules`、`request`、`dependencies` |
-| `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`editErrorDisplay`、`singleActive`、`onChange`、`onSave`    |
+| `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`editErrorDisplay`、`singleActive`、`onChange`、`onSave`                            |
 
 常用实例方法：`startEdit()`、`stopEdit()`、`startEditRow()`、`stopEditRow()`、`saveEdit()`、`saveEditRow()`、`validateEdit()`、`validateAll()`、`clearValidate()`、`getEditData()`、`clearEdit()`、`addEditRow()`、`removeEditRow()`。
 
 #### 列级 editable 配置
 
-| 属性            | 说明                                                | 类型                                                       | 默认值  |
-| --------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| component       | 自定义编辑器，优先级最高；存在时忽略 fieldType       | `Component \| (context) => Component`                     | -       |
-| fieldType       | 编辑器类型，取 ProFieldType 可编辑子集                | `ProFieldType 可编辑子集 \| 'autoComplete'`                | `text`  |
-| trigger         | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
-| defaultEdit     | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
-| keepEdit        | 始终保持编辑态                                      | `boolean`                                                  | `false` |
-| editable        | 按单元格判断是否可编辑                              | `(context) => boolean`                                     | -       |
-| fieldProps      | 透传给编辑组件的属性，支持函数形式                  | `object \| (context) => object`                            | -       |
-| onChange        | 编辑值变化回调，`rest` 最后一项为 `context`；`fieldProps.onChange` 优先 | `(value, ...rest) => void`                  | -       |
-| rules           | 校验规则                                            | `EditRule[] \| (context) => EditRule[]`                    | -       |
-| onEdited        | 编辑器卸载时触发                                    | `(context) => void`                                        | -       |
-| request         | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
-| dependencies    | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
-| inlineError     | 校验错误内联显示                                    | `boolean`                                                  | `false` |
-| required        | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
-| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                   | `'inline' \| 'tooltip'`                                    | -       |
-| valueGetter     | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
-| valueSetter     | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
+| 属性             | 说明                                                                    | 类型                                        | 默认值  |
+| ---------------- | ----------------------------------------------------------------------- | ------------------------------------------- | ------- |
+| component        | 自定义编辑器，优先级最高；存在时忽略 fieldType                          | `Component \| (context) => Component`       | -       |
+| fieldType        | 编辑器类型，取 ProFieldType 可编辑子集                                  | `ProFieldType 可编辑子集 \| 'autoComplete'` | `text`  |
+| trigger          | 进入编辑态的触发事件，覆盖表格级配置                                    | `'click' \| 'dblclick'` 或数组              | -       |
+| defaultEdit      | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断              | `boolean \| (context) => boolean`           | `false` |
+| keepEdit         | 始终保持编辑态                                                          | `boolean`                                   | `false` |
+| editable         | 按单元格判断是否可编辑                                                  | `(context) => boolean`                      | -       |
+| fieldProps       | 透传给编辑组件的属性，支持函数形式                                      | `object \| (context) => object`             | -       |
+| onChange         | 编辑值变化回调，`rest` 最后一项为 `context`；`fieldProps.onChange` 优先 | `(value, ...rest) => void`                  | -       |
+| rules            | 校验规则                                                                | `EditRule[] \| (context) => EditRule[]`     | -       |
+| onEdited         | 编辑器卸载时触发                                                        | `(context) => void`                         | -       |
+| request          | 异步加载编辑组件选项                                                    | `(params) => Promise<Option[]>`             | -       |
+| dependencies     | 选项联动依赖字段，自动注入 `request` 参数                               | `DataIndex[]`                               | -       |
+| inlineError      | 校验错误内联显示                                                        | `boolean`                                   | `false` |
+| required         | 表头是否显示必填星号，`false` 优先于 rules                              | `boolean`                                   | -       |
+| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                                        | `'inline' \| 'tooltip'`                     | -       |
+| valueGetter      | 自定义读取单元格值                                                      | `(context) => any`                          | -       |
+| valueSetter      | 自定义写回单元格值                                                      | `(context) => boolean \| Promise<any>`      | -       |
 
 `fieldProps`、`rules`、`defaultEdit`、`editable` 的函数形式接收同一个 context：`{ value, record, recordIndexs, column, updateValue, updateRecord, setFieldValue }`，其中 `record` 是当前行数据；`onChange` 的 `rest` 最后一项也是该 context。`updateRecord(patch)` 与 `setFieldValue(dataIndex, value)` 只修改编辑态行，不递归触发 `onChange`。
 
 `editable.component` 是自定义编辑器入口，优先级高于 `fieldType`。自定义组件需要遵循以下契约：
 
-| 类别 | 名称 | 说明 |
-| --- | --- | --- |
-| prop | `value` | 当前编辑值 |
-| prop | `options` | 由 request / fieldProps.options / valueEnum 解析出的选项 |
-| prop | `loading` | request 加载状态 |
-| prop | `status` | 校验错误时为 `error` |
-| event | `update:value` | 同步编辑值 |
-| event | `change` | 触发表格校验与提交，仅 `update:value` 不会提交 |
-| expose | `focus()` | 可选，供单元格自动聚焦 |
+| 类别   | 名称           | 说明                                                     |
+| ------ | -------------- | -------------------------------------------------------- |
+| prop   | `value`        | 当前编辑值                                               |
+| prop   | `options`      | 由 request / fieldProps.options / valueEnum 解析出的选项 |
+| prop   | `loading`      | request 加载状态                                         |
+| prop   | `status`       | 校验错误时为 `error`                                     |
+| event  | `update:value` | 同步编辑值                                               |
+| event  | `change`       | 触发表格校验与提交，仅 `update:value` 不会提交           |
+| expose | `focus()`      | 可选，供单元格自动聚焦                                   |
 
 `fieldProps.onChange`（或 `editable.onChange`）的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 
 ```vue
-{
-  title: '城市',
-  dataIndex: 'city',
-  editable: {
-    fieldType: 'select',
-    fieldProps: {
-      options: [{ label: '广州', value: 'gz' }],
-      onChange: (value, ...rest) => {
-        const context = rest[rest.length - 1]
-        context.setFieldValue('district', value === 'gz' ? '天河' : undefined)
-      },
-    },
-  },
-}
+{ title: '城市', dataIndex: 'city', editable: { fieldType: 'select', fieldProps: { options: [{
+label: '广州', value: 'gz' }], onChange: (value, ...rest) => { const context = rest[rest.length - 1]
+context.setFieldValue('district', value === 'gz' ? '天河' : undefined) }, }, }, }
 ```
 
 日期等需要转换的值可用 `valueGetter` / `valueSetter` 在读值和提交时互转：
 
 ```vue
-{
-  title: '标签',
-  dataIndex: 'tags',
-  editable: {
-    fieldType: 'select',
-    fieldProps: {
-      mode: 'multiple',
-      options: [{ label: '设计', value: 'design' }, { label: '开发', value: 'dev' }],
-    },
-    valueGetter: ({ value }) => (typeof value === 'string' ? value.split(',') : value),
-    valueSetter: ({ value, updateValue }) => {
-      updateValue(Array.isArray(value) ? value.join(',') : value)
-    },
-  },
-}
+{ title: '标签', dataIndex: 'tags', editable: { fieldType: 'select', fieldProps: { mode: 'multiple',
+options: [{ label: '设计', value: 'design' }, { label: '开发', value: 'dev' }], }, valueGetter: ({
+value }) => (typeof value === 'string' ? value.split(',') : value), valueSetter: ({ value,
+updateValue }) => { updateValue(Array.isArray(value) ? value.join(',') : value) }, }, }
 ```
 
 说明：`valueSetter` 的返回值不会自动写回，必须通过 `updateValue` / `setFieldValue` / `updateRecord` 显式写回。
@@ -211,67 +189,55 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 基于 antdv Table Column 扩展。
 
-| 参数                 | 说明                                 | 类型                                                | 默认值   |
-| -------------------- | ------------------------------------ | --------------------------------------------------- | -------- |
-| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套      | `string \| number \| readonly (string \| number)[]` | -        |
-| title                | 列标题                               | `string \| VNode \| ((column, type) => VNode)`      | -        |
-| key                  | 列唯一标识                           | `string`                                            | -        |
-| width                | 列宽度；显式设置后不会被容器宽度拉伸 | `string \| number`                                  | -        |
-| minWidth             | 最小列宽，拖拽列宽时生效             | `number`                                            | `50`     |
-| maxWidth             | 最大列宽，拖拽列宽时生效             | `number`                                            | -        |
-| fixed                | 列是否固定                           | `'left' \| 'right' \| true`                         | `false`  |
-| align                | 列对齐方式                           | `'left' \| 'right' \| 'center'`                     | `'left'` |
-| ellipsis             | 超出宽度自动省略，支持多行           | `boolean \| { showTitle?: boolean, line?: number }` | -        |
-| tooltip              | 单元格 tooltip                       | `boolean \| CellTooltip`                            | -        |
-| header-tooltip       | 表头提示                             | `boolean \| TooltipProps`                           | -        |
-| valueEnum            | 值枚举映射                           | `Record<string, { text, color? }> \| Map`           | -        |
-| children             | 子列（表头分组）                     | `ProTableColumnType[]`                              | -        |
-| colSpan              | 表头合并列数                         | `number`                                            | -        |
-| hideInTable          | 在表格中隐藏                         | `boolean`                                           | `false`  |
-| hideInSearch         | 在查询表单中隐藏                     | `boolean`                                           | `false`  |
-| sorter               | 排序配置                             | `boolean \| { compare, multiple? }`                 | -        |
-| filters              | 表头筛选配置                         | `{ text, value }[]`                                 | -        |
-| defaultSortOrder     | 默认排序                             | `'asc' \| 'desc'`                                   | -        |
-| defaultFilteredValue | 默认筛选值                           | `(string \| number)[]`                              | -        |
-| search               | 搜索表单中为此列单独配置             | `ProFormItemType`                                   | -        |
-| fieldType            | 查询表单组件类型                     | `ProFieldType`                                      | -        |
-| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)` | -        |
-| initialValue         | 查询表单项初始值                     | `any`                                               | -        |
-| render               | 自定义渲染单元格（推荐使用）         | `(text, record, index) => VNode \| string`          | -        |
-| customRender         | 同 antdv customRender                | `(opts) => VNode`                                   | -        |
-| formItemProps        | 传递给查询表单 Form.Item 的 props    | `Record<string, any>`                               | -        |
-| fieldProps           | 传递给查询表单控件的 props           | `Record<string, any>`                               | -        |
+| 参数                 | 说明                                                                                         | 类型                                                | 默认值   |
+| -------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------- |
+| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]` | -        |
+| title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`      | -        |
+| key                  | 列唯一标识                                                                                   | `string`                                            | -        |
+| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `string \| number`                                  | -        |
+| minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                            | `50`     |
+| maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                            | -        |
+| fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                         | `false`  |
+| align                | 列对齐方式                                                                                   | `'left' \| 'right' \| 'center'`                     | `'left'` |
+| ellipsis             | 超出宽度自动省略，支持多行                                                                   | `boolean \| { showTitle?: boolean, line?: number }` | -        |
+| tooltip              | 单元格 tooltip                                                                               | `boolean \| CellTooltip`                            | -        |
+| header-tooltip       | 表头提示                                                                                     | `boolean \| TooltipProps`                           | -        |
+| valueEnum            | 值枚举映射                                                                                   | `Record<string, { text, color? }> \| Map`           | -        |
+| children             | 子列（表头分组）                                                                             | `ProTableColumnType[]`                              | -        |
+| colSpan              | 表头合并列数                                                                                 | `number`                                            | -        |
+| hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                           | `false`  |
+| hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                           | `false`  |
+| sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                 | -        |
+| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                 | -        |
+| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                   | -        |
+| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                              | -        |
+| search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                   | -        |
+| fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                      | -        |
+| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`              | -        |
+| initialValue         | 查询表单项初始值                                                                             | `any`                                               | -        |
+| render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`          | -        |
+| customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                   | -        |
+| formItemProps        | 传递给查询表单 Form.Item 的 props                                                            | `Record<string, any>`                               | -        |
+| fieldProps           | 传递给查询表单控件的 props                                                                   | `Record<string, any>`                               | -        |
 
 ### 只读展示类型（valueType）
 
 `valueType` 只控制只读单元格展示，支持字符串或 `(record, type) => valueType`；不影响搜索和编辑。搜索使用 `fieldType` / `fieldProps`，编辑使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
 
-| 分类 | 支持的 valueType | 展示 |
-| --- | --- | --- |
+| 分类       | 支持的 valueType                                                                               | 展示                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码 |
-| 选择类 | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider` | valueEnum 文本反查、`是/否`、只读星级、只读滑块 |
-| 树与级联 | `treeSelect`、`cascader` | 树节点文本、数组 valueEnum 的级联路径 |
-| 日期时间 | `date`、`dateRange`、`time`、`timeRange` | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式 |
-| 展示型 | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress` | 色块、行序号、头像、图片、进度条 |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider`                            | valueEnum 文本反查、`是/否`、只读星级、只读滑块               |
+| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、数组 valueEnum 的级联路径                         |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式                           |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`                                 | 色块、行序号、头像、图片、进度条                              |
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `cellRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
 
 ```vue
-{
-  title: '创建时间',
-  dataIndex: 'createdAt',
-  valueType: 'date',
-},
-{
-  title: '完成率',
-  dataIndex: 'percent',
-  valueType: 'percent',
-},
-{
-  title: '动态类型',
-  dataIndex: 'value',
-  valueType: (record) => (record.kind === 'percent' ? 'percent' : 'text'),
-},
+{ title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:
+'percent', valueType: 'percent', }, { title: '动态类型', dataIndex: 'value', valueType: (record) =>
+(record.kind === 'percent' ? 'percent' : 'text'), },
 ```
 
 ## 全局配置

@@ -293,58 +293,29 @@ const rowSelection = {
 `fieldProps.onChange` 的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 
 ```vue
-{
-  title: '城市',
-  dataIndex: 'city',
-  editable: {
-    fieldType: 'select',
-    fieldProps: {
-      options: [{ label: '广州', value: 'gz' }],
-      onChange: (value, ...rest) => {
-        const context = rest[rest.length - 1]
-        context.setFieldValue('district', value === 'gz' ? '天河' : undefined)
-      },
-    },
-  },
-}
+{ title: '城市', dataIndex: 'city', editable: { fieldType: 'select', fieldProps: { options: [{
+label: '广州', value: 'gz' }], onChange: (value, ...rest) => { const context = rest[rest.length - 1]
+context.setFieldValue('district', value === 'gz' ? '天河' : undefined) }, }, }, }
 ```
 
 ## 只读展示类型（valueType）
 
 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。完整示例见 `docs/examples/table/value-type.vue`。
 
-| 分类 | valueType | 展示 |
-| --- | --- | --- |
+| 分类       | valueType                                                                                      | 展示                                         |
+| ---------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、代码 |
-| 选择类 | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider` | valueEnum 反查、`是/否`、只读星级、只读滑块 |
-| 树与级联 | `treeSelect`、`cascader` | 树节点文本、级联路径 |
-| 日期时间 | `date`、`dateRange`、`time`、`timeRange` | `YYYY-MM-DD` / `HH:mm:ss` 及区间 |
-| 展示型 | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress` | 色块、序号、头像、图片、进度条 |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`、`rate`、`slider`                            | valueEnum 反查、`是/否`、只读星级、只读滑块  |
+| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、级联路径                         |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | `YYYY-MM-DD` / `HH:mm:ss` 及区间             |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`                                 | 色块、序号、头像、图片、进度条               |
 
 ```vue
-{
-  title: '创建时间',
-  dataIndex: 'createdAt',
-  valueType: 'date',
-},
-{
-  title: '完成率',
-  dataIndex: 'percent',
-  valueType: 'percent',
-},
-{
-  title: '级联',
-  dataIndex: 'area',
-  valueType: 'cascader',
-  valueEnum: [
-    { text: '广州', value: 'gz', children: [{ text: '天河', value: 'tianhe' }] },
-  ],
-},
-{
-  title: '动态类型',
-  dataIndex: 'value',
-  valueType: (record) => (record.kind === 'percent' ? 'percent' : 'text'),
-},
+{ title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:
+'percent', valueType: 'percent', }, { title: '级联', dataIndex: 'area', valueType: 'cascader',
+valueEnum: [ { text: '广州', value: 'gz', children: [{ text: '天河', value: 'tianhe' }] }, ], }, {
+title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind === 'percent' ? 'percent'
+: 'text'), },
 ```
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式。

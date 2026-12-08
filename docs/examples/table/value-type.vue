@@ -68,7 +68,13 @@ const textData: ProTableProps['dataSource'] = [
 ]
 
 const choiceColumns: ProTableColumnType[] = [
-  { title: 'select', dataIndex: 'select', valueType: 'select', valueEnum: statusValueEnum, width: 100 },
+  {
+    title: 'select',
+    dataIndex: 'select',
+    valueType: 'select',
+    valueEnum: statusValueEnum,
+    width: 100,
+  },
   {
     title: 'checkboxGroup',
     dataIndex: 'checkboxGroup',

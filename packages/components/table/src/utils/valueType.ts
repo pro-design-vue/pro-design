@@ -186,19 +186,23 @@ export function formatWithValueType(
     )
   }
   if (normalized === 'color') {
-    return createVNode('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, [
-      createVNode('span', {
-        style: {
-          display: 'inline-block',
-          width: 14,
-          height: 14,
-          borderRadius: 2,
-          backgroundColor: String(value),
-          border: '1px solid rgba(0, 0, 0, 0.08)',
-        },
-      }),
-      createVNode('span', null, String(value)),
-    ])
+    return createVNode(
+      'span',
+      { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } },
+      [
+        createVNode('span', {
+          style: {
+            display: 'inline-block',
+            width: 14,
+            height: 14,
+            borderRadius: 2,
+            backgroundColor: String(value),
+            border: '1px solid rgba(0, 0, 0, 0.08)',
+          },
+        }),
+        createVNode('span', null, String(value)),
+      ],
+    )
   }
   if (normalized === 'rate') {
     const number = toFiniteNumber(value)
