@@ -19,6 +19,7 @@ import type {
   EditableValidateScope,
   TableEditableConfig,
 } from '../utils/editable'
+import type { ValueType, ValueTypeResolver } from '../utils/valueType'
 export type DefaultRecordType = Record<string, any>
 export interface TooltipAlignConfig {
   points?: [string, string]
@@ -737,6 +738,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
       | 'valueEnum'
     > {
   search?: ProFormItemType
+  valueType?: ValueType | ValueTypeResolver
   colSpan?: number
   dataIndex?: DataIndex
   key?: Key
