@@ -15,7 +15,7 @@ ProTable 的 `valueType: 'index' | 'indexBorder'` 已实现，但用户反馈“
 - 修正 `index` / `indexBorder` 的空值处理，使索引列不需要 `dataIndex`。
 - 让索引列使用现有 `pageIndex`，分页时跨页连续。
 - 明确索引列的优先级：`bodyCell` 插槽与 `customRender.children` 最高；索引高于 `valueEnum` 与 `renderText`。
-- 保持 `indexBorder` 现有内联边框样式不变。
+- 优化 `indexBorder` 的内联样式，使数字在边框内水平、垂直居中。
 
 ## 非目标
 
@@ -71,7 +71,17 @@ const pageIndex = current && pageSize ? (current - 1) * pageSize + rowIndex + 1 
   - `if (value === null || value === undefined || value === '') return value`
   - 索引分支必须在它之前执行。
 - `index` 返回 `(context.index ?? 0) + 1`。
-- `indexBorder` 继续返回现有的带内联边框 VNode。
+- `indexBorder` 返回带内联边框的 VNode，并优化为：
+  - `display: inline-flex`
+  - `align-items: center`
+  - `justify-content: center`
+  - `min-width: 24px`
+  - `height: 22px`
+  - `padding: 0 5px`
+  - `line-height: 1`
+  - 保留圆角和边框
+
+只调整 `indexBorder` VNode 自身的样式，不改列的 `align`，也不迁移到 `table.less`。
 
 ### `BodyTextCell`
 
@@ -104,7 +114,7 @@ if (isIndexValueType) {
 - `formatWithValueType(undefined, 'index', undefined, { index: 0 })` 返回 `1`。
 - `formatWithValueType(null, 'index', undefined, { index: 9 })` 返回 `10`。
 - `formatWithValueType('ignored', 'index', undefined, { index: 2 })` 返回 `3`，证明索引忽略原始值。
-- `formatWithValueType(undefined, 'indexBorder', undefined, { index: 0 })` 返回 VNode。
+- `formatWithValueType(undefined, 'indexBorder', undefined, { index: 0 })` 返回 VNode，且 VNode style 含 `display: inline-flex`、`justifyContent: center`、`minWidth: 24px`。
 - 普通 `text` 空值仍返回空值，证明提前分支没有改变其他类型。
 
 回归命令：
@@ -119,7 +129,7 @@ if (isIndexValueType) {
 
 需要同步：
 
-- `docs/component/table.md`：索引列说明改为“不需要 dataIndex、跨页连续、自定义插槽优先”。
+- `docs/component/table.md`：索引列说明改为“不需要 dataIndex、跨页连续、自定义插槽优先”，并说明 `indexBorder` 数字在边框内居中。
 - `docs/examples/table/value-type.vue`：展示型表格增加一个不配 `dataIndex` 的索引列。
 - `.codebuddy/skills/pro-design-components/docs/table.md`
 - `.codebuddy/skills/pro-design-components/demo/table.md`
