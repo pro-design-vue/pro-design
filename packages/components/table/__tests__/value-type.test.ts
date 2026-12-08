@@ -70,3 +70,20 @@ test('formatWithValueType formats display values', () => {
   assert.equal(formatWithValueType(4.5, 'rate').type, Rate)
   assert.equal(formatWithValueType(60, 'slider').type, Slider)
 })
+
+test('formatWithValueType handles index valueTypes before empty values', () => {
+  assert.equal(formatWithValueType(undefined, 'index', undefined, { index: 0 }), 1)
+  assert.equal(formatWithValueType(null, 'index', undefined, { index: 9 }), 10)
+  assert.equal(formatWithValueType('ignored', 'index', undefined, { index: 2 }), 3)
+  assert.equal(formatWithValueType(undefined, 'text'), undefined)
+
+  const bordered = formatWithValueType(undefined, 'indexBorder', undefined, { index: 0 })
+  assert.equal(bordered.type, 'span')
+  assert.equal(bordered.props?.style?.display, 'inline-flex')
+  assert.equal(bordered.props?.style?.alignItems, 'center')
+  assert.equal(bordered.props?.style?.justifyContent, 'center')
+  assert.equal(bordered.props?.style?.minWidth, 24)
+  assert.equal(bordered.props?.style?.height, 22)
+  assert.equal(bordered.props?.style?.lineHeight, 1)
+  assert.equal(bordered.children, '1')
+})

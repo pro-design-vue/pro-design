@@ -126,9 +126,31 @@ export function formatWithValueType(
   options?: any,
   context: { index?: number; valueEnum?: Record<string, any> } = {},
 ): any {
+  const normalized = normalizeValueType(valueType)
+
+  if (normalized === 'index') return (context.index ?? 0) + 1
+  if (normalized === 'indexBorder') {
+    return createVNode(
+      'span',
+      {
+        style: {
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minWidth: 24,
+          height: 22,
+          padding: '0 5px',
+          border: '1px solid #d9d9d9',
+          borderRadius: 2,
+          lineHeight: 1,
+        },
+      },
+      String((context.index ?? 0) + 1),
+    )
+  }
+
   if (value === null || value === undefined || value === '') return value
 
-  const normalized = normalizeValueType(valueType)
   const valueEnum = normalizeDisplayOptions(options) ?? context.valueEnum
   const textValueEnum = toTextValueEnum(valueEnum)
 
@@ -146,23 +168,6 @@ export function formatWithValueType(
     return Number.isFinite(number) ? `${Math.round(number * 10000) / 100}%` : value
   }
   if (normalized === 'second') return formatSeconds(value)
-  if (normalized === 'index') return (context.index ?? 0) + 1
-  if (normalized === 'indexBorder') {
-    return createVNode(
-      'span',
-      {
-        style: {
-          display: 'inline-block',
-          minWidth: 20,
-          padding: '0 5px',
-          border: '1px solid #d9d9d9',
-          borderRadius: 2,
-          textAlign: 'center',
-        },
-      },
-      String((context.index ?? 0) + 1),
-    )
-  }
 
   if (normalized === 'cascader' && Array.isArray(options)) {
     return extractOptionText(value, options, 'cascader') ?? value
