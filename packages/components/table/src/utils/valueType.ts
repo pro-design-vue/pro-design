@@ -138,13 +138,13 @@ export function formatWithValueType(
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minWidth: 28,
-          height: 24,
+          minWidth: '28px',
+          height: '24px',
           padding: '0 8px',
           border: '1px solid #91caff',
           background: '#e6f4ff',
           color: '#1677ff',
-          borderRadius: 6,
+          borderRadius: '6px',
           fontWeight: 600,
           lineHeight: 1,
         },
@@ -197,14 +197,14 @@ export function formatWithValueType(
   if (normalized === 'color') {
     return createVNode(
       'span',
-      { style: { display: 'inline-flex', alignItems: 'center', gap: 8 } },
+      { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
       [
         createVNode('span', {
           style: {
             display: 'inline-block',
-            width: 18,
-            height: 18,
-            borderRadius: 4,
+            width: '18px',
+            height: '18px',
+            borderRadius: '4px',
             backgroundColor: String(value),
             border: '1px solid rgba(0, 0, 0, 0.18)',
             boxShadow: '0 1px 3px rgba(0, 0, 0, 0.18)',
@@ -221,7 +221,7 @@ export function formatWithValueType(
       value: number,
       allowHalf: true,
       disabled: true,
-      style: { fontSize: 16, lineHeight: 1, margin: 0 },
+      style: { fontSize: '16px', lineHeight: 1, margin: 0 },
     })
   }
   if (normalized === 'slider') {
@@ -230,17 +230,17 @@ export function formatWithValueType(
     const percent = Math.min(100, Math.max(0, number))
     return createVNode(
       'span',
-      { style: { display: 'inline-flex', alignItems: 'center', gap: 8 } },
+      { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
       [
         createVNode(
           'span',
           {
             style: {
               display: 'inline-block',
-              width: 96,
-              height: 6,
+              width: '96px',
+              height: '6px',
               background: '#f5f5f5',
-              borderRadius: 3,
+              borderRadius: '3px',
               overflow: 'hidden',
             },
           },
@@ -277,7 +277,7 @@ export function formatWithValueType(
               alignItems: 'center',
               justifyContent: 'center',
               color: '#fff',
-              fontSize: 16,
+              fontSize: '16px',
             },
           },
           [createVNode(EyeOutlined)],
