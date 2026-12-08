@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Rate, Slider } from 'ant-design-vue'
+import { Image, Rate } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
 import {
@@ -66,9 +66,30 @@ test('formatWithValueType formats display values', () => {
   assert.equal(formatWithValueType([1000, 2000], 'digitRange'), '1,000 ~ 2,000')
   assert.equal(formatWithValueType('const a = 1', 'code').type, 'code')
   assert.equal(formatWithValueType({ a: 1 }, 'jsonCode').type, 'pre')
-  assert.equal(formatWithValueType('#1677ff', 'color').type, 'span')
-  assert.equal(formatWithValueType(4.5, 'rate').type, Rate)
-  assert.equal(formatWithValueType(60, 'slider').type, Slider)
+  const color = formatWithValueType('#1677ff', 'color')
+  assert.equal(color.type, 'span')
+  assert.equal(color.props?.style?.gap, 8)
+  assert.equal(color.children?.[0]?.props?.style?.width, 18)
+  assert.equal(color.children?.[0]?.props?.style?.height, 18)
+  assert.equal(color.children?.[0]?.props?.style?.border, '1px solid rgba(0, 0, 0, 0.18)')
+  assert.equal(color.children?.[0]?.props?.style?.boxShadow, '0 1px 3px rgba(0, 0, 0, 0.18)')
+
+  const rate = formatWithValueType(4.5, 'rate')
+  assert.equal(rate.type, Rate)
+  assert.equal(rate.props?.style?.fontSize, 16)
+  assert.equal(rate.props?.style?.lineHeight, 1)
+  assert.equal(rate.props?.style?.margin, 0)
+
+  const slider = formatWithValueType(60, 'slider')
+  assert.equal(slider.type, 'span')
+  assert.equal(slider.props?.style?.display, 'inline-flex')
+  assert.equal(slider.props?.style?.gap, 8)
+  assert.ok(Array.isArray(slider.children))
+  assert.equal(slider.children?.[1]?.children, '60')
+
+  const image = formatWithValueType('/table.png', 'image')
+  assert.equal(image.type, Image)
+  assert.equal(typeof image.props?.previewMask, 'function')
 })
 
 test('formatWithValueType handles index valueTypes before empty values', () => {
@@ -82,8 +103,14 @@ test('formatWithValueType handles index valueTypes before empty values', () => {
   assert.equal(bordered.props?.style?.display, 'inline-flex')
   assert.equal(bordered.props?.style?.alignItems, 'center')
   assert.equal(bordered.props?.style?.justifyContent, 'center')
-  assert.equal(bordered.props?.style?.minWidth, 24)
-  assert.equal(bordered.props?.style?.height, 22)
+  assert.equal(bordered.props?.style?.minWidth, 28)
+  assert.equal(bordered.props?.style?.height, 24)
+  assert.equal(bordered.props?.style?.padding, '0 8px')
+  assert.equal(bordered.props?.style?.border, '1px solid #91caff')
+  assert.equal(bordered.props?.style?.background, '#e6f4ff')
+  assert.equal(bordered.props?.style?.color, '#1677ff')
+  assert.equal(bordered.props?.style?.borderRadius, 6)
+  assert.equal(bordered.props?.style?.fontWeight, 600)
   assert.equal(bordered.props?.style?.lineHeight, 1)
   assert.equal(bordered.children, '1')
 })

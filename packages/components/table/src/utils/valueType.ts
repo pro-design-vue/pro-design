@@ -1,5 +1,6 @@
 import { createVNode } from 'vue'
-import { Avatar, Image, Progress, Rate, Slider } from 'ant-design-vue'
+import { EyeOutlined } from '@ant-design/icons-vue'
+import { Avatar, Image, Progress, Rate } from 'ant-design-vue'
 import type { ProFieldType } from '@pro-design-vue/components/form'
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 import dayjs from 'dayjs'
@@ -137,11 +138,14 @@ export function formatWithValueType(
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          minWidth: 24,
-          height: 22,
-          padding: '0 5px',
-          border: '1px solid #d9d9d9',
-          borderRadius: 2,
+          minWidth: 28,
+          height: 24,
+          padding: '0 8px',
+          border: '1px solid #91caff',
+          background: '#e6f4ff',
+          color: '#1677ff',
+          borderRadius: 6,
+          fontWeight: 600,
           lineHeight: 1,
         },
       },
@@ -193,16 +197,17 @@ export function formatWithValueType(
   if (normalized === 'color') {
     return createVNode(
       'span',
-      { style: { display: 'inline-flex', alignItems: 'center', gap: 6 } },
+      { style: { display: 'inline-flex', alignItems: 'center', gap: 8 } },
       [
         createVNode('span', {
           style: {
             display: 'inline-block',
-            width: 14,
-            height: 14,
-            borderRadius: 2,
+            width: 18,
+            height: 18,
+            borderRadius: 4,
             backgroundColor: String(value),
-            border: '1px solid rgba(0, 0, 0, 0.08)',
+            border: '1px solid rgba(0, 0, 0, 0.18)',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.18)',
           },
         }),
         createVNode('span', null, String(value)),
@@ -212,18 +217,72 @@ export function formatWithValueType(
   if (normalized === 'rate') {
     const number = toFiniteNumber(value)
     if (number === undefined) return value
-    return createVNode(Rate, { value: number, allowHalf: true, disabled: true })
+    return createVNode(Rate, {
+      value: number,
+      allowHalf: true,
+      disabled: true,
+      style: { fontSize: 16, lineHeight: 1, margin: 0 },
+    })
   }
   if (normalized === 'slider') {
     const number = toFiniteNumber(value)
     if (number === undefined) return value
-    return createVNode(Slider, { value: number, disabled: true, style: { width: 96 } })
+    const percent = Math.min(100, Math.max(0, number))
+    return createVNode(
+      'span',
+      { style: { display: 'inline-flex', alignItems: 'center', gap: 8 } },
+      [
+        createVNode(
+          'span',
+          {
+            style: {
+              display: 'inline-block',
+              width: 96,
+              height: 6,
+              background: '#f5f5f5',
+              borderRadius: 3,
+              overflow: 'hidden',
+            },
+          },
+          [
+            createVNode('span', {
+              style: {
+                display: 'block',
+                width: `${percent}%`,
+                height: '100%',
+                background: '#1677ff',
+              },
+            }),
+          ],
+        ),
+        createVNode('span', { style: { color: '#1677ff', fontWeight: 600 } }, String(number)),
+      ],
+    )
   }
   if (normalized === 'avatar') {
     return createVNode(Avatar, { src: value, size: 22, shape: 'circle' })
   }
   if (normalized === 'image') {
-    return createVNode(Image, { src: value, width: 32, height: 32, preview: { src: value } })
+    return createVNode(Image, {
+      src: value,
+      width: 32,
+      height: 32,
+      preview: { src: value },
+      previewMask: () =>
+        createVNode(
+          'span',
+          {
+            style: {
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+              fontSize: 16,
+            },
+          },
+          [createVNode(EyeOutlined)],
+        ),
+    })
   }
   if (normalized === 'progress') {
     const number = toFiniteNumber(value)
