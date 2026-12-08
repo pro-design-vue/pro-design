@@ -83,6 +83,19 @@ function formatSeconds(value: any): any {
     : `${hours}小时`
 }
 
+function toTextValueEnum(valueEnum: Record<string, any> | undefined) {
+  if (!valueEnum) return undefined
+  return Object.fromEntries(
+    Object.entries(valueEnum).map(([key, option]) => {
+      if (option && typeof option === 'object') {
+        const label = option.text ?? option.label ?? option.title
+        return [key, label ?? option]
+      }
+      return [key, option]
+    }),
+  )
+}
+
 export function formatWithValueType(
   value: any,
   valueType: string,
@@ -94,6 +107,7 @@ export function formatWithValueType(
 
   const normalized = normalizeValueType(valueType)
   const valueEnum = normalizeDisplayOptions(options) ?? context.valueEnum
+  const textValueEnum = toTextValueEnum(valueEnum)
 
   if (normalized === 'date') return formatDateValue(value, format)
   if (normalized === 'dateRange') return formatRangeValue(value, format ?? 'YYYY-MM-DD')
@@ -114,7 +128,7 @@ export function formatWithValueType(
     return extractOptionText(value, options, 'cascader') ?? value
   }
   if (['select', 'checkboxGroup', 'radioGroup', 'treeSelect', 'cascader'].includes(normalized)) {
-    return formatDisplayValue(value, valueEnum, format)
+    return formatDisplayValue(value, textValueEnum, format)
   }
 
   if (normalized === 'avatar') {
@@ -127,5 +141,5 @@ export function formatWithValueType(
     return createVNode(Progress, { percent: Number(value) || 0, size: 'small' })
   }
 
-  return formatDisplayValue(value, valueEnum, format)
+  return formatDisplayValue(value, textValueEnum, format)
 }
