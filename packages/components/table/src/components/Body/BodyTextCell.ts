@@ -25,6 +25,8 @@ import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
 import { cellResize } from '@pro-design-vue/directives'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
+import { ProClipboard } from '@pro-design-vue/components/clipboard'
+import { toClipboardText } from '../../utils/copy'
 import RowHandler from '../Drag/RowHandler.vue'
 import BodyCellTooltip from './BodyCellTooltip'
 import { SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
@@ -97,10 +99,12 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const key = `${props.rowKey} ${columnKey}`
   const { current, pageSize } = tableContext.paginationInfo.value ?? {}
   const pageIndex = current && pageSize ? (current - 1) * pageSize + rowIndex + 1 : rowIndex + 1
+  const rawValue = column!.dataIndex ? get(item, column!.dataIndex) : undefined
+  const copyText = column!.copy ? toClipboardText(rawValue) : undefined
   const value = column!.dataIndex
     ? column!.renderText
-      ? column!.renderText(get(item, column!.dataIndex), item, rowIndex, pageIndex)
-      : get(item, column!.dataIndex)
+      ? column!.renderText(rawValue, item, rowIndex, pageIndex)
+      : rawValue
     : undefined
   let tooltipTitle = value
   const valueStatus = runFunction(column?.valueStatus, value, props.item, valueEnum?.[value])
@@ -156,6 +160,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   }
 
   let bodyCell: VNode[] = (recordIndexs && tableSlotsContext.bodyCell?.(cellRenderArgs)) || []
+  const hasCustomCell = !!ensureValidVNode(bodyCell) || !!cellRender.children
 
   const emptyText =
     tableContext.props.columnEmptyText !== false
@@ -253,6 +258,17 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     ],
   )
   cellVNode = autoHeight ? withDirectives(cellVNode, [[cellResize, cellResizeValue]]) : cellVNode
+
+  const shouldCopy =
+    !!copyText &&
+    columnKey !== SERIAL_NUMBER_COLUMN_KEY &&
+    !hasCustomCell &&
+    !tableContext.isEditing(rowKey!, columnKey)
+
+  if (shouldCopy) {
+    cellVNode = createVNode(ProClipboard, { text: copyText }, { default: () => cellVNode })
+  }
+
   let renderCellVNode: any = null
   let showTooltip = tooltipStatus
   if (tooltipStatus) {
