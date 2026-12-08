@@ -739,6 +739,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
     > {
   search?: ProFormItemType
   valueType?: ValueType | ValueTypeResolver
+  copy?: boolean
   colSpan?: number
   dataIndex?: DataIndex
   key?: Key
