@@ -87,6 +87,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const rawDisplayOptions = runFunction(column?.valueEnum, props.item)
   const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
   const valueType = resolveValueType(column?.valueType, props.item)
+  const isIndexValueType = valueType === 'index' || valueType === 'indexBorder'
   const rowDrag =
     typeof column!.rowDrag == 'function'
       ? column!.rowDrag({ record: item, column: column!.originColumn! })
@@ -174,6 +175,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     } else {
       if (cellRender.children) {
         cellValue = cellRender.children
+      } else if (isIndexValueType) {
+        const display = formatWithValueType(undefined, valueType, undefined, {
+          index: pageIndex - 1,
+        })
+        cellValue = display
       } else if (valueEnum) {
         const option = valueEnum[value]
         if (option && option.text) {
@@ -197,7 +203,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           }
         } else {
           const display = formatWithValueType(value, valueType, rawDisplayOptions, {
-            index: rowIndex,
+            index: pageIndex - 1,
             valueEnum,
           })
           cellValue =
@@ -206,7 +212,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
         }
       } else {
         const display = formatWithValueType(value, valueType, undefined, {
-          index: rowIndex,
+          index: pageIndex - 1,
         })
         cellValue =
           display === null || display === undefined || display === '' ? emptyText : display
