@@ -320,6 +320,12 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式。
 
+`index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
+
+```vue
+{ title: '无 dataIndex 索引', key: 'plainIndex', valueType: 'index', },
+```
+
 ## 一键复制
 
 列配置 `copy: true` 后，只读单元格整格点击复制原始值。字符串原样，数字/布尔值用 `String`，dayjs 用 `YYYY-MM-DD HH:mm:ss`，数组/对象用 `JSON.stringify`。`renderText` 只影响展示，不影响复制。`bodyCell`、`customRender.children`、编辑态和序号列不启用复制。微前端复制复用 `ProClipboard` 的 `window.parent.navigator` 能力。
