@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { EyeOutlined } from '@ant-design/icons-vue'
 import { Image, Rate } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
@@ -73,6 +74,7 @@ test('formatWithValueType formats display values', () => {
   assert.equal(color.children?.[0]?.props?.style?.height, 18)
   assert.equal(color.children?.[0]?.props?.style?.border, '1px solid rgba(0, 0, 0, 0.18)')
   assert.equal(color.children?.[0]?.props?.style?.boxShadow, '0 1px 3px rgba(0, 0, 0, 0.18)')
+  assert.equal(color.children?.[0]?.props?.style?.borderRadius, 4)
 
   const rate = formatWithValueType(4.5, 'rate')
   assert.equal(rate.type, Rate)
@@ -85,11 +87,28 @@ test('formatWithValueType formats display values', () => {
   assert.equal(slider.props?.style?.display, 'inline-flex')
   assert.equal(slider.props?.style?.gap, 8)
   assert.ok(Array.isArray(slider.children))
+  assert.equal(slider.children?.[0]?.props?.style?.width, 96)
+  assert.equal(slider.children?.[0]?.props?.style?.height, 6)
+  assert.equal(slider.children?.[0]?.props?.style?.background, '#f5f5f5')
+  assert.equal(slider.children?.[0]?.props?.style?.borderRadius, 3)
+  assert.equal(slider.children?.[0]?.props?.style?.overflow, 'hidden')
+  assert.equal(slider.children?.[0]?.children?.[0]?.props?.style?.width, '60%')
+  assert.equal(slider.children?.[0]?.children?.[0]?.props?.style?.height, '100%')
+  assert.equal(slider.children?.[0]?.children?.[0]?.props?.style?.background, '#1677ff')
+  assert.equal(slider.children?.[1]?.props?.style?.color, '#1677ff')
+  assert.equal(slider.children?.[1]?.props?.style?.fontWeight, 600)
   assert.equal(slider.children?.[1]?.children, '60')
+  assert.equal(formatWithValueType(150, 'slider').children[0].children[0].props.style.width, '100%')
+  assert.equal(formatWithValueType(-10, 'slider').children[0].children[0].props.style.width, '0%')
 
   const image = formatWithValueType('/table.png', 'image')
   assert.equal(image.type, Image)
-  assert.equal(typeof image.props?.previewMask, 'function')
+  const mask = image.props?.previewMask?.()
+  assert.equal(mask?.type, 'span')
+  assert.equal(mask?.children?.[0]?.type, EyeOutlined)
+  assert.equal(mask?.props?.style?.display, 'inline-flex')
+  assert.equal(mask?.props?.style?.color, '#fff')
+  assert.equal(mask?.props?.style?.fontSize, 16)
 })
 
 test('formatWithValueType handles index valueTypes before empty values', () => {
