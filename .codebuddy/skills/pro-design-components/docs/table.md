@@ -239,7 +239,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 `index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
 
-同一张表同时配置 `index` 与 `indexBorder`（或其他共用 `dataIndex` 的列）时，必须为每列指定不同的 `key`；若 `columnKey` 重复，列定位会互相覆盖，导致其中一列空白。
+无显式 `key` 且 `dataIndex` 重复的列会自动生成唯一列标识（`dataIndex` + 列索引），无需强制指定 `key`。若需要稳定的持久化配置（列宽、显隐、排序），仍推荐显式指定 `key`。`index` / `indexBorder` 不需要 `dataIndex`。
 
 ```vue
 { title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:

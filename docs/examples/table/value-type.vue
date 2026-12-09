@@ -173,14 +173,8 @@ const dateData: ProTableProps['dataSource'] = [
 ]
 
 const displayColumns: ProTableColumnType[] = [
-  { title: 'index', key: 'index', dataIndex: 'id', valueType: 'index', width: 80 },
-  {
-    title: 'indexBorder',
-    key: 'indexBorder',
-    dataIndex: 'id',
-    valueType: 'indexBorder',
-    width: 110,
-  },
+  { title: 'index', valueType: 'index', width: 80 },
+  { title: 'indexBorder', valueType: 'indexBorder', width: 110 },
   { title: 'color', dataIndex: 'color', valueType: 'color', width: 140 },
   { title: 'avatar', dataIndex: 'avatar', valueType: 'avatar', width: 90 },
   { title: 'image', dataIndex: 'image', valueType: 'image', width: 90 },
