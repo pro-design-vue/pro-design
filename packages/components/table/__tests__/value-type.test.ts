@@ -81,6 +81,7 @@ test('formatWithValueType formats display values', () => {
   assert.equal(rate.props?.style?.fontSize, '16px')
   assert.equal(rate.props?.style?.lineHeight, 1)
   assert.equal(rate.props?.style?.margin, 0)
+  assert.equal(rate.props?.style?.padding, 0)
 
   const slider = formatWithValueType(60, 'slider')
   assert.equal(slider.type, 'span')

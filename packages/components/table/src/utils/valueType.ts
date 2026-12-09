@@ -221,7 +221,7 @@ export function formatWithValueType(
       value: number,
       allowHalf: true,
       disabled: true,
-      style: { fontSize: '16px', lineHeight: 1, margin: 0 },
+      style: { fontSize: '16px', lineHeight: 1, margin: 0, padding: 0 },
     })
   }
   if (normalized === 'slider') {

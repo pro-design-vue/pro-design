@@ -324,6 +324,8 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 `index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
 
+同一张表同时配置 `index` 与 `indexBorder`（或其他共用 `dataIndex` 的列）时，必须为每列指定不同的 `key`；若 `columnKey` 重复，列定位会互相覆盖，导致其中一列空白。
+
 ```vue
 { title: '无 dataIndex 索引', key: 'plainIndex', valueType: 'index', },
 ```
