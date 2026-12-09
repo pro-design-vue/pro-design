@@ -37,15 +37,15 @@
 对判定为"重复且无显式 key"的列：
 
 ```
-columnKey = [parents?.key, dataIndex.toString(), columnsIndex].filter(Boolean).join('-')
+columnKey = [parents?.key, dataIndex.toString(), columnsIndex].filter((item) => item !== undefined && item !== '').join('-')
 ```
 
-例如顶层两列 `dataIndex: 'id'` 分别得到 `id-0`、`id-1`。嵌套子列因拼接了 `parents.key`（父列的最终 `columnKey`），跨层级也不会冲突。
+例如顶层两列 `dataIndex: 'id'` 分别得到 `id-0`、`id-1`。嵌套子列因拼接了 `parents.key`（父列的最终 `columnKey`），跨层级也不会冲突。注意过滤条件必须保留索引 `0`：若使用 `filter(Boolean)`，第一列会得到 `id` 而非 `id-0`。
 
 其余列保持原逻辑：
 
 ```
-columnKey = genColumnKey(key || dataIndex?.toString(), [parents?.key, columnsIndex].filter(Boolean).join('-'))
+columnKey = genColumnKey(key || dataIndex?.toString(), [parents?.key, columnsIndex].filter((item) => item !== undefined && item !== '').join('-'))
 ```
 
 改写只发生在列初始化阶段，一次 O(n) 扫描，不增加 `allCellProps` 的 watchEffect 频率，不影响每帧渲染性能。

@@ -126,11 +126,15 @@ export function genProColumnToColumn(
   return columns
     ?.map((columnProps, columnsIndex) => {
       const { key, dataIndex, disable, valueEnum, width } = columnProps as ColumnGroupType
-      const rawKey = key || dataIndex?.toString()
+      const rawKey = (key || dataIndex)?.toString()
       const isAmbiguous = !key && !!rawKey && (dataIndexCounts.get(rawKey) ?? 0) > 1
       const columnKey = genColumnKey(
-        isAmbiguous ? [parents?.key, rawKey, columnsIndex].filter(Boolean).join('-') : rawKey,
-        [parents?.key, columnsIndex].filter(Boolean).join('-'),
+        isAmbiguous
+          ? [parents?.key, rawKey, columnsIndex]
+              .filter((item) => item !== undefined && item !== '')
+              .join('-')
+          : rawKey,
+        [parents?.key, columnsIndex].filter((item) => item !== undefined && item !== '').join('-'),
       )
 
       const config =
