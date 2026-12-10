@@ -54,7 +54,7 @@ columnKey = genColumnKey(key || dataIndex?.toString(), [parents?.key, columnsInd
 
 `Table.tsx`、`CheckboxList.vue`、`ColumnSetting.vue` 均从转换后的 `item.key` 继续派生，无需改动，自动获得唯一 key。
 
-`useContainer.defaultColumnKeyMap` 直接读取原始 `props.columns` 并调用 `genColumnKey(key ?? dataIndex, index)`，对重复 `dataIndex` 仍会生成同一个旧 key。这是可接受的边界：这类列此前就共享一份错误配置；显式 `key` 仍是获得稳定持久化配置的推荐方式，文档会明确说明。
+`useContainer.defaultColumnKeyMap` 原本直接读取原始 `props.columns` 并调用 `genColumnKey(key ?? dataIndex, index)`，对重复 `dataIndex` 会生成同一个旧 key。为保持默认列状态（`fixed`、`disable`、`show` 初始值）与持久化配置与转换后的列 key 对齐，将同样的消歧规则封装到 `buildDefaultColumnKeyMap`：先统计无显式 key 且 dataIndex 重复的列，再在生成 key 时拼接 `<dataIndex>-<index>`。该规则与 `genProColumnToColumn` 保持一致，开销仍为 O(n)。
 
 ### 示例调整
 
@@ -74,6 +74,12 @@ columnKey = genColumnKey(key || dataIndex?.toString(), [parents?.key, columnsInd
 3. 两列显式 `key: 'x'` 相同 → 均保持 `x`（尊重调用方意图）。
 4. 无 `dataIndex` 且无 `key` → 仍为索引 key `0` / `1`。
 5. 嵌套子列同 `dataIndex` 且无 `key` → key 带父级路径前缀，跨层级不冲突。
+
+新增 `buildDefaultColumnKeyMap` 单元测试，断言：
+
+1. 重复 `dataIndex` 列生成 `id-0` / `id-1`，且 `fixed` / `disable` / `show` 正确携带。
+2. 单一 `dataIndex`、显式 `key`、无 `dataIndex` 列的 key 与 `genProColumnToColumn` 一致。
+3. `columnsState.defaultValue` 以消歧后的 key 参与合并。
 
 ## 文档与 skill 同步
 

@@ -176,11 +176,30 @@ Run: `cd /Users/shen/Desktop/pro-design/pro-design-vue && pnpm test:unit`
 
 Expected: 全部通过（新增 5 条 + 原有 169 条 = 174 条，0 fail）。
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: 同步修复 `useContainer.defaultColumnKeyMap`**
+
+新增 `packages/components/table/src/utils/buildDefaultColumnKeyMap.ts`，封装与 `genProColumnToColumn` 相同的消歧规则（无显式 key 且 dataIndex 重复时生成 `<dataIndex>-<index>`）。
+
+修改 `packages/components/table/src/hooks/useContainer.ts`：
+- 从 `../utils/buildDefaultColumnKeyMap` 导入 `buildDefaultColumnKeyMap`；
+- 移除内联的 key 生成逻辑，`defaultColumnKeyMap` 改为 `computed(() => buildDefaultColumnKeyMap(props.columns, props.columnsState?.defaultValue))`。
+
+新增 `packages/components/table/__tests__/default-column-key-map.test.ts`，覆盖：
+- 重复 `dataIndex` 生成 `id-0` / `id-1` 并携带 `fixed` / `disable` / `show`；
+- 单一 `dataIndex`、显式 `key`、无 `dataIndex` 列的 key 不变；
+- `columnsState.defaultValue` 以消歧后的 key 参与合并。
+
+- [ ] **Step 6: 运行测试确认 GREEN**
+
+Run: `cd /Users/shen/Desktop/pro-design/pro-design-vue && pnpm test:unit`
+
+Expected: 全部通过（新增 10 条 + 原有 169 条 = 179 条，0 fail）。
+
+- [ ] **Step 7: 提交**
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
-git add packages/components/table/__tests__/column-key.test.ts packages/components/table/src/utils/genProColumnToColumn.ts
+git add packages/components/table/__tests__/column-key.test.ts packages/components/table/__tests__/default-column-key-map.test.ts packages/components/table/src/utils/genProColumnToColumn.ts packages/components/table/src/utils/buildDefaultColumnKeyMap.ts packages/components/table/src/hooks/useContainer.ts
 git commit -m "fix(components): disambiguate duplicate dataIndex column keys"
 ```
 
@@ -265,7 +284,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-Expected: 174/174 单测通过，lint 与 typecheck 均无错误。
+Expected: 179/179 单测通过，lint 与 typecheck 均无错误。
 
 - [ ] **Step 2: 重建文档并重启预览服务**
 
