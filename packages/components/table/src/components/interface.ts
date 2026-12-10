@@ -716,6 +716,13 @@ export interface CellTooltip {
   allowEnter?: boolean
 }
 
+export interface ProColumnCopyConfig<RecordType = DefaultRecordType> {
+  /** 是否显示复制图标；true 时通过图标触发复制，false/undefined 时点击单元格复制 */
+  icon?: boolean
+  /** 自定义复制内容；字符串直接复制，函数接收单元格原始值、行记录、行索引后返回复制内容 */
+  text?: string | ((text: any, record: RecordType, rowIndex: number) => string)
+}
+
 export interface ColumnType<RecordType = DefaultRecordType>
   extends
     ColumnSharedType,
@@ -739,7 +746,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
     > {
   search?: ProFormItemType
   valueType?: ValueType | ValueTypeResolver
-  copy?: boolean
+  copy?: boolean | ProColumnCopyConfig<RecordType>
   colSpan?: number
   dataIndex?: DataIndex
   key?: Key
@@ -1074,6 +1081,7 @@ export type TableEditingCell<RecordType = DefaultRecordType> = {
   columnKey: Key
   persistent?: boolean
   validateEdit: () => Promise<true | AllValidateResult[]>
+  submitting?: Ref<boolean>
 }
 export type AllValidateResult = CustomValidateObj | ValidateResultType
 

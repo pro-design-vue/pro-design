@@ -379,6 +379,7 @@ export const useProvideEditable = (
         const token = ++singleActiveToken.value
         collectOtherEditingCells(editingCells.value, cellKey, { excludePersistent: true }).forEach(
           (cell) => {
+            if (cell.submitting?.value) return
             void cell
               .validateEdit()
               .then((result) => {

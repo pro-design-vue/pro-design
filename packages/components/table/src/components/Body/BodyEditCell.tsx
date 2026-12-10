@@ -148,21 +148,25 @@ export default defineComponent({
       return row!
     }
 
+    const updateValue = (value: any) => {
+      editValue.value = value
+    }
+    const updateRecord = (patch: Partial<any>) => {
+      const row = ensureEditRow()
+      Object.entries(patch ?? {}).forEach(([key, value]) => set(row, key, value))
+    }
+    const setFieldValue = (dataIndex: DataIndex, value: any) => {
+      set(ensureEditRow(), dataIndex as string | string[], value)
+    }
+
     const cellParams = computed(() => ({
       column: props.column,
       record: editRow.value,
       recordIndexs: recordIndexs.value,
       value: editValue.value,
-      updateValue: (value: any) => {
-        editValue.value = value
-      },
-      updateRecord: (patch: Partial<any>) => {
-        const row = ensureEditRow()
-        Object.entries(patch ?? {}).forEach(([key, value]) => set(row, key, value))
-      },
-      setFieldValue: (dataIndex: DataIndex, value: any) => {
-        set(ensureEditRow(), dataIndex as string | string[], value)
-      },
+      updateValue,
+      updateRecord,
+      setFieldValue,
     }))
 
     const editor = computed(() =>
@@ -224,6 +228,8 @@ export default defineComponent({
       editableCtx.editRowsMap.value[props.rowKey!] = nextRow
     }
 
+    const isSubmitting = ref(false)
+
     const validateEdit = async (version?: number): Promise<true | AllValidateResult[]> => {
       const submittedValue = editValue.value
       if (!validateEnabled.value) {
@@ -240,6 +246,19 @@ export default defineComponent({
         errorList.value = list?.length ? list : []
       }
       return list?.length ? list : true
+    }
+
+    const submitEdit = async (version?: number): Promise<boolean> => {
+      if (isSubmitting.value) return false
+      isSubmitting.value = true
+      try {
+        const valid = await validateEdit(version)
+        if (valid !== true) return false
+        commitCurrentValue(editValue.value)
+        return true
+      } finally {
+        isSubmitting.value = false
+      }
     }
 
     const requestOptions = debounce(async (newRow: any) => {
@@ -293,11 +312,9 @@ export default defineComponent({
       const changeHandler = editProps.value?.onChange ?? config.value?.onChange
       if (changeHandler) changeHandler(resolvedVal, ...args, cellParams.value)
 
-      const submittedValue = editValue.value
       const version = ++validateVersion.value
-      const valid = await validateEdit(version)
+      await submitEdit(version)
       if (version !== validateVersion.value) return
-      if (valid === true) commitCurrentValue(submittedValue)
     }
 
     watch(
@@ -348,14 +365,11 @@ export default defineComponent({
       if (shouldSkipFocusOutExit(editor.value.Component)) return
       if (persistent.value) return
       if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
-      const submittedValue = editValue.value
       const version = ++validateVersion.value
-      const valid = await validateEdit(version)
+      const success = await submitEdit(version)
+      if (!success) return
       if (version !== validateVersion.value) return
-      if (valid === true) {
-        commitCurrentValue(submittedValue)
-        editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
-      }
+      editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
     }
 
     onMounted(() => {
@@ -371,6 +385,7 @@ export default defineComponent({
         columnKey: props.column.columnKey!,
         persistent: persistent.value,
         validateEdit,
+        submitting: isSubmitting,
       })
       if (config.value?.request && !(config.value.dependencies ?? []).length) {
         requestOptions(editRow.value)
