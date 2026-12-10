@@ -134,11 +134,7 @@ function toTextValueEnum(valueEnum: Record<string, any> | undefined) {
 
 const formatResultCache = new LRUCache<string, any>(500)
 
-function getFormatCacheKey(
-  value: any,
-  valueType: string,
-  options?: any,
-): string | undefined {
+function getFormatCacheKey(value: any, valueType: string, options?: any): string | undefined {
   if (dayjs.isDayjs(value)) {
     return `dayjs:${value.format()}:${valueType}:${JSON.stringify(options)}`
   }

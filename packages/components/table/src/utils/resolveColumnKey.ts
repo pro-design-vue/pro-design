@@ -24,9 +24,7 @@ export function resolveAmbiguousColumnKey(
   const isAmbiguous = !key && !!rawKey && (counts.get(rawKey) ?? 0) > 1
   return genColumnKey(
     isAmbiguous
-      ? [parentKey, rawKey, index]
-          .filter((item) => item !== undefined && item !== '')
-          .join('-')
+      ? [parentKey, rawKey, index].filter((item) => item !== undefined && item !== '').join('-')
       : rawKey,
     [parentKey, index].filter((item) => item !== undefined && item !== '').join('-'),
   )

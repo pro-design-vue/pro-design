@@ -4,8 +4,16 @@ import test from 'node:test'
 import { resolveColumnCopy } from '../src/utils/resolveColumnCopy'
 
 test('copy: false / undefined disables copy', () => {
-  assert.deepEqual(resolveColumnCopy(false, 'a', {}, 0), { enabled: false, icon: false, text: undefined })
-  assert.deepEqual(resolveColumnCopy(undefined, 'a', {}, 0), { enabled: false, icon: false, text: undefined })
+  assert.deepEqual(resolveColumnCopy(false, 'a', {}, 0), {
+    enabled: false,
+    icon: false,
+    text: undefined,
+  })
+  assert.deepEqual(resolveColumnCopy(undefined, 'a', {}, 0), {
+    enabled: false,
+    icon: false,
+    text: undefined,
+  })
 })
 
 test('copy: true copies raw value', () => {
@@ -34,7 +42,12 @@ test('copy object with string text uses custom text', () => {
 
 test('copy object with function text uses returned string', () => {
   assert.deepEqual(
-    resolveColumnCopy({ text: (text, record, index) => `${text}-${record.id}-${index}` }, 'hello', { id: 1 }, 2),
+    resolveColumnCopy(
+      { text: (text, record, index) => `${text}-${record.id}-${index}` },
+      'hello',
+      { id: 1 },
+      2,
+    ),
     {
       enabled: true,
       icon: false,

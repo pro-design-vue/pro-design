@@ -189,37 +189,37 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 基于 antdv Table Column 扩展。
 
-| 参数                 | 说明                                                                                         | 类型                                                | 默认值   |
-| -------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------- |
-| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]` | -        |
-| title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`      | -        |
-| key                  | 列唯一标识                                                                                   | `string`                                            | -        |
-| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `string \| number`                                  | -        |
-| minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                            | `50`     |
-| maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                            | -        |
-| fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                         | `false`  |
-| align                | 列对齐方式                                                                                   | `'left' \| 'right' \| 'center'`                     | `'left'` |
-| ellipsis             | 超出宽度自动省略，支持多行                                                                   | `boolean \| { showTitle?: boolean, line?: number }` | -        |
-| tooltip              | 单元格 tooltip                                                                               | `boolean \| CellTooltip`                            | -        |
-| header-tooltip       | 表头提示                                                                                     | `boolean \| TooltipProps`                           | -        |
-| valueEnum            | 值枚举映射                                                                                   | `Record<string, { text, color? }> \| Map`           | -        |
-| children             | 子列（表头分组）                                                                             | `ProTableColumnType[]`                              | -        |
-| colSpan              | 表头合并列数                                                                                 | `number`                                            | -        |
-| hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                           | `false`  |
-| hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                           | `false`  |
-| sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                 | -        |
-| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                 | -        |
-| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                   | -        |
-| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                              | -        |
-| search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                   | -        |
-| fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                      | -        |
-| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`              | -        |
+| 参数                 | 说明                                                                                         | 类型                                                                                 | 默认值   |
+| -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
+| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]`                                  | -        |
+| title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`                                       | -        |
+| key                  | 列唯一标识                                                                                   | `string`                                                                             | -        |
+| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `string \| number`                                                                   | -        |
+| minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                                                             | `50`     |
+| maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                                                             | -        |
+| fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                                                          | `false`  |
+| align                | 列对齐方式                                                                                   | `'left' \| 'right' \| 'center'`                                                      | `'left'` |
+| ellipsis             | 超出宽度自动省略，支持多行                                                                   | `boolean \| { showTitle?: boolean, line?: number }`                                  | -        |
+| tooltip              | 单元格 tooltip                                                                               | `boolean \| CellTooltip`                                                             | -        |
+| header-tooltip       | 表头提示                                                                                     | `boolean \| TooltipProps`                                                            | -        |
+| valueEnum            | 值枚举映射                                                                                   | `Record<string, { text, color? }> \| Map`                                            | -        |
+| children             | 子列（表头分组）                                                                             | `ProTableColumnType[]`                                                               | -        |
+| colSpan              | 表头合并列数                                                                                 | `number`                                                                             | -        |
+| hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                                                            | `false`  |
+| hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                                                            | `false`  |
+| sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                                                  | -        |
+| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                                                  | -        |
+| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                                                    | -        |
+| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                                                               | -        |
+| search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                                                    | -        |
+| fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                                                       | -        |
+| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`                                               | -        |
 | copy                 | 只读单元格整格点击复制原始值；支持 `boolean` 或 `{ icon?, text? }`；自定义渲染和编辑态不生效 | `boolean \| { icon?: boolean; text?: string \| (text, record, rowIndex) => string }` | `false`  |
-| initialValue         | 查询表单项初始值                                                                             | `any`                                               | -        |
-| render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`          | -        |
-| customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                   | -        |
-| formItemProps        | 传递给查询表单 Form.Item 的 props                                                            | `Record<string, any>`                               | -        |
-| fieldProps           | 传递给查询表单控件的 props                                                                   | `Record<string, any>`                               | -        |
+| initialValue         | 查询表单项初始值                                                                             | `any`                                                                                | -        |
+| render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`                                           | -        |
+| customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                                                    | -        |
+| formItemProps        | 传递给查询表单 Form.Item 的 props                                                            | `Record<string, any>`                                                                | -        |
+| fieldProps           | 传递给查询表单控件的 props                                                                   | `Record<string, any>`                                                                | -        |
 
 ### 只读展示类型（valueType）
 
@@ -230,7 +230,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码                                                                                                                                               |
 | 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
 | 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、数组 valueEnum 的级联路径                                                                                                                                                                       |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式，接受 dayjs、`string`、`Date`、`number` 输入                                                                                                                              |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式，接受 dayjs、`string`、`Date`、`number` 输入                                                                                                                            |
 | 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
 
 本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
@@ -259,8 +259,8 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 `renderText` 只影响展示，不影响复制内容。`bodyCell` 插槽、`customRender.children`、编辑态和内建序号列不会启用复制。
 
 ```vue
-{ title: '邮箱', dataIndex: 'email', copy: true }
-{ title: '链接', dataIndex: 'url', copy: { icon: true, text: (text) => text?.replace(/^https?:\/\//, '') } }
+{ title: '邮箱', dataIndex: 'email', copy: true } { title: '链接', dataIndex: 'url', copy: { icon:
+true, text: (text) => text?.replace(/^https?:\/\//, '') } }
 ```
 
 ## 全局配置

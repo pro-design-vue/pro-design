@@ -102,12 +102,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const { current, pageSize } = tableContext.paginationInfo.value ?? {}
   const pageIndex = current && pageSize ? (current - 1) * pageSize + rowIndex + 1 : rowIndex + 1
   const rawValue = column!.dataIndex ? get(item, column!.dataIndex) : undefined
-  const { enabled: copyEnabled, icon: copyIcon, text: copyText } = resolveColumnCopy(
-    column!.copy,
-    rawValue,
-    item,
-    rowIndex,
-  )
+  const {
+    enabled: copyEnabled,
+    icon: copyIcon,
+    text: copyText,
+  } = resolveColumnCopy(column!.copy, rawValue, item, rowIndex)
   const value = column!.dataIndex
     ? column!.renderText
       ? column!.renderText(rawValue, item, rowIndex, pageIndex)
@@ -260,11 +259,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       { text: copyText },
       {
         default: () =>
-          createVNode(
-            'span',
-            { class: `${prefixCls}-cell-copy-icon` },
-            [createVNode(CopyOutlined, { style: { fontSize: '12px' } }, null)],
-          ),
+          createVNode('span', { class: `${prefixCls}-cell-copy-icon` }, [
+            createVNode(CopyOutlined, { style: { fontSize: '12px' } }, null),
+          ]),
       },
     )
     bodyCell.push(copyIconVNode)
