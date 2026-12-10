@@ -248,8 +248,9 @@ export default defineComponent({
       return list?.length ? list : true
     }
 
-    const submitEdit = async (version?: number): Promise<boolean> => {
-      if (isSubmitting.value) return false
+    let inflightSubmit: Promise<boolean> | null = null
+
+    const runSubmit = async (version?: number) => {
       isSubmitting.value = true
       try {
         const valid = await validateEdit(version)
@@ -258,7 +259,18 @@ export default defineComponent({
         return true
       } finally {
         isSubmitting.value = false
+        inflightSubmit = null
       }
+    }
+
+    const submitEdit = (version?: number): Promise<boolean> => {
+      const inflight = inflightSubmit
+      // A submission is still validating (e.g. an async rule). Wait for it and then validate
+      // again, so the latest value is always committed and its errors are reported.
+      if (inflight) return inflight.then(() => submitEdit(version))
+      const task = runSubmit(version)
+      inflightSubmit = task
+      return task
     }
 
     const requestOptions = debounce(async (newRow: any) => {
