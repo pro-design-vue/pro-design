@@ -145,3 +145,30 @@ test('formatWithValueType accepts string, Date and number as date/time input', (
     '2026-12-08 ~ 2026-12-09',
   )
 })
+
+test('formatWithValueType keeps index values bound to their row context', () => {
+  assert.equal(formatWithValueType(undefined, 'index', undefined, { index: 0 }), 1)
+  assert.equal(formatWithValueType(undefined, 'index', undefined, { index: 9 }), 10)
+  const first = formatWithValueType(undefined, 'indexBorder', undefined, { index: 0 })
+  const second = formatWithValueType(undefined, 'indexBorder', undefined, { index: 1 })
+  assert.notEqual(first, second)
+})
+
+test('formatWithValueType never shares VNode results between cells', () => {
+  const first = formatWithValueType(50, 'progress')
+  const second = formatWithValueType(50, 'progress')
+  assert.notEqual(first, second)
+  assert.notEqual(formatWithValueType('#fff', 'color'), formatWithValueType('#fff', 'color'))
+  assert.notEqual(formatWithValueType('a', 'code'), formatWithValueType('a', 'code'))
+})
+
+test('formatWithValueType distinguishes value types and value enums in the cache', () => {
+  assert.equal(formatWithValueType(0, 'switch'), '否')
+  assert.equal(formatWithValueType('0', 'switch'), '是')
+  const genderEnum = { 1: { text: '男' } }
+  const statusEnum = { 1: { text: '启用' } }
+  assert.equal(formatWithValueType(1, 'select', genderEnum), '男')
+  assert.equal(formatWithValueType(1, 'select', statusEnum), '启用')
+  assert.equal(formatWithValueType(1, 'select', undefined, { valueEnum: statusEnum }), '启用')
+  assert.equal(formatWithValueType(1, 'select', undefined, { valueEnum: genderEnum }), '男')
+})

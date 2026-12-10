@@ -134,33 +134,73 @@ function toTextValueEnum(valueEnum: Record<string, any> | undefined) {
 
 const formatResultCache = new LRUCache<string, any>(500)
 
-function getFormatCacheKey(value: any, valueType: string, options?: any): string | undefined {
-  if (dayjs.isDayjs(value)) {
-    return `dayjs:${value.format()}:${valueType}:${JSON.stringify(options)}`
+// VNode results are shared between cells when cached, and index values depend on the row context,
+// so these value types must always be formatted per cell.
+const UNCACHEABLE_VALUE_TYPES = new Set([
+  'index',
+  'indexBorder',
+  'code',
+  'jsonCode',
+  'color',
+  'rate',
+  'slider',
+  'avatar',
+  'image',
+  'progress',
+])
+
+const optionsKeyMap = new WeakMap<object, string>()
+
+function getOptionsCacheKey(options: any): string | undefined {
+  if (options === undefined) return ''
+  if (options === null || typeof options !== 'object') {
+    return typeof options === 'function' ? undefined : JSON.stringify(options)
   }
+  const cachedKey = optionsKeyMap.get(options)
+  if (cachedKey) return cachedKey
+  let key: string | undefined
+  try {
+    key = JSON.stringify(options)
+  } catch {
+    key = undefined
+  }
+  if (key !== undefined) optionsKeyMap.set(options, key)
+  return key
+}
+
+function toCacheKeyPart(item: any): string | undefined {
+  if (dayjs.isDayjs(item)) return `dayjs:${item.valueOf()}`
+  if (item === null || item === undefined) return String(item)
+  if (typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean') {
+    return `${typeof item}:${String(item)}`
+  }
+  return undefined
+}
+
+function getFormatCacheKey(
+  value: any,
+  valueType: string,
+  options?: any,
+  context: { index?: number; valueEnum?: Record<string, any> } = {},
+): string | undefined {
+  if (UNCACHEABLE_VALUE_TYPES.has(valueType)) return undefined
+  // context.valueEnum is only a fallback for missing options, so options alone cannot identify the result.
+  if (!options && context.valueEnum !== undefined) return undefined
+  const optionsKey = getOptionsCacheKey(options)
+  if (optionsKey === undefined) return undefined
+  const suffix = `:${valueType}:${optionsKey}`
+
   if (Array.isArray(value)) {
-    const serializable = value.every(
-      (v) =>
-        v === null ||
-        v === undefined ||
-        typeof v === 'string' ||
-        typeof v === 'number' ||
-        typeof v === 'boolean' ||
-        dayjs.isDayjs(v),
-    )
-    if (!serializable) return undefined
-    return `array:${JSON.stringify(value)}:${valueType}:${JSON.stringify(options)}`
+    const parts: string[] = []
+    for (const item of value) {
+      const part = toCacheKeyPart(item)
+      if (part === undefined) return undefined
+      parts.push(part)
+    }
+    return `array:${parts.join('|')}${suffix}`
   }
-  if (
-    value !== null &&
-    value !== undefined &&
-    typeof value !== 'string' &&
-    typeof value !== 'number' &&
-    typeof value !== 'boolean'
-  ) {
-    return undefined
-  }
-  return `prim:${String(value)}:${valueType}:${JSON.stringify(options)}`
+  const part = toCacheKeyPart(value)
+  return part === undefined ? undefined : `value:${part}${suffix}`
 }
 
 function formatWithValueTypeInternal(
@@ -341,14 +381,14 @@ export function formatWithValueType(
   context: { index?: number; valueEnum?: Record<string, any> } = {},
 ): any {
   const normalized = normalizeValueType(valueType)
-  const cacheKey = getFormatCacheKey(value, normalized, options)
-  if (cacheKey) {
-    if (formatResultCache.has(cacheKey)) {
-      return formatResultCache.get(cacheKey)
-    }
+  const cacheKey = getFormatCacheKey(value, normalized, options, context)
+  if (cacheKey !== undefined) {
+    const cached = formatResultCache.get(cacheKey)
+    if (cached !== undefined) return cached
   }
   const result = formatWithValueTypeInternal(value, normalized, options, context)
-  if (cacheKey) {
+  // Only primitives are safe to share between cells.
+  if (cacheKey !== undefined && (result === null || typeof result !== 'object')) {
     formatResultCache.set(cacheKey, result)
   }
   return result
