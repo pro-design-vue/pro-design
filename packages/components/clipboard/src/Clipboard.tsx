@@ -27,11 +27,21 @@ export default defineComponent({
   },
   setup(props, { slots }) {
     const intl = useIntl()
+
+    const getNavigator = (): Navigator | undefined => {
+      try {
+        return window.parent.navigator
+      } catch {
+        return window.navigator
+      }
+    }
+
     const { isSupported, copied, copy } = useClipboard({
-      navigator: window.parent ? window.parent.navigator : window.navigator,
+      navigator: getNavigator(),
     })
 
-    const onCopy = () => {
+    const onCopy = (e: MouseEvent) => {
+      e.stopPropagation()
       copy(props.text!)
     }
 
