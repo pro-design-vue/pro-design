@@ -725,6 +725,19 @@
     }
   }
 
+  &-cell-copy-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    color: hsl(var(--pro-muted-foreground));
+    cursor: pointer;
+    transition: color 0.3s;
+
+    &:hover {
+      color: hsl(var(--pro-primary));
+    }
+  }
+
   &-cell-content:not(&-cell-text-ellipsis) {
     word-break: break-all;
     white-space: normal;

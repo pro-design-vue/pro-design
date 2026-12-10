@@ -10,6 +10,7 @@ import type { FinallyColumnType, RowType } from '../interface'
 
 import { withDirectives, createVNode, mergeProps, cloneVNode } from 'vue'
 import { Badge, Tag } from 'ant-design-vue'
+import { CopyOutlined } from '@ant-design/icons-vue'
 import { useInjectSlots } from '../context/TableSlotsContext'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectBody } from '../context/BodyContext'
@@ -26,7 +27,7 @@ import { get, isObject, runFunction } from '@pro-design-vue/utils'
 import { cellResize } from '@pro-design-vue/directives'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { ProClipboard } from '@pro-design-vue/components/clipboard'
-import { toClipboardText } from '../../utils/copy'
+import { resolveColumnCopy } from '../../utils/resolveColumnCopy'
 import RowHandler from '../Drag/RowHandler.vue'
 import BodyCellTooltip from './BodyCellTooltip'
 import { SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
@@ -101,7 +102,12 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const { current, pageSize } = tableContext.paginationInfo.value ?? {}
   const pageIndex = current && pageSize ? (current - 1) * pageSize + rowIndex + 1 : rowIndex + 1
   const rawValue = column!.dataIndex ? get(item, column!.dataIndex) : undefined
-  const copyText = column!.copy ? toClipboardText(rawValue) : undefined
+  const { enabled: copyEnabled, icon: copyIcon, text: copyText } = resolveColumnCopy(
+    column!.copy,
+    rawValue,
+    item,
+    rowIndex,
+  )
   const value = column!.dataIndex
     ? column!.renderText
       ? column!.renderText(rawValue, item, rowIndex, pageIndex)
@@ -241,6 +247,29 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
 
   const cellKeyProps = tableContext.props.ignoreCellKey ? {} : { key: key }
 
+  const shouldCopy =
+    copyEnabled &&
+    copyText !== undefined &&
+    columnKey !== SERIAL_NUMBER_COLUMN_KEY &&
+    !hasCustomCell &&
+    !tableContext.isEditing(rowKey!, columnKey)
+
+  if (shouldCopy && copyIcon) {
+    const copyIconVNode = createVNode(
+      ProClipboard,
+      { text: copyText },
+      {
+        default: () =>
+          createVNode(
+            'span',
+            { class: `${prefixCls}-cell-copy-icon` },
+            [createVNode(CopyOutlined, { style: { fontSize: '12px' } }, null)],
+          ),
+      },
+    )
+    bodyCell.push(copyIconVNode)
+  }
+
   let cellVNode = createVNode(
     'div',
     {
@@ -265,13 +294,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   )
   cellVNode = autoHeight ? withDirectives(cellVNode, [[cellResize, cellResizeValue]]) : cellVNode
 
-  const shouldCopy =
-    !!copyText &&
-    columnKey !== SERIAL_NUMBER_COLUMN_KEY &&
-    !hasCustomCell &&
-    !tableContext.isEditing(rowKey!, columnKey)
-
-  if (shouldCopy) {
+  if (shouldCopy && !copyIcon) {
     const copyCellVNode = cellVNode
     cellVNode = createVNode(ProClipboard, { text: copyText }, { default: () => copyCellVNode })
   }
