@@ -194,6 +194,7 @@ const appendLog = (message: string) => {
 }
 
 const onDataSourceChange = (data: Record<string, any>[]) => {
+  dataSource.value = data
   appendLog(`数据变化：第 ${data.length} 行数据已更新（id=${data[0]?.id} 等）`)
 }
 
@@ -216,7 +217,9 @@ const reset = () => {
   <div class="single-active-demo">
     <div class="single-active-toolbar">
       <ASwitch v-model:checked="singleActive" />
-      <span>singleActive：{{ singleActive ? '开启（单单元格激活）' : '关闭（全部常驻编辑）' }}</span>
+      <span
+        >singleActive：{{ singleActive ? '开启（单单元格激活）' : '关闭（全部常驻编辑）' }}</span
+      >
       <AButton size="small" @click="handleValidate">校验全部</AButton>
       <AButton size="small" @click="reset">重置数据</AButton>
     </div>

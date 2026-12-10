@@ -230,8 +230,14 @@ export default defineComponent({
         dataSourceWatchStopHandle && dataSourceWatchStopHandle()
         dataSourceWatchStopHandle = watch(
           () => props.dataSource,
-          () => {
-            rawData.value = cloneDeep(props.dataSource || EMPTY_LIST)
+          (source) => {
+            // The table emits its internal data through v-model:dataSource. Writing that same
+            // array back is not an external change, so the editing state has to be kept.
+            if (toRaw(source) === rawData.value) {
+              triggerRef(rawData)
+              return
+            }
+            rawData.value = cloneDeep(source || EMPTY_LIST)
             triggerRef(rawData)
             clearEditableState.current?.()
           },

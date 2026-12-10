@@ -122,7 +122,7 @@ form/editable-components
 
 下例可切换开关对比两种模式。试试：点击单元格后直接输入（自动聚焦）；清空「姓名」后失焦（保持编辑态并显示红色三角），再点击其他单元格（两者并存）；修正后失焦（自动退出）。上方日志会显示数据变化与校验结果。
 
-注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`，父组件回写 `dataSource` 会触发 `clearEdit()` 并立即卸载正在编辑的单元格。受控用法中不要回写 `dataSource`（示例只监听 `update:data-source` 记录变化即可）。
+注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`。父组件通过 `v-model:data-source`（或 `update:data-source`）把表格抛出的同一个数组回写时，编辑状态会保留，可以边编辑边回写；只有传入新的数组引用（如重新请求数据、对数据做拷贝）才会触发 `clearEdit()` 并卸载正在编辑的单元格。
 
 :::demo
 

@@ -201,7 +201,7 @@ form/submitter
 
 校验要交给表格自身处理：给可编辑列配置 `rules` 和 `defaultEdit: true`，并设置 `editable.editErrorDisplay: 'tooltip'`，这样每个校验失败的单元格都会红框、左上角显示红色三角，鼠标悬停三角时显示红底 tooltip。不要把表格校验放进表单项的 `rules.validator`——否则 `Form.Item` 的 `status=error` 会通过上下文传给表格内所有输入控件，导致整表变红，而且数据变更时也会立刻触发校验。提交校验改用 `submitter.onSubmit`：先调用自定义组件 `defineExpose` 暴露的 `validate()`（内部调用 `ProTable` 的 `validateAll()`），校验失败返回 `false` 阻止提交。
 
-注意：表格内部维护 `rawData`，增删行后只把数据 emit 给表单即可。不要在 `update:dataSource` 里回写 `:data-source` 绑定的数组，也不要用 `props.value` 的 watch 回写表格数据——数组引用变化会触发表格的 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。`removeEditRow` 后应调用 `clearValidate({ rowKey })` 清理已删除行的残留校验状态。
+注意：表格内部维护 `rawData`，增删行后把数据 emit 给表单即可。`update:dataSource` 回写表格抛出的同一个数组（如 `dataSource = $event`）时会保留编辑与校验状态；不要回写新数组（如 `[...$event]`），也不要用 `props.value` 的 watch 传入新引用——新的数组引用会触发表格的 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。`removeEditRow` 后应调用 `clearValidate({ rowKey })` 清理已删除行的残留校验状态。
 
 :::demo
 
