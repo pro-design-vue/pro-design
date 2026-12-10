@@ -5,13 +5,13 @@
  * @LastEditTime: 2026-04-13 15:32:37
  * @Description:
  */
-import type { ColumnsState, DensitySize, Key, ProTableProps } from '../components/interface'
+import type { ColumnsState, DensitySize, ProTableProps } from '../components/interface'
 import type { Ref, InjectionKey, ComputedRef } from 'vue'
 
 import { computed, provide, inject, watch, ref } from 'vue'
-import { genColumnKey } from '../utils/util'
 import { useMergedState, useState } from '@pro-design-vue/hooks'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
+import { buildDefaultColumnKeyMap } from '../utils/buildDefaultColumnKeyMap'
 
 export type ContainerContextProps = {
   props: ProTableProps
@@ -30,6 +30,7 @@ export type ContainerContextProps = {
 }
 
 const ContainerContextKey: InjectionKey<ContainerContextProps> = Symbol('ContainerContextKey')
+
 export const useContainer = (props: ProTableProps): ContainerContextProps => {
   const rootDomRef = ref<HTMLDivElement>()
   const hasFullScreen = ref(false)
@@ -45,36 +46,9 @@ export const useContainer = (props: ProTableProps): ContainerContextProps => {
   )
 
   /** 默认全选中 */
-  const defaultColumnKeyMap = computed(() => {
-    if (props?.columnsState?.defaultValue) {
-      const columnKeyMap = {}
-      props.columns?.forEach(({ key, dataIndex, fixed, disable }, index) => {
-        const columnKey = genColumnKey(key ?? (dataIndex as Key), index)
-        if (columnKey) {
-          if (fixed || disable) {
-            columnKeyMap[columnKey] = {
-              fixed,
-              disable,
-              show: true,
-            }
-          }
-        }
-      })
-      return { ...columnKeyMap, ...props.columnsState.defaultValue }
-    }
-    const columnKeyMap = {}
-    props.columns?.forEach(({ key, dataIndex, fixed, disable }, index) => {
-      const columnKey = genColumnKey(key ?? (dataIndex as Key), index)
-      if (columnKey) {
-        columnKeyMap[columnKey] = {
-          show: true,
-          fixed,
-          disable,
-        }
-      }
-    })
-    return columnKeyMap
-  })
+  const defaultColumnKeyMap = computed(() =>
+    buildDefaultColumnKeyMap(props.columns, props.columnsState?.defaultValue),
+  )
 
   const [columnsMap, setColumnsMap] = useMergedState<Record<string, ColumnsState>>(
     () => {

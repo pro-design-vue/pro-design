@@ -13,7 +13,7 @@ import type {
   ProTableProps,
 } from '../components/interface'
 import { omitUndefinedAndEmptyArr } from './omitUndefinedAndEmptyArr'
-import { genColumnKey } from './util'
+import { countDataIndex, resolveAmbiguousColumnKey } from './resolveColumnKey'
 
 type ColumnToColumnReturnType = (ColumnType & {
   index?: number
@@ -37,26 +37,16 @@ export function genProColumnToColumn(
 ): ColumnToColumnReturnType {
   const { columns, counter } = params
 
-  const dataIndexCounts = new Map<string, number>()
-  columns?.forEach((columnProps) => {
-    const { key, dataIndex } = columnProps as ColumnGroupType
-    if (key || !dataIndex) return
-    const rawKey = dataIndex.toString()
-    dataIndexCounts.set(rawKey, (dataIndexCounts.get(rawKey) ?? 0) + 1)
-  })
+  const dataIndexCounts = countDataIndex(columns as { key?: any; dataIndex?: any }[])
 
   return columns
     ?.map((columnProps, columnsIndex) => {
-      const { key, dataIndex, disable, valueEnum, width } = columnProps as ColumnGroupType
-      const rawKey = (key || dataIndex)?.toString()
-      const isAmbiguous = !key && !!rawKey && (dataIndexCounts.get(rawKey) ?? 0) > 1
-      const columnKey = genColumnKey(
-        isAmbiguous
-          ? [parents?.key, rawKey, columnsIndex]
-              .filter((item) => item !== undefined && item !== '')
-              .join('-')
-          : rawKey,
-        [parents?.key, columnsIndex].filter((item) => item !== undefined && item !== '').join('-'),
+      const { disable, valueEnum, width } = columnProps as ColumnGroupType
+      const columnKey = resolveAmbiguousColumnKey(
+        columnProps as { key?: any; dataIndex?: any },
+        columnsIndex,
+        dataIndexCounts,
+        parents?.key !== undefined ? String(parents.key) : undefined,
       )
 
       const config =
