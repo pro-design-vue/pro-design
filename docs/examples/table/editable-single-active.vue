@@ -261,9 +261,9 @@ const reset = () => {
 
 .single-active-toolbar {
   display: flex;
-  align-items: center;
-  gap: 12px;
   flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
   font-size: 13px;
 }
 
@@ -276,9 +276,9 @@ const reset = () => {
 .single-active-log {
   min-height: 72px;
   max-height: 140px;
-  overflow: auto;
   padding: 12px;
   margin: 0;
+  overflow: auto;
   font-size: 12px;
   white-space: pre-wrap;
   background: var(--vp-c-bg-soft);
