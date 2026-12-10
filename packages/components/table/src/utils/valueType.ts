@@ -5,6 +5,7 @@ import type { ProFieldType } from '@pro-design-vue/components/form'
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 import dayjs from 'dayjs'
 
+import { LRUCache } from './lruCache'
 import { extractOptionText, formatDisplayValue, getDefaultDateFormat } from './editable'
 
 export type ValueType =
@@ -59,10 +60,20 @@ export function normalizeDisplayOptions(options: any): Record<string, any> | und
   return options
 }
 
+function toDayjs(value: any): dayjs.Dayjs | undefined {
+  if (value === null || value === undefined || value === '') return undefined
+  if (dayjs.isDayjs(value)) return value.isValid() ? value : undefined
+  if (value instanceof Date || typeof value === 'string' || typeof value === 'number') {
+    const d = dayjs(value)
+    return d.isValid() ? d : undefined
+  }
+  return undefined
+}
+
 function formatDateValue(value: any, format?: string): any {
-  if (!dayjs.isDayjs(value)) return value
-  if (!value.isValid()) return value
-  return value.format(format ?? 'YYYY-MM-DD')
+  const d = toDayjs(value)
+  if (!d) return value
+  return d.format(format ?? 'YYYY-MM-DD')
 }
 
 function formatRangeValue(value: any, format?: string): any {
@@ -121,7 +132,42 @@ function toTextValueEnum(valueEnum: Record<string, any> | undefined) {
   )
 }
 
-export function formatWithValueType(
+const formatResultCache = new LRUCache<string, any>(500)
+
+function getFormatCacheKey(
+  value: any,
+  valueType: string,
+  options?: any,
+): string | undefined {
+  if (dayjs.isDayjs(value)) {
+    return `dayjs:${value.format()}:${valueType}:${JSON.stringify(options)}`
+  }
+  if (Array.isArray(value)) {
+    const serializable = value.every(
+      (v) =>
+        v === null ||
+        v === undefined ||
+        typeof v === 'string' ||
+        typeof v === 'number' ||
+        typeof v === 'boolean' ||
+        dayjs.isDayjs(v),
+    )
+    if (!serializable) return undefined
+    return `array:${JSON.stringify(value)}:${valueType}:${JSON.stringify(options)}`
+  }
+  if (
+    value !== null &&
+    value !== undefined &&
+    typeof value !== 'string' &&
+    typeof value !== 'number' &&
+    typeof value !== 'boolean'
+  ) {
+    return undefined
+  }
+  return `prim:${String(value)}:${valueType}:${JSON.stringify(options)}`
+}
+
+function formatWithValueTypeInternal(
   value: any,
   valueType: string,
   options?: any,
@@ -290,4 +336,24 @@ export function formatWithValueType(
   }
 
   return formatDisplayValue(value, textValueEnum)
+}
+
+export function formatWithValueType(
+  value: any,
+  valueType: string,
+  options?: any,
+  context: { index?: number; valueEnum?: Record<string, any> } = {},
+): any {
+  const normalized = normalizeValueType(valueType)
+  const cacheKey = getFormatCacheKey(value, normalized, options)
+  if (cacheKey) {
+    if (formatResultCache.has(cacheKey)) {
+      return formatResultCache.get(cacheKey)
+    }
+  }
+  const result = formatWithValueTypeInternal(value, normalized, options, context)
+  if (cacheKey) {
+    formatResultCache.set(cacheKey, result)
+  }
+  return result
 }

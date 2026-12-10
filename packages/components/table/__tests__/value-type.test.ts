@@ -134,3 +134,14 @@ test('formatWithValueType handles index valueTypes before empty values', () => {
   assert.equal(bordered.props?.style?.lineHeight, 1)
   assert.equal(bordered.children, '1')
 })
+
+test('formatWithValueType accepts string, Date and number as date/time input', () => {
+  assert.equal(formatWithValueType('2026-12-08', 'date'), '2026-12-08')
+  assert.equal(formatWithValueType(new Date('2026-12-08T10:11:12'), 'date'), '2026-12-08')
+  assert.equal(formatWithValueType(new Date('2026-12-08T10:11:12').getTime(), 'date'), '2026-12-08')
+  assert.equal(formatWithValueType('10:11:12', 'time'), '10:11:12')
+  assert.equal(
+    formatWithValueType(['2026-12-08', '2026-12-09'], 'dateRange'),
+    '2026-12-08 ~ 2026-12-09',
+  )
+})
