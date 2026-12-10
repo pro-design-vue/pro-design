@@ -249,6 +249,8 @@ export default defineComponent({
     }
 
     let inflightSubmit: Promise<boolean> | null = null
+    let trailingSubmit: Promise<boolean> | null = null
+    let queuedVersion: number | undefined
 
     const runSubmit = async (version?: number) => {
       isSubmitting.value = true
@@ -265,9 +267,21 @@ export default defineComponent({
 
     const submitEdit = (version?: number): Promise<boolean> => {
       const inflight = inflightSubmit
-      // A submission is still validating (e.g. an async rule). Wait for it and then validate
-      // again, so the latest value is always committed and its errors are reported.
-      if (inflight) return inflight.then(() => submitEdit(version))
+      if (inflight) {
+        // A submission is already validating (e.g. an async rule). Collapse every follow-up
+        // request into one trailing re-run for the latest value, so fast typing does not queue
+        // a full submission (and remote validation) per keystroke.
+        queuedVersion = version
+        if (!trailingSubmit) {
+          trailingSubmit = inflight.then(() => {
+            trailingSubmit = null
+            const latest = queuedVersion
+            queuedVersion = undefined
+            return submitEdit(latest)
+          })
+        }
+        return trailingSubmit
+      }
       const task = runSubmit(version)
       inflightSubmit = task
       return task

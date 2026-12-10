@@ -149,6 +149,14 @@ const UNCACHEABLE_VALUE_TYPES = new Set([
   'progress',
 ])
 
+const OPTION_VALUE_TYPES = new Set([
+  'select',
+  'checkboxGroup',
+  'radioGroup',
+  'treeSelect',
+  'cascader',
+])
+
 const optionsKeyMap = new WeakMap<object, string>()
 
 function getOptionsCacheKey(options: any): string | undefined {
@@ -237,8 +245,8 @@ function formatWithValueTypeInternal(
 
   if (value === null || value === undefined || value === '') return value
 
+  // Resolved lazily: option text maps are only needed by the option based value types.
   const valueEnum = normalizeDisplayOptions(options) ?? context.valueEnum
-  const textValueEnum = toTextValueEnum(valueEnum)
 
   if (normalized === 'date') return formatDateValue(value)
   if (normalized === 'dateRange') return formatRangeValue(value)
@@ -258,8 +266,8 @@ function formatWithValueTypeInternal(
   if (normalized === 'cascader' && Array.isArray(options)) {
     return extractOptionText(value, options, 'cascader') ?? value
   }
-  if (['select', 'checkboxGroup', 'radioGroup', 'treeSelect', 'cascader'].includes(normalized)) {
-    return formatDisplayValue(value, textValueEnum)
+  if (OPTION_VALUE_TYPES.has(normalized)) {
+    return formatDisplayValue(value, toTextValueEnum(valueEnum))
   }
 
   if (normalized === 'code') {
@@ -371,7 +379,7 @@ function formatWithValueTypeInternal(
     return createVNode(Progress, { percent: number ?? 0, size: 'small' })
   }
 
-  return formatDisplayValue(value, textValueEnum)
+  return formatDisplayValue(value, toTextValueEnum(valueEnum))
 }
 
 export function formatWithValueType(
