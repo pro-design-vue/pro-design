@@ -3,24 +3,41 @@ import { ProTable, dayjs, type ProTableColumnType, type ProTableProps } from 'pr
 
 const columns: ProTableColumnType[] = [
   {
-    title: '文本',
+    title: '文本（整格点击）',
     dataIndex: 'text',
     copy: true,
   },
   {
-    title: '数字',
+    title: '数字（图标复制）',
     dataIndex: 'number',
-    copy: true,
+    copy: { icon: true },
   },
   {
-    title: '日期',
+    title: '日期（自定义格式）',
     dataIndex: 'date',
-    copy: true,
+    copy: {
+      icon: true,
+      text: (text: any) => {
+        if (dayjs.isDayjs(text)) {
+          return text.format('YYYY-MM-DD HH:mm:ss')
+        }
+        return String(text)
+      },
+    },
   },
   {
-    title: '对象',
+    title: '对象（JSON 字符串）',
     dataIndex: 'json',
-    copy: true,
+    copy: { icon: true, text: (text: any) => JSON.stringify(text) },
+  },
+  {
+    title: '组合文本',
+    dataIndex: 'text',
+    key: 'combined-copy',
+    copy: {
+      icon: true,
+      text: (text: any, record: any, index: number) => `${index + 1}-${record.id}-${text}`,
+    },
   },
   {
     title: '不可复制',

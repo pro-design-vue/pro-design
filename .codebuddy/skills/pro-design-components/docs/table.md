@@ -214,7 +214,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                   | -        |
 | fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                      | -        |
 | valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`              | -        |
-| copy                 | 只读单元格整格点击复制原始值；自定义渲染和编辑态不生效                                       | `boolean`                                           | `false`  |
+| copy                 | 只读单元格整格点击复制原始值；支持 `boolean` 或 `{ icon?, text? }`；自定义渲染和编辑态不生效 | `boolean \| { icon?: boolean; text?: string \| (text, record, rowIndex) => string }` | `false`  |
 | initialValue         | 查询表单项初始值                                                                             | `any`                                               | -        |
 | render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`          | -        |
 | customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                   | -        |
@@ -230,7 +230,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码                                                                                                                                               |
 | 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
 | 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、数组 valueEnum 的级联路径                                                                                                                                                                       |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式                                                                                                                                                                         |
+| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式，接受 dayjs、`string`、`Date`、`number` 输入                                                                                                                              |
 | 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
 
 本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
@@ -245,6 +245,22 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 { title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:
 'percent', valueType: 'percent', }, { title: '动态类型', dataIndex: 'value', valueType: (record) =>
 (record.kind === 'percent' ? 'percent' : 'text'), },
+```
+
+### 一键复制
+
+列配置 `copy: true` 后，只读单元格整格点击即可复制原始单元格值。复制内容由原始值序列化得到：字符串原样复制，数字/布尔值转为字符串，dayjs 按 `YYYY-MM-DD HH:mm:ss` 格式化，数组/对象用 `JSON.stringify`。`date`/`time` 也支持 `string`/`Date`/`number` 输入。
+
+`copy` 也支持对象配置：
+
+- `icon?: boolean`：为 `true` 时单元格右侧显示复制图标，点击图标复制；为 `false` 或未设置时保持整格点击复制。
+- `text?: string | (text, record, rowIndex) => string`：自定义复制内容。传入字符串则直接复制该字符串；传入函数时接收单元格原始值、行记录、行索引，返回要复制的字符串。
+
+`renderText` 只影响展示，不影响复制内容。`bodyCell` 插槽、`customRender.children`、编辑态和内建序号列不会启用复制。
+
+```vue
+{ title: '邮箱', dataIndex: 'email', copy: true }
+{ title: '链接', dataIndex: 'url', copy: { icon: true, text: (text) => text?.replace(/^https?:\/\//, '') } }
 ```
 
 ## 全局配置

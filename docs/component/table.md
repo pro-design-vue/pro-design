@@ -423,6 +423,11 @@ table/tooltip
 
 给列配置 `copy: true` 后，只读单元格整格点击即可复制原始单元格值。复制内容由原始值序列化得到：字符串原样复制，数字/布尔值转为字符串，dayjs 按 `YYYY-MM-DD HH:mm:ss` 格式化，数组/对象用 `JSON.stringify`。
 
+`copy` 也支持对象配置：
+
+- `icon?: boolean`：为 `true` 时单元格右侧显示复制图标，点击图标复制；为 `false` 或未设置时保持整格点击复制。
+- `text?: string | (text, record, rowIndex) => string`：自定义复制内容。传入字符串则直接复制该字符串；传入函数时接收单元格原始值、行记录、行索引，返回要复制的字符串。
+
 `renderText` 只影响展示，不影响复制内容。`bodyCell` 插槽、`customRender.children`、编辑态和内建序号列不会启用复制。剪贴板不可用时保持原单元格；微前端 iframe 子应用复用 `ProClipboard` 的父窗口 navigator 能力。若同时配置 `column.tooltip`，单元格提示与复制提示各自独立。
 
 ::::demo
@@ -883,7 +888,7 @@ table/context-menu
 | valueEnum         | 值的枚举，会自动转化把值当成 key 来取出要显示的内容，有color会生成`Tag`                                                                                                                                                                      | [valueEnum](#valueenum)                                                                                                                                         | -        |
 | valueStatus       | 单元格状态，设置颜色，内置`'success' \| 'processing' \| 'error' \| 'warning'`状态，还可以返回自定义颜色值                                                                                                                                    | `(value: any, row: RecordType) => 'success' \| 'processing' \| 'error' \| 'warning' \| string` \| `'success' \| 'processing' \| 'error' \| 'warning' \| string` | -        |
 | renderText        | 类似 table 的 render，但是必须返回 string，如果只是希望转化枚举，可以使用 valueEnum                                                                                                                                                          | `(text: any,record: T,rowIndex: number) => string`                                                                                                              | -        |
-| copy              | 只读单元格整格点击复制原始值；自定义渲染和编辑态不生效 | `boolean` | `false` |
+| copy              | 只读单元格点击复制原始值；为 `true` 时整格点击复制，为对象时可开启图标复制或自定义复制内容；自定义渲染和编辑态不生效 | `boolean` \| `{ icon?: boolean, text?: string \| (text, record, rowIndex) => string }` | `false` |
 | hideInSearch      | 在查询表单中不展示此项                                                                                                                                                                                                                       | `boolean`                                                                                                                                                       | -        |
 | hideInTable       | 在 Table 中不展示此列                                                                                                                                                                                                                        | `boolean`                                                                                                                                                       | -        |
 | hideInSetting     | 在列设置中不展示此列                                                                                                                                                                                                                         | `boolean`                                                                                                                                                       | -        |

@@ -332,7 +332,16 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 ## 一键复制
 
-列配置 `copy: true` 后，只读单元格整格点击复制原始值。字符串原样，数字/布尔值用 `String`，dayjs 用 `YYYY-MM-DD HH:mm:ss`，数组/对象用 `JSON.stringify`。`renderText` 只影响展示，不影响复制。`bodyCell`、`customRender.children`、编辑态和序号列不启用复制。微前端复制复用 `ProClipboard` 的 `window.parent.navigator` 能力。
+列配置 `copy: true` 后，只读单元格整格点击复制原始值；对象形式可开启图标复制或自定义复制内容。字符串原样，数字/布尔值用 `String`，dayjs 用 `YYYY-MM-DD HH:mm:ss`，数组/对象用 `JSON.stringify`。`renderText` 只影响展示，不影响复制。`bodyCell`、`customRender.children`、编辑态和序号列不启用复制。微前端复制复用 `ProClipboard` 的 `window.parent.navigator` 能力，并在跨域 iframe 中自动降级到当前窗口 navigator。
+
+完整示例：`docs/examples/table/copy.vue`。
+
+```vue
+{ title: '邮箱', dataIndex: 'email', copy: true }
+{ title: '链接', dataIndex: 'url', copy: { icon: true, text: (text) => text?.replace(/^https?:\/\//, '') } }
+{ title: '创建时间', dataIndex: 'createdAt', copy: { icon: true, text: (text) => (dayjs.isDayjs(text) ? text.format('YYYY-MM-DD HH:mm:ss') : String(text)) } }
+{ title: '配置', dataIndex: 'config', copy: { icon: true, text: (text) => JSON.stringify(text) } }
+```
 
 ## 表格全局配置
 
