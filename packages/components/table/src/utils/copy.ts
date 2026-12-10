@@ -1,7 +1,5 @@
 import dayjs from 'dayjs'
 
-const objectClipboardCache = new WeakMap<object, string | undefined>()
-
 export function toClipboardText(value: any): string | undefined {
   if (value === null || value === undefined || value === '') return undefined
   if (typeof value === 'string') return value
@@ -12,14 +10,11 @@ export function toClipboardText(value: any): string | undefined {
   }
 
   if (Array.isArray(value) || typeof value === 'object') {
-    const cached = objectClipboardCache.get(value)
-    if (cached !== undefined || objectClipboardCache.has(value)) return cached
+    // Objects may be mutated in place, so the text is always serialized from the current content
+    // instead of being cached by reference.
     try {
-      const text = JSON.stringify(value)
-      objectClipboardCache.set(value, text)
-      return text
+      return JSON.stringify(value)
     } catch {
-      objectClipboardCache.set(value, undefined)
       return undefined
     }
   }

@@ -33,11 +33,9 @@ test('toClipboardText returns undefined when serialization fails', () => {
   assert.equal(toClipboardText(value), undefined)
 })
 
-test('toClipboardText caches repeated object lookups', () => {
+test('toClipboardText always serializes the current object content', () => {
   const value = { a: 1 }
   assert.equal(toClipboardText(value), '{"a":1}')
-  // Mutating the object would still produce the cached text in the same process;
-  // this test just confirms the cache returns the original serialized form.
   value.a = 2
-  assert.equal(toClipboardText(value), '{"a":1}')
+  assert.equal(toClipboardText(value), '{"a":2}')
 })
