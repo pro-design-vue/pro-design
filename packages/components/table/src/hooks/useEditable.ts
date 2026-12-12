@@ -521,6 +521,20 @@ export const useProvideEditable = (
 
     delete editRowsMap.value[rowKey]
     finishEdit(rowKey)
+    // 常驻编辑的单元格（defaultEdit / keepEdit）不会随行关闭，需要随行一并注销，
+    // 否则已删除的行仍会参与校验
+    const restCellKeys = Object.keys(editingCells.value).filter(
+      (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
+    )
+    if (restCellKeys.length) {
+      restCellKeys.forEach((cellKey) => {
+        delete editingCells.value[cellKey]
+      })
+      if (activeErrorCellKey.value && restCellKeys.includes(activeErrorCellKey.value)) {
+        activeErrorCellKey.value = undefined
+      }
+      triggerRef(editingCells)
+    }
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
     return true
