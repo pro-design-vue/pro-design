@@ -1664,7 +1664,6 @@ export default defineComponent({
   name: 'ProTableSummaryDeclarative',
   props: {
     rows: { type: Array as PropType<TableSummaryConfig[]>, required: true },
-    type: { type: String as PropType<'top' | 'bottom'>, default: 'bottom' },
   },
   setup(props) {
     const tableContext = useInjectTable()
@@ -1707,7 +1706,7 @@ export default defineComponent({
 
     return () =>
       resolvedRows.value.map((row) => (
-        <SummaryRow key={row.key} type={props.type}>
+        <SummaryRow key={row.key}>
           {{
             default: () =>
               row.cells.map((cell) => (
@@ -1728,6 +1727,8 @@ export default defineComponent({
 ```
 
 slot 用 `{{ default: ... }}` 对象形式而非裸函数，这是 Vue 3 JSX 里最可靠的写法。
+
+> 原计划给 `Declarative` 与 `<SummaryRow>` 传了 `type: 'top' | 'bottom'`，已删除。核实后确认：`Row.vue` 的 `defineComponent` 无任何 props（`Summary/Row.vue` L23-25），`type` 全链路无消费方——顶/底总结栏的位置与吸附完全由 `Body` 的 holder（`topSummaryStyle` / `bottomSummaryStickyStyle`，Task 3 已接）与 `resolvedSticky` 决定，行组件本身不感知自身位置。规格 §5.6 要求「渲染为现有组件树、复用布局不重写」，给 `Row.vue` 加 `type` prop 属超范围。Task 9 的 `mergedSummarySlot` 也同步不传 `type`。
 
 - [ ] **Step 2: 类型检查**
 
@@ -1815,7 +1816,6 @@ import {
       return () =>
         h(SummaryDeclarative, {
           rows: summaryRows.value,
-          type: mergedSummaryPosition.value === 'top' ? 'top' : 'bottom',
         })
     })
 
