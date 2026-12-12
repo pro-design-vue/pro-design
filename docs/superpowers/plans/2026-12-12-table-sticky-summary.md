@@ -1288,6 +1288,8 @@ if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --ame
 git --no-pager status --porcelain -- $F
 ```
 
+> 审查确认无阻塞。转交渲染层（Task 8）的落地项：① `precision` 需做 `0..100` 范围校验，否则 `toFixed` 对非法值直接 `RangeError` 崩溃；② 若后续出现「不翻页全量几十万行」的 max/min 聚合，`Math.max(...nums)` 展开有栈溢出风险（当前 `pageData` 分页场景不触发，暂不改）；③ `toFiniteNumber` 对 `'0x10'`/`'0b11'` 会宽松解析为 16/3，若产品明确只接受十进制再收紧并补测。
+
 ---
 
 ## Task 6: 三入口择一、定位解析与列级收集
