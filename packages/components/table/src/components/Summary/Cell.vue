@@ -6,15 +6,16 @@
  * @Description:
 -->
 <script lang="ts">
-import type { PropType } from 'vue'
+import type { CSSProperties, PropType } from 'vue'
 import type { SummaryCellConfig } from '../context/SummaryContext'
 import type { AlignType, FinallyColumnType, DefaultRecordType } from '../interface'
 
-import { ref, defineComponent, computed, watch, watchEffect, onUnmounted } from 'vue'
+import { defineComponent, computed, watchEffect, onUnmounted } from 'vue'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectSummaryRow, useInjectSummary } from '../context/SummaryContext'
 import eagerComputed from '../../utils/eagerComputed'
 import devWarning from '../../utils/devWarning'
+import { aggregate, getRecordValue } from '../../utils/resolveSummary'
 
 let idCount = 1
 export default defineComponent({
@@ -34,7 +35,7 @@ export default defineComponent({
       props.columnKey ? tableContext.columnKeyIndexMap.value[props.columnKey]! : props.index!,
     )
     const isValidColumnIndex = computed(
-      () => columnIndex.value >= 0 && columnIndex.value <= tableContext.allColumns.value.length,
+      () => columnIndex.value >= 0 && columnIndex.value < tableContext.allColumns.value.length,
     )
 
     watchEffect(() => {
@@ -69,27 +70,14 @@ export default defineComponent({
 
     const column = computed<FinallyColumnType>(() => allColumns.value[columnIndex.value]!)
     const pageData = computed<DefaultRecordType[]>(() => tableContext.pageData.value)
-    const dataIndex = ref()
-
-    watch(
-      column,
-      () => {
-        dataIndex.value = column.value?.dataIndex
-      },
-      { immediate: true },
-    )
 
     const total = computed(() => {
-      let sum = 0
-      const records = pageData.value
-      for (let i = 0; i < records.length; i++) {
-        const record = records[i]
-        sum += Number(record![dataIndex.value])
-        if (isNaN(sum)) {
-          break
-        }
-      }
-      return sum
+      const col = tableContext.allColumns.value[columnIndex.value]
+      if (!col) return 0
+      return aggregate(
+        'sum',
+        tableContext.pageData.value.map((r) => getRecordValue(r, col.dataIndex)),
+      )
     })
 
     const prefixCls = computed(() => tableContext.prefixCls.value)
@@ -108,6 +96,9 @@ export default defineComponent({
       const width = `${cellConfig.value.width}px`
       return { width, minWidth: width, maxWidth: width, order: columnIndex.value }
     })
+    const alignStyle = computed<CSSProperties>(() =>
+      props.align ? { textAlign: props.align } : {},
+    )
 
     const cellInnerClass = computed(() => ({ [`${prefixCls.value}-cell-inner`]: true }))
 
@@ -121,6 +112,7 @@ export default defineComponent({
       cellConfig,
       cellStyle,
       cellInnerClass,
+      alignStyle,
     }
   },
 })
@@ -132,7 +124,7 @@ export default defineComponent({
     tabindex="-1"
     role="cell"
     :class="cellClass"
-    :style="cellConfig.style"
+    :style="[cellConfig.style, alignStyle]"
   >
     <div :class="cellInnerClass">
       <div :class="`${prefixCls}-cell-content`">
