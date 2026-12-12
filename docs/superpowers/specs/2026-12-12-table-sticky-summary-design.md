@@ -92,7 +92,7 @@ interface TableStickyConfig {
 |---|---|---|
 | 1 | 三层不重叠 | 底部栈偏移逐级累加，复用既有 `bottomPaginationHeight` / `scrollBarSize` |
 | 2 | 固定表头时失效 | `hasScrollY` 为真则整个 `sticky` 关闭，总结栏回到表体底部常驻 |
-| 3 | 全屏时失效 | `counter.hasFullScreen` |
+| 3 | 全屏时偏移归零 | `counter.hasFullScreen`，用户偏移归零但元素仍吸附、底部栈高仍叠加 |
 | 4 | 空数据不吸附 | `isEmpty` 时不施加 sticky，避免空表下方悬一条合计 |
 | 5 | 分页置顶或关闭 | `pos.bottom` 为空时底部栈不含分页高度，避免凭空留白 |
 | 6 | 横向滚动同步 | 复用既有 `useHScrollSync` + `summaryViewportRef`，吸底后仍与表体左右联动 |
