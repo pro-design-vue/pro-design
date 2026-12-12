@@ -46,12 +46,12 @@ export default defineComponent({
       const horizontalScrollSticky = tableContext.props.horizontalScrollSticky
       const scrollBarSize = `-${tableContext.scrollBarSize.value || 15}px`
       if (
-        horizontalScrollSticky === true &&
+        !!horizontalScrollSticky &&
         !counter.hasFullScreen.value &&
-        !tableContext.props.height
+        !tableContext.hasScrollY.value
       ) {
         const paginationSticky = tableContext.props.paginationSticky
-        let bottom = 0
+        let bottom = horizontalScrollSticky === true ? 0 : horizontalScrollSticky.offsetBottom || 0
         if (tableContext.pos.value.bottom && !!paginationSticky) {
           bottom +=
             paginationSticky === true

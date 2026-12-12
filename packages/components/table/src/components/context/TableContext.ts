@@ -24,6 +24,7 @@ import type {
   ExpandType,
   GetPopupContainer,
   GetRowKey,
+  HeaderSticky,
   Key,
   Position,
   SummaryFixed,
@@ -53,6 +54,10 @@ export interface TableContextProps
   rawData: ShallowRef<any[]>
   pageData: Ref<any[]>
   props: ProTableProps
+  /** 存在内部纵向滚动（固定表头）时为 true，此时页面级吸顶/吸底不生效 */
+  hasScrollY: ComputedRef<boolean>
+  /** 合并后的表头吸顶配置，固定表头时为 false */
+  sticky: ComputedRef<boolean | HeaderSticky>
   bodyWidth: Ref<number>
   bodyScrollWidth: Ref<number>
   scrollBarSize: Ref<number>

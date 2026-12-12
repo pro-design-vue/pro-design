@@ -408,8 +408,9 @@ export default defineComponent({
       ) as CSSProperties
     })
     const topSummaryStyle = computed<CSSProperties>(() => {
-      if ('object' == typeof tableContext.props.sticky) {
-        const { offsetHeader = 0, topSummary = false } = tableContext.props.sticky
+      const sticky = tableContext.sticky.value
+      if ('object' == typeof sticky) {
+        const { offsetHeader = 0, topSummary = false } = sticky
         return topSummary
           ? ({
               ...summaryStyle.value,

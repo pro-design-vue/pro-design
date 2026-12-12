@@ -194,6 +194,9 @@ export default defineComponent({
 
     const mergedScrollX = eagerComputed(() => props.scrollX ?? props.scroll?.x)
     const mergedScrollY = eagerComputed(() => props.scroll?.y ?? props.height ?? props.maxHeight)
+    // 固定表头（表体内部纵向滚动）时，表头本身已常驻，页面级吸顶会让表头脱离表体，需禁用
+    const hasScrollY = eagerComputed(() => !!mergedScrollY.value)
+    const mergedSticky = eagerComputed(() => (hasScrollY.value ? false : props.sticky))
     const bodyScrollWidth = ref(typeof mergedScrollX.value == 'number' ? mergedScrollX.value : 0)
 
     watch(mergedScrollX, () => {
@@ -657,7 +660,7 @@ export default defineComponent({
     })
     const bottomPaginationHeight = ref(0)
     const bottomPaginationStyle = computed<any>(() => {
-      if (!props.paginationSticky || counter.hasFullScreen.value || !!props.height) {
+      if (!props.paginationSticky || counter.hasFullScreen.value || hasScrollY.value) {
         return {}
       }
       if (props.paginationSticky === true) {
@@ -843,6 +846,8 @@ export default defineComponent({
       expandedRowKeys,
       indentSize,
       props,
+      hasScrollY,
+      sticky: mergedSticky,
       bodyWidth,
       scrollTo,
       scrollBarSize,
@@ -926,7 +931,7 @@ export default defineComponent({
         }
       },
       onColumnDrag: () => {},
-      columnDrag: computed(() => props.columnDrag ?? table?.value?.columnResizable),
+      columnDrag: computed(() => props.columnDrag ?? table?.value?.columnDrag),
       columnResizable: computed(() => props.columnResizable ?? table?.value?.columnResizable),
       summaryFixed: mergedSummaryFixed,
       realHeaderHeight,
@@ -1024,6 +1029,7 @@ export default defineComponent({
       customUiCls,
       paginationClass,
       bottomPaginationStyle,
+      mergedSticky,
     }
   },
 })
@@ -1050,10 +1056,15 @@ export default defineComponent({
           <AutoHeightHeader
             v-if="autoHeaderHeight"
             :prefix-cls="prefixCls"
-            :sticky="sticky"
+            :sticky="mergedSticky"
             @resizeheight="handleResize"
           />
-          <ProHeader v-else :prefix-cls="prefixCls" :sticky="sticky" @resizeheight="handleResize" />
+          <ProHeader
+            v-else
+            :prefix-cls="prefixCls"
+            :sticky="mergedSticky"
+            @resizeheight="handleResize"
+          />
         </template>
         <ProBody
           ref="bodyRef"
