@@ -6,11 +6,11 @@
  * @Description:
  */
 import { theme } from 'ant-design-vue'
-import { watch, type ComputedRef } from 'vue'
+import { watch } from 'vue'
 import { DEFAULT_NAMESPACE } from '@pro-design-vue/constants'
 import { generatorColorVariables } from '@pro-design-vue/utils'
 import { updateCSSVariables } from './update-css-variables'
-import { defaultDarkToken, defaultToken } from './defaultToken'
+import { defaultToken } from './defaultToken'
 
 // 缓存色盘计算结果，避免相同颜色重复执行 getColors() 等 CPU 密集操作
 const colorVariablesCache = new Map<string, Record<string, string>>()
@@ -57,33 +57,40 @@ function cachedGeneratorColorVariables(
   return result
 }
 
-export function useCssVariables(isDark: ComputedRef<boolean>) {
+export function useCssVariables() {
   const { useToken } = theme
   const { token } = useToken()
 
   watch(
-    [token, isDark],
-    ([newToken, dark], [oldToken]) => {
-      const changedColorVariables = [
+    token,
+    (newToken, oldToken) => {
+      const colorItems = [
         { alias: 'primary', color: newToken.colorPrimary, name: 'primary', key: 'colorPrimary' },
         { alias: 'warning', color: newToken.colorWarning, name: 'yellow', key: 'colorWarning' },
         { alias: 'success', color: newToken.colorSuccess, name: 'green', key: 'colorSuccess' },
         { alias: 'error', color: newToken.colorError, name: 'red', key: 'colorError' },
-      ].filter((item) => {
-        const defaultColor = dark ? defaultDarkToken[item.key] : defaultToken[item.key]
-        const oldColor = oldToken?.[item.key] || defaultColor
-        return (
-          newToken[item.key] !== defaultColor ||
-          (newToken[item.key] === defaultColor && oldColor !== defaultColor)
-        )
-      })
+      ]
+
+      // 纯暗黑切换不会改变种子色/圆角，直接跳过，避免无谓的色盘生成与样式重写
+      const changed =
+        newToken.borderRadius !== oldToken?.borderRadius ||
+        colorItems.some((item) => newToken[item.key] !== oldToken?.[item.key])
+      if (!changed) {
+        return
+      }
+
+      // 仅为偏离内置默认色的种子色生成覆盖变量。
+      // 明暗两套色盘均由同一颜色推导（与 dark 无关），默认色已由静态 css-var.less 提供。
+      const customColorItems = colorItems.filter(
+        (item) => newToken[item.key] !== defaultToken[item.key],
+      )
       const colorVariables = cachedGeneratorColorVariables(
-        changedColorVariables,
+        customColorItems,
         false,
         DEFAULT_NAMESPACE,
       )
       const darkColorVariables = cachedGeneratorColorVariables(
-        changedColorVariables,
+        customColorItems,
         true,
         DEFAULT_NAMESPACE,
       )
@@ -99,6 +106,9 @@ export function useCssVariables(isDark: ComputedRef<boolean>) {
         const colorValue = colorVariables[sourceVar]
         if (colorValue) {
           document.documentElement.style.setProperty(targetVar, colorValue)
+        } else {
+          // 颜色重置回默认时移除内联覆盖，交回静态默认变量
+          document.documentElement.style.removeProperty(targetVar)
         }
       })
 
@@ -115,6 +125,8 @@ export function useCssVariables(isDark: ComputedRef<boolean>) {
           `--${DEFAULT_NAMESPACE}-radius`,
           `${newToken.borderRadius}px`,
         )
+      } else {
+        document.documentElement.style.removeProperty(`--${DEFAULT_NAMESPACE}-radius`)
       }
     },
     {

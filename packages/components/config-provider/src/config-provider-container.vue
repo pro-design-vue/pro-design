@@ -21,7 +21,7 @@ const props = defineProps<Props>()
 
 const contentOffsetTop = ref(props.contentOffsetTop)
 
-useCssVariables(computed(() => props.dark))
+useCssVariables()
 
 useProConfigProvide({
   table: computed(() => props.table),

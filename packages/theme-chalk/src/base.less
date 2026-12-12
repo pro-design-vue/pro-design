@@ -105,11 +105,10 @@ input[type='number']::-webkit-outer-spin-button {
   color: inherit;
 }
 
-/* 主题切换期间禁用所有过渡和动画，避免数百个元素同时过渡导致布局抖动和丢帧 */
+/* 主题切换期间禁用过渡，避免数百个元素同时颜色渐变导致布局抖动和丢帧。
+   收窄实验：仅压制 transition（保留 loading/skeleton 等 animation），并去掉伪元素覆盖以缩小样式重算范围。
+   回退：恢复为 .disable-transitions 及其 *、*::before、*::after 同时 transition/animation: none !important。 */
 .disable-transitions,
-.disable-transitions *,
-.disable-transitions *::before,
-.disable-transitions *::after {
+.disable-transitions * {
   transition: none !important;
-  animation: none !important;
 }

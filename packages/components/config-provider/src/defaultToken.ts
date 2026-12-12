@@ -16,12 +16,3 @@ export const defaultToken = {
   colorInfo: '#006be6',
   borderRadius: 6,
 } as any as AliasToken
-
-export const defaultDarkToken = {
-  colorPrimary: '#035ec7',
-  colorSuccess: '#4db577',
-  colorWarning: '#cea440',
-  colorError: '#dc4446',
-  colorInfo: '#035ec7',
-  borderRadius: 6,
-} as any as AliasToken

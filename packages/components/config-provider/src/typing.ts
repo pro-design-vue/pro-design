@@ -26,6 +26,8 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
   token?: Partial<AliasToken>
   accessCodes?: Set<string>
   compact?: boolean
+  /** 主题切换是否使用 View Transitions API（默认 true）。大表格等超大页面可设为 false，跳过整页快照以降低切换开销 */
+  viewTransition?: boolean
   table?: {
     animateRows?: boolean
     bordered?: boolean

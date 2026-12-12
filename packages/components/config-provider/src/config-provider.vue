@@ -31,6 +31,7 @@ const {
   proPrefixCls = 'pro',
   dark = false,
   compact = false,
+  viewTransition = true,
   token,
   locale = antdDefaultLocale,
   theme,
@@ -87,36 +88,43 @@ const isFirstThemeRender = ref(true)
 watch(
   () => dark,
   async () => {
-    // 等待 Vue 完成响应式更新（包括 ConfigProvider 主题计算和 CSS 变量注入）
-    await nextTick()
     const root = document.documentElement
 
     // 首次渲染仅设置初始状态，不需要动画
     if (isFirstThemeRender.value) {
+      await nextTick()
       root.classList.toggle('dark', dark)
       isFirstThemeRender.value = false
       return
     }
 
-    // 切换阶段：临时禁用所有 CSS 过渡/动画，避免大量元素同时过渡导致布局抖动和丢帧
+    // 关键：在 antd 全量重渲染（下方 nextTick）之前就禁用过渡。
+    // 否则重渲染期间过渡仍处于开启状态，数百个元素会同时开始颜色过渡，导致布局抖动和丢帧。
+    root.classList.add('disable-transitions')
+
+    // 等待 Vue 完成响应式更新（包括 ConfigProvider 主题计算和 CSS 变量注入）
+    await nextTick()
+
     const doToggle = () => {
-      root.classList.add('disable-transitions')
       root.classList.toggle('dark', dark)
     }
 
     // 使用 View Transitions API 实现平滑主题切换
     // 即使 ::view-transition 伪元素设置了 animation: none，浏览器仍会
     // 将旧状态和新状态的渲染批处理到单帧中，从而避免中间态导致的闪烁和卡顿
-    if ('startViewTransition' in document) {
+    // viewTransition=false 时跳过整页快照，直接翻转 class（超大表格场景可降低切换开销）
+    if (viewTransition && 'startViewTransition' in document) {
       const transition = document.startViewTransition(() => doToggle())
       await transition.finished
     } else {
       doToggle()
     }
 
-    // 切换完成后等待一帧再恢复过渡，确保新样式已经提交到屏幕
+    // 切换完成后等待新样式提交到屏幕再恢复过渡（两帧确保暗色帧已绘制，避免恢复瞬间触发过渡）
     requestAnimationFrame(() => {
-      root.classList.remove('disable-transitions')
+      requestAnimationFrame(() => {
+        root.classList.remove('disable-transitions')
+      })
     })
   },
   {
