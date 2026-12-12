@@ -27,7 +27,9 @@ ProTable 当前的吸附能力由三个互不相干的 prop 表达，且实现�
 | 决策项 | 结论 |
 |---|---|
 | 吸附容器 | 支持自定义容器。经核查整套吸附是纯 CSS `position: sticky`，无 window 监听与视口计算，容器场景本已天然可用，故 `container` 定位为**校验**而非开关 |
-| 总结栏形式 | 表格级声明式行配置，复杂场景仍可用插槽 |
+| 总结栏形式 | 三入口：列级 `column.summary`（单行极简）、表格级 `summary`（多行/合并）、`#summary` 插槽（完全自定义） |
+| 三入口关系 | 优先级 **插槽 > 表格 prop > 列级**，互斥不合并，只用一个；低优先级被忽略时 `devWarning` once |
+| 列级能力边界 | **仅单行**，不支持多行数组。多行需求走表格 prop |
 | sticky 收敛形态 | 方案 A：单一 `sticky` 对象统管五个元素 |
 | 总结栏数组语义 | 方案 A：数组元素恒为「行对象」，单行可省数组 |
 | `topSummary` 默认值 | `true`（行为修正） |
@@ -119,7 +121,21 @@ interface TableStickyConfig {
 
 ## 5. 总结栏声明式配置
 
-### 5.1 类型
+### 5.1 三入口与优先级
+
+| 入口 | 适用场景 | 定位方式 |
+|---|---|---|
+| 列级 `column.summary` | 单行合计，日常首选 | 列自身，无需解析 |
+| 表格 `summary` prop | 多行、跨列合并、集中可读 | `columnKey` / `dataIndex` / `index` |
+| `#summary` 插槽 | 完全自定义 | 手写 `SummaryCell` |
+
+优先级 **插槽 > 表格 prop > 列级**，三者互斥，不合并、不混排，只生效一个。
+
+- 判定依据：`slots.summary` 存在即视为使用插槽（即使渲染为空）；否则 `summary` prop 非空即用 prop；否则收集列级配置。
+- 被忽略的低优先级配置须 `devWarning` once 指出，避免静默丢弃难以排查。
+- 不合并的理由：两套定位与布局规则混排会产生无法解释的占位格与合并结果。
+
+### 5.2 表格级类型
 
 ```ts
 summary?: TableSummaryConfig | TableSummaryConfig[]
@@ -160,33 +176,77 @@ summary: { cells: [{ index: 0, text: '合计' }, { dataIndex: 'age' }, { dataInd
 summary: [{ cells: [...] }, { cells: [...] }]
 ```
 
-### 5.2 规则
+### 5.3 列级类型
+
+```ts
+// ColumnType 新增
+summary?: boolean | TableColumnSummaryConfig
+
+// 定位由列自身决定，故剔除三个定位字段
+type TableColumnSummaryConfig = Omit<TableSummaryCellConfig, 'columnKey' | 'dataIndex' | 'index'>
+```
+
+`summary: true` 等价于 `{ method: 'sum' }`，聚合取该列自身 `dataIndex`。日常一行合计：
+
+```js
+columns: [
+  { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
+  { title: '年龄', dataIndex: 'age', summary: true },
+  { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+]
+```
+
+列级**仅支持单行**。多行需求改用表格 prop 的行对象数组；列级不引入数组形态，避免「该列的第 N 行」这种列优先转置语义与跨行合并冲突规则。
+
+### 5.4 规则
+
+两个声明式入口共用：
+
+| 项 | 规则 |
+|---|---|
+| 内容优先级 | `render` > `value` > `method` > `text` |
+| 聚合范围 | `pageData`（当前页），与现状一致；远程全量合计请用 `value` / `text` 接服务端结果 |
+| 非数值处理 | **跳过**而非中断，`count` 只计有效数值 |
+| 无定位信息 | 视为纯展示格，忽略 `method`，按 `text` 渲染（如「合计」标题格） |
+| `align` | 落到 `text-align`，同时修好组件版 |
+
+表格级专有：
 
 | 项 | 规则 |
 |---|---|
 | 定位优先级 | `columnKey` > `dataIndex` > `index`，三者皆缺则 `devWarning` |
-| 内容优先级 | `render` > `value` > `method` > `text` |
-| 与插槽共存 | `#summary` 插槽存在时**完全覆盖** prop，不做混排，避免两套布局冲突 |
-| 聚合范围 | `pageData`（当前页），与现状一致；远程全量合计请用 `value` / `text` 接服务端结果 |
-| 非数值处理 | **跳过**而非中断，`count` 只计有效数值 |
-| 无定位信息 | 三种定位字段皆缺时视为纯展示格，忽略 `method`，按 `text` 渲染（如「合计」标题格） |
-| `align` | 落到 `text-align`，同时修好组件版 |
+| `index` 稳定性 | `index` 是**可见列序号**，列隐藏或排序后会指向别的列且无提示。仅适合列固定不变的场景，推荐 `dataIndex` / `columnKey` |
 
-### 5.3 职责划分
+列级专有：
+
+| 项 | 规则 |
+|---|---|
+| 定位 | 直接取 `column.columnIndex`，不解析 key |
+| 隐藏 / 排序 / 固定 | **自动跟随**。`useColumns.ts:334` 对 `hidden` 列 `break`，`allColumns` 只含可见列，配置随列剔除而消失，序号自动重算 |
+| colSpan 冲突 | 按 `columnIndex` 升序遍历，被前序 `colSpan` 覆盖的列忽略其配置并 `devWarning`。与 `Row.vue` 现有 `startIndex` 推进逻辑同构 |
+| 无 `dataIndex` 且无 `text` | 视为空展示格并 `devWarning`（如操作列误写 `summary: true`） |
+| 标题格限制 | 「合计」字样配在某列上，该列被隐藏则字样消失。此为列级固有限制，不额外加 API；表格 prop 用 `index: 0` 有同样问题 |
+
+### 5.5 职责划分
 
 三者正交，不再重叠：
 
-- `summary`：内容。
+- `column.summary` / `summary`：内容。
 - `summaryPosition`：表体内位置，`'top' | 'bottom'`，替代 `summaryFixed`，`true → 'bottom'` 映射保留。
 - `sticky.topSummary` / `sticky.bottomSummary`：页面级吸附。
 
 `summaryPosition` 默认 `undefined`，语义与现有 `summaryFixed` 未设置时一致：总结栏位于表体内部（`position: absolute; bottom: 0`）。
 
-因此仅写 `summary` 而不写 `summaryPosition` 时，总结栏在表体内部，`sticky.bottomSummary` 无从生效。要让声明式合计吸底，需显式写 `summaryPosition: 'bottom'`。这一约束沿用既有语义，不新增隐式行为。
+因此只写内容配置（列级或表格级）而不写 `summaryPosition` 时，总结栏在表体内部，`sticky.bottomSummary` 无从生效。要让声明式合计吸底，需显式写 `summaryPosition: 'bottom'`。这一约束沿用既有语义，不新增隐式行为，两个入口一致。
 
-### 5.4 实现路径
+### 5.6 实现路径
 
-声明式配置渲染为现有 `SummaryRow` + `SummaryCell` 组件树，走与插槽完全相同的注册与布局链路。`Row.vue` 通过子 Cell 的 `updateCell(id, index, colSpan)` 收集后统一计算 fixed 分区、占位格与宽度，这套逻辑全部复用，不重写布局。
+两个声明式入口都渲染为现有 `SummaryRow` + `SummaryCell` 组件树，走与插槽完全相同的注册与布局链路。`Row.vue` 通过子 Cell 的 `updateCell(id, index, colSpan)` 收集后统一计算 fixed 分区、占位格与宽度，这套逻辑全部复用，不重写布局。
+
+- 表格级：按配置的定位字段解析出 `index` 后生成 Cell。
+- 列级：遍历 `allColumns`（已只含可见列），以 `column.columnIndex` 作 `index` 生成 Cell，按 5.4 的 colSpan 冲突规则跳过被覆盖列。
+
+`SummaryCell` 的 `index` prop 直接接收序号，不再经 `columnKeyIndexMap` 二次解析。
 
 注意 `SummaryCellConfig`（`context/SummaryContext.ts`）是内部布局产物（width / style / fixed / order），与新增的用户配置类型 `TableSummaryCellConfig` 是两回事，不可混用。
 
@@ -197,17 +257,17 @@ summary: [{ cells: [...] }, { cells: [...] }]
 | 新增模块 | 职责 |
 |---|---|
 | `table/src/utils/resolveSticky.ts` | 新旧 API 归一化 + 优先级合并 + 五元素偏移叠加 + 小视口降级判定 |
-| `table/src/utils/resolveSummary.ts` | 配置归一化 + 定位解析 + 五种聚合（含非数值跳过） |
+| `table/src/utils/resolveSummary.ts` | 三入口择一 + 配置归一化 + 表格级定位解析 + 列级收集与 colSpan 冲突剔除 + 五种聚合（含非数值跳过） |
 
 ### 6.1 改动清单
 
 | 文件 | 改动 |
 |---|---|
-| `components/interface.ts` | 新增 `TableStickyConfig` / `TableSummaryConfig` / `TableSummaryCellConfig`；扩展 `sticky`；新增 `summary` / `summaryPosition`；旧 prop 与 `HeaderSticky` / `BottomSticky` 标 `@deprecated` |
-| `components/InteralTable.vue` | 接入 `resolveSticky`，替换 `mergedSticky` / `bottomPaginationStyle`；`summary` prop 转组件树；`mergedSummaryFixed` 改为 `mergedSummaryPosition` |
+| `components/interface.ts` | 新增 `TableStickyConfig` / `TableSummaryConfig` / `TableSummaryCellConfig` / `TableColumnSummaryConfig`；`ColumnType` 新增 `summary`；扩展 `sticky`；新增 `summary` / `summaryPosition`；旧 prop 与 `HeaderSticky` / `BottomSticky` 标 `@deprecated` |
+| `components/InteralTable.vue` | 接入 `resolveSticky`，替换 `mergedSticky` / `bottomPaginationStyle`；三入口择一判定（含 `slots.summary` 存在性）后转组件树；`mergedSummaryFixed` 改为 `mergedSummaryPosition` |
 | `components/Header/Header.vue` | 读 `offsetTop`，不再自行解析 `offsetHeader` |
 | `components/AutoHeightHeader/Header.vue` | 同步 |
-| `components/Body/Body.vue` | 顶/底总结栏偏移统一取自计算源；渲染声明式配置 |
+| `components/Body/Body.vue` | 顶/底总结栏偏移统一取自计算源；渲染择一后的组件树 |
 | `components/Scrollbar/XScroll.tsx` | 移除对 `paginationSticky` 与分页高度的直接读取 |
 | `components/Summary/Cell.vue` | `align` 落地；聚合改走纯函数 |
 | `components/context/TableContext.ts` | 上下文类型随之更新 |
@@ -219,6 +279,8 @@ summary: [{ cells: [...] }, { cells: [...] }]
 
 `useColumns.ts` / `fixUtil.ts` / `HeaderCell.vue` / `HeaderExtraCell.vue` / `supportSticky.ts` 中的 `StickyOffsets` 属于固定列左右偏移，与页面级吸附无关，改动会破坏固定列。
 
+列级方案所需的 `columnIndex` 与 `hidden` 过滤是 `useColumns.ts` 的既有行为（第 334 行 `break`、第 477 行写入 `columnIndex`），直接复用，该文件无需改动。
+
 ### 6.3 实现顺序
 
 两块改动共享 `InteralTable.vue` / `Body.vue` 等同批文件，拆开并行会互相冲突，故按单一计划顺序推进：
@@ -226,8 +288,8 @@ summary: [{ cells: [...] }, { cells: [...] }]
 1. `resolveSticky.ts` 纯函数 + 单测（不接组件，可独立验证）。
 2. sticky 接入五个消费方，旧 API 映射与废弃提示，浏览器实测吸附栈。
 3. 小视口降级测量。
-4. `resolveSummary.ts` 纯函数 + 单测。
-5. 声明式配置渲染为组件树，`align` 与聚合缺陷修正。
+4. `resolveSummary.ts` 纯函数 + 单测（含三入口择一与列级收集）。
+5. 两个声明式入口渲染为组件树，`align` 与聚合缺陷修正。
 6. 全局配置类型、样式、文档与两处 skill 同步。
 
 第 5 步依赖第 2 步的偏移计算源，不可提前。
@@ -265,9 +327,9 @@ summary: [{ cells: [...] }, { cells: [...] }]
 
 | 层次 | 内容 |
 |---|---|
-| 纯函数单测（新增 2 个文件） | 新旧优先级、`sticky: true` 展开、五元素偏移叠加、分页关闭/置顶、降级阈值、`sum/avg/count/max/min`、非数值跳过、三种定位优先级、插槽覆盖 prop |
+| 纯函数单测（新增 2 个文件） | 新旧优先级、`sticky: true` 展开、五元素偏移叠加、分页关闭/置顶、降级阈值、`sum/avg/count/max/min`、非数值跳过、表格级三种定位优先级、**三入口择一（插槽 > prop > 列级）**、**列级 `summary: true` 展开**、**列级 colSpan 冲突剔除**、**列级随隐藏列剔除** |
 | 静态检查 | `pnpm typecheck:web`、`pnpm lint`（`--max-warnings 0`） |
-| 浏览器实测 | 三层栈不重叠、固定表头互斥、自定义容器、`overflow: hidden` 祖先告警、小视口降级、横向同步、空表 |
+| 浏览器实测 | 三层栈不重叠、固定表头互斥、自定义容器、`overflow: hidden` 祖先告警、小视口降级、横向同步、空表、**列设置隐藏/排序后列级合计跟随** |
 | 回归 | table 全部示例 + form / query-filter / page / layout |
 
 ## 10. 风险
@@ -276,13 +338,14 @@ summary: [{ cells: [...] }, { cells: [...] }]
 |---|---|
 | 默认全开改变存量视觉 | 列入 CHANGELOG behavior change |
 | 降级引入 JS 测量 | 置于 `onMounted` 后，避免 SSR 报错 |
-| `summary` prop 与 `#summary` 插槽同名 | 优先级判断由单测兜住 |
+| `summary` prop 与 `#summary` 插槽同名，且新增列级同名配置 | 三入口择一由单测兜住，被忽略配置必须告警 |
+| 列级「合计」标题格随列隐藏消失 | 列级固有限制，文档明示；需要稳定标题请改用表格 prop 的 `columnKey` 定位 |
 | 误改固定列 `StickyOffsets` | 第 6.2 节明确划出禁改范围 |
 
 ## 11. 不做的事（YAGNI）
 
 - 不引入 DOM 测试栈，吸附的实际视觉效果由浏览器实测覆盖。
 - 不加 cell 级 `scope: 'page' | 'all'`。远程全量合计用 `value` / `text` 接服务端结果即可。
-- 不做列级 `column.summary` 语法糖，避免两套优先级规则。
-- 不做插槽与 prop 的混排。
+- 列级 `column.summary` 不支持多行数组，多行走表格 prop，避免列优先转置与跨行合并冲突规则。
+- 不做三入口的混排或合并，只生效优先级最高的一个。
 - 不重写总结栏布局逻辑。
