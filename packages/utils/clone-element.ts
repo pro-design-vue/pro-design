@@ -5,7 +5,7 @@
  * @LastEditTime: 2025-07-26 11:34:51
  * @Description:
  */
-import { cloneVNode, type VNode, type VNodeProps, Fragment } from 'vue'
+import { cloneVNode, type VNode, type VNodeProps, Comment, Fragment, Text } from 'vue'
 
 interface RefObject extends Function {
   current?: any
@@ -25,8 +25,8 @@ export function isEmptyElement(c) {
   return (
     c &&
     (c.type === Comment ||
-      (c.type === Fragment && c.children.length === 0) ||
-      (c.type === Text && c.children.trim() === ''))
+      (c.type === Fragment && c.children?.length === 0) ||
+      (c.type === Text && typeof c.children === 'string' && c.children.trim() === ''))
   )
 }
 
