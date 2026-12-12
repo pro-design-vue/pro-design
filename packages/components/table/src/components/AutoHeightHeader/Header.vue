@@ -12,7 +12,6 @@ import { VIEWPORT_REF, AUTO_HEADER_HEIGHT } from '../../utils/constant'
 import { useHScrollSyncInject } from '../../hooks/useHScrollSync'
 import { useProvideHeader } from '../context/HeaderContext'
 import { resize } from '@pro-design-vue/directives'
-import { useInjectContainer } from '../../hooks/useContainer'
 import eagerComputed from '../../utils/eagerComputed'
 import XScroll from '../Scrollbar/XScroll'
 import ColGroup from './ColGroup'
@@ -38,7 +37,6 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const maxHeaderHeight = ref(0)
     const dragColumnPlaceholderRef = ref<HTMLSpanElement>()
-    const counter = useInjectContainer()
 
     provide(VIEWPORT_REF, viewportRef)
     provide(AUTO_HEADER_HEIGHT, true)
@@ -63,7 +61,7 @@ export default defineComponent({
     const headerClass = computed(() => ({
       [`${props.prefixCls}-header`]: true,
       [`${props.prefixCls}-auto-header-height`]: true,
-      [`${props.prefixCls}-sticky-header`]: props.sticky,
+      [`${props.prefixCls}-sticky-header`]: tableContext.resolvedSticky.value.header.enabled,
       [`${props.prefixCls}-show-header-scrollbar`]: tableContext.props.showHeaderScrollbar,
     }))
     const viewportClass = computed(() => ({ [`${props.prefixCls}-center-viewport`]: true }))
@@ -73,10 +71,8 @@ export default defineComponent({
 
     const headerStyle = computed<CSSProperties>(() => {
       const style: CSSProperties = { height: `${maxHeaderHeight.value}px` }
-      if (props.sticky) {
-        style.top = counter.hasFullScreen.value
-          ? '0px'
-          : `${(typeof props.sticky == 'object' ? props.sticky.offsetHeader : 0) || 0}px`
+      if (tableContext.resolvedSticky.value.header.enabled) {
+        style.top = `${tableContext.resolvedSticky.value.header.top}px`
       }
       return style
     })

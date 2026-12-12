@@ -1052,6 +1052,9 @@ export default defineComponent({
       handlePaginationResize: (e: CustomEvent) => {
         bottomPaginationHeight.value = e.detail.height
       },
+      handleBottomSummaryResize: (e: CustomEvent) => {
+        bottomSummaryHeight.value = e.detail.height
+      },
       popupContainer,
       tabGuardTopRef,
       tabGuardBottomRef,
@@ -1108,6 +1111,7 @@ export default defineComponent({
           :summary-fixed="mergedSummaryFixed"
           :summary="$slots.summary"
           :empty-text="$slots.emptyText"
+          @bottom-summary-resize="handleBottomSummaryResize"
         />
       </div>
       <HorizontalScroll />

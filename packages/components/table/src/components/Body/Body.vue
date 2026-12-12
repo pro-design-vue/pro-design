@@ -59,6 +59,7 @@ export default defineComponent({
     'update:bodyHeight',
     'update:bodyScrollWidth',
     'keydown',
+    'bottomSummaryResize',
   ],
   slots: {} as CustomSlotsType<{
     emptyText: any
@@ -408,18 +409,21 @@ export default defineComponent({
       ) as CSSProperties
     })
     const topSummaryStyle = computed<CSSProperties>(() => {
-      const sticky = tableContext.sticky.value
-      if ('object' == typeof sticky) {
-        const { offsetHeader = 0, topSummary = false } = sticky
-        return topSummary
-          ? ({
-              ...summaryStyle.value,
-              position: 'sticky',
-              top: `${offsetHeader + tableContext.realHeaderHeight.value}px`,
-            } as CSSProperties)
-          : (summaryStyle.value as CSSProperties)
+      const layer = tableContext.resolvedSticky.value.topSummary
+      if (!layer.enabled) return {}
+      return {
+        position: 'sticky',
+        top: `${layer.top}px`,
       }
-      return summaryStyle.value as CSSProperties
+    })
+    const bottomSummaryStickyStyle = computed(() => {
+      const layer = tableContext.resolvedSticky.value.bottomSummary
+      if (!layer.enabled) return {}
+      return {
+        position: 'sticky',
+        bottom: `${layer.bottom}px`,
+        zIndex: 7,
+      } as CSSProperties
     })
     const emptyStyle = computed<CSSProperties>(() => ({ width: `${props.bodyWidth}px` }))
 
@@ -485,6 +489,11 @@ export default defineComponent({
       handleResize: (e: CustomEvent) => {
         summaryHeight.value = e.detail.height
       },
+      handleBottomSummaryResize: (e: CustomEvent) => {
+        // 保持既有行为：仍要写 summaryHeight，Body 自身的空态/占位计算依赖它
+        summaryHeight.value = e.detail.height
+        emit('bottomSummaryResize', e)
+      },
       bodyStyle,
       handleBodyResize: (e: CustomEvent) => {
         emit('update:bodyWidth', e.detail.width)
@@ -509,6 +518,7 @@ export default defineComponent({
       scrollLayerRef,
       scrollbarStyle,
       topSummaryStyle,
+      bottomSummaryStickyStyle,
       leftTarget,
       centerTarget,
       rightTarget,
@@ -542,7 +552,7 @@ export default defineComponent({
       v-if="summary && summaryFixed === 'top'"
       key="summary"
       :class="fixedSummaryClass"
-      :style="topSummaryStyle"
+      :style="[summaryStyle, topSummaryStyle]"
     >
       <div :class="summaryViewportClass" :style="summaryViewportStyle">
         <div
@@ -692,7 +702,7 @@ export default defineComponent({
       v-if="summary && summaryFixed === 'bottom'"
       key="summary"
       :class="fixedSummaryClass"
-      :style="summaryStyle"
+      :style="[summaryStyle, bottomSummaryStickyStyle]"
     >
       <div :class="summaryViewportClass" :style="summaryViewportStyle">
         <div
@@ -700,7 +710,7 @@ export default defineComponent({
           :class="`${prefixCls}-summary-container`"
           :style="{ height: 'calc(100% + 15px)' }"
         >
-          <div v-resize:height="true" @resizeheight="handleResize">
+          <div v-resize:height="true" @resizeheight="handleBottomSummaryResize">
             <RenderVNode :vnode="summary"></RenderVNode>
           </div>
         </div>

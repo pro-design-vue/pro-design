@@ -43,31 +43,18 @@ export default defineComponent({
     const isApple = isMacOsUserAgent() || isIOSUserAgent()
 
     const stickyStyle = computed(() => {
-      const horizontalScrollSticky = tableContext.props.horizontalScrollSticky
+      // Apple 平台滚动条占位补偿，与吸附无关，两个分支都必须保留。
+      // 注意是负值 px 字符串且带 || 15 兜底，不是正数 number
       const scrollBarSize = `-${tableContext.scrollBarSize.value || 15}px`
-      if (
-        !!horizontalScrollSticky &&
-        !counter.hasFullScreen.value &&
-        !tableContext.hasScrollY.value
-      ) {
-        const paginationSticky = tableContext.props.paginationSticky
-        let bottom = horizontalScrollSticky === true ? 0 : horizontalScrollSticky.offsetBottom || 0
-        if (tableContext.pos.value.bottom && !!paginationSticky) {
-          bottom +=
-            paginationSticky === true
-              ? tableContext.bottomPaginationHeight.value
-              : (paginationSticky.offsetBottom || 0) + tableContext.bottomPaginationHeight.value
-        }
-        return {
-          position: 'sticky',
-          'z-index': 8,
-          bottom: `${bottom}px`,
-          marginTop: isApple ? scrollBarSize : 0,
-        }
-      }
+      const marginTop = isApple ? scrollBarSize : 0
+      const layer = tableContext.resolvedSticky.value.scrollbar
+      if (!layer.enabled) return { marginTop }
       return {
-        marginTop: isApple ? scrollBarSize : 0,
-      }
+        position: 'sticky',
+        bottom: `${layer.bottom}px`,
+        zIndex: 8,
+        marginTop,
+      } as CSSProperties
     })
     const isIosScroll = computed(() => 0 === tableContext.scrollBarSize.value && isApple)
     const rootClass = computed(() => ({
