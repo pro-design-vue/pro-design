@@ -89,12 +89,35 @@ export type CheckboxProps = Partial<ExtractPropTypes<ReturnType<typeof checkboxP
 export type RowSelectionType = 'checkbox' | 'radio'
 export type GetRowKey<RecordType = DefaultRecordType> = (record: RecordType, index?: number) => Key
 export interface HeaderSticky {
+  /** @deprecated 使用 `sticky.offsetTop` */
   offsetHeader?: number
   topSummary?: boolean
 }
 
 export interface BottomSticky {
   offsetBottom?: number
+}
+
+/** 页面级吸附统一配置，统管表头、顶/底总结栏、分页、横向滚动条 */
+export interface TableStickyConfig {
+  /** 声明滚动容器，仅用于校验祖先链可滚动性，不改变定位实现 */
+  container?: string | HTMLElement | Ref<HTMLElement | undefined> | (() => HTMLElement | undefined)
+  /** 顶部基准偏移，默认 0 */
+  offsetTop?: number
+  /** 底部基准偏移，默认 0 */
+  offsetBottom?: number
+  /** 表头吸顶，默认 true */
+  header?: boolean
+  /** 顶部总结栏跟随表头吸顶，默认 true */
+  topSummary?: boolean
+  /** 底部总结栏吸底，默认 true */
+  bottomSummary?: boolean
+  /** 分页吸底，默认 true */
+  pagination?: boolean | { offset?: number }
+  /** 横向滚动条吸底，默认 true */
+  scrollbar?: boolean | { offset?: number }
+  /** @deprecated 使用 `offsetTop` */
+  offsetHeader?: number
 }
 
 export type FlatRecord<T = DefaultRecordType> = {
@@ -199,6 +222,52 @@ type GetComponentProps<DataType> = (
 }
 export type ResizeActionType = 'start' | 'move' | 'end'
 export type SummaryFixed = boolean | 'top' | 'bottom'
+
+/** 仓库内无 VueNode 类型，用 vue 的 VNode 联合原始值 */
+export type SummaryContent = VNode | string | number
+export type SummaryMethod = 'sum' | 'avg' | 'count' | 'max' | 'min'
+export type SummaryPosition = 'top' | 'bottom'
+
+export interface SummaryCtx {
+  column: FinallyColumnType
+  /** 已按 method 算好的聚合值 */
+  total: number
+  /** 当前页数据 */
+  data: DefaultRecordType[]
+}
+
+/** 表格级总结栏单元格配置 */
+export interface TableSummaryCellConfig {
+  /** 定位优先级 1 */
+  columnKey?: Key
+  /** 定位优先级 2 */
+  dataIndex?: DataIndex
+  /** 定位优先级 3。是可见列序号，列隐藏/排序后会错位，推荐 dataIndex */
+  index?: number
+  colSpan?: number
+  align?: AlignType
+  text?: SummaryContent
+  /** 聚合方式，默认 sum */
+  method?: SummaryMethod
+  value?: (ctx: SummaryCtx) => number | string
+  /** 自定义渲染，优先级最高 */
+  render?: (ctx: SummaryCtx) => SummaryContent
+  precision?: number
+  prefix?: string
+  suffix?: string
+}
+
+/** 表格级总结栏行配置 */
+export interface TableSummaryConfig {
+  key?: Key
+  cells: TableSummaryCellConfig[]
+}
+
+/** 列级配置：定位由列自身决定，故不含定位字段。仅支持单行 */
+export type TableColumnSummaryConfig = Omit<
+  TableSummaryCellConfig,
+  'columnKey' | 'dataIndex' | 'index'
+>
 export const baseTableProps = <T = DefaultRecordType>() => ({
   ignoreCellKey: Boolean,
   showHeaderScrollbar: Boolean,
@@ -291,7 +360,7 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   sticky: {
-    type: [Boolean, Object] as PropType<boolean | HeaderSticky>,
+    type: [Boolean, Object] as PropType<boolean | TableStickyConfig>,
     default: true,
   },
   selectedRowKeys: {
@@ -433,8 +502,19 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   onChange: {
     type: Function as PropType<ChangeEvent<T>>,
   },
+  /** @deprecated 使用 `summaryPosition` */
   summaryFixed: {
     type: [Boolean, String] as PropType<SummaryFixed>,
+    default: undefined,
+  },
+  /** 总结栏在表体内的位置 */
+  summaryPosition: {
+    type: String as PropType<SummaryPosition>,
+    default: undefined,
+  },
+  /** 表格级总结栏声明式配置，数组元素恒为行对象 */
+  summary: {
+    type: [Object, Array] as PropType<TableSummaryConfig | TableSummaryConfig[]>,
     default: undefined,
   },
   hasContextmenuPopup: Boolean,
@@ -488,10 +568,12 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Boolean,
     default: undefined,
   },
+  /** @deprecated 使用 `sticky.pagination` */
   paginationSticky: {
     type: [Boolean, Object] as PropType<boolean | BottomSticky>,
     default: true,
   },
+  /** @deprecated 使用 `sticky.scrollbar` */
   horizontalScrollSticky: {
     type: [Boolean, Object] as PropType<boolean | BottomSticky>,
     default: true,
@@ -848,6 +930,13 @@ export interface ColumnType<RecordType = DefaultRecordType>
 
   /** @name 不在配置工具中显示 */
   hideInSetting?: boolean
+
+  /**
+   * @name 列级总结栏配置，仅支持单行。
+   * `true` 等价 `{ method: 'sum' }`，聚合取本列 dataIndex。
+   * 与表格级 `summary`、`#summary` 插槽互斥，优先级：插槽 > 表格 prop > 列级。
+   */
+  summary?: boolean | TableColumnSummaryConfig
 
   children?: ColumnType<RecordType>[]
 }
