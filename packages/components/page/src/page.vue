@@ -22,8 +22,10 @@ const {
   tabList: propsTabList = [],
   contentLoading = false,
   contentStyle,
+  pageStyle,
   tabProps,
   contentPadding,
+  onTabChange,
 } = defineProps<PageProps>()
 
 const slots = useSlots()
@@ -131,7 +133,7 @@ async function calcContentHeight() {
     (contentRef.value?.getBoundingClientRect()?.top || 0) -
     rootBottomPadding -
     footerHeight -
-    heightOffset
+    (heightOffset || page?.value?.heightOffset || 0)
 
   requestAnimationFrame(() => {
     shouldAutoHeight.value = true
@@ -154,7 +156,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="root" :class="[prefixCls, tabList?.length ? `is-tabs` : '']" :style="page?.pageStyle">
+  <div
+    ref="root"
+    :class="[prefixCls, tabList?.length ? `is-tabs` : '']"
+    :style="[page?.pageStyle, pageStyle]"
+  >
     <Spin v-bind="loadingProps">
       <div
         v-if="
@@ -188,7 +194,12 @@ onMounted(() => {
         </slot>
       </div>
       <div v-if="tabList?.length" ref="tabs" :class="`${prefixCls}-tabs`">
-        <Tabs v-model:activeKey="tabActiveKey" v-bind="mergeTabsProps" tab-position="top">
+        <Tabs
+          v-model:activeKey="tabActiveKey"
+          v-bind="mergeTabsProps"
+          tab-position="top"
+          @change="onTabChange"
+        >
           <template v-for="tab in tabList" :key="tab.key">
             <TabPane v-bind="tab" />
           </template>
