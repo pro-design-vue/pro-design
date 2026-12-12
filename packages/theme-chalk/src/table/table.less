@@ -727,6 +727,7 @@
 
   &-cell-copy-icon {
     display: inline-flex;
+    flex: none;
     align-items: center;
     margin-left: 4px;
     color: hsl(var(--pro-muted-foreground));
@@ -736,6 +737,39 @@
     &:hover {
       color: hsl(var(--pro-primary));
     }
+  }
+
+  // 单元格提示内合并显示的复制提示
+  &-cell-tooltip-copy-hint {
+    margin-top: 4px;
+    font-size: 12px;
+    color: hsl(var(--pro-muted-foreground));
+
+    &-icon {
+      margin-right: 5px;
+    }
+  }
+
+  // 图标复制 + 省略/换行：文本单独作为容器，图标不参与省略并紧跟文本
+  &-cell-with-copy {
+    display: flex;
+    align-items: center;
+
+    // 多行：图标贴底，与最后一行文字居中对齐
+    &-multi {
+      align-items: flex-end;
+
+      // 零宽占位撑起一个行高，使图标容器与文本行等高
+      .@{table-prefix-cls}-cell-copy-icon::before {
+        content: '\200b';
+      }
+    }
+  }
+
+  &-cell-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &-cell-content:not(&-cell-text-ellipsis) {

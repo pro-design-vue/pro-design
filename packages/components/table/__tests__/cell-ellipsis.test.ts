@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { hasCellEllipsis } from '../src/components/Body/cellEllipsis'
+
+type FakeElement = Record<string, any>
+
+// 浏览器环境里由 Range / getComputedStyle 提供的数据，这里用假元素模拟
+let rangeWidth = 0
+const computedStyles = new Map<FakeElement, Record<string, string>>()
+
+const createElement = (props: FakeElement = {}): FakeElement => {
+  const element: FakeElement = {
+    childNodes: [],
+    offsetWidth: 148,
+    scrollWidth: 148,
+    clientWidth: 148,
+    ...props,
+  }
+  computedStyles.set(element, {
+    paddingLeft: element.paddingLeft ?? '8px',
+    paddingRight: element.paddingRight ?? '8px',
+    overflowX: element.overflowX ?? 'visible',
+    textOverflow: element.textOverflow ?? 'ellipsis',
+  })
+  element.querySelectorAll = () => element.children ?? []
+  return element
+}
+
+test.before(() => {
+  ;(globalThis as any).document = {
+    createRange: () => ({
+      setStart() {},
+      setEnd() {},
+      getBoundingClientRect: () => ({ width: rangeWidth }),
+    }),
+  }
+  ;(globalThis as any).window = {
+    getComputedStyle: (element: FakeElement) => computedStyles.get(element),
+  }
+})
+
+test('文本横向溢出时判定为省略', () => {
+  rangeWidth = 546
+  assert.equal(hasCellEllipsis(createElement() as any), true)
+})
+
+test('文本未溢出时不判定为省略', () => {
+  rangeWidth = 98
+  assert.equal(hasCellEllipsis(createElement() as any), false)
+})
+
+test('内容宽度超出节点宽度时判定为省略', () => {
+  rangeWidth = 98
+  assert.equal(hasCellEllipsis(createElement({ scrollWidth: 562 }) as any), true)
+})
+
+test('图标复制时文本在子容器内被裁切，即使溢出小于图标宽度也判定为省略', () => {
+  // 文本完整宽度 98 + 内边距 16 未超过 148，原有比较判定为未溢出，但文本容器本身已被裁掉 7px
+  rangeWidth = 98
+  const cell = createElement({
+    children: [createElement({ clientWidth: 91, scrollWidth: 98, overflowX: 'hidden' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), true)
+})
+
+test('图标复制时文本未被裁切则不判定为省略', () => {
+  rangeWidth = 98
+  const cell = createElement({
+    children: [createElement({ clientWidth: 102, scrollWidth: 98, overflowX: 'hidden' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('子元素内容溢出但未裁切（如溢出显示的徽标）时不判定为省略', () => {
+  rangeWidth = 98
+  const cell = createElement({
+    children: [createElement({ clientWidth: 20, scrollWidth: 30, overflowX: 'visible' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('子元素为被裁切的非文本内容（如图片）时不判定为省略', () => {
+  rangeWidth = 98
+  const cell = createElement({
+    children: [
+      createElement({
+        clientWidth: 20,
+        scrollWidth: 60,
+        overflowX: 'hidden',
+        textOverflow: 'clip',
+      }),
+    ],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('子元素为内部滚动容器时不判定为省略', () => {
+  rangeWidth = 98
+  const cell = createElement({
+    children: [createElement({ clientWidth: 100, scrollWidth: 300, overflowX: 'auto' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('子元素仅溢出 1px 以内时视为未裁切，避免小数像素取整造成误判', () => {
+  rangeWidth = 98
+  const cell = createElement({
+    children: [createElement({ clientWidth: 97, scrollWidth: 98, overflowX: 'hidden' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})

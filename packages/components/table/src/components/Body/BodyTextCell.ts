@@ -30,6 +30,7 @@ import { ProClipboard } from '@pro-design-vue/components/clipboard'
 import { resolveColumnCopy } from '../../utils/resolveColumnCopy'
 import RowHandler from '../Drag/RowHandler.vue'
 import BodyCellTooltip from './BodyCellTooltip'
+import type { CellCopyScope } from './BodyCellTooltip'
 import { SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
 
 const cellProps = {
@@ -117,10 +118,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const recordIndexs = tableContext.getIndexsByKey(rowKey!)
 
   const cellInnerClass = { [`${prefixCls}-cell-inner`]: true }
+  const isWrapText = column!.wrapText === undefined ? wrapText : column!.wrapText
   const cellContentClass = {
     [`${prefixCls}-cell-content`]: true,
-    [`${prefixCls}-cell-wrap-text`]: column!.wrapText === undefined ? wrapText : column!.wrapText,
-    [`${prefixCls}-cell-text-ellipsis`]: !!column!.ellipsis,
+    [`${prefixCls}-cell-wrap-text`]: isWrapText,
+    [`${prefixCls}-cell-text-ellipsis`]: !!column!.ellipsis && !isWrapText,
   }
 
   const cellContentStyle = {
@@ -128,13 +130,15 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     color: valueStatus ? ValueStatusEnum[valueStatus] || valueStatus : undefined,
   }
 
-  if (isObject(column!.ellipsis) && column!.ellipsis.line! > 1) {
-    cellContentStyle['-webkit-box-orient'] = 'vertical'
-    cellContentStyle['-webkit-line-clamp'] = column!.ellipsis.line!
-    cellContentStyle['white-space'] = 'normal'
-    cellContentStyle['display'] = '-webkit-box'
-    cellContentStyle['padding'] = '0 16px'
-  }
+  const multiLineEllipsis = isObject(column!.ellipsis) && column!.ellipsis.line! > 1
+  const multiLineEllipsisStyle: Record<string, string | number> | undefined = multiLineEllipsis
+    ? {
+        '-webkit-box-orient': 'vertical',
+        '-webkit-line-clamp': (column!.ellipsis as { line: number }).line,
+        'white-space': 'normal',
+        display: '-webkit-box',
+      }
+    : undefined
 
   const cellRender = tableContext.allCellProps.value?.[rowKey!]?.[column!.columnKey] || {}
   const cellProps: any = cellRender.props || {}
@@ -253,47 +257,106 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     !hasCustomCell &&
     !tableContext.isEditing(rowKey!, columnKey)
 
-  if (shouldCopy && copyIcon) {
-    const copyIconVNode = createVNode(
-      ProClipboard,
-      { text: copyText },
-      {
-        default: () =>
-          createVNode('span', { class: `${prefixCls}-cell-copy-icon` }, [
-            createVNode(CopyOutlined, { style: { fontSize: '12px' } }, null),
-          ]),
-      },
-    )
-    bodyCell.push(copyIconVNode)
+  // 图标复制 + 省略/换行：文本单独作为容器，图标不参与省略，也不会被挤到单独一行，始终紧跟文本
+  const copyWithEllipsis = shouldCopy && copyIcon && !!column!.ellipsis
+  const copyWithWrap = shouldCopy && copyIcon && !column!.ellipsis && isWrapText
+  if (multiLineEllipsisStyle) {
+    // 外层保持块级以保留对齐与展开图标环绕；有复制图标时，行数裁切下移到文本节点
+    cellContentStyle['padding'] = '0 16px'
+    if (!copyWithEllipsis) {
+      Object.assign(cellContentStyle, multiLineEllipsisStyle)
+    }
   }
 
-  let cellVNode = createVNode(
-    'div',
-    {
-      class: cellInnerClass,
-      style: cellProps?.style?.height ? '' : `height: ${props.height}px`,
-      'data-cell-auto': autoHeight,
-    },
-    [
-      createVNode(
-        'div',
-        mergeProps(
-          {
-            class: cellContentClass,
-            style: cellContentStyle,
-            title: altTitle,
-          },
-          cellKeyProps,
-        ),
-        [hasAppendNode ? slots.appendNode?.() : null, bodyCell],
-      ),
-    ],
-  )
-  cellVNode = autoHeight ? withDirectives(cellVNode, [[cellResize, cellResizeValue]]) : cellVNode
+  // 单元格提示打开时，复制提示合并进单元格提示：复制图标（或整格）不再单独弹出提示，只保留点击复制并上报复制状态
+  const createCopyProps = (scope?: CellCopyScope) =>
+    scope?.onCopiedChange
+      ? { text: copyText, tooltip: false, onCopiedChange: scope.onCopiedChange }
+      : { text: copyText }
 
-  if (shouldCopy && !copyIcon) {
-    const copyCellVNode = cellVNode
-    cellVNode = createVNode(ProClipboard, { text: copyText }, { default: () => copyCellVNode })
+  const createCopyIcon = (scope?: CellCopyScope) =>
+    createVNode(ProClipboard, createCopyProps(scope), {
+      default: () =>
+        createVNode('span', { class: `${prefixCls}-cell-copy-icon` }, [
+          createVNode(CopyOutlined, { style: { fontSize: '12px' } }, null),
+        ]),
+    })
+
+  const buildCellVNode = (scope?: CellCopyScope) => {
+    let cellContentChildren: any[] = [hasAppendNode ? slots.appendNode?.() : null, bodyCell]
+
+    if (shouldCopy && copyIcon) {
+      const copyIconVNode = createCopyIcon(scope)
+      if (copyWithEllipsis || copyWithWrap) {
+        cellContentChildren = [
+          hasAppendNode ? slots.appendNode?.() : null,
+          createVNode(
+            'span',
+            {
+              class: [
+                `${prefixCls}-cell-with-copy`,
+                // 多行（多行省略、自动换行）时图标与最后一行文字对齐
+                { [`${prefixCls}-cell-with-copy-multi`]: multiLineEllipsis || copyWithWrap },
+              ],
+              // 弹性容器不响应 text-align，按列对齐方式换算
+              style: {
+                justifyContent:
+                  column!.align === 'center'
+                    ? 'center'
+                    : column!.align === 'right'
+                      ? 'flex-end'
+                      : undefined,
+              },
+            },
+            [
+              createVNode(
+                'span',
+                { class: `${prefixCls}-cell-text`, style: multiLineEllipsisStyle },
+                bodyCell,
+              ),
+              copyIconVNode,
+            ],
+          ),
+        ]
+      } else {
+        cellContentChildren = [
+          hasAppendNode ? slots.appendNode?.() : null,
+          [...bodyCell, copyIconVNode],
+        ]
+      }
+    }
+
+    let cellVNode = createVNode(
+      'div',
+      {
+        class: cellInnerClass,
+        style: cellProps?.style?.height ? '' : `height: ${props.height}px`,
+        'data-cell-auto': autoHeight,
+      },
+      [
+        createVNode(
+          'div',
+          mergeProps(
+            {
+              class: cellContentClass,
+              style: cellContentStyle,
+              title: altTitle,
+            },
+            cellKeyProps,
+          ),
+          cellContentChildren,
+        ),
+      ],
+    )
+    cellVNode = autoHeight ? withDirectives(cellVNode, [[cellResize, cellResizeValue]]) : cellVNode
+
+    if (shouldCopy && !copyIcon) {
+      const copyCellVNode = cellVNode
+      cellVNode = createVNode(ProClipboard, createCopyProps(scope), {
+        default: () => copyCellVNode,
+      })
+    }
+    return cellVNode
   }
 
   let renderCellVNode: any = null
@@ -311,16 +374,13 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     renderCellVNode = createVNode(
       BodyCellTooltip,
       {
+        prefixCls,
         getPopupContainer: props.getPopupContainer,
         align: { offset: [0, 13] },
         tooltipProps,
         open: showTooltip,
         allowEnter: tooltipProps?.allowEnter,
-        // shouldOpen:
-        // 	!tooltipProps?.shouldOpen ||
-        // 	(isEllipsis => {
-        // 		return tooltipProps?.shouldOpen?.(isEllipsis, cellRenderArgs)
-        // 	}),
+        copyMode: shouldCopy ? (copyIcon ? 'icon' : 'cell') : undefined,
         shouldOpen: (isEllipsis) => {
           return tooltipProps?.shouldOpen
             ? tooltipProps?.shouldOpen?.(isEllipsis, cellRenderArgs)
@@ -331,10 +391,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
         },
       },
       {
-        default: () => [
+        // 单元格提示打开时带 scope：复制提示合并进单元格提示
+        default: (scope?: CellCopyScope) => [
           false !== tooltipProps.allowEnter
-            ? cellVNode
-            : cloneVNode(cellVNode, {
+            ? buildCellVNode(scope)
+            : cloneVNode(buildCellVNode(scope), {
                 onMouseleave: () => {
                   emit('cellLeave')
                 },
@@ -344,7 +405,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       },
     )
   } else {
-    renderCellVNode = cellVNode
+    renderCellVNode = buildCellVNode()
   }
 
   return createVNode(
@@ -389,7 +450,13 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
               columnKey,
               column: column!.originColumn,
             },
-            { label: () => bodyCell },
+            // 拖拽手柄的文本与单元格一致，文本后带复制图标
+            {
+              label: () =>
+                shouldCopy && copyIcon && !copyWithEllipsis
+                  ? [...bodyCell, createCopyIcon()]
+                  : bodyCell,
+            },
           )
         : null,
       renderCellVNode,

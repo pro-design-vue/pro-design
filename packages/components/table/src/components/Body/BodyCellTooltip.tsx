@@ -1,7 +1,15 @@
 import { Tooltip } from 'ant-design-vue'
 import { defineComponent, ref, computed, watch, getCurrentInstance, nextTick } from 'vue'
 import type { PropType } from 'vue'
+import { CheckCircleFilled } from '@ant-design/icons-vue'
+import { useIntl } from '@pro-design-vue/components/config-provider'
+import { hasCellEllipsis } from './cellEllipsis'
 import { getTooltipOverlayStyle } from './tooltipOverlayStyle'
+
+/** 单元格提示打开时传给单元格的作用域：复制状态变化时通知单元格提示 */
+export type CellCopyScope = {
+  onCopiedChange: (copied: boolean) => void
+}
 
 export default defineComponent({
   inheritAttrs: false,
@@ -19,40 +27,15 @@ export default defineComponent({
       type: [Function, Boolean] as PropType<boolean | ((isEllipsis: boolean) => boolean)>,
     },
     allowEnter: { type: Boolean, default: true },
+    // 单元格的复制方式：单元格提示打开时，复制提示合并进单元格提示，不再单独弹出
+    copyMode: String as PropType<'icon' | 'cell'>,
   },
   setup(props, { slots, emit }) {
     const align = computed(() => ({ offset: [0, 13] }))
     const instance = getCurrentInstance()
+    const intl = useIntl()
     const shouldOpen = ref(false)
-
-    const hasEllipsis = (firstChild: HTMLElement) => {
-      const range = document.createRange()
-      range.setStart(firstChild, 0)
-      range.setEnd(firstChild, firstChild.childNodes.length)
-      let rangeWidth = range.getBoundingClientRect().width
-      // let rangeHeight = range.getBoundingClientRect().height
-      rangeWidth - Math.floor(rangeWidth) < 1e-3 && (rangeWidth = Math.floor(rangeWidth))
-      // rangeHeight - Math.floor(rangeHeight) < 1e-3 && (rangeHeight = Math.floor(rangeHeight))
-      const {
-        pLeft: pLeft,
-        pRight: pRight,
-        // pTop: pTop,
-        // pBottom: pBottom,
-      } = ((child) => {
-        const styles = window.getComputedStyle(child, null)
-        return {
-          pLeft: Number.parseInt(styles.paddingLeft, 10) || 0,
-          pRight: Number.parseInt(styles.paddingRight, 10) || 0,
-          // pTop: Number.parseInt(styles.paddingTop, 10) || 0,
-          // pBottom: Number.parseInt(styles.paddingBottom, 10) || 0,
-        }
-      })(firstChild)
-      return (
-        rangeWidth + (pLeft + pRight) > firstChild.offsetWidth ||
-        // rangeHeight + (pTop + pBottom) > firstChild.offsetHeight ||
-        firstChild.scrollWidth > firstChild.offsetWidth
-      )
-    }
+    const copied = ref(false)
 
     watch(
       () => props.open,
@@ -67,7 +50,7 @@ export default defineComponent({
               })(instance)
               if (el) {
                 const firstChild = el.childNodes[0]
-                const isEllipsis = firstChild && hasEllipsis(firstChild as HTMLElement)
+                const isEllipsis = firstChild && hasCellEllipsis(firstChild as HTMLElement)
                 shouldOpen.value = (props.shouldOpen as any)?.(isEllipsis)
               }
             })
@@ -76,10 +59,46 @@ export default defineComponent({
           }
         } else {
           shouldOpen.value = false
+          copied.value = false
         }
       },
       { immediate: true, flush: 'post' },
     )
+
+    const onCopiedChange = (value: boolean) => {
+      copied.value = value
+    }
+
+    // 合并后的提示：完整内容在上，复制入口在下，点击后原位显示复制结果
+    const renderMergedTitle = () => {
+      // 与 Tooltip 的优先级一致：title 属性优先于 title 插槽
+      const title = props.tooltipProps.title ?? slots.title?.()
+      const tip =
+        props.copyMode === 'icon'
+          ? intl.getMessage('clipboard.copyIconTip', '点击图标复制')
+          : intl.getMessage('clipboard.copyCellTip', '点击单元格复制')
+      return (
+        <>
+          {title}
+          <div class={`${props.prefixCls}-cell-tooltip-copy-hint`}>
+            {copied.value ? (
+              <>
+                <CheckCircleFilled class={`${props.prefixCls}-cell-tooltip-copy-hint-icon`} />
+                {intl.getMessage('clipboard.copiedTip', '已复制到剪切板')}
+              </>
+            ) : (
+              tip
+            )}
+          </div>
+        </>
+      )
+    }
+
+    // Tooltip 的 title 属性优先于同名插槽，合并时需去掉属性，改由插槽输出
+    const getMergedTooltipProps = () => {
+      const { title: _title, ...rest } = props.tooltipProps
+      return rest
+    }
 
     const onOpenChange = () => {
       emit('cellLeave')
@@ -87,15 +106,24 @@ export default defineComponent({
 
     return () => {
       if (shouldOpen.value) {
+        const mergeCopy = !!props.copyMode
         return (
           <Tooltip
             get-popup-container={() => document.body}
             align={align.value}
-            {...props.tooltipProps}
+            {...(mergeCopy ? getMergedTooltipProps() : props.tooltipProps)}
             open={props.open}
             overlay-style={getTooltipOverlayStyle(props.tooltipProps, props.allowEnter)}
             onOpenChange={onOpenChange}
-            v-slots={{ ...slots }}
+            v-slots={
+              mergeCopy
+                ? {
+                    ...slots,
+                    default: () => slots.default?.({ onCopiedChange }),
+                    title: renderMergedTitle,
+                  }
+                : { ...slots }
+            }
           />
         )
       }

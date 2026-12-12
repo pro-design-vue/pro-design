@@ -48,7 +48,13 @@ export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType> | ValueEnumType[] | undefined,
 ): ValueEnumType[] | undefined => {
   if (!valueEnum) return undefined
-  if (Array.isArray(valueEnum)) return valueEnum.length ? valueEnum : undefined
+  if (Array.isArray(valueEnum)) {
+    if (!valueEnum.length) return undefined
+    // 数组形式的 valueEnum 可以只配置 text，这里补充 label 供下拉框展示
+    return valueEnum.map((item) =>
+      item && item.label == null && item.text != null ? { ...item, label: item.text } : item,
+    )
+  }
   const enumArray: ValueEnumType[] = []
   const valueKeys = Object.keys(valueEnum)
   if (!valueKeys?.length) return undefined
@@ -416,7 +422,15 @@ export default defineComponent({
       if (config.value?.request && !(config.value.dependencies ?? []).length) {
         requestOptions(editRow.value)
       }
-      if (editableCtx.singleActive.value) focusEditor()
+      // 仅用户激活（startEdit 写入 editCellKeys）的单元格才自动聚焦；
+      // keepEdit/defaultEdit 常驻单元格随页面挂载时不抢占焦点，
+      // 否则浏览器会把视口外的输入框滚动进视口，导致页面加载即跳位
+      if (
+        editableCtx.singleActive.value &&
+        editableCtx.isEditing(props.rowKey!, props.column.columnKey!)
+      ) {
+        focusEditor()
+      }
     })
 
     onUnmounted(() => {

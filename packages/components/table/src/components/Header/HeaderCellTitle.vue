@@ -118,7 +118,7 @@ export default defineComponent({
     <span
       :class="{
         [`${prefixCls}-cell-wrap-text`]: wrapText,
-        [`${prefixCls}-cell-text-ellipsis`]: column.ellipsis !== false && !autoHeight,
+        [`${prefixCls}-cell-text-ellipsis`]: column.ellipsis !== false && !autoHeight && !wrapText,
       }"
     >
       <span v-if="required" :class="`${prefixCls}-required-mark`">*</span>
