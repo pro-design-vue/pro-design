@@ -220,8 +220,9 @@ import {
   degradeBottomStack,
   findStickyBlockerIndex,
 } from '../src/utils/resolveSticky'
+import type { StickyEnv } from '../src/utils/resolveSticky'
 
-const env = (over: Record<string, any> = {}) => ({
+const env = (over: Partial<StickyEnv> = {}): StickyEnv => ({
   hasScrollY: false,
   hasFullScreen: false,
   isEmpty: false,
@@ -387,6 +388,52 @@ test('祖先链 overflow 阻断判定', () => {
   assert.equal(findStickyBlockerIndex(['visible', 'auto', 'scroll']), -1)
   assert.equal(findStickyBlockerIndex([]), -1)
 })
+
+test('新 API pagination 对象形态的 offset 生效', () => {
+  // 守住 offsetOf 的新字段分支：只读旧 offsetBottom 也能让其他用例全绿
+  const n = normalizeSticky({ sticky: { pagination: { offset: 12 } } })
+  assert.equal(n.pagination, true)
+  assert.equal(n.paginationOffset, 12)
+  const r = resolveSticky({ sticky: { pagination: { offset: 12 } } }, env())
+  assert.equal(r.pagination.bottom, 12)
+  assert.equal(r.scrollbar.bottom, 67)
+})
+
+test('offsetBottom 与 paginationOffset 叠加', () => {
+  const r = resolveSticky({ sticky: { offsetBottom: 10, pagination: { offset: 12 } } }, env())
+  assert.equal(r.pagination.bottom, 22)
+  assert.equal(r.scrollbar.bottom, 77)
+  assert.equal(r.bottomSummary.bottom, 92)
+})
+
+test('scrollbar 关闭时底部总结栏不叠加滚动条高', () => {
+  const viaNew = resolveSticky({ sticky: { scrollbar: false } }, env())
+  assert.equal(viaNew.scrollbar.enabled, false)
+  assert.equal(viaNew.bottomSummary.bottom, 55)
+  const viaLegacy = resolveSticky({ sticky: true, horizontalScrollSticky: false }, env())
+  assert.equal(viaLegacy.scrollbar.enabled, false)
+  assert.equal(viaLegacy.bottomSummary.bottom, 55)
+})
+
+test('降级阈值恰好相等时不降级', () => {
+  // 栈高 55+15+47=117，视口 234 的一半正好 117，<= 判定应保持全开
+  const r = resolveSticky({ sticky: true }, env({ viewportHeight: 234 }))
+  assert.equal(r.bottomSummary.enabled, true)
+  assert.equal(r.scrollbar.enabled, true)
+  assert.equal(r.pagination.enabled, true)
+})
+
+test('全局新字段不得压过实例旧 prop', () => {
+  // spec 7：新字段 > 旧字段 > 全局配置。实例显式写了旧 prop 就该赢过全局默认，
+  // 迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景
+  const n = normalizeSticky({
+    globalSticky: { pagination: false, scrollbar: false },
+    paginationSticky: true,
+    horizontalScrollSticky: true,
+  })
+  assert.equal(n.pagination, true)
+  assert.equal(n.scrollbar, true)
+})
 ```
 
 - [ ] **Step 2: 运行测试确认失败**
@@ -449,7 +496,11 @@ export interface ResolvedSticky {
   pagination: StickyLayer
 }
 
-const off: StickyLayer = { enabled: false, top: 0, bottom: 0 }
+/** hasScrollY 早退时五层共用同一引用，冻结以防调用方误改污染其他层 */
+const off: StickyLayer = Object.freeze({ enabled: false, top: 0, bottom: 0 })
+
+/** spec 4.1：底部栈高超过可视高 50% 即逐层降级 */
+const STICKY_DEGRADE_RATIO = 0.5
 
 /**
  * undefined 视为默认开启；对象形式视为开启。
@@ -468,30 +519,39 @@ const asConfig = (v: boolean | TableStickyConfig | undefined): TableStickyConfig
  * 同时兼容新形态 { offset } 与旧形态 BottomSticky { offsetBottom }。
  * 必须两种都读：paginationRaw 可能来自新 cfg.pagination，也可能来自旧 paginationSticky，
  * 只读 offset 会让旧 offsetBottom 静默失效。
+ * 返回 undefined 而非 0，以便调用方继续向全局配置回退。
  */
-const offsetOf = (v: boolean | { offset?: number } | BottomSticky | undefined): number => {
-  if (typeof v !== 'object' || v === null) return 0
-  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom ?? 0
+const offsetOf = (
+  v: boolean | { offset?: number } | BottomSticky | undefined,
+): number | undefined => {
+  if (typeof v !== 'object' || v === null) return undefined
+  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom
 }
 
-/** 新旧 API 归一化。优先级：新字段 > 旧字段 > 全局配置 > 默认值 */
+/**
+ * 新旧 API 归一化。优先级：实例新字段 > 实例旧 prop > 全局配置 > 默认值（spec 7）。
+ * 实例与全局必须分开取值：若先折叠成一个 cfg，全局新字段会压过实例旧 prop，
+ * 违反「实例优先于全局」——迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景。
+ */
 export const normalizeSticky = (input: StickyInput): NormalizedSticky => {
   const raw = input.sticky ?? input.globalSticky
-  const cfg = asConfig(raw)
+  const inst = asConfig(input.sticky)
+  const glob = asConfig(input.globalSticky)
   // sticky:false 只关表头栈，分页与滚动条保持各自开关，避免破坏存量用法
   const headerStack = raw !== false
-  const paginationRaw = cfg.pagination ?? input.paginationSticky
-  const scrollbarRaw = cfg.scrollbar ?? input.horizontalScrollSticky
+  const paginationRaw = inst.pagination ?? input.paginationSticky ?? glob.pagination
+  const scrollbarRaw = inst.scrollbar ?? input.horizontalScrollSticky ?? glob.scrollbar
 
   return {
-    container: cfg.container,
-    offsetTop: cfg.offsetTop ?? cfg.offsetHeader ?? 0,
-    offsetBottom: cfg.offsetBottom ?? offsetOf(input.horizontalScrollSticky),
-    header: headerStack && (cfg.header ?? true),
-    topSummary: headerStack && (cfg.topSummary ?? true),
-    bottomSummary: headerStack && (cfg.bottomSummary ?? true),
+    container: inst.container ?? glob.container,
+    offsetTop: inst.offsetTop ?? inst.offsetHeader ?? glob.offsetTop ?? glob.offsetHeader ?? 0,
+    offsetBottom:
+      inst.offsetBottom ?? offsetOf(input.horizontalScrollSticky) ?? glob.offsetBottom ?? 0,
+    header: headerStack && (inst.header ?? glob.header ?? true),
+    topSummary: headerStack && (inst.topSummary ?? glob.topSummary ?? true),
+    bottomSummary: headerStack && (inst.bottomSummary ?? glob.bottomSummary ?? true),
     pagination: enabledOf(paginationRaw),
-    paginationOffset: offsetOf(paginationRaw),
+    paginationOffset: offsetOf(paginationRaw) ?? 0,
     scrollbar: enabledOf(scrollbarRaw),
   }
 }
@@ -507,7 +567,7 @@ export const degradeBottomStack = (
   const keep = { pagination: true, scrollbar: true, bottomSummary: true }
   // 视口高未知（SSR / 尚未测量）时不降级
   if (viewportHeight <= 0) return keep
-  const limit = viewportHeight * 0.5
+  const limit = viewportHeight * STICKY_DEGRADE_RATIO
   const total = () =>
     (keep.pagination ? layers.pagination : 0) +
     (keep.scrollbar ? layers.scrollbar : 0) +
@@ -581,7 +641,7 @@ export const findStickyBlockerIndex = (overflows: readonly string[]): number =>
 - [ ] **Step 4: 运行测试确认通过**
 
 Run: `pnpm tsx --test packages/components/table/__tests__/resolve-sticky.test.ts`
-Expected: PASS，`# pass 21`、`# fail 0`。
+Expected: PASS，`# pass 26`、`# fail 0`。
 
 若「视口极小时继续放弃滚动条」失败，检查 `degradeBottomStack` 是否误把 pagination 也放弃——pagination 必须保底。
 
@@ -798,7 +858,7 @@ git --no-pager status --porcelain -- $F
 - [ ] **Step 11: 静态检查与回归**
 
 Run: `pnpm typecheck:web && pnpm lint && pnpm test:unit`
-Expected: 全部通过，单测 248 个（原 227 + sticky 21）。若 lint 报 `counter` / `useInjectContainer` unused，说明 Step 7 的 import 未删净。
+Expected: 全部通过，单测 253 个（原 227 + sticky 26）。若 lint 报 `counter` / `useInjectContainer` unused，说明 Step 7 的 import 未删净。
 
 - [ ] **Step 12: 浏览器实测吸附栈**
 
@@ -1681,7 +1741,7 @@ import {
 - [ ] **Step 5: 静态检查与回归**
 
 Run: `pnpm typecheck:web && pnpm lint && pnpm test:unit`
-Expected: 全部通过，单测 270 个（227 + sticky 21 + summary 22）。
+Expected: 全部通过，单测 275 个（227 + sticky 26 + summary 22）。
 
 - [ ] **Step 6: 浏览器实测三入口**
 
@@ -1878,7 +1938,7 @@ feat(table): unify page-level sticky config into a single `sticky` object and ad
 - [ ] **Step 6: 全量验证**
 
 Run: `pnpm typecheck:web && pnpm lint && pnpm test:unit`
-Expected: 全部通过，单测 270 个，lint 零 warning。
+Expected: 全部通过，单测 275 个，lint 零 warning。
 
 Run: `pnpm build`
 Expected: 构建成功，无类型报错。
@@ -1900,7 +1960,7 @@ git --no-pager status --short --untracked-files=all
 ## 完成标准
 
 - [ ] `pnpm typecheck:web`、`pnpm lint`、`pnpm test:unit`、`pnpm build` 全部通过
-- [ ] 单测 270 个（原 227 + sticky 21 + summary 22）
+- [ ] 单测 275 个（原 227 + sticky 26 + summary 22）
 - [ ] 浏览器实测：五元素吸附栈不重叠、固定表头互斥、小视口逐层降级、列隐藏后列级合计跟随、三入口择一与告警
 - [ ] 旧 API 行为不变，特别是 `sticky: false` 时分页仍吸底
 - [ ] 两份 skill 文档一致
@@ -1908,7 +1968,7 @@ git --no-pager status --short --untracked-files=all
 
 ## Self-Review 结论
 
-**Spec 覆盖核对**：spec 3.1 归一化与 `sticky:false` 语义 → Task 2；3.2 container → Task 4；3.3 固定表头互斥 → Task 2/3；3.4 旧 API 映射 → Task 2；4.1 降级 → Task 2/4；4.2 层级 → Task 3 Step 10 + Task 10 Step 2；4.3 空数据 → Task 2；5.1 三入口 → Task 6/9；5.2 表格级类型 → Task 1；5.3 列级类型 → Task 1；5.4 规则 → Task 5/6/8；5.5 职责划分 → Task 9 Step 2；5.6 实现路径 → Task 8；6.1 改动清单 → Task 1/3/9/10；6.2 禁改范围 → 已在「仓库约定」第 6 条声明；6.3 顺序 → Task 编号即顺序；7 兼容 → Task 2 单测 + Task 11 文档；9 验证 → 各 Task 的实测步骤 + 完成标准（单测 270 = 227 + 21 + 22）；11 YAGNI → 未引入多行列级、未做混排。
+**Spec 覆盖核对**：spec 3.1 归一化与 `sticky:false` 语义 → Task 2；3.2 container → Task 4；3.3 固定表头互斥 → Task 2/3；3.4 旧 API 映射 → Task 2；4.1 降级 → Task 2/4；4.2 层级 → Task 3 Step 10 + Task 10 Step 2；4.3 空数据 → Task 2；5.1 三入口 → Task 6/9；5.2 表格级类型 → Task 1；5.3 列级类型 → Task 1；5.4 规则 → Task 5/6/8；5.5 职责划分 → Task 9 Step 2；5.6 实现路径 → Task 8；6.1 改动清单 → Task 1/3/9/10；6.2 禁改范围 → 已在「仓库约定」第 6 条声明；6.3 顺序 → Task 编号即顺序；7 兼容 → Task 2 单测 + Task 11 文档；9 验证 → 各 Task 的实测步骤 + 完成标准（单测 275 = 227 + 26 + 22）；11 YAGNI → 未引入多行列级、未做混排。
 
 **类型一致性核对**：`ResolvedSticky` / `StickyLayer` / `StickyEnv` / `NormalizedSticky` 在 Task 2 定义，Task 3 引用一致；`SummaryCtx` / `SummaryContent` / `TableSummaryConfig` / `TableSummaryCellConfig` / `TableColumnSummaryConfig` 在 Task 1 定义，Task 5/6/8 引用一致；`collectColumnSummary` 返回 `{ cells, skipped }`，Task 6 测试与 Task 9 消费一致；`pickSummarySource` 四态返回值在 Task 6 与 Task 9 一致。
 
