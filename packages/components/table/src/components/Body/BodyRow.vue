@@ -77,10 +77,17 @@ export default defineComponent({
       if (bodyRow.value) {
         autoCells = bodyRow.value.querySelectorAll('div[data-cell-auto=true]')
       }
+      // 同一行内多个单元格常共享父节点，缓存 getComputedStyle 避免逐单元格重复计算
+      const parentStyleCache = new Map<Element, CSSStyleDeclaration>()
       autoCells.forEach((autoCell: HTMLDivElement) => {
         const { offsetWidth, offsetHeight } = autoCell
         let autoCellHeight = offsetWidth ? offsetHeight : 0
-        const parentStyle = getComputedStyle(autoCell.parentNode as Element)
+        const parent = autoCell.parentNode as Element
+        let parentStyle = parentStyleCache.get(parent)
+        if (!parentStyle) {
+          parentStyle = getComputedStyle(parent)
+          parentStyleCache.set(parent, parentStyle)
+        }
         autoCellHeight +=
           parseFloat(parentStyle.getPropertyValue('border-top-width')) +
           parseFloat(parentStyle.getPropertyValue('border-bottom-width'))
@@ -101,8 +108,20 @@ export default defineComponent({
       { flush: 'post' },
     )
 
+    // 多个单元格尺寸变化会在同一帧内触发多次 ResizeObserver 回调，
+    // 用 rAF 合并为一次行高计算，避免逐回调重复测量整行（O(n²)）与布局抖动
+    let calRafId = 0
+    let calScheduled = false
+    const scheduleCalMaxHeight = () => {
+      if (calScheduled || isUnmount) return
+      calScheduled = true
+      calRafId = requestAnimationFrame(() => {
+        calScheduled = false
+        calMaxHeight()
+      })
+    }
     const resizeObserver: ResizeObserver = new ResizeObserver(() => {
-      calMaxHeight()
+      scheduleCalMaxHeight()
     })
 
     const { columns, columnStartIndex } = useInjectBodyRows()
@@ -148,6 +167,7 @@ export default defineComponent({
     onBeforeUnmount(() => {
       isUnmount = true
       resizeObserver.disconnect()
+      cancelAnimationFrame(calRafId)
       clearTimeout(timer)
       tableContext.removeRowHeight(rowUniId)
     })
@@ -274,15 +294,14 @@ export default defineComponent({
       return style
     })
 
+    // 仅监听真正影响位移动画的 top/height/transform，避免每次展开整个 rowStyle 对象，
+    // 也避免 opacity/背景变量等无关变化触发回调
     watch(
-      () => ({ ...rowStyle.value }),
-      (newStyle, oldStyle = {}) => {
+      [() => rowStyle.value.top, () => rowStyle.value.height, () => rowStyle.value.transform],
+      ([newTop, newHeight, newTransform], oldValues) => {
         if (tableContext.animateRows.value && !tableContext.useAnimate.value) {
-          if (
-            newStyle.top !== oldStyle.top ||
-            newStyle.height !== oldStyle.height ||
-            newStyle.transform !== oldStyle.transform
-          ) {
+          const [oldTop, oldHeight, oldTransform] = oldValues ?? []
+          if (newTop !== oldTop || newHeight !== oldHeight || newTransform !== oldTransform) {
             nextTick(() => {
               clearTimeout(timer)
               if (rowInstance?.vnode.el && rowInstance.vnode.el.style) {
