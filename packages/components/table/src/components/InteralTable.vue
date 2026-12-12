@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts">
-import type { WatchStopHandle } from 'vue'
+import type { CSSProperties, WatchStopHandle } from 'vue'
 import {
   computed,
   defineComponent,
@@ -54,6 +54,7 @@ import raf from '../utils/raf'
 import easeoutScroll from '../utils/easeoutScroll'
 import useData from '../hooks/useData'
 import supportSticky from '../utils/supportSticky'
+import { resolveSticky } from '../utils/resolveSticky'
 import classNames from '../utils/classNames'
 import useCellProps from '../hooks/useCellProps'
 import TableSlotsContextProvider from './context/TableSlotsContext'
@@ -196,7 +197,6 @@ export default defineComponent({
     const mergedScrollY = eagerComputed(() => props.scroll?.y ?? props.height ?? props.maxHeight)
     // 固定表头（表体内部纵向滚动）时，表头本身已常驻，页面级吸顶会让表头脱离表体，需禁用
     const hasScrollY = eagerComputed(() => !!mergedScrollY.value)
-    const mergedSticky = eagerComputed(() => (hasScrollY.value ? false : props.sticky))
     const bodyScrollWidth = ref(typeof mergedScrollX.value == 'number' ? mergedScrollX.value : 0)
 
     watch(mergedScrollX, () => {
@@ -659,17 +659,46 @@ export default defineComponent({
       }
     })
     const bottomPaginationHeight = ref(0)
-    const bottomPaginationStyle = computed<any>(() => {
-      if (!props.paginationSticky || counter.hasFullScreen.value || hasScrollY.value) {
-        return {}
-      }
-      if (props.paginationSticky === true) {
-        return { position: 'sticky', 'z-index': 9, bottom: '0px' }
-      }
+    // 底部总结栏高度，由 Body 上报（见 Step 10b）。底部栈只含底部总结栏，
+    // 不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
+    const bottomSummaryHeight = ref(0)
+    // 可视高，Task 4 接入真实测量；为 0 时纯函数不降级
+    const stickyViewportHeight = ref(0)
+
+    const resolvedSticky = computed(() =>
+      resolveSticky(
+        {
+          sticky: props.sticky,
+          paginationSticky: props.paginationSticky,
+          horizontalScrollSticky: props.horizontalScrollSticky,
+          globalSticky: table?.value?.sticky,
+        },
+        {
+          hasScrollY: !!hasScrollY.value,
+          hasFullScreen: counter.hasFullScreen.value,
+          isEmpty: !pageData.value?.length,
+          hasBottomPagination: !!(props.pagination && pos.value.bottom),
+          headerHeight: realHeaderHeight.value,
+          paginationHeight: bottomPaginationHeight.value,
+          scrollBarHeight: scrollBarSize.value,
+          summaryHeight: bottomSummaryHeight.value,
+          viewportHeight: stickyViewportHeight.value,
+        },
+      ),
+    )
+
+    // 对外仍只暴露布尔：Header 的 sticky prop 类型是 boolean | HeaderSticky，
+    // context 的 sticky 字段类型不变，避免波及未改造的消费方
+    const mergedSticky = computed(() => resolvedSticky.value.header.enabled)
+
+    const bottomPaginationStyle = computed<CSSProperties>(() => {
+      if (!props.pagination || !pos.value.bottom) return {}
+      const layer = resolvedSticky.value.pagination
+      if (!layer.enabled) return {}
       return {
         position: 'sticky',
-        'z-index': 9,
-        bottom: `${props.paginationSticky?.offsetBottom ?? 0}px`,
+        bottom: `${layer.bottom}px`,
+        zIndex: 9,
       }
     })
 
@@ -848,6 +877,7 @@ export default defineComponent({
       props,
       hasScrollY,
       sticky: mergedSticky,
+      resolvedSticky,
       bodyWidth,
       scrollTo,
       scrollBarSize,

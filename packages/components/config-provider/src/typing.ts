@@ -13,6 +13,7 @@ import type {
   Bordered,
   OptionConfig,
   TablePaginationConfig,
+  TableStickyConfig,
   DensitySize,
   ExpandIconType,
 } from '@pro-design-vue/components/table/src/components/interface'
@@ -44,6 +45,8 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     expandIconType?: ExpandIconType
     rowHover?: boolean
     summaryFixed?: boolean
+    /** 页面级吸附全局默认，实例配置优先 */
+    sticky?: boolean | TableStickyConfig
     columnEmptyText?: string
     highlightSelectRow?: boolean
     options?: OptionConfig | false
