@@ -26,6 +26,7 @@ import { merge, runFunction } from '@pro-design-vue/utils'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { createRequestKey, watchRequestKeyChange } from '../utils/requestKey'
+import { getOptionSearchName } from '../utils/util'
 
 export type PageInfo = {
   pageSize: number
@@ -147,14 +148,9 @@ export const useFetchData = (
   const searchParams = ref<Record<string, any>>()
   /** 前端分页标记：请求响应中无 total 字段且 pagination 有效时为 true */
   const isFrontendPaging = ref(false)
-  const keywordName = computed(() => {
-    if (props.options !== false && props.options!.search !== false) {
-      return props.options!.search === true || !props.options!.search!.name
-        ? undefined
-        : props.options!.search!.name!
-    }
-    return undefined
-  })
+  const keywordName = computed(() =>
+    getOptionSearchName(props.options === false ? undefined : props.options?.search),
+  )
   const [tableLoading, setTableLoading] = useMergedState(false, {
     value: computed(() => {
       return typeof props.loading === 'object' ? props.loading.spinning : props.loading
@@ -242,7 +238,7 @@ export const useFetchData = (
       params[fieldNames?.pageSize ?? 'pageSize'] = pageSize
     }
     if (keyword.value) {
-      params[keywordName.value ?? 'keyword'] = keyword.value
+      params[keywordName.value] = keyword.value
     }
     searchParams.value = {
       params,

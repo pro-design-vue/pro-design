@@ -6,13 +6,29 @@
  * @Description:
  */
 
-import { defineComponent, ref, computed, watch, unref, onMounted, nextTick } from 'vue'
+import {
+  defineComponent,
+  ref,
+  shallowRef,
+  triggerRef,
+  computed,
+  watch,
+  unref,
+  onMounted,
+  nextTick,
+} from 'vue'
 import { Card } from 'ant-design-vue'
-import { theme } from './config'
 import { useProvideHover } from '../hooks/useHover'
 import { useProvideLevel } from '../hooks/useLevel'
 import { usePrefixCls, useState } from '@pro-design-vue/hooks'
-import { convertChildrenToColumns, genColumnKey, isBordered } from '../utils/util'
+import {
+  convertChildrenToColumns,
+  genColumnKey,
+  getOptionSearchName,
+  invokeOptionSearch,
+  isBordered,
+  pruneRecordMap,
+} from '../utils/util'
 import { tableProps } from './interface'
 import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
@@ -35,7 +51,6 @@ import type {
   DefaultRecordType,
   GetRowKey,
   Key,
-  OptionSearchProps,
   Position,
   RequestData,
   SorterResult,
@@ -144,15 +159,10 @@ export default defineComponent({
     const onFormSearchSubmit = (values: any) => {
       // 判断search.onSearch返回值决定是否更新formSearch
       if (mergeOptions.value && mergeOptions.value.search) {
-        const { name = 'keyword' } =
-          mergeOptions.value.search === true ? {} : mergeOptions.value.search
+        const name = getOptionSearchName(mergeOptions.value.search)
 
         /** 如果传入的 onSearch 返回值为 false，则不要把options.search.name对应的值set到formSearch */
-        const success = (mergeOptions.value.search as OptionSearchProps)?.onSearch?.(
-          actions.keyword.value!,
-        )
-
-        if (success !== false) {
+        if (invokeOptionSearch(mergeOptions.value.search, actions.keyword.value!)) {
           actions.setFormSearch({
             ...values,
             [name]: actions.keyword.value,
@@ -162,6 +172,14 @@ export default defineComponent({
       }
 
       actions.setFormSearch({ ...values })
+    }
+
+    /** 合并当前 formSearch 与新值，供工具栏搜索、查询表单 Tab 切换、外部提交共用 */
+    const mergeFormSearch = (newValues: Record<string, any>) => {
+      actions.setFormSearch({
+        ...actions.formSearch.value,
+        ...newValues,
+      })
     }
 
     const counter = useContainer(props)
@@ -275,8 +293,8 @@ export default defineComponent({
         })
     })
 
-    /** SelectedRowKeys受控处理selectRows */
-    const preserveRecordsRef = ref(new Map<any, any>())
+    /** SelectedRowKeys受控处理selectRows（浅层响应，避免大数据量下记录被深度代理） */
+    const preserveRecordsRef = shallowRef(new Map<any, any>())
     // ============================ RowKey ============================
     const getRowKey = computed<GetRowKey>(() =>
       typeof props.rowKey == 'function'
@@ -292,9 +310,11 @@ export default defineComponent({
           const dataRowKey = getRowKey.value(data, -1)
           preserveRecordsRef.value.set(dataRowKey, data)
         })
+        prunePreserveRecords()
       } else {
         onCleanSelected()
         preserveRecordsRef.value.clear()
+        triggerRef(preserveRecordsRef)
       }
     })
 
@@ -303,8 +323,10 @@ export default defineComponent({
         data.forEach((record) => {
           preserveRecordsRef.value.set(getRowKey.value(record, -1), record)
         })
+        prunePreserveRecords(data)
       } else {
         preserveRecordsRef.value.clear()
+        triggerRef(preserveRecordsRef)
       }
       props.onDataChange?.(data as any)
     }
@@ -321,6 +343,15 @@ export default defineComponent({
         ),
       },
     )
+
+    /** 仅保留选中 key 与当前数据对应的记录，避免跨分页累积导致内存无限增长 */
+    const prunePreserveRecords = (extraData?: DefaultRecordType[]) => {
+      const keepKeys = new Set<any>(selectedRowKeys.value ?? [])
+      dataSource.value?.forEach((data) => keepKeys.add(getRowKey.value(data, -1)))
+      extraData?.forEach((data) => keepKeys.add(getRowKey.value(data, -1)))
+      pruneRecordMap(preserveRecordsRef.value, keepKeys)
+      triggerRef(preserveRecordsRef)
+    }
 
     const rowSelection = computed<TableRowSelection>(() => ({
       selectedRowKeys: selectedRowKeys.value,
@@ -360,6 +391,9 @@ export default defineComponent({
           })
         }
         const newKeys = Array.from(new Set([...(selectedRowKeys.value ?? []), ...keys]))
+        const newRows = newKeys.map((key) => preserveRecordsRef.value?.get(key))
+        props.rowSelection?.onChange?.(newKeys, newRows)
+        props['onUpdate:selectedRowKeys']?.(newKeys, newRows)
         setSelectedRowKeys(newKeys)
       }
     }
@@ -447,6 +481,7 @@ export default defineComponent({
       } else {
         setMergeShowAlert(false)
       }
+      prunePreserveRecords()
     })
 
     const tableHeight = ref<number | undefined | string>(props.height)
@@ -468,14 +503,26 @@ export default defineComponent({
       }
     }
 
-    watch([counter.tableSize, counter.scrollViewportHeight], () => {
-      calcTableHeight()
-    })
+    watch(
+      [counter.tableSize, counter.scrollViewportHeight, () => props.height, () => props.autoHeight],
+      () => {
+        calcTableHeight()
+      },
+    )
 
     onMounted(async () => {
       await promiseTimeout(0)
       calcTableHeight()
     })
+
+    /** 稳定的 actions 引用，避免每次 render 生成新对象导致工具栏及其插槽整体重渲染 */
+    const toolbarActions = {
+      ...actions,
+      fullScreen: () => {
+        counter.hasFullScreen.value = !counter.hasFullScreen.value
+        calcTableHeight()
+      },
+    }
 
     expose({
       scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => {
@@ -555,11 +602,7 @@ export default defineComponent({
         return unref(formAction.value)
       }),
       formSearchSubmit: () => {
-        const fieldValues = formAction.value?.getFieldsValue() ?? {}
-        actions.setFormSearch({
-          ...actions.formSearch.value,
-          ...fieldValues,
-        })
+        mergeFormSearch(formAction.value?.getFieldsValue() ?? {})
       },
       getSearchParams: () => {
         return actions.searchParams.value ?? {}
@@ -568,7 +611,9 @@ export default defineComponent({
 
     return () => {
       const { expandIcon = slots.expandIcon, expandedRowRender = slots.expandedRowRender } = props
-      const mergeColumns = columns.value || convertChildrenToColumns(slots.default?.()) || []
+      const mergeColumns = columns.value.length
+        ? columns.value
+        : convertChildrenToColumns(slots.default?.()) || []
       let tableDom = (
         <>
           {props.toolBar !== false && !hideToolbar.value && (
@@ -578,13 +623,7 @@ export default defineComponent({
               tooltip={props.tooltip}
               prefixCls={mergedPrefixCls.value}
               options={mergeOptions.value}
-              actionsRef={{
-                ...actions,
-                fullScreen: () => {
-                  counter.hasFullScreen.value = !counter.hasFullScreen.value
-                  calcTableHeight()
-                },
-              }}
+              actionsRef={toolbarActions}
               tableColumn={tableColumn.value}
               selectedRowKeys={selectedRowKeys.value!}
               selectedRows={selectedRows.value}
@@ -597,12 +636,7 @@ export default defineComponent({
                 top: slots.toolbarTop,
               }}
               onCleanSelected={onCleanSelected}
-              onFormSearchSubmit={(newValues) => {
-                actions.setFormSearch({
-                  ...actions.formSearch.value,
-                  ...newValues,
-                })
-              }}
+              onFormSearchSubmit={mergeFormSearch}
             />
           )}
           {!!props.rowSelection &&
@@ -666,9 +700,7 @@ export default defineComponent({
           ref={counter.rootDomRef}
           {...attrs}
           class={[
-            `${mergedPrefixCls.value}-wrapper ${props.bordered ? mergedPrefixCls.value + '-wrapper-bordered' : ''} ${
-              'dark' === theme.value ? mergedPrefixCls.value + '-wrapper-dark' : ''
-            } ${pollingLoading.value ? mergedPrefixCls.value + '-wrapper-polling' : ''}`,
+            `${mergedPrefixCls.value}-wrapper ${props.bordered ? mergedPrefixCls.value + '-wrapper-bordered' : ''} ${pollingLoading.value ? mergedPrefixCls.value + '-wrapper-polling' : ''}`,
             {
               [`${mergedPrefixCls.value}-maximize`]: counter.hasFullScreen.value,
             },
@@ -691,12 +723,7 @@ export default defineComponent({
               onReset={props.onReset}
               onSubmit={props.onSubmit}
               onFormSearchSubmit={onFormSearchSubmit}
-              onSearchTabChange={(newValues) => {
-                actions.setFormSearch({
-                  ...actions.formSearch.value,
-                  ...newValues,
-                })
-              }}
+              onSearchTabChange={mergeFormSearch}
               onCollapse={calcTableHeight}
             />
           )}

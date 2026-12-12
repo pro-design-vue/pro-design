@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts">
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, watch } from 'vue'
 import { InputSearch } from 'ant-design-vue'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 
@@ -18,6 +18,16 @@ export default defineComponent({
   setup(_, { emit, attrs }) {
     const searchValue = ref((attrs.defaultValue ?? attrs.value ?? '') as string)
     const intl = useIntl()
+
+    /** 受控 value 外部变化时同步内部值 */
+    watch(
+      () => attrs.value,
+      (val) => {
+        if (val !== undefined) {
+          searchValue.value = val as string
+        }
+      },
+    )
 
     const onSearch = (value) => {
       emit('search', value)

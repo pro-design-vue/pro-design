@@ -1,4 +1,5 @@
 import { isVNode, camelize, Fragment, Comment } from 'vue'
+import { isEmptyElement } from '@pro-design-vue/utils'
 
 import type { CSSProperties, VNodeChild, VNodeNormalizedChildren, VNode } from 'vue'
 import type {
@@ -8,6 +9,7 @@ import type {
   ColumnType,
   DataIndex,
   Key,
+  OptionConfig,
 } from '../components/interface'
 
 export function is(val: unknown, type: string) {
@@ -49,6 +51,36 @@ export const genColumnKey = (key?: string | number, index?: number | string): st
     return Array.isArray(key) ? key.join('-') : key.toString()
   }
   return `${index}`
+}
+
+/**
+ * 解析 options.search 的关键字字段名，默认 keyword
+ * 统一 Table / ToolBar / useFetchData 三处的解析逻辑
+ */
+export const getOptionSearchName = (search: OptionConfig['search']): string =>
+  (search && search !== true && search.name) || 'keyword'
+
+/**
+ * 调用 options.search.onSearch 钩子
+ * 返回 false 表示拦截本次搜索（与 Promise 返回值兼容，保持同步判断语义）
+ */
+export const invokeOptionSearch = (search: OptionConfig['search'], keyword: string): boolean => {
+  if (!search || search === true) {
+    return true
+  }
+  return search.onSearch?.(keyword) !== false
+}
+
+/**
+ * 裁剪记录 Map：仅保留 keepKeys 中的 key
+ * 用于跨分页选中场景，避免未选中记录随翻页无限累积
+ */
+export const pruneRecordMap = <T>(records: Map<any, T>, keepKeys: Set<any>): void => {
+  records.forEach((_, key) => {
+    if (!keepKeys.has(key)) {
+      records.delete(key)
+    }
+  })
 }
 
 export function getColumnPos(index: number, pos?: string) {
@@ -189,8 +221,6 @@ export function arrAdd(list: Key[], value: Key) {
   }
   return clone
 }
-export declare function isEmptyElement(c: any): boolean
-
 const isValid = (value: any): boolean => {
   return value !== undefined && value !== null && value !== ''
 }

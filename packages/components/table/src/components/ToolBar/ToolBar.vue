@@ -20,6 +20,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons-vue'
 import { omit, omitUndefined } from '@pro-design-vue/utils'
+import { getOptionSearchName, invokeOptionSearch } from '../../utils/util'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import Search from './Search.vue'
 import DensityIcon from './DensityIcon.vue'
@@ -104,25 +105,28 @@ export default defineComponent({
 
       if (mergeOptions.value!.search === true) return defaultSearchConfig
 
-      return omit(
-        {
-          ...(mergeOptions.value!.search ?? {}),
-          ...defaultSearchConfig,
+      const { onChange: userOnChange, ...rest } = omit({ ...(mergeOptions.value!.search ?? {}) }, [
+        'name',
+        'onSearch',
+      ]) as OptionSearchProps
+
+      return {
+        ...rest,
+        onChange: (e: any) => {
+          defaultSearchConfig.onChange(e)
+          userOnChange?.(e)
         },
-        ['name', 'onSearch'],
-      )
+      }
     })
 
     const onSearch = async (keyword: string) => {
       if (!props.options || !props.options.search) {
         return
       }
-      const { name = 'keyword' } = props.options.search === true ? {} : props.options.search
+      const name = getOptionSearchName(props.options.search)
 
       /** 如果传入的 onSearch 返回值为 false，应该直接拦截请求 */
-      const success = (props.options.search as OptionSearchProps)?.onSearch?.(keyword)
-
-      if (success === false) return
+      if (!invokeOptionSearch(props.options.search, keyword)) return
 
       props.onFormSearchSubmit?.(
         omitUndefined({
@@ -178,7 +182,7 @@ export default defineComponent({
         :selected-row-keys="selectedRowKeys"
         :selected-rows="selectedRows"
         :actions-ref="actionsRef"
-        :searchParams="actionsRef?.searchParams?.value"
+        :search-params="actionsRef?.searchParams"
         :on-clean-selected="onCleanSelected"
       />
     </div>
