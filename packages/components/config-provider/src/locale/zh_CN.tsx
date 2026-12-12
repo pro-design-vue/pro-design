@@ -59,7 +59,10 @@ export default {
   },
   editableTable: {
     onlyOneLineEditor: '只能同时编辑一行',
+    /** 表单项整体校验失败时的提示，{count} 为未通过的单元格数量 */
+    invalid: '表格中有 {count} 项未通过校验',
     action: {
+      title: '操作',
       save: '保存',
       cancel: '取消',
       delete: '删除',
@@ -73,6 +76,8 @@ export default {
   clipboard: {
     copyTip: '点击复制',
     copiedTip: '已复制到剪切板',
+    copyIconTip: '点击图标复制',
+    copyCellTip: '点击单元格复制',
   },
   upload: {
     button: '单击上传',

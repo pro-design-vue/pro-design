@@ -60,7 +60,9 @@ export default {
   editableTable: {
     onlyOneLineEditor: 'Only one line can be edited',
     onlyAddOneLine: 'Only one line can be added',
+    invalid: '{count} item(s) in the table failed validation',
     action: {
+      title: 'Action',
       save: 'Save',
       cancel: 'Cancel',
       delete: 'Delete',
@@ -74,6 +76,8 @@ export default {
   clipboard: {
     copyTip: 'Click to Copy',
     copiedTip: 'Copied to Clipboard',
+    copyIconTip: 'Click the icon to copy',
+    copyCellTip: 'Click the cell to copy',
   },
   upload: {
     button: 'Click to Upload',
