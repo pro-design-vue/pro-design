@@ -71,6 +71,8 @@ interface TableStickyConfig {
 
 顶部栈自上而下为 `header → topSummary`，底部栈自下而上为 `pagination → scrollbar → bottomSummary`。
 
+**`sticky: false` 的语义**：只关闭 `header` / `topSummary` / `bottomSummary`，**不影响** `pagination` 与 `scrollbar`。原因是这两个元素在旧 API 里由 `paginationSticky` / `horizontalScrollSticky` 独立控制且默认 `true`，旧 `sticky: false` 仅关表头。若让 `false` 连带关闭它们，所有写了 `sticky: false` 的存量表格都会失去分页吸底，属破坏性变更。需要全关时显式写 `sticky: { pagination: false, scrollbar: false, header: false }`。
+
 ### 3.2 container 的职责
 
 `container` 不改变定位实现。它的唯一作用是校验：沿祖先链检查声明的容器是否真正可滚动，若存在 `overflow: hidden` 等非滚动祖先导致 sticky 静默失效，则通过 `devWarning` 提示。
@@ -101,7 +103,7 @@ interface TableStickyConfig {
 分页约 55px + 滚动条约 15px + 总结栏约 47px ≈ 117px。视口 300px 时占 39%，200px 时占 58%，表格几乎不可用。纯 CSS sticky 无法感知此情况，故引入测量：
 
 - 「可视高」定义：声明了 `container` 时取该容器的 `clientHeight`，否则取 `window.innerHeight`。
-- 用项目既有 `useResizeObserver` 监听可视高与底部栈总高。
+- 用 `@vueuse/core` 的 `useResizeObserver` 监听可视高（`Body.vue:19` 已在用同一 API）；底部栈总高由既有响应式数据 `bottomPaginationHeight` / `scrollBarSize` / `summaryHeight` 相加得出，无需新增测量。
 - 栈高超过可视高 **50%** 时，自上而下逐层放弃吸底：先 `bottomSummary`，再 `scrollbar`，`pagination` 保底。逐层判定，每放弃一层后重算剩余栈高，够用即停。
 - 降级仅取消吸附，元素仍在正常流中，不丢内容。
 - 测量置于 `onMounted` 之后，避免 SSR 报错。
@@ -151,10 +153,10 @@ interface TableSummaryCellConfig {
   index?: number         // 定位优先级 3，兜底
   colSpan?: number
   align?: AlignType
-  text?: VueNode                                    // 静态内容
+  text?: SummaryContent                             // 静态内容
   method?: 'sum' | 'avg' | 'count' | 'max' | 'min'  // 默认 sum
   value?: (ctx: SummaryCtx) => number | string      // 自定义计算
-  render?: (ctx: SummaryCtx) => VueNode             // 自定义渲染，最高优先级
+  render?: (ctx: SummaryCtx) => SummaryContent      // 自定义渲染，最高优先级
   precision?: number
   prefix?: string
   suffix?: string
@@ -165,6 +167,9 @@ interface SummaryCtx {
   total: number              // 已按 method 算好
   data: DefaultRecordType[]  // 当前页
 }
+
+// 仓库内无 VueNode 类型，用 vue 的 VNode 联合原始值
+type SummaryContent = VNode | string | number
 ```
 
 数组元素恒为行对象，单行可省略数组：
