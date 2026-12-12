@@ -311,8 +311,9 @@ test('分页关闭时底部栈不含分页高度', () => {
   assert.equal(r.bottomSummary.bottom, 15)
 })
 
-test('分页置顶时底部栈不含分页高度', () => {
+test('分页置顶时底部栈不含分页高度且分页不吸底', () => {
   const r = resolveSticky({ sticky: true }, env({ hasBottomPagination: false }))
+  assert.equal(r.pagination.enabled, false)
   assert.equal(r.scrollbar.bottom, 0)
   assert.equal(r.bottomSummary.bottom, 15)
 })
@@ -326,7 +327,7 @@ test('固定表头时整个 sticky 失效', () => {
   assert.equal(r.pagination.enabled, false)
 })
 
-test('全屏时偏移归零但元素仍吸附', () => {
+test('全屏时用户偏移归零但栈高仍叠加，元素仍吸附', () => {
   const r = resolveSticky(
     { sticky: { offsetTop: 64, offsetBottom: 20 } },
     env({ hasFullScreen: true }),
@@ -334,7 +335,9 @@ test('全屏时偏移归零但元素仍吸附', () => {
   assert.equal(r.header.enabled, true)
   assert.equal(r.header.top, 0)
   assert.equal(r.pagination.bottom, 0)
-  assert.equal(r.bottomSummary.bottom, 0)
+  // 归零的是用户偏移，不是栈高：分页 55 + 滚动条 15 仍须叠加，否则三层会重叠
+  assert.equal(r.scrollbar.bottom, 55)
+  assert.equal(r.bottomSummary.bottom, 70)
 })
 
 test('空数据时底部总结栏不吸附', () => {
@@ -461,8 +464,15 @@ const enabledOf = (
 const asConfig = (v: boolean | TableStickyConfig | undefined): TableStickyConfig =>
   typeof v === 'object' && v !== null ? v : {}
 
-const legacyOffsetOf = (v: boolean | BottomSticky | undefined): number =>
-  typeof v === 'object' && v !== null ? (v.offsetBottom ?? 0) : 0
+/**
+ * 同时兼容新形态 { offset } 与旧形态 BottomSticky { offsetBottom }。
+ * 必须两种都读：paginationRaw 可能来自新 cfg.pagination，也可能来自旧 paginationSticky，
+ * 只读 offset 会让旧 offsetBottom 静默失效。
+ */
+const offsetOf = (v: boolean | { offset?: number } | BottomSticky | undefined): number => {
+  if (typeof v !== 'object' || v === null) return 0
+  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom ?? 0
+}
 
 /** 新旧 API 归一化。优先级：新字段 > 旧字段 > 全局配置 > 默认值 */
 export const normalizeSticky = (input: StickyInput): NormalizedSticky => {
@@ -476,15 +486,12 @@ export const normalizeSticky = (input: StickyInput): NormalizedSticky => {
   return {
     container: cfg.container,
     offsetTop: cfg.offsetTop ?? cfg.offsetHeader ?? 0,
-    offsetBottom: cfg.offsetBottom ?? legacyOffsetOf(input.horizontalScrollSticky),
+    offsetBottom: cfg.offsetBottom ?? offsetOf(input.horizontalScrollSticky),
     header: headerStack && (cfg.header ?? true),
     topSummary: headerStack && (cfg.topSummary ?? true),
     bottomSummary: headerStack && (cfg.bottomSummary ?? true),
     pagination: enabledOf(paginationRaw),
-    paginationOffset:
-      typeof paginationRaw === 'object' && paginationRaw !== null
-        ? (paginationRaw.offset ?? 0)
-        : legacyOffsetOf(input.paginationSticky),
+    paginationOffset: offsetOf(paginationRaw),
     scrollbar: enabledOf(scrollbarRaw),
   }
 }
@@ -545,7 +552,8 @@ export const resolveSticky = (input: StickyInput, env: StickyEnv): ResolvedStick
       bottom: 0,
     },
     pagination: {
-      enabled: n.pagination && degrade.pagination,
+      // 必须用 paginationOn：分页置顶时不参与底部吸附
+      enabled: paginationOn && degrade.pagination,
       top: 0,
       bottom: bottomBase + n.paginationOffset,
     },
