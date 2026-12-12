@@ -88,12 +88,14 @@ export const checkboxProps = () => ({
 export type CheckboxProps = Partial<ExtractPropTypes<ReturnType<typeof checkboxProps>>>
 export type RowSelectionType = 'checkbox' | 'radio'
 export type GetRowKey<RecordType = DefaultRecordType> = (record: RecordType, index?: number) => Key
+/** @deprecated 使用 `TableStickyConfig` */
 export interface HeaderSticky {
   /** @deprecated 使用 `sticky.offsetTop` */
   offsetHeader?: number
   topSummary?: boolean
 }
 
+/** @deprecated 使用 `TableStickyConfig` */
 export interface BottomSticky {
   offsetBottom?: number
 }
@@ -114,8 +116,8 @@ export interface TableStickyConfig {
   bottomSummary?: boolean
   /** 分页吸底，默认 true */
   pagination?: boolean | { offset?: number }
-  /** 横向滚动条吸底，默认 true */
-  scrollbar?: boolean | { offset?: number }
+  /** 横向滚动条吸底，默认 true。位置由分页栈推导，故不支持独立偏移 */
+  scrollbar?: boolean
   /** @deprecated 使用 `offsetTop` */
   offsetHeader?: number
 }
@@ -246,19 +248,25 @@ export interface TableSummaryCellConfig {
   index?: number
   colSpan?: number
   align?: AlignType
+  /** 静态内容。内容优先级：render > value > method > text */
   text?: SummaryContent
-  /** 聚合方式，默认 sum */
+  /** 聚合方式，默认 sum。无定位信息或该列无 dataIndex 时忽略，回退 text */
   method?: SummaryMethod
+  /** 自定义计算，返回值再经 precision / prefix / suffix 格式化 */
   value?: (ctx: SummaryCtx) => number | string
   /** 自定义渲染，优先级最高 */
   render?: (ctx: SummaryCtx) => SummaryContent
+  /** 小数位数，仅作用于数值结果 */
   precision?: number
+  /** 前缀，如货币符号 */
   prefix?: string
+  /** 后缀，如单位 */
   suffix?: string
 }
 
 /** 表格级总结栏行配置 */
 export interface TableSummaryConfig {
+  /** 行 key，多行时用于稳定 diff，缺省用行序号 */
   key?: Key
   cells: TableSummaryCellConfig[]
 }
@@ -502,12 +510,12 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   onChange: {
     type: Function as PropType<ChangeEvent<T>>,
   },
-  /** @deprecated 使用 `summaryPosition` */
+  /** @deprecated 使用 `summaryPosition`，`true` 对应 `'bottom'` */
   summaryFixed: {
     type: [Boolean, String] as PropType<SummaryFixed>,
     default: undefined,
   },
-  /** 总结栏在表体内的位置 */
+  /** 总结栏在表体内的位置。不设置时总结栏位于表体内部，不吸顶/吸底 */
   summaryPosition: {
     type: String as PropType<SummaryPosition>,
     default: undefined,
@@ -568,12 +576,12 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Boolean,
     default: undefined,
   },
-  /** @deprecated 使用 `sticky.pagination` */
+  /** @deprecated 使用 `sticky.pagination`，旧 `offsetBottom` 对应新 `offset` */
   paginationSticky: {
     type: [Boolean, Object] as PropType<boolean | BottomSticky>,
     default: true,
   },
-  /** @deprecated 使用 `sticky.scrollbar` */
+  /** @deprecated 使用 `sticky.scrollbar`；旧 `offsetBottom` 对应 `sticky.offsetBottom` */
   horizontalScrollSticky: {
     type: [Boolean, Object] as PropType<boolean | BottomSticky>,
     default: true,
