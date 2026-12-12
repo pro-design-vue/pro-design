@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts">
-import type { CSSProperties, WatchStopHandle } from 'vue'
+import type { CSSProperties, Ref, WatchStopHandle } from 'vue'
 import {
   computed,
   defineComponent,
@@ -19,6 +19,7 @@ import {
   triggerRef,
   onActivated,
   onBeforeUnmount,
+  onMounted,
   isReactive,
   toRef,
 } from 'vue'
@@ -34,6 +35,7 @@ import { useProvideTable } from './context/TableContext'
 import { usePrefixCls } from '@pro-design-vue/hooks'
 import { resize } from '@pro-design-vue/directives'
 import { omit, debounce, isPromise, cloneDeep } from '@pro-design-vue/utils'
+import { useResizeObserver } from '@vueuse/core'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
 import { useInjectContainer } from '../hooks/useContainer'
@@ -54,7 +56,7 @@ import raf from '../utils/raf'
 import easeoutScroll from '../utils/easeoutScroll'
 import useData from '../hooks/useData'
 import supportSticky from '../utils/supportSticky'
-import { resolveSticky } from '../utils/resolveSticky'
+import { resolveSticky, findStickyBlockerIndex } from '../utils/resolveSticky'
 import classNames from '../utils/classNames'
 import useCellProps from '../hooks/useCellProps'
 import TableSlotsContextProvider from './context/TableSlotsContext'
@@ -664,6 +666,58 @@ export default defineComponent({
     const bottomSummaryHeight = ref(0)
     // 可视高，接入真实测量前恒为 0；为 0 时纯函数不降级
     const stickyViewportHeight = ref(0)
+
+    const stickyContainer = computed(() => {
+      const s = props.sticky
+      return typeof s === 'object' && s !== null ? s.container : undefined
+    })
+
+    const getStickyContainerEl = (): HTMLElement | undefined => {
+      const c = stickyContainer.value
+      if (!c) return undefined
+      if (typeof c === 'string') return (document.querySelector(c) as HTMLElement) ?? undefined
+      if (typeof c === 'function') return c()
+      if (c instanceof HTMLElement) return c
+      return (c as Ref<HTMLElement | undefined>).value
+    }
+
+    const measureStickyViewport = () => {
+      const el = getStickyContainerEl()
+      stickyViewportHeight.value = el ? el.clientHeight : window.innerHeight
+    }
+
+    // container 仅用于校验：声明它是可滚动容器，但不改变 position: sticky 的实现。
+    // 祖先链上的 overflow: hidden / clip 会静默使吸附失效，这里显式告警。
+    const checkStickyContainer = () => {
+      const el = getStickyContainerEl()
+      if (!el) return
+      const overflows: string[] = []
+      let node: HTMLElement | null = rootRef.value ?? null
+      while (node && node !== document.body) {
+        overflows.push(getComputedStyle(node).overflowY)
+        if (node === el) break
+        node = node.parentElement
+      }
+      const idx = findStickyBlockerIndex(overflows)
+      devWarning(
+        idx === -1,
+        'ProTable',
+        `sticky.container 到表格的祖先链上第 ${idx + 1} 层为 overflow: ${overflows[idx]}，页面级吸附不会生效。请移除该层 overflow 或改用可滚动容器。`,
+      )
+    }
+
+    let stopStickyObserve: (() => void) | undefined
+    onMounted(() => {
+      measureStickyViewport()
+      checkStickyContainer()
+      window.addEventListener('resize', measureStickyViewport)
+      const el = getStickyContainerEl()
+      if (el) stopStickyObserve = useResizeObserver(el, measureStickyViewport).stop
+    })
+    onBeforeUnmount(() => {
+      window.removeEventListener('resize', measureStickyViewport)
+      stopStickyObserve?.()
+    })
 
     const resolvedSticky = computed(() =>
       resolveSticky(
