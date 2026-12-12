@@ -5,7 +5,7 @@
  * @LastEditTime: 2025-08-29 13:41:53
  * @Description:
  */
-import { defineComponent, cloneVNode } from 'vue'
+import { defineComponent, cloneVNode, watch } from 'vue'
 import { Tooltip } from 'ant-design-vue'
 import { CheckCircleFilled } from '@ant-design/icons-vue'
 import { useClipboard } from '@vueuse/core'
@@ -24,8 +24,14 @@ export default defineComponent({
     copiedTip: {
       type: String,
     },
+    // 是否显示自带的复制提示；关闭后仅保留点击复制，复制状态通过 copiedChange 事件抛出
+    tooltip: {
+      type: Boolean,
+      default: true,
+    },
   },
-  setup(props, { slots }) {
+  emits: ['copiedChange'],
+  setup(props, { slots, emit }) {
     const intl = useIntl()
 
     const getNavigator = (): Navigator | undefined => {
@@ -40,6 +46,10 @@ export default defineComponent({
       navigator: getNavigator(),
     })
 
+    watch(copied, (value) => {
+      emit('copiedChange', value)
+    })
+
     const onCopy = (e: MouseEvent) => {
       e.stopPropagation()
       copy(props.text!)
@@ -51,6 +61,12 @@ export default defineComponent({
         return null
       }
       if (props.text && isSupported) {
+        if (!props.tooltip) {
+          return cloneVNode(dom[0]!, {
+            style: { cursor: 'pointer' },
+            onClick: onCopy,
+          })
+        }
         return (
           <Tooltip
             placement={'top'}
