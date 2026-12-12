@@ -1007,9 +1007,14 @@ import devWarning from '../utils/devWarning'
 在 Task 3 新增的 `stickyViewportHeight` 之后插入：
 
 ```ts
+    // container 与其他新字段一样遵循「实例 > 全局」优先级（spec 7）
     const stickyContainer = computed(() => {
-      const s = props.sticky
-      return typeof s === 'object' && s !== null ? s.container : undefined
+      const inst = typeof props.sticky === 'object' && props.sticky !== null ? props.sticky.container : undefined
+      const glob =
+        typeof table?.value?.sticky === 'object' && table?.value?.sticky !== null
+          ? table?.value?.sticky.container
+          : undefined
+      return inst ?? glob
     })
 
     const getStickyContainerEl = (): HTMLElement | undefined => {
