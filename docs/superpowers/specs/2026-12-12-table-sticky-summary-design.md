@@ -51,7 +51,8 @@ interface TableStickyConfig {
   topSummary?: boolean
   bottomSummary?: boolean
   pagination?: boolean | { offset?: number }
-  scrollbar?: boolean | { offset?: number }
+  /** 位置由分页栈推导，不支持独立偏移 */
+  scrollbar?: boolean
   /** @deprecated 使用 offsetTop */
   offsetHeader?: number
 }
@@ -219,7 +220,7 @@ columns: [
 
 | 项 | 规则 |
 |---|---|
-| 定位优先级 | `columnKey` > `dataIndex` > `index`，三者皆缺则 `devWarning` |
+| 定位优先级 | `columnKey` > `dataIndex` > `index`。三者皆缺、定位不到、或 `index` 越界均视为定位失败，`devWarning` 并跳过该格。越界必须拒绝，否则 `SummaryCtx.column` 承诺的非空契约不成立 |
 | `index` 稳定性 | `index` 是**可见列序号**，列隐藏或排序后会指向别的列且无提示。仅适合列固定不变的场景，推荐 `dataIndex` / `columnKey` |
 
 列级专有：

@@ -88,8 +88,8 @@ export interface TableStickyConfig {
   bottomSummary?: boolean
   /** 分页吸底，默认 true */
   pagination?: boolean | { offset?: number }
-  /** 横向滚动条吸底，默认 true */
-  scrollbar?: boolean | { offset?: number }
+  /** 横向滚动条吸底，默认 true。位置由分页栈推导，故不支持独立偏移 */
+  scrollbar?: boolean
   /** @deprecated 使用 `offsetTop` */
   offsetHeader?: number
 }
@@ -448,9 +448,15 @@ export interface ResolvedSticky {
 
 const off: StickyLayer = { enabled: false, top: 0, bottom: 0 }
 
-/** undefined 视为默认开启；对象形式视为开启 */
-const enabledOf = (v: boolean | { offset?: number } | undefined): boolean =>
-  v === undefined ? true : v !== false
+/**
+ * undefined 视为默认开启；对象形式视为开启。
+ * 必须接受 BottomSticky：scrollbar 收窄为 boolean 后，scrollbarRaw 的类型是
+ * boolean | BottomSticky | undefined，而 BottomSticky 只有 offsetBottom 没有 offset，
+ * 若签名只写 { offset?: number } 会触发 TS 弱类型检查报错。
+ */
+const enabledOf = (
+  v: boolean | { offset?: number } | BottomSticky | undefined,
+): boolean => (v === undefined ? true : v !== false)
 
 const asConfig = (v: boolean | TableStickyConfig | undefined): TableStickyConfig =>
   typeof v === 'object' && v !== null ? v : {}
@@ -1147,11 +1153,15 @@ test('定位优先级 columnKey > dataIndex > index', () => {
   assert.equal(resolveCellIndex({ index: 0 }, columns), 0)
 })
 
-test('定位不到或三者皆缺返回 -1', () => {
+test('定位不到、三者皆缺、index 越界均返回 -1', () => {
   const columns = [col({ columnKey: 'name', dataIndex: 'name' })] as any
   assert.equal(resolveCellIndex({ columnKey: 'missing' }, columns), -1)
   assert.equal(resolveCellIndex({ dataIndex: 'missing' }, columns), -1)
   assert.equal(resolveCellIndex({ text: '合计' }, columns), -1)
+  // index 越界必须拒绝：SummaryCtx.column 对外承诺非空，放行会让用户回调拿到 undefined
+  assert.equal(resolveCellIndex({ index: 1 }, columns), -1)
+  assert.equal(resolveCellIndex({ index: 99 }, columns), -1)
+  assert.equal(resolveCellIndex({ index: -1 }, columns), -1)
 })
 
 test('dataIndex 数组路径可定位', () => {
@@ -1277,7 +1287,11 @@ export const resolveCellIndex = (
     const key = JSON.stringify(cell.dataIndex)
     return columns.findIndex((c) => JSON.stringify(c.dataIndex) === key)
   }
-  if (cell.index !== undefined) return cell.index
+  // index 必须校验越界：SummaryCtx.column 对外承诺非空，
+  // 若放行越界序号，Cell.vue 取到 undefined 列会让用户回调崩溃
+  if (cell.index !== undefined) {
+    return cell.index >= 0 && cell.index < columns.length ? cell.index : -1
+  }
   return -1
 }
 
@@ -1684,10 +1698,11 @@ git --no-pager status --porcelain -- $F
 
 ---
 
-## Task 10: 全局配置类型与样式核实
+## Task 10: 全局配置类型、包入口导出与样式核实
 
 **Files:**
 - Modify: `packages/components/config-provider/src/typing.ts`（L46）
+- Modify: `packages/components/table/index.ts`（类型导出区，约 L52-70）
 
 - [ ] **Step 1: 修 summaryFixed 窄化并补全局默认**
 
@@ -1712,6 +1727,21 @@ import type { SummaryFixed, SummaryPosition, TableStickyConfig } from '../../tab
 
 若 Task 3 Step 5 已临时加过 `sticky`，此处是**替换为完整声明**，不要重复。
 
+**同时补包入口导出**。`table/index.ts`（约 L52-70）已有 `ColumnType as ProTableColumnType` 等用户类型的导出惯例，但 Task 1 新增的类型全部未导出——用户在 TS 里构造 `summary` 行配置数组或 `value` / `render` 回调时拿不到类型，只能 `any`。按同一 `ProTable*` 前缀惯例追加：
+
+```ts
+  TableStickyConfig as ProTableStickyConfig,
+  TableSummaryConfig as ProTableSummaryConfig,
+  TableSummaryCellConfig as ProTableSummaryCellConfig,
+  TableColumnSummaryConfig as ProTableColumnSummaryConfig,
+  SummaryCtx as ProTableSummaryCtx,
+  SummaryMethod as ProTableSummaryMethod,
+  SummaryPosition as ProTableSummaryPosition,
+  SummaryContent as ProTableSummaryContent,
+```
+
+放进既有的 `export type { ... } from './src/components/interface'` 块内，不要新开一个 export 语句。`SummaryCtx` 与 `context/SummaryContext.ts` 的同名 InjectionKey 不冲突（后者未在入口导出），别名 `ProTableSummaryCtx` 也避免了歧义。
+
 - [ ] **Step 2: 核实样式是否需要改动**
 
 Run: `pnpm dev`，观察底部总结栏吸底时与横向滚动条、分页的层叠关系。
@@ -1734,8 +1764,8 @@ Expected: 所有表格默认吸顶偏移 40、总结栏吸底；个别表格写 
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
-F=(packages/components/config-provider/src/typing.ts)
-git add $F && git commit -m "feat(components): allow global sticky and summary position defaults"
+F=(packages/components/config-provider/src/typing.ts packages/components/table/index.ts)
+git add $F && git commit -m "feat(components): expose sticky and summary config types and global defaults"
 if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --amend --no-edit; fi
 git --no-pager status --porcelain -- $F
 ```
