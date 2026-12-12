@@ -659,10 +659,10 @@ export default defineComponent({
       }
     })
     const bottomPaginationHeight = ref(0)
-    // 底部总结栏高度，由 Body 上报（见 Step 10b）。底部栈只含底部总结栏，
-    // 不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
+    // 底部总结栏高度，由 Body 通过 bottomSummaryResize 事件上报。
+    // 底部栈只含底部总结栏，不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
     const bottomSummaryHeight = ref(0)
-    // 可视高，Task 4 接入真实测量；为 0 时纯函数不降级
+    // 可视高，接入真实测量前恒为 0；为 0 时纯函数不降级
     const stickyViewportHeight = ref(0)
 
     const resolvedSticky = computed(() =>
