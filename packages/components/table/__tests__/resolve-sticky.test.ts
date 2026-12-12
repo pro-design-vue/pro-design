@@ -7,8 +7,9 @@ import {
   degradeBottomStack,
   findStickyBlockerIndex,
 } from '../src/utils/resolveSticky'
+import type { StickyEnv } from '../src/utils/resolveSticky'
 
-const env = (over: Record<string, any> = {}) => ({
+const env = (over: Partial<StickyEnv> = {}): StickyEnv => ({
   hasScrollY: false,
   hasFullScreen: false,
   isEmpty: false,
@@ -173,4 +174,50 @@ test('祖先链 overflow 阻断判定', () => {
   assert.equal(findStickyBlockerIndex(['auto', 'clip']), 1)
   assert.equal(findStickyBlockerIndex(['visible', 'auto', 'scroll']), -1)
   assert.equal(findStickyBlockerIndex([]), -1)
+})
+
+test('新 API pagination 对象形态的 offset 生效', () => {
+  // 守住 offsetOf 的新字段分支：只读旧 offsetBottom 也能让其他用例全绿
+  const n = normalizeSticky({ sticky: { pagination: { offset: 12 } } })
+  assert.equal(n.pagination, true)
+  assert.equal(n.paginationOffset, 12)
+  const r = resolveSticky({ sticky: { pagination: { offset: 12 } } }, env())
+  assert.equal(r.pagination.bottom, 12)
+  assert.equal(r.scrollbar.bottom, 67)
+})
+
+test('offsetBottom 与 paginationOffset 叠加', () => {
+  const r = resolveSticky({ sticky: { offsetBottom: 10, pagination: { offset: 12 } } }, env())
+  assert.equal(r.pagination.bottom, 22)
+  assert.equal(r.scrollbar.bottom, 77)
+  assert.equal(r.bottomSummary.bottom, 92)
+})
+
+test('scrollbar 关闭时底部总结栏不叠加滚动条高', () => {
+  const viaNew = resolveSticky({ sticky: { scrollbar: false } }, env())
+  assert.equal(viaNew.scrollbar.enabled, false)
+  assert.equal(viaNew.bottomSummary.bottom, 55)
+  const viaLegacy = resolveSticky({ sticky: true, horizontalScrollSticky: false }, env())
+  assert.equal(viaLegacy.scrollbar.enabled, false)
+  assert.equal(viaLegacy.bottomSummary.bottom, 55)
+})
+
+test('降级阈值恰好相等时不降级', () => {
+  // 栈高 55+15+47=117，视口 234 的一半正好 117，<= 判定应保持全开
+  const r = resolveSticky({ sticky: true }, env({ viewportHeight: 234 }))
+  assert.equal(r.bottomSummary.enabled, true)
+  assert.equal(r.scrollbar.enabled, true)
+  assert.equal(r.pagination.enabled, true)
+})
+
+test('全局新字段不得压过实例旧 prop', () => {
+  // spec 7：新字段 > 旧字段 > 全局配置。实例显式写了旧 prop 就该赢过全局默认，
+  // 迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景
+  const n = normalizeSticky({
+    globalSticky: { pagination: false, scrollbar: false },
+    paginationSticky: true,
+    horizontalScrollSticky: true,
+  })
+  assert.equal(n.pagination, true)
+  assert.equal(n.scrollbar, true)
 })

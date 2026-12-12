@@ -48,7 +48,11 @@ export interface ResolvedSticky {
   pagination: StickyLayer
 }
 
-const off: StickyLayer = { enabled: false, top: 0, bottom: 0 }
+/** hasScrollY 早退时五层共用同一引用，冻结以防调用方误改污染其他层 */
+const off: StickyLayer = Object.freeze({ enabled: false, top: 0, bottom: 0 })
+
+/** spec 4.1：底部栈高超过可视高 50% 即逐层降级 */
+const STICKY_DEGRADE_RATIO = 0.5
 
 /**
  * undefined 视为默认开启；对象形式视为开启。
@@ -66,30 +70,39 @@ const asConfig = (v: boolean | TableStickyConfig | undefined): TableStickyConfig
  * 同时兼容新形态 { offset } 与旧形态 BottomSticky { offsetBottom }。
  * 必须两种都读：paginationRaw 可能来自新 cfg.pagination，也可能来自旧 paginationSticky，
  * 只读 offset 会让旧 offsetBottom 静默失效。
+ * 返回 undefined 而非 0，以便调用方继续向全局配置回退。
  */
-const offsetOf = (v: boolean | { offset?: number } | BottomSticky | undefined): number => {
-  if (typeof v !== 'object' || v === null) return 0
-  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom ?? 0
+const offsetOf = (
+  v: boolean | { offset?: number } | BottomSticky | undefined,
+): number | undefined => {
+  if (typeof v !== 'object' || v === null) return undefined
+  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom
 }
 
-/** 新旧 API 归一化。优先级：新字段 > 旧字段 > 全局配置 > 默认值 */
+/**
+ * 新旧 API 归一化。优先级：实例新字段 > 实例旧 prop > 全局配置 > 默认值（spec 7）。
+ * 实例与全局必须分开取值：若先折叠成一个 cfg，全局新字段会压过实例旧 prop，
+ * 违反「实例优先于全局」——迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景。
+ */
 export const normalizeSticky = (input: StickyInput): NormalizedSticky => {
   const raw = input.sticky ?? input.globalSticky
-  const cfg = asConfig(raw)
+  const inst = asConfig(input.sticky)
+  const glob = asConfig(input.globalSticky)
   // sticky:false 只关表头栈，分页与滚动条保持各自开关，避免破坏存量用法
   const headerStack = raw !== false
-  const paginationRaw = cfg.pagination ?? input.paginationSticky
-  const scrollbarRaw = cfg.scrollbar ?? input.horizontalScrollSticky
+  const paginationRaw = inst.pagination ?? input.paginationSticky ?? glob.pagination
+  const scrollbarRaw = inst.scrollbar ?? input.horizontalScrollSticky ?? glob.scrollbar
 
   return {
-    container: cfg.container,
-    offsetTop: cfg.offsetTop ?? cfg.offsetHeader ?? 0,
-    offsetBottom: cfg.offsetBottom ?? offsetOf(input.horizontalScrollSticky),
-    header: headerStack && (cfg.header ?? true),
-    topSummary: headerStack && (cfg.topSummary ?? true),
-    bottomSummary: headerStack && (cfg.bottomSummary ?? true),
+    container: inst.container ?? glob.container,
+    offsetTop: inst.offsetTop ?? inst.offsetHeader ?? glob.offsetTop ?? glob.offsetHeader ?? 0,
+    offsetBottom:
+      inst.offsetBottom ?? offsetOf(input.horizontalScrollSticky) ?? glob.offsetBottom ?? 0,
+    header: headerStack && (inst.header ?? glob.header ?? true),
+    topSummary: headerStack && (inst.topSummary ?? glob.topSummary ?? true),
+    bottomSummary: headerStack && (inst.bottomSummary ?? glob.bottomSummary ?? true),
     pagination: enabledOf(paginationRaw),
-    paginationOffset: offsetOf(paginationRaw),
+    paginationOffset: offsetOf(paginationRaw) ?? 0,
     scrollbar: enabledOf(scrollbarRaw),
   }
 }
@@ -105,7 +118,7 @@ export const degradeBottomStack = (
   const keep = { pagination: true, scrollbar: true, bottomSummary: true }
   // 视口高未知（SSR / 尚未测量）时不降级
   if (viewportHeight <= 0) return keep
-  const limit = viewportHeight * 0.5
+  const limit = viewportHeight * STICKY_DEGRADE_RATIO
   const total = () =>
     (keep.pagination ? layers.pagination : 0) +
     (keep.scrollbar ? layers.scrollbar : 0) +
