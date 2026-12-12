@@ -1532,6 +1532,8 @@ if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --ame
 git --no-pager status --porcelain -- $F
 ```
 
+> 审查无阻塞。可延后边界补强（不阻塞，若后续渲染层使用暴露再随行为加测试）：① `resolveCellIndex` 的 `index` 可加 `Number.isInteger` 守卫，否则 `1.5` 会通过越界检查、`columns[1.5]` 得 undefined 破坏「SummaryCtx.column 非空」契约；② 可补 3 个回归用例：`colSpan:0` 钳制、`normalizeSummaryRows([])`、数字 `dataIndex` 定位。
+
 ---
 
 ## Task 7: 修复 Cell.vue 的 align 失效与聚合中断
