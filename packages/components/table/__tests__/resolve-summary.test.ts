@@ -6,6 +6,11 @@ import {
   aggregate,
   formatSummaryValue,
   getRecordValue,
+  pickSummarySource,
+  normalizeSummaryRows,
+  resolveCellIndex,
+  collectColumnSummary,
+  hasColumnSummary,
 } from '../src/utils/resolveSummary'
 
 test('合法数值与数字字符串被接受', () => {
@@ -72,4 +77,93 @@ test('按 dataIndex 取值', () => {
 test('按数组路径取值', () => {
   assert.equal(getRecordValue({ user: { age: 18 } }, ['user', 'age']), 18)
   assert.equal(getRecordValue({ user: null }, ['user', 'age']), undefined)
+})
+
+const col = (over: Record<string, any> = {}) => ({
+  columnKey: 'k',
+  columnIndex: 0,
+  dataIndex: 'v',
+  ...over,
+})
+
+test('三入口优先级：插槽 > 表格 prop > 列级', () => {
+  assert.equal(pickSummarySource(true, true, true), 'slot')
+  assert.equal(pickSummarySource(false, true, true), 'prop')
+  assert.equal(pickSummarySource(false, false, true), 'column')
+  assert.equal(pickSummarySource(false, false, false), 'none')
+})
+
+test('单行可省略数组，数组元素恒为行对象', () => {
+  const row = { cells: [{ index: 0, text: '合计' }] }
+  assert.deepEqual(normalizeSummaryRows(row), [row])
+  assert.deepEqual(normalizeSummaryRows([row, row]), [row, row])
+  assert.deepEqual(normalizeSummaryRows(undefined), [])
+})
+
+test('定位优先级 columnKey > dataIndex > index', () => {
+  const columns = [
+    col({ columnKey: 'name', dataIndex: 'name', columnIndex: 0 }),
+    col({ columnKey: 'age', dataIndex: 'age', columnIndex: 1 }),
+  ] as any
+  assert.equal(resolveCellIndex({ columnKey: 'age', dataIndex: 'name', index: 0 }, columns), 1)
+  assert.equal(resolveCellIndex({ dataIndex: 'age', index: 0 }, columns), 1)
+  assert.equal(resolveCellIndex({ index: 0 }, columns), 0)
+})
+
+test('定位不到、三者皆缺、index 越界均返回 -1', () => {
+  const columns = [col({ columnKey: 'name', dataIndex: 'name' })] as any
+  assert.equal(resolveCellIndex({ columnKey: 'missing' }, columns), -1)
+  assert.equal(resolveCellIndex({ dataIndex: 'missing' }, columns), -1)
+  assert.equal(resolveCellIndex({ text: '合计' }, columns), -1)
+  assert.equal(resolveCellIndex({ index: 1 }, columns), -1)
+  assert.equal(resolveCellIndex({ index: 99 }, columns), -1)
+  assert.equal(resolveCellIndex({ index: -1 }, columns), -1)
+})
+
+test('dataIndex 数组路径可定位', () => {
+  const columns = [col({ columnKey: 'a', dataIndex: ['user', 'age'] })] as any
+  assert.equal(resolveCellIndex({ dataIndex: ['user', 'age'] }, columns), 0)
+})
+
+test('列级 summary:true 展开为默认 sum', () => {
+  const { cells, skipped } = collectColumnSummary([
+    { columnIndex: 0, summary: { text: '合计' } },
+    { columnIndex: 1, summary: true },
+  ])
+  assert.equal(skipped.length, 0)
+  assert.deepEqual(cells[0], { text: '合计', index: 0, colSpan: 1 })
+  assert.deepEqual(cells[1], { index: 1, colSpan: 1 })
+})
+
+test('列级未配置或 false 的列被忽略', () => {
+  assert.equal(hasColumnSummary([{ columnIndex: 0 }, { columnIndex: 1, summary: false }]), false)
+  assert.equal(hasColumnSummary([{ columnIndex: 0, summary: true }]), true)
+  assert.equal(
+    collectColumnSummary([{ columnIndex: 0 }, { columnIndex: 1, summary: false }]).cells.length,
+    0,
+  )
+})
+
+test('被前序 colSpan 覆盖的列配置被剔除', () => {
+  const { cells, skipped } = collectColumnSummary([
+    { columnIndex: 0, summary: { text: '合计', colSpan: 2 } },
+    { columnIndex: 1, summary: true },
+    { columnIndex: 2, summary: true },
+  ])
+  assert.deepEqual(skipped, [1])
+  assert.deepEqual(
+    cells.map((c) => c.index),
+    [0, 2],
+  )
+})
+
+test('列级按 columnIndex 升序处理，与传入顺序无关', () => {
+  const { cells } = collectColumnSummary([
+    { columnIndex: 2, summary: true },
+    { columnIndex: 0, summary: { text: '合计' } },
+  ])
+  assert.deepEqual(
+    cells.map((c) => c.index),
+    [0, 2],
+  )
 })

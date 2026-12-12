@@ -1,4 +1,12 @@
-import type { DataIndex, DefaultRecordType, SummaryMethod } from '../components/interface'
+import type {
+  DataIndex,
+  DefaultRecordType,
+  FinallyColumnType,
+  SummaryMethod,
+  TableColumnSummaryConfig,
+  TableSummaryCellConfig,
+  TableSummaryConfig,
+} from '../components/interface'
 
 /**
  * 只有真正的数值与数字字符串参与聚合。
@@ -58,4 +66,83 @@ export const getRecordValue = (record: DefaultRecordType, dataIndex?: DataIndex)
     cur = cur[k]
   }
   return cur
+}
+
+export type SummarySource = 'slot' | 'prop' | 'column' | 'none'
+
+/** 三入口互斥，只生效优先级最高的一个，不合并 */
+export const pickSummarySource = (
+  hasSlot: boolean,
+  hasProp: boolean,
+  hasColumn: boolean,
+): SummarySource => {
+  if (hasSlot) return 'slot'
+  if (hasProp) return 'prop'
+  if (hasColumn) return 'column'
+  return 'none'
+}
+
+/** 数组元素恒为行对象；单行可省略数组 */
+export const normalizeSummaryRows = (
+  summary?: TableSummaryConfig | TableSummaryConfig[],
+): TableSummaryConfig[] => {
+  if (!summary) return []
+  return Array.isArray(summary) ? summary : [summary]
+}
+
+/** 定位优先级 columnKey > dataIndex > index；找不到或三者皆缺返回 -1 */
+export const resolveCellIndex = (
+  cell: TableSummaryCellConfig,
+  columns: readonly FinallyColumnType[],
+): number => {
+  if (cell.columnKey !== undefined) {
+    return columns.findIndex((c) => c.columnKey === cell.columnKey)
+  }
+  if (cell.dataIndex !== undefined) {
+    const key = JSON.stringify(cell.dataIndex)
+    return columns.findIndex((c) => JSON.stringify(c.dataIndex) === key)
+  }
+  // index 必须校验越界：SummaryCtx.column 对外承诺非空，
+  // 若放行越界序号，Cell.vue 取到 undefined 列会让用户回调崩溃
+  if (cell.index !== undefined) {
+    return cell.index >= 0 && cell.index < columns.length ? cell.index : -1
+  }
+  return -1
+}
+
+export interface ColumnSummaryInput {
+  columnIndex: number
+  summary?: boolean | TableColumnSummaryConfig
+}
+
+const hasSummaryConfig = (c: ColumnSummaryInput): boolean =>
+  c.summary !== undefined && c.summary !== false
+
+export const hasColumnSummary = (columns: readonly ColumnSummaryInput[]): boolean =>
+  columns.some(hasSummaryConfig)
+
+/**
+ * 收集列级配置并按 columnIndex 升序生成单元格。
+ * 被前序 colSpan 覆盖的列必须剔除：Row.vue 不会自动去重，两个格子同时进入布局会宽度重叠。
+ * 返回 skipped 供调用方告警。
+ */
+export const collectColumnSummary = (
+  columns: readonly ColumnSummaryInput[],
+): { cells: TableSummaryCellConfig[]; skipped: number[] } => {
+  const sorted = columns.filter(hasSummaryConfig).sort((a, b) => a.columnIndex - b.columnIndex)
+  const cells: TableSummaryCellConfig[] = []
+  const skipped: number[] = []
+  let covered = -1
+  for (const c of sorted) {
+    if (c.columnIndex <= covered) {
+      skipped.push(c.columnIndex)
+      continue
+    }
+    const cfg: TableColumnSummaryConfig =
+      c.summary === true ? {} : (c.summary as TableColumnSummaryConfig)
+    const colSpan = Math.max(1, cfg.colSpan ?? 1)
+    cells.push({ ...cfg, index: c.columnIndex, colSpan })
+    covered = c.columnIndex + colSpan - 1
+  }
+  return { cells, skipped }
 }
