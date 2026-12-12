@@ -17,6 +17,16 @@ layout/basic
 
 :::
 
+### 布局模式切换
+
+通过 `layout` 一键切换 7 种布局形态。混合菜单模式（`sidebar-mixed-nav` / `header-mixed-nav`）下渲染 `mixed-menu` 插槽，其余模式渲染 `menu` 插槽。
+
+:::demo
+
+layout/modes
+
+:::
+
 ## API
 
 ### Props
@@ -49,6 +59,7 @@ layout/basic
 | sidebar-extra-collapse(v-model)  | 侧边栏扩展区域是否折叠                                                                                                                                                                                                                       | `boolean`                                                                                                                           | `false`         |
 | sidebar-extra-collapsed-width    | 侧边栏扩展区域折叠宽度                                                                                                                                                                                                                       | `number`                                                                                                                            | 60              |
 | sidebar-expand-on-hover(v-model) | 侧边栏菜单自动展开状态                                                                                                                                                                                                                       | `boolean`                                                                                                                           | `true`          |
+| sidebar-fixed                    | 侧边栏是否固定（不随内容滚动）                                                                                                                                                                                                               | `boolean`                                                                                                                           | `true`          |
 | sidebar-fixed-button             | 侧边菜单折叠按钮是否固定                                                                                                                                                                                                                     | `boolean`                                                                                                                           | `true`          |
 | sidebar-hidden                   | 侧边栏是否隐藏(控制鼠标经过显示隐藏)                                                                                                                                                                                                         | `boolean`                                                                                                                           | `false`         |
 | sidebar-mixed-width              | 混合侧边栏宽度                                                                                                                                                                                                                               | `number`                                                                                                                            | 80              |
@@ -81,3 +92,11 @@ layout/basic
 | content-overlay  | 内容区域遮罩       | -    |
 | footer           | 页脚区域           | -    |
 | extra            | 额外扩展           | -    |
+
+### 行为说明
+
+- `mixed-menu` 插槽仅在 `sidebar-mixed-nav` / `header-mixed-nav` 模式下渲染，其余侧边模式渲染 `menu` 插槽；`logo` 插槽仅在侧边模式且非 `mixed-nav` 时渲染。
+- 折叠宽度：`sidebar-collapse-show-title` 为 `true` 或混合菜单模式下使用 `sidebar-mixed-width`（80），否则使用 `side-collapse-width`（60）。
+- 移动端（`is-mobile`）下侧边栏以抽屉形式覆盖展示，折叠宽度为 0。
+- `header-mode` 为 `auto` / `auto-scroll` 时顶栏随鼠标/滚动自动显隐；`sidebar-hidden` 开启后侧边栏鼠标经过才显示。
+- ProLayout 会向内部 ProPage 注入 `contentOffsetTop`（内容区距视口顶部偏移），供 ProPage 的 `offset` 插槽参数使用。

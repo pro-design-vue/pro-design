@@ -272,6 +272,8 @@ const rowSelection = {
 
 ## 列拖拽 / 列宽调整
 
+`column-resizable` 开启后所有设置了 `width` 的叶子列可拖拽；`minWidth` / `maxWidth` 限制范围。拖拽触发 `resize-column(width, column, 'start' | 'move' | 'end')`，返回 `false` 可阻止内部写回；列宽/列序变化通过 `update:columns` 抛出。`wrap-text` 让单元格换行并撑开行高，开启后该列 `ellipsis` 不再生效。
+
 ```vue
 <template>
   <ProTable
@@ -287,6 +289,100 @@ const rowSelection = {
   />
 </template>
 ```
+
+## 表头吸顶 / 分页与滚动条吸底
+
+表格高度超过视口时才有吸顶吸底效果，示例数据要足够长。
+
+```vue
+<ProTable
+  :dataSource="dataSource"
+  :columns="columns"
+  :pagination="{ pageSize: 20 }"
+  :scroll="{ x: 1200 }"
+  :sticky="{ offsetHeader: 64 }"
+  paginationSticky
+/>
+```
+
+- `sticky` 默认 `true`（吸顶偏移 0），`{ offsetHeader }` 对齐固定导航栏高度。
+- `paginationSticky` 默认 `true`，`{ offsetBottom }` 对齐固定底栏。
+- `horizontalScrollSticky` 默认 `true`，自动叠加分页器高度，也支持 `{ offsetBottom }`。
+- 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动、表头常驻，吸顶吸底自动失效；全屏时同样失效。
+- 吸顶失效先排查祖先元素的 `overflow`。
+
+## 表尾总结栏
+
+用 `summary` 插槽 + `ProTableSummaryRow` / `ProTableSummaryCell` 设置，支持多行。`index` 是列位置（受展开列/选择列影响），`colSpan` 合并列，`default` 插槽可拿到内部计算的 `total`。
+
+```vue
+<ProTable :dataSource="dataSource" :columns="columns" :scroll="{ y: 300 }" summary-fixed>
+  <template #summary>
+    <ProTableSummaryRow>
+      <ProTableSummaryCell :index="0">总年龄</ProTableSummaryCell>
+      <ProTableSummaryCell :index="1">
+        <template #default="{ total }">{{ total }}</template>
+      </ProTableSummaryCell>
+    </ProTableSummaryRow>
+  </template>
+</ProTable>
+```
+
+`summary-fixed` 固定的是**表体内位置**，不是页面级吸顶吸底：
+
+- 不设置：绝对定位在表体底部，跟随滚动。
+- `'bottom'` / `true`：排在表体之后，跟随滚动，需滚到表格末尾才可见。
+- `'top'`：排在表体之前，默认跟随滚动；只有 `sticky: { topSummary: true }` 才随表头吸顶（`sticky: true` 不生效）。
+- 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动，`'top'` / `'bottom'` 自动常驻表体上/下边缘。
+- 底部总结栏不支持页面级吸底，需要常驻底部请用固定表头。
+
+## 查询参数预处理
+
+`before-search-submit` 在查询表单提交后、发起 `request` 前改写参数，返回值经 `omitUndefined` 后作为 `request` 入参：
+
+```vue
+<script setup lang="ts">
+const beforeSearchSubmit = (params) => {
+  const { graduateDate, name, ...rest } = params
+  const [startDate, endDate] = graduateDate ?? []
+  return { ...rest, name: name?.trim() || undefined, startDate, endDate }
+}
+</script>
+
+<template>
+  <ProTable :columns="columns" :request="request" :before-search-submit="beforeSearchSubmit" />
+</template>
+```
+
+## 受控选中与选择提示栏
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+const tableRef = ref()
+const selectedRowKeys = ref([1, 2])
+const showAlert = ref(true)
+</script>
+
+<template>
+  <ProTable
+    ref="tableRef"
+    v-model:selected-row-keys="selectedRowKeys"
+    v-model:show-alert="showAlert"
+    :columns="columns"
+    :data-source="dataSource"
+    :row-selection="{}"
+  />
+  <button @click="tableRef?.setSelected([5, 6])">追加选中</button>
+  <button @click="tableRef?.cleanSelected()">清空选中</button>
+</template>
+```
+
+- `setSelected(keys, rows?)` 是追加合并去重，不是覆盖；`rows` 用于跨分页回显。
+- 两者都会触发 `update:selectedRowKeys` 与 `rowSelection.onChange`，受控用法同样生效。
+- 选中项由空变非空时内部自动把 `showAlert` 置 true，清空时置 false。
+- `v-model:selectedRowKeys` 优先级高于 `rowSelection.selectedRowKeys`。
+- 自定义提示栏用 `alertInfo` / `alertActions` / `alert` 插槽，参数为 `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`。
 
 ## 可编辑表格（联动写入）
 
@@ -336,11 +432,15 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 完整示例：`docs/examples/table/copy.vue`。
 
+图标复制可与 `ellipsis`、`wrapText`、`tooltip` 组合使用，复制图标始终紧跟文本：单行省略时显示在省略号右侧且不被省略隐藏，多行省略时显示在最后一行省略号右侧，自动换行时显示在最后一行右侧、不会被挤到单独一行，两者都与最后一行文字垂直居中对齐；与 `column.tooltip` 同用时，文本被截断后只弹出一个提示，完整内容下方显示“点击图标复制”，点击后原位显示“已复制到剪切板”；文本未被截断时，仍只在悬停复制图标时显示“点击复制”。整格点击复制不在单元格内插入额外元素，不影响省略和换行。组合示例：`docs/examples/table/copy-ellipsis.vue`。
+
 ```vue
-{ title: '邮箱', dataIndex: 'email', copy: true }
-{ title: '链接', dataIndex: 'url', copy: { icon: true, text: (text) => text?.replace(/^https?:\/\//, '') } }
-{ title: '创建时间', dataIndex: 'createdAt', copy: { icon: true, text: (text) => (dayjs.isDayjs(text) ? text.format('YYYY-MM-DD HH:mm:ss') : String(text)) } }
-{ title: '配置', dataIndex: 'config', copy: { icon: true, text: (text) => JSON.stringify(text) } }
+{ title: '邮箱', dataIndex: 'email', copy: true } { title: '链接', dataIndex: 'url', copy: { icon:
+true, text: (text) => text?.replace(/^https?:\/\//, '') } } { title: '创建时间', dataIndex:
+'createdAt', copy: { icon: true, text: (text) => (dayjs.isDayjs(text) ? text.format('YYYY-MM-DD
+HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', copy: { icon: true, text:
+(text) => JSON.stringify(text) } } { title: '简介', dataIndex: 'desc', width: 150, ellipsis: {
+showTitle: false }, tooltip: true, copy: { icon: true } }
 ```
 
 ## 表格全局配置

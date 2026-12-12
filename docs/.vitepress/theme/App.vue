@@ -12,16 +12,16 @@ import DefaultTheme from 'vitepress/theme'
 
 const { Layout } = DefaultTheme
 const { isDark } = useData()
+
+// 稳定的 token 引用，避免内联对象在每次渲染时生成新引用导致主题无谓重算
+const token = {
+  colorPrimary: 'hsl(212 100% 45%)',
+}
 </script>
 
 <template>
   <ClientOnly>
-    <ProConfigProvider
-      :dark="isDark"
-      :token="{
-        colorPrimary: 'hsl(212 100% 45%)',
-      }"
-    >
+    <ProConfigProvider :dark="isDark" :token="token">
       <Layout />
     </ProConfigProvider>
   </ClientOnly>

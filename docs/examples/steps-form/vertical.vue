@@ -10,6 +10,7 @@ const steps = [
     title: '创建实验',
     description: '这里填入的都是基本信息',
     formProps: {
+      name: 'experiment',
       request: async () => {
         return {
           name: '111',
@@ -30,6 +31,7 @@ const steps = [
     description: '这里填入运维参数',
     subTitle: 'Left 00:00:08',
     formProps: {
+      name: 'params',
       request: async () => {
         return {
           name: '111',
@@ -46,6 +48,7 @@ const steps = [
     title: '发布实验',
     description: '这里填入发布判断',
     formProps: {
+      name: 'publish',
       onFinish: async (values) => {
         console.log(values)
         await sleep(2000)
@@ -163,6 +166,7 @@ const handleFinish = async (values) => {
       required: '此项为必填项',
     }"
     :items="formItems"
+    @finish="handleFinish"
   >
   </ProStepsForm>
 </template>

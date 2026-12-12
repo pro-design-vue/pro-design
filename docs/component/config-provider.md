@@ -88,7 +88,7 @@ const token = ref({
 | validateMessages | 校验提示文案 | `ValidateMessages` |
 | requiredMark | 必填标记 | `boolean \| 'optional'` |
 | colon | label 后是否显示冒号 | `boolean` |
-| resetOnSubmit | 提交后是否重置 | `boolean` |
+| resetOnSubmit | 重置时是否执行提交（仅 QueryFilter） | `boolean` |
 | labelWidth | label 宽度 | `number \| 'auto'` |
 | searchText | 查询按钮文案 | `string` |
 | resetText | 重置按钮文案 | `string` |
@@ -153,15 +153,16 @@ config-provider/app
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | ---- | --- | --- |
-| intl | Pro 组件国际化配置 | `IntlType` | - |
+| intl | Pro 组件国际化配置 | `IntlType` | `zhCNIntl` |
 | proPrefixCls | Pro 组件样式前缀 | `string` | `'pro'` |
-| contentOffsetTop | 内容区域顶部偏移 | `number` | - |
-| dark | 暗黑模式 | `boolean` | - |
+| contentOffsetTop | 内容区域顶部偏移，注入 ProPage 的 `offset` 插槽参数与高度计算 | `number` | - |
+| dark | 暗黑模式 | `boolean` | `false` |
 | token | 主题 token | `Partial<AliasToken>` | - |
 | accessCodes | 权限码集合 | `Set<string>` | - |
-| compact | 紧凑模式 | `boolean` | - |
+| compact | 紧凑模式 | `boolean` | `false` |
+| viewTransition | 主题切换是否使用 View Transitions API；大表格等超大页面可设为 `false` 跳过整页快照以降低切换开销 | `boolean` | `true` |
 | prefixCls | Ant Design Vue 样式前缀 | `string` | `'ant'` |
-| locale | 语言包 | `object` | - |
+| locale | 语言包 | `object` | `zh_CN` |
 | theme | 主题配置 | `Theme` | - |
 | componentSize | 组件尺寸 | `'small' \| 'middle' \| 'large'` | - |
 | direction | 文本方向 | `'ltr' \| 'rtl'` | `'ltr'` |
@@ -172,3 +173,13 @@ config-provider/app
 | wave | 水波纹配置 | `{ disabled?: boolean }` | - |
 
 其余 Ant Design Vue `ConfigProvider` props 会继续透传。
+
+## 主题切换性能
+
+`ProConfigProvider` 默认使用 View Transitions API 实现平滑的明暗主题切换：它会截取整页"旧/新"两张快照再合成。页面节点极多（如大表格）时，整页快照本身开销较大，可能导致切换掉帧。
+
+对超大表格等页面，可设置 `:view-transition="false"` 跳过整页快照、直接翻转主题 class，降低切换开销。默认 `true`，不传则行为不变。
+
+:::demo 大表格主题切换：对比开启/关闭 View Transition
+config-provider/view-transition
+:::

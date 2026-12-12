@@ -4,49 +4,67 @@
 
 核心表格组件，高性能大数据渲染，支持虚拟滚动、远程加载、查询表单、工具栏等。
 
-| 参数                  | 说明                              | 类型                                                                                                             | 默认值       |
-| --------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------ |
-| columns               | 表格列的配置描述                  | `ProTableColumnType[]`                                                                                           | `[]`         |
-| dataSource            | 数据源（静态数据）                | `T[]`                                                                                                            | -            |
-| request               | 远程加载数据，接管 loading 和分页 | `(params, sorters, filter, abort: AbortController) => Promise<{ data: T[], success?: boolean, total?: number }>` | -            |
-| params                | request 的额外参数                | `Record<string, any>`                                                                                            | -            |
-| manual-request        | 是否需要手动触发首次请求          | `boolean`                                                                                                        | `false`      |
-| polling               | 定时轮询间隔（ms），最小 2000     | `number`                                                                                                         | -            |
-| loading               | 页面是否加载中                    | `boolean \| SpinProps`                                                                                           | `false`      |
-| row-key               | 表格行 key 的取值                 | `string \| (record) => string`                                                                                   | `'id'`       |
-| size                  | 表格大小                          | `'large' \| 'middle' \| 'small'`                                                                                 | `'middle'`   |
-| bordered              | 是否展示外边框和列边框            | `boolean`                                                                                                        | `false`      |
-| stripe                | 是否展示斑马纹                    | `boolean`                                                                                                        | `false`      |
-| show-header           | 是否显示表头                      | `boolean`                                                                                                        | `true`       |
-| row-hover             | 是否展示行悬浮效果                | `boolean`                                                                                                        | `true`       |
-| scroll                | 表格是否可滚动                    | `{ x?: number\|string, y?: number\|string }`                                                                     | -            |
-| height                | 表格固定高度                      | `number \| string`                                                                                               | -            |
-| max-height            | 表格最大高度                      | `number \| string`                                                                                               | -            |
-| sticky                | 设置粘性头部和滚动条              | `boolean \| { offsetHeader?, offsetScroll?, getContainer?, topSummary? }`                                        | `true`       |
-| pagination-sticky     | 设置粘性分页                      | `boolean \| { offsetBottom? }`                                                                                   | `true`       |
-| pagination            | 分页器，false 不展示              | `PaginationProps`                                                                                                | -            |
-| search                | 搜索表单配置，false 不显示        | `false \| ProQueryFilterProps`                                                                                   | -            |
-| tool-bar              | 是否显示工具栏                    | `boolean`                                                                                                        | `true`       |
-| options               | 工具栏选项控制                    | `OptionConfig \| false`                                                                                          | -            |
-| row-selection         | 列表项是否可选择                  | `RowSelectionProps`                                                                                              | -            |
-| select-row-by-click   | 是否点击整行切换选中状态          | `boolean`                                                                                                        | `false`      |
-| children-column-name  | 树形结构的列名                    | `string`                                                                                                         | `'children'` |
-| indent-size           | 树形数据每层缩进宽度              | `number`                                                                                                         | `15`         |
-| expand-row-by-click   | 通过点击行来展开子行              | `boolean`                                                                                                        | `false`      |
-| animate-rows          | 是否开启动画                      | `boolean`                                                                                                        | -            |
-| virtual               | 是否开启虚拟滚动                  | `boolean`                                                                                                        | `false`      |
-| virtual-max-count     | 虚拟滚动单次最多渲染行数          | `number`                                                                                                         | `2000`       |
-| column-drag           | 是否开启列拖拽排序                | `boolean`                                                                                                        | `false`      |
-| column-resizable      | 是否开启列宽调整                  | `boolean`                                                                                                        | `false`      |
-| highlight-select-row  | 是否高亮选中行                    | `boolean`                                                                                                        | `false`      |
-| always-show-alert     | 是否总是显示多选提示              | `boolean`                                                                                                        | `true`       |
-| card-props            | 卡片包裹时的 props                | `CardProps`                                                                                                      | -            |
-| title                 | 表格标题                          | `string`                                                                                                         | -            |
-| sub-title             | 表格子标题                        | `string`                                                                                                         | -            |
-| tooltip               | 表格标题提示                      | `string`                                                                                                         | -            |
-| summary-fixed         | 汇总行是否固定                    | `boolean \| 'top' \| 'bottom'`                                                                                   | `false`      |
-| columns-state         | 列状态持久化配置                  | `{ persistenceKey, persistenceType: 'localStorage'\|'sessionStorage' }`                                          | -            |
-| has-contextmenu-popup | 是否开启右键菜单                  | `boolean`                                                                                                        | `false`      |
+| 参数                     | 说明                                                                                                                                              | 类型                                                                                                             | 默认值       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------ |
+| columns                  | 表格列的配置描述                                                                                                                                  | `ProTableColumnType[]`                                                                                           | `[]`         |
+| dataSource               | 数据源（静态数据）                                                                                                                                | `T[]`                                                                                                            | -            |
+| request                  | 远程加载数据，接管 loading 和分页                                                                                                                 | `(params, sorters, filter, abort: AbortController) => Promise<{ data: T[], success?: boolean, total?: number }>` | -            |
+| params                   | request 的额外参数                                                                                                                                | `Record<string, any>`                                                                                            | -            |
+| manual-request           | 是否需要手动触发首次请求                                                                                                                          | `boolean`                                                                                                        | `false`      |
+| polling                  | 轮询间隔（ms），最低 2000；函数形式接收当前数据返回间隔                                                                                           | `number \| ((dataSource: T[]) => number)`                                                                        | -            |
+| loading                  | 页面是否加载中                                                                                                                                    | `boolean \| SpinProps`                                                                                           | `false`      |
+| row-key                  | 表格行 key 的取值                                                                                                                                 | `string \| (record) => string`                                                                                   | `'id'`       |
+| size                     | 表格大小                                                                                                                                          | `'large' \| 'middle' \| 'small'`                                                                                 | `'middle'`   |
+| bordered                 | 是否展示外边框和列边框                                                                                                                            | `boolean`                                                                                                        | `false`      |
+| stripe                   | 是否展示斑马纹                                                                                                                                    | `boolean`                                                                                                        | `false`      |
+| show-header              | 是否显示表头                                                                                                                                      | `boolean`                                                                                                        | `true`       |
+| column-resizable         | 允许拖拽调整列宽（列 `resizable` 优先）                                                                                                           | `boolean`                                                                                                        | -            |
+| wrap-text                | 单元格文本换行，行高随内容撑开；开启后该列 ellipsis 失效（列 `wrapText` 优先）                                                                    | `boolean`                                                                                                        | `false`      |
+| auto-height              | 高度自适应剩余视口，自动开启虚拟滚动                                                                                                              | `boolean \| ((height: number) => number)`                                                                        | `false`      |
+| header-height            | 自定义表头行高，数组按行设置                                                                                                                      | `number \| number[]`                                                                                             | -            |
+| expand-column-width      | 展开列宽度                                                                                                                                        | `number`                                                                                                         | `48`         |
+| expand-icon-type         | 展开图标样式                                                                                                                                      | `'default' \| 'arrow'`                                                                                           | `'default'`  |
+| expanded-row-render      | 额外展开行，属性优先于同名插槽                                                                                                                    | `(opt: { record, index, indent, expanded }) => any`                                                              | -            |
+| expand-icon              | 自定义展开图标，属性优先于同名插槽                                                                                                                | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any`                                          | -            |
+| footer                   | 表格底部内容，属性优先于同名插槽                                                                                                                  | `() => any`                                                                                                      | -            |
+| row-hover-delay          | 行悬浮高亮延迟(ms)                                                                                                                                | `number`                                                                                                         | `59`         |
+| custom-header-cell       | 头部单元格属性（列 `customHeaderCell` 优先）                                                                                                      | `(column) => Record<string, any>`                                                                                | -            |
+| locale                   | 表格国际化文案                                                                                                                                    | `TableLocale`                                                                                                    | -            |
+| scroll-x                 | 横向滚动宽度，优先于 `scroll.x`                                                                                                                   | `string \| number`                                                                                               | -            |
+| horizontal-scroll-sticky | 横向滚动条吸底，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                                 | `boolean \| { offsetBottom?: number }`                                                                           | `true`       |
+| show-alert               | 选择提示栏显隐，支持 `v-model:showAlert`；选中项变非空自动置 true，清空自动置 false                                                               | `boolean`                                                                                                        | -            |
+| selected-row-keys        | 选中 key，支持 `v-model:selectedRowKeys`，优先于 `rowSelection.selectedRowKeys`                                                                   | `Key[]`                                                                                                          | -            |
+| editable                 | 表格级编辑配置                                                                                                                                    | `boolean \| TableEditableConfig`                                                                                 | -            |
+| before-search-submit     | 查询提交前改写参数，入参为表单值（不含分页），返回值经 omitUndefined 后与分页合并                                                                 | `(params) => any`                                                                                                | -            |
+| row-hover                | 是否展示行悬浮效果                                                                                                                                | `boolean`                                                                                                        | `true`       |
+| scroll                   | 表格是否可滚动                                                                                                                                    | `{ x?: number\|string, y?: number\|string }`                                                                     | -            |
+| height                   | 表格固定高度                                                                                                                                      | `number \| string`                                                                                               | -            |
+| max-height               | 表格最大高度                                                                                                                                      | `number \| string`                                                                                               | -            |
+| sticky                   | 设置粘性表头，`offsetHeader` 为吸顶偏移，`topSummary` 让总结栏吸附在表头下方；固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| { offsetHeader?: number, topSummary?: boolean }`                                                     | `true`       |
+| pagination-sticky        | 设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                           | `boolean \| { offsetBottom? }`                                                                                   | `true`       |
+| pagination               | 分页器，false 不展示                                                                                                                              | `PaginationProps`                                                                                                | -            |
+| search                   | 搜索表单配置，false 不显示                                                                                                                        | `false \| ProQueryFilterProps`                                                                                   | -            |
+| tool-bar                 | 是否显示工具栏                                                                                                                                    | `boolean`                                                                                                        | `true`       |
+| options                  | 工具栏选项控制                                                                                                                                    | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search）                                       | -            |
+| row-selection            | 列表项是否可选择                                                                                                                                  | `RowSelectionProps`                                                                                              | -            |
+| select-row-by-click      | 是否点击整行切换选中状态                                                                                                                          | `boolean`                                                                                                        | `false`      |
+| children-column-name     | 树形结构的列名                                                                                                                                    | `string`                                                                                                         | `'children'` |
+| indent-size              | 树形数据每层缩进宽度                                                                                                                              | `number`                                                                                                         | `15`         |
+| expand-row-by-click      | 通过点击行来展开子行                                                                                                                              | `boolean`                                                                                                        | `false`      |
+| animate-rows             | 是否开启动画                                                                                                                                      | `boolean`                                                                                                        | -            |
+| virtual                  | 是否开启虚拟滚动                                                                                                                                  | `boolean`                                                                                                        | `false`      |
+| virtual-max-count        | 虚拟滚动单次最多渲染行数                                                                                                                          | `number`                                                                                                         | `2000`       |
+| column-drag              | 是否开启列拖拽排序                                                                                                                                | `boolean`                                                                                                        | `false`      |
+| column-resizable         | 是否开启列宽调整                                                                                                                                  | `boolean`                                                                                                        | `false`      |
+| highlight-select-row     | 是否高亮选中行                                                                                                                                    | `boolean`                                                                                                        | `false`      |
+| always-show-alert        | 是否总是显示多选提示                                                                                                                              | `boolean`                                                                                                        | `true`       |
+| card-props               | 卡片包裹时的 props                                                                                                                                | `CardProps`                                                                                                      | -            |
+| title                    | 表格标题                                                                                                                                          | `string`                                                                                                         | -            |
+| sub-title                | 表格子标题                                                                                                                                        | `string`                                                                                                         | -            |
+| tooltip                  | 表格标题提示                                                                                                                                      | `string`                                                                                                         | -            |
+| summary-fixed            | 把总结栏固定在表体顶部/底部，`true` 等价 `'bottom'`；不设置时总结栏绝对定位在表体底部。顶部总结栏可配合 `sticky.topSummary` 随表头一起吸顶        | `boolean \| 'top' \| 'bottom'`                                                                                   | `false`      |
+| columns-state            | 列状态持久化配置                                                                                                                                  | `{ persistenceType?, persistenceKey?, defaultValue?, value?, onChange? }`                                        | -            |
+| has-contextmenu-popup    | 右键菜单开关，内部由是否存在 `contextmenuPopup` 插槽决定，无需手动设置                                                                            | `boolean`                                                                                                        | `false`      |
 
 ### 可编辑表格
 
@@ -116,7 +134,7 @@ updateValue }) => { updateValue(Array.isArray(value) ? value.join(',') : value) 
 
 可编辑列支持 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
 
-大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格自行校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会主动校验并关闭其他合法单元格，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。
+大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格自行校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会主动校验并关闭其他合法单元格，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
 
 注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`，父组件回写 `dataSource` 会触发 `clearEdit()` 并立即卸载正在编辑的单元格。受控用法中不要回写 `dataSource`（示例只监听 `update:data-source` 记录变化即可）。完整演示见 `docs/examples/table/editable-single-active.vue`。
 
@@ -136,52 +154,85 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 ### Events
 
-| 事件名        | 说明               | 类型                                    |
-| ------------- | ------------------ | --------------------------------------- |
-| load          | 数据加载完成后触发 | `(dataSource: T[]) => void`             |
-| request-error | 数据加载失败时触发 | `(error: Error) => void`                |
-| reset         | 重置查询表单时触发 | `(params: Record<string, any>) => void` |
+| 事件名                 | 说明                                       | 类型                                                                     |
+| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
+| load                   | 数据加载完成后触发                         | `(dataSource: T[]) => void`                                              |
+| request-error          | 数据加载失败时触发                         | `(error: Error) => void`                                                 |
+| reset                  | 重置查询表单时触发                         | `(params: Record<string, any>) => void`                                  |
+| submit                 | 查询表单提交                               | `(params: Record<string, any>) => void`                                  |
+| keydown                | 表格根节点键盘按下                         | `(event: KeyboardEvent) => void`                                         |
+| update:pagination      | 分页变化，支持 `v-model:pagination`        | `(pagination: TablePaginationConfig) => void`                            |
+| update:selectedRowKeys | 选中变化，支持 `v-model:selectedRowKeys`   | `(keys: Key[], rows: T[]) => void`                                       |
+| update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys` | `(keys: Key[]) => void`                                                  |
+| update:columns         | 列宽/列序变化，支持 `v-model:columns`      | `(columns, action: 'resize' \| 'drag') => void`                          |
+| update:showAlert       | 提示栏显隐变化                             | `(show: boolean) => void`                                                |
+| resize-column          | 列宽拖拽，返回 `false` 阻止内部写回        | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
+| column-drag-end        | 列拖拽排序结束                             | `(dragKey, targetKey, position) => void`                                 |
+| row-drag-end           | 行拖拽排序结束（列上配 `rowDrag`）         | `(dragKey, targetKey, position) => void`                                 |
+| cell-click             | 单元格点击（行/单元格编辑模式下内部接管）  | `(e, { rowKey, record, column, columnIndex, isEdit }) => void`           |
+| row-click              | 行点击                                     | `(e, { rowKey, record, index }) => void`                                 |
+| expand                 | 展开/收起行                                | `(expanded, record) => void`                                             |
+| expanded-rows-change   | 展开行集合变化                             | `(expandedRows: T[]) => void`                                            |
+| scroll                 | 表格滚动                                   | `(event: UIEvent) => void`                                               |
+| data-change            | 内部数据源变化                             | `(data: T[]) => void`                                                    |
 
 ### Exposes (TableExposeType)
 
-| 方法             | 说明                                | 类型                                                                  |
-| ---------------- | ----------------------------------- | --------------------------------------------------------------------- |
-| reload           | 重新加载数据（可传 resetPageIndex） | `(resetPageIndex?: boolean) => Promise<void>`                         |
-| reset            | 重置查询表单并刷新                  | `() => void`                                                          |
-| formSearchSubmit | 提交查询表单                        | `() => void`                                                          |
-| getSearchParams  | 获取查询表单参数                    | `() => Record<string, any>`                                           |
-| scrollTo         | 滚动到指定位置                      | `(pos: string \| Position, behavior: 'auto' \| 'smooth') => void`     |
-| cleanSelected    | 清空选中                            | `(keys?: Key[]) => void`                                              |
-| clearDataSource  | 清空数据源                          | `() => void`                                                          |
-| calcTableHeight  | 重新计算表格高度                    | `() => Promise<void>`                                                 |
-| startEdit        | 进入行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                           |
-| stopEdit         | 退出行或单元格编辑态                | `(rowKey: Key, columnKey?: Key) => boolean`                           |
-| startEditRow     | 开始行编辑，仅 row 模式生效         | `(rowKey: Key) => boolean`                                            |
-| stopEditRow      | 停止行编辑，仅 row 模式生效         | `(rowKey: Key) => boolean`                                            |
-| saveEdit         | 校验并保存，返回内部完整数据源      | `(rowKey?: Key) => Promise<[err, dataSource]>`                        |
-| saveEditRow      | 校验并保存指定行，返回该行数据      | `(rowKey: Key) => Promise<[err, rowData]>`                            |
-| validateEdit     | 按 scope 校验编辑数据               | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
-| validateAll      | 校验全部编辑单元格                  | `() => Promise<TablePromiseErrorData>`                                |
-| clearValidate    | 清空校验错误                        | `(scope?: { rowKey?, columnKey? }) => void`                           |
-| getEditData      | 获取编辑数据                        | `(rowKey?: Key) => EditableChange[]`                                  |
-| clearEdit        | 清空编辑态                          | `() => void`                                                          |
-| addEditRow       | 新增记录并进入编辑态                | `(record, position?: 'top' \| 'bottom') => boolean`                   |
-| removeEditRow    | 从内部数据源删除行                  | `(rowKey: Key) => boolean`                                            |
-| formAction       | 获取表单 action（可操作查询表单）   | `ProFormActionType`                                                   |
+| 方法             | 说明                                                 | 类型                                                                  |
+| ---------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| reload           | 重新加载数据（可传 resetPageIndex）                  | `(resetPageIndex?: boolean) => Promise<void>`                         |
+| reset            | 重置查询表单并刷新                                   | `() => void`                                                          |
+| formSearchSubmit | 提交查询表单                                         | `() => void`                                                          |
+| getSearchParams  | 获取查询表单参数                                     | `() => Record<string, any>`                                           |
+| scrollTo         | 滚动到指定位置                                       | `(pos: string \| Position, behavior: 'auto' \| 'smooth') => void`     |
+| cleanSelected    | 清空选中                                             | `(keys?: Key[]) => void`                                              |
+| clearDataSource  | 清空数据源                                           | `() => void`                                                          |
+| calcTableHeight  | 重新计算表格高度                                     | `() => Promise<void>`                                                 |
+| startEdit        | 进入行或单元格编辑态                                 | `(rowKey: Key, columnKey?: Key) => boolean`                           |
+| stopEdit         | 退出行或单元格编辑态                                 | `(rowKey: Key, columnKey?: Key) => boolean`                           |
+| startEditRow     | 开始行编辑，仅 row 模式生效                          | `(rowKey: Key) => boolean`                                            |
+| stopEditRow      | 停止行编辑，仅 row 模式生效                          | `(rowKey: Key) => boolean`                                            |
+| saveEdit         | 校验并保存，返回内部完整数据源                       | `(rowKey?: Key) => Promise<[err, dataSource]>`                        |
+| saveEditRow      | 校验并保存指定行，返回该行数据                       | `(rowKey: Key) => Promise<[err, rowData]>`                            |
+| validateEdit     | 按 scope 校验编辑数据                                | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
+| validateAll      | 校验全部编辑单元格                                   | `() => Promise<TablePromiseErrorData>`                                |
+| clearValidate    | 清空校验错误                                         | `(scope?: { rowKey?, columnKey? }) => void`                           |
+| getEditData      | 获取编辑数据                                         | `(rowKey?: Key) => EditableChange[]`                                  |
+| clearEdit        | 清空编辑态                                           | `() => void`                                                          |
+| addEditRow       | 新增记录并进入编辑态                                 | `(record, position?: 'top' \| 'bottom') => boolean`                   |
+| removeEditRow    | 从内部数据源删除行，并清除该行单元格的编辑与校验状态 | `(rowKey: Key) => boolean`                                            |
+| formAction       | 获取表单 action（可操作查询表单）                    | `ProFormActionType`                                                   |
 
 ### Slots
 
-| 插槽名            | 说明                         | 作用域                                             |
-| ----------------- | ---------------------------- | -------------------------------------------------- |
-| default           | 表格上方内容，通常放操作按钮 | -                                                  |
-| toolbar           | 自定义工具栏                 | -                                                  |
-| alertActions      | 多选提示操作区               | `{ selectedRows, selectedRowKeys, cleanSelected }` |
-| alertInfo         | 多选提示信息区               | `{ selectedRows, selectedRowKeys }`                |
-| expandedRowRender | 展开行内容                   | `{ record }`                                       |
-| contextmenuPopup  | 右键菜单内容                 | `{ record, column, event }`                        |
-| headerCellPopover | 表头气泡卡片内容             | `{ column }`                                       |
-| tooltipTitle      | 单元格 tooltip 内容          | `{ record, column }`                               |
-| emptyText         | 空数据展示                   | -                                                  |
+| 插槽名               | 说明                                                  | 作用域                                                                                       |
+| -------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| default              | 表格上方内容，通常放操作按钮                          | -                                                                                            |
+| toolbar              | 自定义工具栏                                          | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| alertActions         | 多选提示操作区                                        | `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`                             |
+| alertInfo            | 多选提示信息区                                        | `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`                             |
+| expandedRowRender    | 展开行内容                                            | `{ record, index, indent, expanded }`                                                        |
+| contextmenuPopup     | 右键菜单内容                                          | `Partial<CellRenderArgs> & { event, isExpand?, hidePopup }`                                  |
+| headerCellPopover    | 表头气泡卡片内容                                      | `{ title, column }`                                                                          |
+| tooltipTitle         | 单元格 tooltip 内容                                   | `CellRenderArgs`                                                                             |
+| emptyText            | 空数据展示                                            | -                                                                                            |
+| alert                | 完全自定义选择提示栏                                  | `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`                             |
+| summary              | 总结栏，配合 ProTableSummaryRow / ProTableSummaryCell | -                                                                                            |
+| bodyCell             | 自定义单元格                                          | `CellRenderArgs`                                                                             |
+| headerCell           | 自定义表头单元格                                      | `{ title, column }`                                                                          |
+| customFilterDropdown | 自定义筛选菜单                                        | `{ prefixCls, setSelectedKeys, selectedKeys, confirm, clearFilters, filters, column, open }` |
+| customFilterIcon     | 自定义筛选图标                                        | `{ filtered, column }`                                                                       |
+| menuPopup            | 表头菜单弹层内容                                      | `{ column }`                                                                                 |
+| menuIcon             | 表头菜单图标                                          | `{ column, filtered }`                                                                       |
+| toolbarActions       | 工具栏操作区                                          | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`    |
+| expandIcon           | 自定义展开图标                                        | `{ prefixCls, expanded, record, expandable, onExpand }`                                      |
+| title                | 表格标题                                              | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| footer               | 表格底部内容                                          | -                                                                                            |
+| searchExtra          | 查询区额外操作                                        | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`    |
+| toolbarTop           | 工具栏顶部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| toolbarBottom        | 工具栏底部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| rowDragGhost         | 行拖拽跟随内容                                        | `RowDragGhostArg`                                                                            |
+| columnDragGhost      | 列拖拽跟随内容                                        | `ColumnDragGhostArg`                                                                         |
 
 ---
 
@@ -189,37 +240,51 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 基于 antdv Table Column 扩展。
 
-| 参数                 | 说明                                                                                         | 类型                                                                                 | 默认值   |
-| -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
-| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]`                                  | -        |
-| title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`                                       | -        |
-| key                  | 列唯一标识                                                                                   | `string`                                                                             | -        |
-| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `string \| number`                                                                   | -        |
-| minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                                                             | `50`     |
-| maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                                                             | -        |
-| fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                                                          | `false`  |
-| align                | 列对齐方式                                                                                   | `'left' \| 'right' \| 'center'`                                                      | `'left'` |
-| ellipsis             | 超出宽度自动省略，支持多行                                                                   | `boolean \| { showTitle?: boolean, line?: number }`                                  | -        |
-| tooltip              | 单元格 tooltip                                                                               | `boolean \| CellTooltip`                                                             | -        |
-| header-tooltip       | 表头提示                                                                                     | `boolean \| TooltipProps`                                                            | -        |
-| valueEnum            | 值枚举映射                                                                                   | `Record<string, { text, color? }> \| Map`                                            | -        |
-| children             | 子列（表头分组）                                                                             | `ProTableColumnType[]`                                                               | -        |
-| colSpan              | 表头合并列数                                                                                 | `number`                                                                             | -        |
-| hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                                                            | `false`  |
-| hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                                                            | `false`  |
-| sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                                                  | -        |
-| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                                                  | -        |
-| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                                                    | -        |
-| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                                                               | -        |
-| search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                                                    | -        |
-| fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                                                       | -        |
-| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`                                               | -        |
-| copy                 | 只读单元格整格点击复制原始值；支持 `boolean` 或 `{ icon?, text? }`；自定义渲染和编辑态不生效 | `boolean \| { icon?: boolean; text?: string \| (text, record, rowIndex) => string }` | `false`  |
-| initialValue         | 查询表单项初始值                                                                             | `any`                                                                                | -        |
-| render               | 自定义渲染单元格（推荐使用）                                                                 | `(text, record, index) => VNode \| string`                                           | -        |
-| customRender         | 同 antdv customRender                                                                        | `(opts) => VNode`                                                                    | -        |
-| formItemProps        | 传递给查询表单 Form.Item 的 props                                                            | `Record<string, any>`                                                                | -        |
-| fieldProps           | 传递给查询表单控件的 props                                                                   | `Record<string, any>`                                                                | -        |
+| 参数                 | 说明                                                                                         | 类型                                                                                             | 默认值            |
+| -------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------- |
+| dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]`                                              | -                 |
+| title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`                                                   | -                 |
+| key                  | 列唯一标识                                                                                   | `string`                                                                                         | -                 |
+| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `number`                                                                                         | -                 |
+| minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                                                                         | `50`              |
+| maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                                                                         | -                 |
+| fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                                                                      | `false`           |
+| align                | 列对齐方式                                                                                   | `'left' \| 'right' \| 'center'`                                                                  | `'left'`          |
+| ellipsis             | 超出宽度自动省略，支持多行                                                                   | `boolean \| { showTitle?: boolean, line?: number }`                                              | -                 |
+| tooltip              | 单元格 tooltip                                                                               | `boolean \| CellTooltip`                                                                         | -                 |
+| header-tooltip       | 表头提示                                                                                     | `boolean \| TooltipProps`                                                                        | -                 |
+| valueEnum            | 值枚举映射                                                                                   | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`   | -                 |
+| children             | 子列（表头分组）                                                                             | `ProTableColumnType[]`                                                                           | -                 |
+| colSpan              | 表头合并列数                                                                                 | `number`                                                                                         | -                 |
+| hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                                                                        | `false`           |
+| hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                                                                        | `false`           |
+| sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                                                              | -                 |
+| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                                                              | -                 |
+| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                                                                | -                 |
+| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                                                                           | -                 |
+| search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                                                                | -                 |
+| fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                                                                   | -                 |
+| valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`                                                           | -                 |
+| copy                 | 只读单元格整格点击复制原始值；支持 `boolean` 或 `{ icon?, text? }`；自定义渲染和编辑态不生效 | `boolean \| { icon?: boolean; text?: string \| (text, record, rowIndex) => string }`             | `false`           |
+| initialValue         | 查询表单项初始值                                                                             | `any`                                                                                            | -                 |
+| customRender         | 自定义渲染单元格（推荐）                                                                     | `(opt: { value, text, record, index, column, startEdit, stopEdit, saveEdit, isEditing }) => any` | -                 |
+| formItemProps        | 传递给查询表单 Form.Item 的 props                                                            | `Record<string, any>`                                                                            | -                 |
+| fieldProps           | 传递给查询表单控件的 props                                                                   | `Record<string, any>`                                                                            | -                 |
+| editable             | 可编辑单元格配置                                                                             | `boolean \| EditableColumnConfig`                                                                | -                 |
+| rowDrag              | 该列作为行拖拽手柄列                                                                         | `boolean`                                                                                        | -                 |
+| resizable            | 该列是否可拖拽调整宽度                                                                       | `boolean`                                                                                        | -                 |
+| wrapText             | 该列文本换行                                                                                 | `boolean`                                                                                        | -                 |
+| showMenu             | 表头菜单图标，`'hover'` 悬浮才显示                                                           | `boolean \| 'hover'`                                                                             | -                 |
+| renderText           | 渲染前改写文本                                                                               | `(text, record, rowIndex, pageIndex) => string \| number`                                        | -                 |
+| valueStatus          | 单元格状态色                                                                                 | `ValueStatus \| ((value, row, valueEnum?) => ValueStatus)`                                       | -                 |
+| sortOrder            | 受控排序方向                                                                                 | `'desc' \| 'asc' \| 'descend' \| 'ascend' \| null`                                               | -                 |
+| sortDirections       | 排序切换顺序                                                                                 | `SortOrder[]`                                                                                    | `['asc', 'desc']` |
+| filteredValue        | 受控筛选值                                                                                   | `(Key \| boolean)[] \| null`                                                                     | -                 |
+| filterIcon           | 自定义筛选图标                                                                               | `(opt: { filtered, column }) => any`                                                             | -                 |
+| filterDropdown       | 自定义筛选菜单                                                                               | `((props: FilterDropdownProps) => any) \| VNode`                                                 | -                 |
+| customFilterDropdown | 使用内置筛选容器 + 自定义内容                                                                | `boolean`                                                                                        | `false`           |
+| customCell           | 单元格属性                                                                                   | `(record, rowIndex, column) => Record<string, any>`                                              | -                 |
+| customHeaderCell     | 表头单元格属性                                                                               | `(column) => Record<string, any>`                                                                | -                 |
 
 ### 只读展示类型（valueType）
 
@@ -253,10 +318,12 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 `copy` 也支持对象配置：
 
-- `icon?: boolean`：为 `true` 时单元格右侧显示复制图标，点击图标复制；为 `false` 或未设置时保持整格点击复制。
+- `icon?: boolean`：为 `true` 时在文本后显示复制图标，点击图标复制；为 `false` 或未设置时保持整格点击复制。
 - `text?: string | (text, record, rowIndex) => string`：自定义复制内容。传入字符串则直接复制该字符串；传入函数时接收单元格原始值、行记录、行索引，返回要复制的字符串。
 
 `renderText` 只影响展示，不影响复制内容。`bodyCell` 插槽、`customRender.children`、编辑态和内建序号列不会启用复制。
+
+图标复制可与单元格省略、自动换行、`tooltip` 组合使用，复制图标始终紧跟文本：单行省略时显示在省略号右侧且不被省略隐藏；多行省略（`ellipsis: { line: 2 }`）时显示在最后一行省略号右侧；自动换行（`wrapText: true`）时显示在最后一行右侧，不会被挤到单独一行；两者都与最后一行文字垂直居中对齐；与 `column.tooltip` 同用时，文本被截断后只弹出一个提示，完整内容下方显示“点击图标复制”，点击后原位显示“已复制到剪切板”；文本未被截断时，仍只在悬停复制图标时显示“点击复制”。整格点击复制不在单元格内插入额外元素，不影响省略和换行。示例：`docs/examples/table/copy.vue`、`docs/examples/table/copy-ellipsis.vue`。
 
 ```vue
 { title: '邮箱', dataIndex: 'email', copy: true } { title: '链接', dataIndex: 'url', copy: { icon:

@@ -17,6 +17,16 @@ drawer/basic
 
 :::
 
+### 全屏与扩展区
+
+`show-fullscreen` 在标题右侧显示全屏切换按钮；`extra` 插槽渲染在全屏按钮左侧。
+
+:::demo
+
+drawer/fullscreen
+
+:::
+
 ## API
 
 ### Props
@@ -29,7 +39,7 @@ drawer/basic
 | autofocus             | 抽屉展开后是否将焦点切换至其 Dom 节点                                      | `boolean`                                      | `false`              |
 | body-style            | 可用于设置 Drawer 内容部分的样式                                           | `CSSProperties`                                | -                   |
 | class                 | Drawer 容器外层 className 设置，如果需要设置最外层，请使用 rootClassName   | `string`                                       | -                   |
-| closable              | 是否显示左上角的关闭按钮                                                   | `boolean`                                      | `true`              |     |
+| closable              | 是否显示右上角的关闭按钮                                                   | `boolean`                                      | `true`              |
 | content-wrapper-style | 可用于设置 Drawer 包裹内容部分的样式                                       | `CSSProperties`                                | -                   |
 | destroy-on-close      | 关闭时销毁 Drawer 里的子元素                                               | `boolean`                                      | `true`             |
 | footer-style          | 抽屉页脚部件的样式                                                         | `CSSProperties`                                | -                   |
@@ -56,9 +66,9 @@ drawer/basic
 
 | 事件名            | 说明                                 | 类型                          |
 | ----------------- | ------------------------------------ | ----------------------------- |
-| close             | 点击遮罩层或左上角叉或取消按钮的回调 | `(e: MouseEvent)=>void`       |
+| close             | 点击遮罩层或右上角叉或取消按钮的回调 | `(e: Event)=>void`            |
 | after-open-change | 切换抽屉时动画结束后的回调           | `(open: boolean)=>void`       |
-| full-screen       | 点击左上角全屏按钮的回调             | `(fullscreen: boolean)=>void` |
+| full-screen       | 点击标题右侧全屏按钮的回调           | `(fullscreen: boolean)=>void` |
 
 ### Slots
 
@@ -71,6 +81,12 @@ drawer/basic
 | footer      | 抽屉的页脚           | -    |
 
 `description` 与 `extra` 依赖标题区域渲染：只有设置了 `title` 或 `title` 插槽时才会显示。
+
+### 行为说明
+
+- `show-fullscreen` 未设置时回退全局配置 `drawer.showFullscreen`。
+- 移动端下抽屉高度强制全屏，且不显示全屏切换按钮。
+- 关闭抽屉时全屏状态重置为 `default-fullscreen`。
 
 ## 全局配置
 

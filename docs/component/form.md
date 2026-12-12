@@ -32,6 +32,26 @@ form/basic
 
 :::
 
+### 字段类型
+
+`fieldType` 决定表单项渲染的控件。除基础示例中的文本、数字、日期、下拉、级联、树选择外，还支持密码、数字区间、颜色、时间、时间区间、复选、复选组、单选组、开关、滑动条、评分等类型；`select` 可用 `valueEnum` 配置选项。完整类型见 [fieldType 列表](#fieldtype-列表)。
+
+:::demo 提交后展示各字段类型的提交值
+
+form/field-types
+
+:::
+
+### 上传
+
+`uploadButton`、`uploadDragger`、`uploadPicture`、`uploadPictureList` 四种上传类型，值为文件列表（`uploadPicture` 为图片地址）。通过 `fieldProps.customRequest` 接管上传逻辑，返回 `{ success, data }`（`uploadPicture` 返回 `{ url }`）；`uploadPicture` 默认 `isCropper: true` 会先弹出裁剪框。
+
+:::demo 示例用 customRequest 模拟上传，无需真实后端
+
+form/upload
+
+:::
+
 ### 标签与表单项布局
 
 除了 `ProQueryFilter` 这样固定布局的表单样式，其他表单布局支持配置与 antdv 一致的二种布局方式，不支持`inline`布局方式。
@@ -49,6 +69,16 @@ form/layout
 :::demo
 
 form/grid
+
+:::
+
+### 只读模式
+
+设置表单级 `readonly` 后所有表单项切换为只读展示，表单项也可单独配置 `readonly`（支持函数）。`readonlyProps` 控制只读展示：`emptyText` 空值占位、`ellipsis` 超长省略、`tooltip` 悬浮提示、`copy` 复制按钮、`autoLine` 自动换行、`theme` 主题。
+
+:::demo 切换只读/编辑，体验各 readonlyProps 配置
+
+form/readonly
 
 :::
 
@@ -110,6 +140,36 @@ form/linkage
 
 :::
 
+### 值转换
+
+`convertValue` 在组件拿到值之前做前置转换（如后端逗号分隔字符串转数组）；`transform` 在提交时转换，返回基本类型替换原值，返回对象则用对象的键值替换原字段（如 `{ amountFen: 1250 }` 替换 `amount`）。表单级 `dateFormatter` 统一控制日期提交格式（`string`/`number`/`false`），`omitNil` 控制提交和重置时是否剔除 `null`/`undefined` 字段。
+
+:::demo 对比转换前后的表单值与提交值
+
+form/value-transform
+
+:::
+
+### 校验与提交
+
+`rules` 支持函数形式，可依据其他字段值动态生成规则；`requiredMark="optional"` 会给非必填项标注「可选」；`scrollToFirstError` 提交失败自动滚动到第一个错误字段；`finishFailed` 在校验失败时回调；`isKeyPressSubmit` 支持回车提交。
+
+:::demo 空提交触发校验、滚动定位与失败回调
+
+form/validation
+
+:::
+
+### 表单事件
+
+`values-change` 在字段值变化后 200ms 防抖返回全量值；`init` 在表单初始化后回调（可拿到 `action`）；`finish` 提交成功、`reset` 点击重置时回调。表单级 `initialValues` 提供默认值，重置时恢复。
+
+:::demo 修改字段观察事件日志
+
+form/events
+
+:::
+
 ### 动态表单列表
 
 `formList` 用于动态增减表单项列表。增删复制配置放在对应表单项的 `fieldProps` 中，子项通过 `children` 配置。行内字段可通过 `options`、`valueEnum` 等函数拿到当前行 `rowData`；`params` 收到完整 `formData`，`request(params, index)` 的第二个参数是行索引。
@@ -117,6 +177,26 @@ form/linkage
 :::demo
 
 form/list
+
+:::
+
+### FormList 自定义渲染
+
+通过 `fieldProps.creatorRender`、`actionRender`、`itemRender` 指定 ProForm 插槽名，可分别自定义添加按钮、行操作区和整行内容；`creator` 插槽参数为 `{ defaultDom, add, count }`，`action` 为 `{ index, action, defaultDom, record }`（`action.add/remove` 可编程增删行），`item` 为 `{ listDom, actionDom, record }`。配合 `rowTitle`、`alwaysShowItemLabel`、`isValidateList` 等配置满足复杂列表场景。
+
+:::demo 自定义添加按钮、行操作与整行渲染
+
+form/list-custom
+
+:::
+
+### 表单项集合 formSet
+
+`fieldType: 'formSet'` 把多个子表单项组合为一个表单项，值为子项值按顺序组成的数组，子项通过 `children` 配置，适合「一组固定字段作为一个整体」的场景（如起止区间、省市区组合）。非 grid 模式下可用 `spaceProps` 控制子项间距。注意：子项同时注册为独立字段，提交值中会同时包含集合数组与各子项的键（如下例的 `workTime` 与 `startTime`/`endTime`）。
+
+:::demo formSet 组合字段，提交值为数组
+
+form/form-set
 
 :::
 
@@ -195,17 +275,34 @@ form/submitter
 
 :::
 
-### 集成可编辑表格
+### 可编辑表格
 
-`ProForm` 可通过 `renderFormItem` 插槽把二次封装的表格组件作为自定义表单项嵌入，实现“主表单 + 明细表格”的填写场景。自定义组件通过 `Form.useInjectFormItemContext()` 接入 `Form.Item`，在单元格编辑、增删行后把最新数据 `emit('change')` 同步给表单（`value/onChange` 契约）。这样表格数据就是表单字段值，提交时直接使用表单数据即可，无需再调用 `saveEdit()`。
+`fieldType: 'editableTable'`（`ProFieldType.EDITABLE_TABLE`）可以把可编辑表格直接作为表单项，实现“主表单 + 明细表格”的填写场景。表单项的值就是行数据数组，单元格编辑、增删行都会实时同步给表单，提交、重置、只读、禁用均由 `ProForm` 统一管理，无需再调用 `saveEdit()`，也不需要自己封装组件。
 
-校验要交给表格自身处理：给可编辑列配置 `rules` 和 `defaultEdit: true`，并设置 `editable.editErrorDisplay: 'tooltip'`，这样每个校验失败的单元格都会红框、左上角显示红色三角，鼠标悬停三角时显示红底 tooltip。不要把表格校验放进表单项的 `rules.validator`——否则 `Form.Item` 的 `status=error` 会通过上下文传给表格内所有输入控件，导致整表变红，而且数据变更时也会立刻触发校验。提交校验改用 `submitter.onSubmit`：先调用自定义组件 `defineExpose` 暴露的 `validate()`（内部调用 `ProTable` 的 `validateAll()`），校验失败返回 `false` 阻止提交。
-
-注意：表格内部维护 `rawData`，增删行后把数据 emit 给表单即可。`update:dataSource` 回写表格抛出的同一个数组（如 `dataSource = $event`）时会保留编辑与校验状态；不要回写新数组（如 `[...$event]`），也不要用 `props.value` 的 watch 传入新引用——新的数组引用会触发表格的 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。`removeEditRow` 后应调用 `clearValidate({ rowKey })` 清理已删除行的残留校验状态。
+- 列配置与 `ProTable` 一致，通过 `fieldProps.columns` 传入。`editable.fieldType` 可选 `text`、`digit`、`select`、`date` 等内置编辑器，也可以用 `editable.component` 自定义编辑器。
+- 单元格校验配置在列的 `editable.rules` 上。可编辑列默认常驻编辑态，无需再设置 `defaultEdit`；校验失败的单元格会红框并显示红色三角。
+- 表单项自带汇总校验：提交时只要存在未通过的单元格，就在表单项下提示「表格中有 N 项未通过校验」并阻止提交，错误只标记在对应的单元格上，不会让整张表格变红。修正单元格后提示会实时更新或消失；表单项自身的 `rules`（如 `required`）可以正常使用。
+- 数据行缺少 `rowKey` 时，组件会自动生成临时行标识用于内部定位，不会写入表单值。
+- 只读时表格仅展示数据，不显示新增和操作列；禁用时不能编辑、新增和删除行。
 
 :::demo
 
 form/editable-table
+
+:::
+
+::: details 可编辑表格的 fieldProps
+
+| 参数                | 说明                                                                                   | 类型                                                          | 默认值  |
+| ------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------- |
+| columns             | 表格列配置，同 `ProTable` 的 `columns`，带 `editable` 的列为可编辑列                   | `ProTableColumnType[]`                                        | `[]`    |
+| rowKey              | 行标识，可以是字段名或取值函数                                                         | `string \| ((record) => ProTableKey)`                         | `'id'`  |
+| editable            | 表格级编辑配置，同 `ProTable` 的 `editable`                                            | `boolean \| TableEditableConfig`                              | -       |
+| creatorRecord       | 新增行的默认数据，可以是函数                                                           | `object \| (() => object)`                                    | -       |
+| creatorButtonProps  | 新增按钮的配置，支持 `creatorButtonText`（按钮文案）和 `position`（`top` / `bottom`），传 `false` 不渲染新增按钮 | `ButtonProps & { creatorButtonText?: string; position?: 'top' \| 'bottom' } \| false` | -       |
+| deleteButtonProps   | 删除按钮的配置，支持 `text`（按钮文案），传 `false` 不渲染操作列                      | `ButtonProps & { text?: string } \| false`                    | -       |
+| max                 | 最多可添加的行数，达到上限后隐藏新增按钮                                               | `number`                                                      | -       |
+| min                 | 最少保留的行数，达到下限后删除按钮置为禁用                                             | `number`                                                      | -       |
 
 :::
 
@@ -618,6 +715,7 @@ fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不�
 | `group`             | `ProFieldType.GROUP`               | 分组             |
 | `formSet`           | `ProFieldType.FORM_SET`            | 表单集合         |
 | `formList`          | `ProFieldType.FORM_LIST`           | 表单列表         |
+| `editableTable`     | `ProFieldType.EDITABLE_TABLE`      | 可编辑表格       |
 
 ## 全局配置
 

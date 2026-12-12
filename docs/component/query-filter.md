@@ -43,6 +43,16 @@ query-filter/hidden
 
 :::
 
+### 受控折叠与重置即查询
+
+`collapsed` 受控时需配合 `@collapse` 更新状态（不支持 `v-model:collapsed`）。`reset-on-submit` 开启后，点击重置会先清空表单再自动触发一次查询。
+
+:::demo
+
+query-filter/controlled
+
+:::
+
 ## API
 
 ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 ProQueryFilter 独有的 API，同时 `ProForm` 也支持以下 API。
@@ -51,19 +61,19 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 
 | 参数                      | 说明                                                                                                         | 类型                                       | 默认值    |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | --------- |
-| collapsed                 | 是否折叠超出的表单项，用于受控模式                                                                           | `boolean`                                  | -         |
+| collapsed                 | 是否折叠超出的表单项，受控模式需配合 `@collapse` 使用（不支持 `v-model:collapsed`）                          | `boolean`                                  | -         |
 | default-collapsed         | 默认状态下是否折叠超出的表单项                                                                               | `boolean`                                  | `true`    |
-| label-width               | label 宽度                                                                                                   | `number` \| `'auto'`                       | -         |
+| label-width               | label 宽度，未设置时回退全局配置，最终缺省 `80`                                                              | `number` \| `'auto'`                       | `80`      |
 | span                      | 表单项宽度，支持数字或响应式对象配置                                                                         | `number \| { xs, sm, md, lg, xl, xxl }`    | -         |
 | search-text               | 搜索按钮文本                                                                                                 | `string`                                   | `'搜索'`  |
 | reset-text                | 重置按钮文本                                                                                                 | `string`                                   | `'重置'`  |
 | ignore-rules              | 忽略所有表单项 rule                                                                                          | `boolean`                                  | -         |
-| reset-on-submit           | 重置时是否执行提交                                                                                           | `boolean`                                  | `false`   |
+| reset-on-submit           | 重置时是否执行提交，未设置时回退全局配置 `form.resetOnSubmit`                                                | `boolean`                                  | -         |
 | search-gutter             | 表单项之间的间距                                                                                             | `number`                                   | `24`      |
 | show-hidden-num           | 折叠时是否显示隐藏的表单项数量                                                                               | `boolean`                                  | -         |
 | default-cols-number       | 默认显示列数                                                                                                 | `number`                                   | -         |
 | default-form-items-number | 自定义折叠状态下默认显示的表单控件数量，没有设置或小于 0，则显示一行控件；数量大于等于控件数量则隐藏展开按钮 | `number`                                   | -         |
-| preserve                  | 表单卸载后是否保留字段值                                                                                     | `boolean`                                  | `true`    |
+| preserve                  | 折叠时隐藏的表单项是否保留布局占位，`false` 时隐藏项不占空间                                                 | `boolean`                                  | `true`    |
 
 ### Events
 
@@ -83,6 +93,24 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | 插槽名    | 说明       | 类型                           |
 | --------- | ---------- | ------------------------------ |
 | submitter | 提交按钮区 | `{ props, action, defaultDoms }` |
+
+其余插槽（字段级插槽等）会透传给内部 ProForm。自定义 `submitter` 插槽时，内置的展开/折叠按钮会自动追加到按钮区。
+
+### Methods
+
+| 名称    | 说明                                       | 类型                   |
+| ------- | ------------------------------------------ | ---------------------- |
+| formRef | 内部 ProForm 实例，可调用 ProForm 全部方法 | `Ref<ProFormActionType>` |
+
+方法与 [ProForm](./form.md) 一致，通过 `ref.value.formRef.value` 调用。
+
+### 行为说明
+
+- 内部强制开启 `grid` 与 `gridSubmitter`，强制关闭 `showLoading`；`layout` 由容器宽度断点自动决定（见下方断点规则），用户传入的 `layout` 仅用于选择断点表（`vertical` 走「强制上下布局」表）。
+- `is-key-press-submit` 缺省为 `true`（回车提交）。
+- `submitter="false"` 时表单强制展开，不显示折叠按钮。
+- `search-text` / `reset-text` 未设置时回退全局配置 `form.searchText` / `form.resetText`。
+- 容器尺寸变化（100ms 防抖）时触发 `resize` 并重新计算布局。
 
 ### 响应式断点规则
 

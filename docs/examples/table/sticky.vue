@@ -48,7 +48,7 @@ const columns: ProTableColumnType[] = [
 ]
 
 const data: ProTableProps['dataSource'] = []
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 60; i++) {
   data.push({
     id: i + 1,
     name: ['王五', '张三', '李四'][i % 3],
@@ -65,7 +65,7 @@ for (let i = 0; i < 20; i++) {
 const dataSource = ref(data)
 
 const pagination = {
-  pageSize: 5,
+  pageSize: 20,
 }
 </script>
 

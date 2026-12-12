@@ -17,6 +17,16 @@ counter/basic
 
 :::
 
+### 手动控制
+
+`autoplay="false"` 关闭自动播放，通过 ref 调用 `start()` / `reset()` 手动控制；`started` / `finished` 事件可用于跟踪动画状态。`transition` 可选 vueuse `TransitionPresets` 的预设名（如 `easeOutCubic`）。
+
+:::demo
+
+counter/manual
+
+:::
+
 ## API
 
 ### Props
@@ -31,8 +41,8 @@ counter/basic
 | suffix     | 后缀           | `string`  | -          |
 | separator  | 分隔符         | `string`  | `','`      |
 | color      | 字体颜色       | `string`  | -          |
-| useEasing  | 是否开启动画   | `boolean` | `true`     |
-| transition | 动画效果       | `string`  | `'linear'` |
+| useEasing  | 是否启用缓动曲线，`false` 时使用默认线性过渡 | `boolean` | `true`     |
+| transition | 缓动预设名（vueuse `TransitionPresets` 的键，如 `linear`、`easeInQuad`、`easeOutCubic`），`useEasing` 为 `true` 时生效 | `string`  | `'linear'` |
 | decimals   | 保留小数点位数 | `number`  | 0          |
 | decimal    | 小数分隔符     | `string`  | `'.'`      |
 

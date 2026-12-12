@@ -83,6 +83,114 @@ const handleFinish = async (val: Record<string, any>) => {
 </template>
 ```
 
+## 字段类型
+
+`fieldType` 决定渲染控件；`select` 可用 `valueEnum` 配置选项。完整示例见 `docs/examples/form/field-types.vue`。
+
+```vue
+<script setup lang="ts">
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const items: ProFormItemType[] = [
+  { name: 'password', title: '密码', fieldType: 'password', width: 'md' },
+  {
+    name: 'countRange',
+    title: '数字区间',
+    fieldType: 'digitRange',
+    initialValue: [1, 10],
+    width: 'md',
+  },
+  {
+    name: 'status',
+    title: '状态',
+    fieldType: 'select',
+    initialValue: 'open',
+    valueEnum: { open: { text: '开启' }, closed: { text: '关闭' } },
+    width: 'md',
+  },
+  {
+    name: 'level',
+    title: '单选',
+    fieldType: 'radioGroup',
+    options: [
+      { label: 'A', value: 'a' },
+      { label: 'B', value: 'b' },
+    ],
+  },
+  { name: 'tags', title: '多选', fieldType: 'checkboxGroup', options: ['vue', 'react'] },
+  { name: 'agreed', title: '复选', fieldType: 'checkbox', initialValue: true },
+  { name: 'enabled', title: '开关', fieldType: 'switch', initialValue: true },
+  { name: 'volume', title: '滑动', fieldType: 'slider', initialValue: 30, width: 'md' },
+  { name: 'score', title: '评分', fieldType: 'rate', initialValue: 3 },
+  { name: 'themeColor', title: '颜色', fieldType: 'color', initialValue: '#1677FF', width: 'md' },
+  { name: 'remindTime', title: '时间', fieldType: 'time', initialValue: '09:30:00', width: 'md' },
+  {
+    name: 'workTime',
+    title: '时间区间',
+    fieldType: 'timeRange',
+    initialValue: ['09:00:00', '18:00:00'],
+    width: 'md',
+  },
+]
+</script>
+
+<template>
+  <ProForm grid :items="items" />
+</template>
+```
+
+## 上传
+
+四种上传类型：`uploadButton`、`uploadDragger`、`uploadPicture`、`uploadPictureList`。`customRequest` 接管上传：按钮/拖拽/图片列表签名为 `(formData, onUploadProgress, option) => Promise<{ success, data }>`；`uploadPicture` 为 `(formData) => Promise<{ url }>`，默认 `isCropper: true` 先弹裁剪框。完整示例见 `docs/examples/form/upload.vue`。
+
+```vue
+<script setup lang="ts">
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const mockUpload = async (formData: FormData, onUploadProgress: any, option: any) => {
+  const file = option.file as File
+  return { success: true, data: { name: file.name, url: URL.createObjectURL(file) } }
+}
+
+const items: ProFormItemType[] = [
+  {
+    name: 'files',
+    title: '附件',
+    fieldType: 'uploadButton',
+    fieldProps: { title: '上传文件', maxCount: 3, customRequest: mockUpload },
+  },
+  {
+    name: 'attachments',
+    title: '拖拽上传',
+    fieldType: 'uploadDragger',
+    fieldProps: { title: '点击或拖拽上传', customRequest: mockUpload },
+  },
+  {
+    name: 'avatar',
+    title: '头像',
+    fieldType: 'uploadPicture',
+    fieldProps: {
+      isCropper: false,
+      accept: 'image/*',
+      customRequest: async (formData: FormData) => ({
+        url: URL.createObjectURL(formData.get('avatar') as File),
+      }),
+    },
+  },
+  {
+    name: 'photos',
+    title: '图片列表',
+    fieldType: 'uploadPictureList',
+    fieldProps: { maxCount: 3, accept: 'image/*', customRequest: mockUpload },
+  },
+]
+</script>
+
+<template>
+  <ProForm :items="items" layout="vertical" />
+</template>
+```
+
 ## 栅格布局
 
 ```vue
@@ -99,6 +207,53 @@ const formItems: ProFormItemType[] = [
 
 <template>
   <ProForm :items="formItems" grid />
+</template>
+```
+
+## 只读模式
+
+表单级 `readonly` 切换全部表单项为只读展示；表单项 `readonly` 优先（显式 `false` 可覆盖表单级）。`readonlyProps` 控制只读展示：`emptyText`、`ellipsis`、`tooltip`、`copy`、`autoLine`、`theme`。完整示例见 `docs/examples/form/readonly.vue`。
+
+```vue
+<script setup lang="ts">
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const items: ProFormItemType[] = [
+  { name: 'name', title: '名称', initialValue: 'Pro Design', width: 'md' },
+  {
+    name: 'status',
+    title: '状态',
+    fieldType: 'select',
+    initialValue: 'open',
+    valueEnum: { open: { text: '开启' } },
+    width: 'md',
+  },
+  { name: 'empty', title: '空值字段', width: 'md' },
+  {
+    name: 'locked',
+    title: '始终只读',
+    initialValue: '表单项 readonly 优先',
+    readonly: true,
+    width: 'md',
+  },
+  {
+    name: 'editable',
+    title: '始终可编辑',
+    initialValue: 'readonly: false 覆盖表单级',
+    readonly: false,
+    width: 'md',
+  },
+]
+</script>
+
+<template>
+  <ProForm
+    grid
+    readonly
+    :readonly-props="{ copy: true, tooltip: true, emptyText: '未填写' }"
+    :items="items"
+    :submitter="false"
+  />
 </template>
 ```
 
@@ -182,222 +337,224 @@ const fetchDetail = async (params: Record<string, any>) => {
 </template>
 ```
 
-## 集成可编辑表格
+## 值转换
 
-`renderFormItem` 插槽可以把二次封装的表格组件作为自定义表单项嵌入 `ProForm`。自定义组件用 `Form.useInjectFormItemContext()` 接入 `Form.Item`，单元格编辑和增删行后通过 `emit('change')` 把最新数据同步到表单（`value/onChange` 契约），提交时直接使用表单数据，无需 `saveEdit()`。
-
-校验交给表格自身处理：列级 `rules` + `defaultEdit: true`，并设置 `editable.editErrorDisplay: 'tooltip'`，每个校验失败的单元格都会红框、左上角显示红色三角，鼠标悬停三角时显示红底 tooltip。不要把表格校验放进表单项的 `rules.validator`——否则 `Form.Item` 的 `status=error` 会传给表格内所有输入控件导致整表变红，且数据变更时会立即触发校验。提交校验改用 `submitter.onSubmit`：调用自定义组件 `defineExpose` 暴露的 `validate()`，失败返回 `false` 阻止提交。
-
-注意：表格内部维护 rawData，增删行后只把数据 emit 给表单即可。不要在 `update:dataSource` 里回写 `:data-source` 绑定的数组，也不要用 `props.value` 的 watch 回写表格数据——数组引用变化会触发表格 `clearEdit()`，清空已注册的校验器，导致多个错误单元格只有第一个被标记。删除行后调用 `clearValidate({ rowKey })` 清理残留校验状态。
-
-editable-table-field.vue（封装的可编辑表格）：
+`convertValue` 回显前置转换；`transform` 提交时转换：返回基本类型替换原值，返回对象则用对象键值替换原字段。表单级 `dateFormatter`（`string`/`number`/`false`）控制日期提交格式，`omitNil` 剔除空值字段。完整示例见 `docs/examples/form/value-transform.vue`。
 
 ```vue
 <script setup lang="ts">
-import { Button as AButton, Form, Input, Select } from 'ant-design-vue'
-import { ProTable, type ProTableColumnType, type ProTableInstance } from 'pro-design-vue'
-import { h, ref } from 'vue'
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
 
-interface Member {
-  id: number
-  name: string
-  role: string
-  email: string
-}
-
-const props = defineProps<{
-  value?: Member[]
-  name?: string
-}>()
-
-const emit = defineEmits<{
-  change: [value: Member[]]
-  'update:value': [value: Member[]]
-}>()
-
-const formItemContext = Form.useInjectFormItemContext()
-const tableRef = ref<ProTableInstance>()
-const innerData = ref<Member[]>(props.value ? props.value.map((item) => ({ ...item })) : [])
-const nextId = ref(100)
-
-const roleOptions = [
-  { label: '管理员', value: 'admin' },
-  { label: '成员', value: 'member' },
-]
-
-const syncToForm = (data: Member[]) => {
-  const next = data.map((item) => ({ ...item }))
-  emit('change', next)
-  emit('update:value', next)
-  formItemContext.onFieldChange()
-}
-
-const onDataSourceChange = (data: Record<string, any>[]) => {
-  // 表格内部已维护 rawData，这里只把数据同步给表单，避免回写 dataSource 触发 clearEdit
-  syncToForm(data as Member[])
-}
-
-const validate = async () => {
-  const result = await tableRef.value?.validateAll()
-  if (!result?.errors?.length) return true
-  const firstError = result.errors[0]
-  throw new Error(firstError?.errorList?.[0]?.message || '表格校验未通过')
-}
-
-defineExpose({ validate })
-
-const addRow = () => {
-  tableRef.value?.addEditRow({
-    id: nextId.value++,
-    name: '',
-    role: 'member',
-    email: '',
-  })
-}
-
-const removeRow = (id: number) => {
-  tableRef.value?.removeEditRow(id)
-  tableRef.value?.clearValidate({ rowKey: id })
-}
-
-const columns: ProTableColumnType[] = [
+const items: ProFormItemType[] = [
   {
-    title: '姓名',
-    dataIndex: 'name',
-    editable: {
-      component: Input,
-      required: true,
-      defaultEdit: true,
-      rules: [{ required: true, message: '请输入姓名' }],
-    },
+    name: 'tags',
+    title: '标签',
+    fieldType: 'checkboxGroup',
+    initialValue: 'vue,react',
+    options: ['vue', 'react', 'angular'],
+    convertValue: (value) => (typeof value === 'string' ? value.split(',') : value),
+    transform: (value) => (Array.isArray(value) ? value.join(',') : value),
   },
   {
-    title: '角色',
-    dataIndex: 'role',
-    width: 140,
-    valueEnum: {
-      admin: { text: '管理员', status: 'success' },
-      member: { text: '成员' },
-    },
-    editable: {
-      component: Select,
-      defaultEdit: true,
-      fieldProps: { options: roleOptions },
-    },
+    name: 'amount',
+    title: '金额（元）',
+    fieldType: 'digit',
+    initialValue: 12.5,
+    // 提交值中 amount 被替换为 amountFen: 1250
+    transform: (value) => ({ amountFen: Math.round(value * 100) }),
+    width: 'md',
   },
-  {
-    title: '邮箱',
-    dataIndex: 'email',
-    editable: {
-      component: Input,
-      defaultEdit: true,
-      rules: [{ type: 'email', message: '邮箱格式不正确' }],
-    },
-  },
-  {
-    title: '操作',
-    key: 'action',
-    width: 90,
-    fixed: 'right',
-    customRender: ({ record }) =>
-      h(
-        AButton,
-        {
-          type: 'link',
-          size: 'small',
-          danger: true,
-          onClick: () => removeRow(record.id as number),
-        },
-        { default: () => '删除' },
-      ),
-  },
+  { name: 'date', title: '日期', fieldType: 'date', initialValue: '2026-12-11', width: 'md' },
 ]
 </script>
 
 <template>
-  <div>
-    <AButton type="dashed" style="margin-bottom: 8px" @click="addRow">新增成员</AButton>
-    <ProTable
-      ref="tableRef"
-      row-key="id"
-      :columns="columns"
-      :data-source="innerData"
-      :editable="{ mode: 'cell', trigger: 'click', editErrorDisplay: 'tooltip' }"
-      :search="false"
-      :pagination="false"
-      @update:data-source="onDataSourceChange"
-    />
-  </div>
+  <ProForm :items="items" date-formatter="string" :omit-nil="true" />
 </template>
 ```
 
-主表单：
+## 校验与提交
+
+`rules` 支持函数做跨字段校验；`requiredMark="optional"` 标注可选；`scrollToFirstError` 失败滚动定位；`finishFailed` 失败回调；`isKeyPressSubmit` 回车提交。完整示例见 `docs/examples/form/validation.vue`。
 
 ```vue
 <script setup lang="ts">
 import { message } from 'ant-design-vue'
 import { ProForm, type ProFormItemType } from 'pro-design-vue'
-import { ref, useTemplateRef } from 'vue'
-import EditableTableField from './editable-table-field.vue'
 
-interface Member {
-  id: number
+const items: ProFormItemType[] = [
+  {
+    name: 'username',
+    title: '用户名',
+    rules: [{ required: true, message: '请输入用户名' }],
+    width: 'md',
+  },
+  {
+    name: 'password',
+    title: '密码',
+    fieldType: 'password',
+    rules: [{ required: true }],
+    width: 'md',
+  },
+  {
+    name: 'confirmPassword',
+    title: '确认密码',
+    fieldType: 'password',
+    rules: (formData) => [
+      { required: true },
+      {
+        validator: async (_rule, value) => {
+          if (value && value !== formData.password)
+            return Promise.reject(new Error('两次密码不一致'))
+        },
+      },
+    ],
+    width: 'md',
+  },
+]
+</script>
+
+<template>
+  <ProForm
+    grid
+    :items="items"
+    required-mark="optional"
+    scroll-to-first-error
+    is-key-press-submit
+    @finish-failed="(e) => message.error(`${e?.errorFields?.length ?? 0} 个字段未通过`)"
+  />
+</template>
+```
+
+## 表单事件
+
+`values-change` 200ms 防抖返回全量值；`init` 初始化回调（含 `action`）；`finish`/`reset` 提交与重置回调。完整示例见 `docs/examples/form/events.vue`。
+
+```vue
+<script setup lang="ts">
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const items: ProFormItemType[] = [
+  { name: 'name', title: '名称', width: 'md' },
+  { name: 'count', title: '数量', fieldType: 'digit', width: 'md' },
+]
+</script>
+
+<template>
+  <ProForm
+    :items="items"
+    :initial-values="{ name: 'Pro Design', count: 1 }"
+    @values-change="(values) => console.log('values-change', values)"
+    @init="(values, action) => console.log('init', values)"
+    @finish="(values) => console.log('finish', values)"
+    @reset="(formData) => console.log('reset', formData)"
+  />
+</template>
+```
+
+## 可编辑表格
+
+`fieldType: 'editableTable'`（`ProFieldType.EDITABLE_TABLE`）把可编辑表格直接作为表单项，实现“主表单 + 明细表格”的填写场景。表单项的值就是行数据数组，单元格编辑、增删行都会实时同步给表单，提交、重置、只读、禁用都由 `ProForm` 统一管理，不需要自己封装组件，也不需要再调用 `saveEdit()`。
+
+- 列配置与 `ProTable` 一致，通过 `fieldProps.columns` 传入；`editable.fieldType` 可选 `text`、`digit`、`select`、`date` 等内置编辑器，也可以用 `editable.component` 自定义编辑器。
+- 单元格校验写在列的 `editable.rules` 上。可编辑列默认常驻编辑态，不用再配置 `defaultEdit`。
+- 表单项自带汇总校验：提交时只要存在未通过的单元格，就在表单项下提示「表格中有 N 项未通过校验」并阻止提交，错误只标记在对应的单元格上，不会让整张表格变红；修正后提示会实时更新或消失。表单项自身的 `rules`（如 `required`）照常可用。
+- 数据行缺少 `rowKey` 时，组件会自动生成临时行标识，不会写入表单值。
+- `fieldProps` 还支持 `creatorRecord`（新增行的默认数据，可以是函数）、`creatorButtonProps`（新增按钮配置，`false` 不渲染）、`deleteButtonProps`（删除按钮配置，`false` 不渲染操作列）、`max` / `min`（行数上下限）。
+- 只读时表格仅展示数据，不显示新增按钮和操作列；禁用时不能编辑、新增和删除行。
+
+```vue
+<script setup lang="ts">
+import { message } from 'ant-design-vue'
+import {
+  ProFieldType,
+  ProForm,
+  type ProFormItemType,
+  type ProTableColumnType,
+} from 'pro-design-vue'
+
+interface OrderItem {
   name: string
-  role: string
-  email: string
+  count: number
+  price: number
+  type: string
 }
 
-interface TableFieldExpose {
-  validate: () => Promise<boolean>
-}
+const required = (msg: string) => [{ required: true, message: msg }]
 
-const submitted = ref<Member[]>([])
-const tableFieldRef = useTemplateRef<TableFieldExpose>('tableField')
-
-const initialMembers: Member[] = [
-  { id: 1, name: '张三', role: 'admin', email: 'zhangsan@example.com' },
-  { id: 2, name: '李四', role: 'member', email: 'lisi@example.com' },
+// 列配置同 ProTable：editable.fieldType 可选 text / digit / select / date 等
+const columns: ProTableColumnType<OrderItem>[] = [
+  {
+    title: '商品名称',
+    dataIndex: 'name',
+    editable: { rules: required('请输入商品名称') },
+  },
+  {
+    title: '数量',
+    dataIndex: 'count',
+    width: 120,
+    editable: {
+      fieldType: 'digit',
+      fieldProps: { min: 1, precision: 0 },
+      rules: required('请输入数量'),
+    },
+  },
+  {
+    title: '类型',
+    dataIndex: 'type',
+    width: 130,
+    // valueEnum 同时作为下拉选项与只读时的展示文案
+    valueEnum: [
+      { value: 'physical', text: '实物' },
+      { value: 'virtual', text: '虚拟' },
+    ],
+    editable: { fieldType: 'select', rules: required('请选择类型') },
+  },
 ]
 
 const formItems: ProFormItemType[] = [
   {
-    name: 'projectName',
-    title: '项目名称',
-    width: 'md',
-    rules: [{ required: true, message: '请输入项目名称' }],
+    name: 'orderNo',
+    title: '订单编号',
+    rules: [{ required: true, message: '请输入订单编号' }],
   },
   {
-    name: 'members',
-    title: '项目成员',
-    renderFormItem: '::editableTable',
+    name: 'items',
+    title: '订单明细',
+    fieldType: ProFieldType.EDITABLE_TABLE,
+    // 与表格内各列的校验共同生效
+    rules: [{ required: true, message: '请添加订单明细' }],
+    fieldProps: {
+      columns,
+      rowKey: 'id',
+      max: 5,
+      min: 1,
+      creatorRecord: () => ({ count: 1, type: 'physical' }),
+    },
   },
 ]
 
-const handleSubmit = async (values: Record<string, any>) => {
-  try {
-    await tableFieldRef.value?.validate()
-  } catch {
-    return false
-  }
-  submitted.value = values.members ?? []
-  console.log('submit', values)
-  message.success(`提交成功：${values.projectName}，共 ${submitted.value.length} 位成员`)
-  return false
+// 数据行没有 id 时，组件会自动生成临时行标识，不会写入表单值
+const initialValues = {
+  orderNo: 'SO-20261210',
+  items: [
+    { name: '机械键盘', count: 2, price: 199, type: 'physical' },
+    { name: '设计服务', count: 1, price: 500, type: 'virtual' },
+  ],
+}
+
+const handleFinish = (values: Record<string, any>) => {
+  message.success(`提交成功：共 ${values.items.length} 条明细`)
 }
 </script>
 
 <template>
   <ProForm
     :items="formItems"
+    :initial-values="initialValues"
     layout="vertical"
-    :initial-values="{ members: initialMembers }"
-    :submitter="{ onSubmit: handleSubmit }"
-  >
-    <template #editableTable="{ value, onChange }">
-      <EditableTableField ref="tableField" name="members" :value="value" @change="onChange" />
-    </template>
-  </ProForm>
-  <pre v-if="submitted.length">{{ submitted }}</pre>
+    @finish="handleFinish"
+  />
 </template>
 ```
 
@@ -540,6 +697,91 @@ const formItems: ProFormItemType[] = [
 
 <template>
   <ProForm :items="formItems" layout="vertical" />
+</template>
+```
+
+## FormList 自定义渲染
+
+`fieldProps.creatorRender / actionRender / itemRender` 指定 ProForm 插槽名。插槽参数：`creator` 为 `{ defaultDom, add, count }`，`action` 为 `{ index, action, defaultDom, record }`（`action.add/remove` 可编程增删），`item` 为 `{ listDom, actionDom, record }`（接管整行）。完整示例见 `docs/examples/form/list-custom.vue`。
+
+```vue
+<script setup lang="ts">
+import { Button, Space } from 'ant-design-vue'
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const items: ProFormItemType[] = [
+  {
+    name: 'members',
+    title: '成员列表',
+    fieldType: 'formList',
+    fieldProps: {
+      rowTitle: '成员 ',
+      alwaysShowItemLabel: true,
+      isValidateList: true,
+      emptyListMessage: '请至少添加一名成员',
+      creatorRender: 'members-creator',
+      actionRender: 'members-action',
+    },
+    children: [
+      { name: 'name', title: '姓名', rules: [{ required: true }], width: 'md' },
+      {
+        name: 'role',
+        title: '角色',
+        fieldType: 'select',
+        options: ['member', 'admin'],
+        width: 'sm',
+      },
+    ],
+  },
+]
+</script>
+
+<template>
+  <ProForm :items="items">
+    <template #members-creator="{ add, count }">
+      <Space style="margin-bottom: 12px">
+        <Button type="dashed" @click="add({ role: 'member' })">添加成员</Button>
+        <Button type="dashed" @click="add({ role: 'admin' })">添加管理员</Button>
+        <span>共 {{ count }} 行</span>
+      </Space>
+    </template>
+    <template #members-action="{ index, action, defaultDom }">
+      <Space>
+        <component :is="defaultDom" />
+        <Button type="link" size="small" @click="action.add({ role: 'member' }, index + 1)"
+          >后方插入</Button
+        >
+      </Space>
+    </template>
+  </ProForm>
+</template>
+```
+
+## 表单项集合 formSet
+
+`formSet` 把一组固定子项组合为一个表单项，值为子项值按顺序组成的数组（非动态增减），子项放 `children`；非 grid 模式可用 `spaceProps` 控制间距。子项同时注册为独立字段，提交值会同时包含集合数组与各子项键。完整示例见 `docs/examples/form/form-set.vue`。
+
+```vue
+<script setup lang="ts">
+import { ProForm, type ProFormItemType } from 'pro-design-vue'
+
+const items: ProFormItemType[] = [
+  {
+    name: 'workTime',
+    title: '工作时段',
+    fieldType: 'formSet',
+    initialValue: ['09:00:00', '18:00:00'],
+    children: [
+      { name: 'startTime', title: '开始', fieldType: 'time', width: 'sm' },
+      { name: 'endTime', title: '结束', fieldType: 'time', width: 'sm' },
+    ],
+  },
+]
+</script>
+
+<template>
+  <!-- 提交值：{ workTime: ['09:00:00', '18:00:00'], startTime: '09:00:00', endTime: '18:00:00' } -->
+  <ProForm :items="items" />
 </template>
 ```
 

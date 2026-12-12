@@ -1,65 +1,129 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { message } from 'ant-design-vue'
-import { ProForm, type ProFormItemType } from 'pro-design-vue'
-import { ref, useTemplateRef } from 'vue'
-import EditableTableField from './editable-table-field.vue'
+import {
+  ProButton,
+  ProFieldType,
+  ProForm,
+  type ProFormActionType,
+  type ProFormItemType,
+  type ProTableColumnType,
+} from 'pro-design-vue'
 
-interface Member {
-  id: number
+interface OrderItem {
   name: string
-  role: string
-  email: string
+  count: number
+  price: number
+  type: string
 }
 
-interface TableFieldExpose {
-  validate: () => Promise<boolean>
-}
+const formRef = ref<ProFormActionType>()
+const readonly = ref(false)
+const disabled = ref(false)
 
-const submitted = ref<Member[]>([])
-const tableFieldRef = useTemplateRef<TableFieldExpose>('tableField')
+const required = (msg: string) => [{ required: true, message: msg }]
 
-const initialMembers: Member[] = [
-  { id: 1, name: '张三', role: 'admin', email: 'zhangsan@example.com' },
-  { id: 2, name: '李四', role: 'member', email: 'lisi@example.com' },
+// 列配置同 ProTable：editable.fieldType 可选 text / digit / select / date 等
+const columns: ProTableColumnType<OrderItem>[] = [
+  {
+    title: '商品名称',
+    dataIndex: 'name',
+    editable: { rules: required('请输入商品名称') },
+  },
+  {
+    title: '数量',
+    dataIndex: 'count',
+    width: 120,
+    editable: {
+      fieldType: 'digit',
+      fieldProps: { min: 1, precision: 0 },
+      rules: required('请输入数量'),
+    },
+  },
+  {
+    title: '单价（元）',
+    dataIndex: 'price',
+    width: 140,
+    editable: {
+      fieldType: 'digit',
+      fieldProps: { min: 0, precision: 2 },
+      rules: required('请输入单价'),
+    },
+  },
+  {
+    title: '类型',
+    dataIndex: 'type',
+    width: 130,
+    // valueEnum 同时作为下拉选项与只读时的展示文案
+    valueEnum: [
+      { value: 'physical', text: '实物' },
+      { value: 'virtual', text: '虚拟' },
+    ],
+    editable: { fieldType: 'select', rules: required('请选择类型') },
+  },
 ]
 
 const formItems: ProFormItemType[] = [
   {
-    name: 'projectName',
-    title: '项目名称',
-    width: 'md',
-    rules: [{ required: true, message: '请输入项目名称' }],
+    name: 'orderNo',
+    title: '订单编号',
+    tooltip: '可编辑表格作为表单项：值、校验、重置都由 ProForm 统一管理',
   },
   {
-    name: 'members',
-    title: '项目成员',
-    renderFormItem: '::editableTable',
+    name: 'items',
+    title: '订单明细',
+    fieldType: ProFieldType.EDITABLE_TABLE,
+    readonly: () => readonly.value,
+    disabled: () => disabled.value,
+    // 与表格内各列的校验共同生效
+    rules: [{ required: true, message: '请添加订单明细' }],
+    fieldProps: {
+      columns,
+      rowKey: 'id',
+      max: 5,
+      min: 1,
+      creatorRecord: () => ({ count: 1, price: undefined, type: 'physical' }),
+    },
   },
 ]
 
-const handleSubmit = async (values: Record<string, any>) => {
-  try {
-    await tableFieldRef.value?.validate()
-  } catch {
-    return false
-  }
-  submitted.value = values.members ?? []
-  console.log('submit', values)
-  message.success(`提交成功：${values.projectName}，共 ${submitted.value.length} 位成员`)
-  return false
+// 数据行没有 id 时，组件会自动生成临时行标识，不会写入表单值
+const initialValues = {
+  orderNo: 'SO-20261210',
+  items: [
+    { name: '机械键盘', count: 2, price: 199, type: 'physical' },
+    { name: '设计服务', count: 1, price: 500, type: 'virtual' },
+  ] as OrderItem[],
+}
+
+const handleFinish = async (values: Record<string, any>) => {
+  console.log(values)
+  message.success('提交成功，请查看控制台输出的表单值')
+}
+
+const toggleReadonly = () => {
+  readonly.value = !readonly.value
+  disabled.value = false
+}
+
+const toggleDisabled = () => {
+  disabled.value = !disabled.value
+  readonly.value = false
 }
 </script>
 
 <template>
   <ProForm
+    ref="formRef"
     :items="formItems"
+    :initial-values="initialValues"
     layout="vertical"
-    :initial-values="{ members: initialMembers }"
-    :submitter="{ onSubmit: handleSubmit }"
+    @finish="handleFinish"
   >
-    <template #editableTable="{ value, onChange }">
-      <EditableTableField ref="tableField" name="members" :value="value" @change="onChange" />
+    <template #submitter="{ defaultDoms }">
+      <component :is="defaultDoms"></component>
+      <ProButton type="link" @click="toggleReadonly">切换只读</ProButton>
+      <ProButton type="link" @click="toggleDisabled">切换禁用</ProButton>
     </template>
   </ProForm>
-  <pre v-if="submitted.length">{{ submitted }}</pre>
 </template>

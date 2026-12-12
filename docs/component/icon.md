@@ -31,3 +31,13 @@ icon/basic
 | 插槽名    | 说明                         | 类型 |
 | --------- | ---------------------------- | ---- |
 | component | 自定义 SVG 图标，用于 Icon 组件 | `{ svgProps: Record<string, any> }` |
+
+### 图标解析规则
+
+`icon` 按以下顺序解析：
+
+1. 组件或渲染函数：直接渲染该组件；
+2. `http(s)` URL：渲染为 `<img>`；
+3. 其他字符串：渲染为类名图标 `<i class="pro-icon pro-icon-{icon}">`，需自行引入对应图标字体/样式；
+4. 未设置 `icon` 时：使用 `component` 插槽；
+5. 以上均无且 `fallback` 为 `true`：显示内置默认图标。

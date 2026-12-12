@@ -17,6 +17,16 @@ button/demo
 
 :::
 
+### 图标、数据与菜单过滤
+
+`icon` 支持图标组件；`data` 会作为最后一个参数传给 `click`/`confirm`/`cancel`/`menu-click` 回调，并作为参数传入 `items` 的 `hidden`/`disabled` 函数，实现按行数据动态过滤菜单项。`confirm` 模式下，`confirmProps.title`/`content` 可设为插槽名以自定义弹窗内容。
+
+:::demo
+
+button/icon-data
+
+:::
+
 ### 权限控制
 
 通过 `ProConfigProvider` 的 `accessCodes` 全局配置权限码，按钮通过 `accessCode` 属性判断是否有权限渲染。无权限的按钮将完全不渲染。
@@ -73,6 +83,16 @@ button/access
 | ------- | -------------- | ---- |
 | default | 自定义默认内容 | -    |
 | icon    | 自定义图标组件 | -    |
+| title   | `confirm` 模式弹窗标题，`confirmProps.title` 设为 `'title'` 时生效 | -    |
+| content | `confirm` 模式弹窗内容，`confirmProps.content` 设为 `'content'` 时生效 | -    |
+
+### 行为说明
+
+- `disabled` 时不包裹 Popconfirm/Dropdown/confirm 逻辑，仅渲染普通禁用按钮（Tooltip 仍生效）。
+- `dropdown` 模式下，`items` 经权限码与 `hidden` 过滤后为空时，整个按钮不渲染。
+- `items` 的 `hidden`/`disabled` 支持函数 `(data) => boolean`，参数为 `data` prop；菜单项 `accessCode` 同样受全局权限码控制。
+- `stop` 为 `true` 时点击会 `stopPropagation`。
+- `menu-click` 回调签名为 `(info: MenuInfo, data?: any)`，`data` 为 `data` prop。
 
 ## 全局配置
 

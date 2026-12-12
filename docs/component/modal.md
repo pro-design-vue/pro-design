@@ -17,6 +17,16 @@ modal/basic
 
 :::
 
+### 拖拽与全屏
+
+`draggable` 开启后按住标题区域拖动弹窗；`show-fullscreen` 在标题右侧显示全屏切换按钮。移动端下弹窗自动全屏。
+
+:::demo
+
+modal/draggable-fullscreen
+
+:::
+
 ## API
 
 ### Props
@@ -25,9 +35,10 @@ modal/basic
 | ------------------- | ------------------------------------------------- | --------------------------------------------------------------- | --------------------- |
 | description         | 对话框描述                                        | `string`                                                        | -                     |
 | top                 | 距离页面顶部的距离（px）                        | `number`                                                        | 100                   |
-| show-fullscreen     | 显示全屏按钮                                      | `boolean`                                                       | `false`               |
+| show-fullscreen     | 显示全屏按钮，未设置时回退全局配置 `modal.showFullscreen` | `boolean`                                                       | `false`               |
 | default-fullscreen  | 默认全屏显示                                      | `boolean`                                                       | `false`               |
-| draggable           | 开启对话框页头拖动                                | `boolean`                                                       | `false`               |
+| draggable           | 开启对话框页头拖动，未设置时回退全局配置 `modal.draggable`；全屏或移动端下自动禁用 | `boolean`                                                       | `false`               |
+| autofocus           | 弹窗打开后是否将焦点切换至其 Dom 节点             | `boolean`                                                       | `false`               |
 | after-close         | Modal 完全关闭后的回调                            | `function`                                                      | -                     |
 | body-style          | Modal body 样式                                   | `CSSProperties`                                                 | -                     |
 | cancel-button-props | cancel 按钮 props                                 | [`ButtonProps`](https://www.antdv.com/components/button-cn#api) | -                     |
@@ -56,9 +67,9 @@ modal/basic
 
 | 事件名      | 说明                                 | 类型                          |
 | ----------- | ------------------------------------ | ----------------------------- |
-| cancel      | 点击遮罩层或右上角叉或取消按钮的回调 | `(e: MouseEvent)=>void`       |
+| cancel      | 点击遮罩层或右上角叉或取消按钮的回调 | `(e: Event)=>void`            |
 | ok          | 点击确定回调                         | `(e: MouseEvent)=>void`       |
-| full-screen | 点击左上角全屏按钮的回调             | `(fullscreen: boolean)=>void` |
+| full-screen | 点击标题右侧全屏按钮的回调           | `(fullscreen: boolean)=>void` |
 
 ### Slots
 
@@ -67,8 +78,16 @@ modal/basic
 | default     | 对话框的内容           | -    |
 | title       | 对话框的标题           | -    |
 | description | 对话框的描述           | -    |
-| extra       | 对话框右上角的操作区域 | -    |
 | footer      | 对话框的页脚           | -    |
+
+`description`、全屏按钮与关闭按钮均依赖标题区域渲染：只有设置了 `title` 或 `title` 插槽时才会显示。
+
+### 行为说明
+
+- 移动端下弹窗强制全屏，且不显示全屏切换按钮。
+- 全屏状态下拖拽自动禁用；`top` 控制弹窗距页面顶部距离（拖拽模式下为初始位置）。
+- 关闭弹窗时全屏状态重置为 `default-fullscreen`。
+- 仅支持 `v-model:open`（不支持 antd 旧版 `visible`）。
 
 ## 全局配置
 
