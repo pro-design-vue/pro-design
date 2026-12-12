@@ -667,9 +667,22 @@ git --no-pager status --porcelain -- $F
 - Modify: `packages/components/table/src/components/Scrollbar/XScroll.tsx`
 - Modify: `packages/components/table/src/components/Body/Body.vue`
 
-**策略**：`TableContextProps` **新增** `resolvedSticky` 字段，**保留**既有 `sticky` 字段不删，避免波及其他消费方。各组件改为从 context 读算好的值，因此 `InteralTable.vue` 的模板调用点基本不用动。
+**策略**：`TableContextProps` **新增** `resolvedSticky` 字段，**保留**既有 `sticky` 字段不删，避免波及其他消费方。各组件改为从 context 读算好的值，因此模板调用点基本不用动。
 
-**已核实的精确位置**：`Header.vue` 的 `counter` 仅用于 `hasFullScreen`（L36 定义、L62 使用），`AutoHeightHeader/Header.vue` 同理（L41、L77），两者移除后必须连带删除 `useInjectContainer` 的 import（分别在 L17、L15），否则 `eslint --max-warnings 0` 会报 unused。`XScroll.tsx` 的 `counter` **另有用途**（L120 `setScrollViewportHeight`），**必须保留**。两个 Header 都已注入 `tableContext`（L35、L38），可直接读新字段。
+**已重新核实的代码事实（行号为当前快照，以符号名为准）**：
+
+- context 由 **`useProvideTable`**（`InteralTable.vue:833`）提供，**不存在 `provideTable`**。全仓仅此一处调用，新增必填字段不波及其他文件。
+- `mergedSticky` 在 **L199**：`eagerComputed(() => (hasScrollY.value ? false : props.sticky))`。引用点只有 L850（provide）、L1032（return）、L1059/L1065（模板），**全部在 L661 之后**。
+- **TDZ 风险**：`scrollBarSize`(L349)、`pageData`/`pos`(L417/421，来自 `useData` 解构)、`bottomPaginationHeight`(L661) 都定义在 L199 之后。`eagerComputed` 会立即求值，因此 **`resolvedSticky` 与 `mergedSticky` 必须整体移到 `bottomPaginationHeight`(L661) 之后**，且 `resolvedSticky` 用惰性 `computed`。
+- **`pos` 是对象**：`Ref<{ top: false | 'left' | 'right'; bottom: false | 'left' | 'right' }>`。判断底部有无分页用 **`pos.value.bottom`**，不是 `pos.value === 'bottom'`。
+- **`InteralTable.vue` 里没有任何总结栏高度变量**。`summaryHeight` 只存在于 `Body.vue:82`（`ref(0)`，由 L485 的 `handleResize` 写入）。必须新增 Body → InteralTable 的上报通道，见 Step 9。
+- `Header.vue` 的 `counter` 仅用于 `hasFullScreen`（L36 定义、L62 使用），`AutoHeightHeader/Header.vue` 同理（L41、L77），移除后必须连带删 `useInjectContainer` import（L17、L15）。`XScroll.tsx` 的 `counter` **另有用途**（L120 `setScrollViewportHeight`），**必须保留**。
+- 两个 Header 都已注入 `tableContext`（L35、L38）。
+- `typing.ts` 的 table 配置**没有 `sticky` 字段**，本任务需先加，Task 10 再补全。
+
+**两处不得丢失的既有行为**（原计划遗漏，会造成退化）：
+1. `Header.vue` 的 `headerStyle` 带 `height: maxHeaderHeight`，`headerClass` 用的是本地 computed `showHeaderScrollbar.value`——重写时**都要保留**。
+2. `XScroll.tsx` 的 `stickyStyle` 两个分支都返回 `marginTop: isApple ? scrollBarSize : 0`——**必须保留**，否则 Apple 平台滚动条布局错位。
 
 - [ ] **Step 1: 上下文新增字段**
 
@@ -694,9 +707,14 @@ import type { ResolvedSticky } from '../../utils/resolveSticky'
 import { resolveSticky } from '../utils/resolveSticky'
 ```
 
-在 `mergedSticky`（L249）处，把原定义替换为下面三段。`stickyViewportHeight` 先置 0，Task 4 再接真实测量；`summaryHeight` 必须用 `bottomSummaryHeight`，因为底部栈只含底部总结栏，用 `summaryHeight`（L374，含顶部）会多算：
+**先删除 L199 的 `const mergedSticky = eagerComputed(...)` 整行**（`hasScrollY` L198 保留不动）。若 `eagerComputed` 此后在本文件无其他使用者，连带删除其 import，否则 lint 报 unused。
+
+然后**在 `const bottomPaginationHeight = ref(0)`（L661）之后、`bottomPaginationStyle` 之前**插入下面整段。**位置不能提前**：`scrollBarSize` / `pageData` / `pos` / `bottomPaginationHeight` 都在 L199 之后才定义，放在原处会 TDZ。
 
 ```ts
+    // 底部总结栏高度，由 Body 上报（见 Step 9）。底部栈只含底部总结栏，
+    // 不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
+    const bottomSummaryHeight = ref(0)
     // 可视高，Task 4 接入真实测量；为 0 时纯函数不降级
     const stickyViewportHeight = ref(0)
 
@@ -712,7 +730,7 @@ import { resolveSticky } from '../utils/resolveSticky'
           hasScrollY: !!hasScrollY.value,
           hasFullScreen: counter.hasFullScreen.value,
           isEmpty: !pageData.value?.length,
-          hasBottomPagination: !!(props.pagination && pos.value === 'bottom'),
+          hasBottomPagination: !!(props.pagination && pos.value.bottom),
           headerHeight: realHeaderHeight.value,
           paginationHeight: bottomPaginationHeight.value,
           scrollBarHeight: scrollBarSize.value,
@@ -722,38 +740,59 @@ import { resolveSticky } from '../utils/resolveSticky'
       ),
     )
 
+    // 对外仍只暴露布尔：Header 的 sticky prop 类型是 boolean | HeaderSticky，
+    // context 的 sticky 字段类型不变，避免波及未改造的消费方
     const mergedSticky = computed(() => resolvedSticky.value.header.enabled)
 ```
 
+注意 `mergedSticky` 由 `eagerComputed` 改为惰性 `computed`——它现在依赖后面才定义的响应式源，不能再立即求值。
+
 - [ ] **Step 3: 分页偏移改读计算源**
 
-把 `bottomPaginationStyle`（L482-497）替换为：
+把 `bottomPaginationStyle`（L662-677，紧跟 Step 2 插入的段）整体替换为：
 
 ```ts
-    const bottomPaginationStyle = computed(() => {
-      if (!props.pagination || pos.value !== 'bottom') return undefined
+    const bottomPaginationStyle = computed<CSSProperties>(() => {
+      if (!props.pagination || !pos.value.bottom) return {}
       const layer = resolvedSticky.value.pagination
       if (!layer.enabled) return {}
       return {
         position: 'sticky',
         bottom: `${layer.bottom}px`,
         zIndex: 9,
-      } as CSSProperties
+      }
     })
 ```
 
+`CSSProperties` 若未导入，加进既有的 `import type { ... } from 'vue'`。
+
+**本步有两处有意的行为变更，不是回归，勿"修回去"**：
+1. 旧代码在 `counter.hasFullScreen` 为真时直接返回 `{}`（全屏下分页不吸底）。新实现全屏下仍吸底、偏移归零，与表头在全屏下的既有行为一致，符合 spec 3.1。
+2. 旧代码只判 `props.paginationSticky`，**没判分页位置**，分页置顶时也会给它加 `position: sticky`。新实现经 `paginationOn` 含 `hasBottomPagination`，顺带修掉这个既有缺陷。
+
 - [ ] **Step 4: provide 新字段**
 
-在 `provideTable` 的对象里（`sticky: mergedSticky` 附近，L586）加一行：
+在 **`useProvideTable({...})`**（L833 起）的对象里，`sticky: mergedSticky`（L850）之后加一行：
 
 ```ts
       resolvedSticky,
 ```
 
-- [ ] **Step 5: 类型检查**
+全仓只有这一处 `useProvideTable` 调用，不需要补其他 provide 点。
+
+- [ ] **Step 5: 补全局配置类型并做类型检查**
+
+`table?.value?.sticky` 目前**类型不存在**（已核实 `typing.ts` 的 table 配置无 `sticky`）。在 `packages/components/config-provider/src/typing.ts` 的 table 配置里加：
+
+```ts
+  /** 页面级吸附全局默认，实例配置优先 */
+  sticky?: boolean | TableStickyConfig
+```
+
+并把 `TableStickyConfig` 加进该文件既有的 `import type { ... } from '../../table/src/components/interface'`（若无此 import 则新建，**必须用 `import type`** 避免运行时循环依赖）。Task 10 会在此处补全 `summaryPosition` 等，本步只加 `sticky`。
 
 Run: `pnpm typecheck:web`
-Expected: FAIL，报 `resolvedSticky` 缺失于其他 `provideTable` 调用点或 `TableContextProps` 实现处。按报错补齐所有 provide 点。若 `table?.value?.sticky` 报类型不存在，先在 `config-provider/src/typing.ts` 的 table 配置里加 `sticky?: boolean | TableStickyConfig`（Task 10 会完整处理，此处可先加）。
+Expected: 通过。`mergedSticky` 现在是 `ComputedRef<boolean>`，可赋给 context 的 `ComputedRef<boolean | HeaderSticky>`，也满足两个 Header 的 `boolean | HeaderSticky` prop，无需改它们的类型。
 
 - [ ] **Step 6: 提交（此时行为尚未切换，先保证可编译）**
 
@@ -767,23 +806,25 @@ git --no-pager status --porcelain -- $F
 
 - [ ] **Step 7: 两个 Header 只读算好的 top**
 
-`Header/Header.vue`：删除 L17 的 `import { useInjectContainer } from '../../hooks/useContainer'` 与 L36 的 `const counter = useInjectContainer()`。把 `headerClass`（L53-57）与 `headerStyle`（L59-67）替换为：
+`Header/Header.vue`：删除 L17 的 `import { useInjectContainer } from '../../hooks/useContainer'` 与 L36 的 `const counter = useInjectContainer()`。把 `headerClass`（L49-53）与 `headerStyle`（L59-67）替换为：
 
 ```ts
     const headerClass = computed(() => ({
       [`${props.prefixCls}-header`]: true,
       [`${props.prefixCls}-sticky-header`]: tableContext.resolvedSticky.value.header.enabled,
-      [`${props.prefixCls}-show-header-scrollbar`]: tableContext.props.showHeaderScrollbar,
+      [`${props.prefixCls}-show-header-scrollbar`]: showHeaderScrollbar.value,
     }))
 
     const headerStyle = computed<CSSProperties>(() => {
-      const style: CSSProperties = {}
+      const style: CSSProperties = { height: `${maxHeaderHeight.value}px` }
       if (tableContext.resolvedSticky.value.header.enabled) {
         style.top = `${tableContext.resolvedSticky.value.header.top}px`
       }
       return style
     })
 ```
+
+**两处必须照上面保留**：`showHeaderScrollbar` 是本文件 L48 的本地 computed，写成 `tableContext.props.showHeaderScrollbar` 会丢响应性；`height: maxHeaderHeight` 是既有布局，删掉表头会塌高。
 
 `AutoHeightHeader/Header.vue`：删除 L15 的 `useInjectContainer` import 与 L41 的 `const counter`。把 `headerClass` 里的 `[`${props.prefixCls}-sticky-header`]: props.sticky`（L66）改为 `[`${props.prefixCls}-sticky-header`]: tableContext.resolvedSticky.value.header.enabled`，并把 `headerStyle`（L74-82）替换为：
 
@@ -805,13 +846,22 @@ git --no-pager status --porcelain -- $F
 
 ```ts
     const stickyStyle = computed(() => {
+      // Apple 平台滚动条占位补偿，与吸附无关，两个分支都必须保留
+      const marginTop = isApple ? tableContext.scrollBarSize.value : 0
       const layer = tableContext.resolvedSticky.value.scrollbar
-      if (!layer.enabled) return {}
-      return { position: 'sticky', bottom: `${layer.bottom}px`, zIndex: 8 } as CSSProperties
+      if (!layer.enabled) return { marginTop }
+      return {
+        position: 'sticky',
+        bottom: `${layer.bottom}px`,
+        zIndex: 8,
+        marginTop,
+      } as CSSProperties
     })
 ```
 
-**不要删 `counter`**（L120 仍在用 `setScrollViewportHeight`）。`horizontalScrollSticky` / `paginationSticky` / `bottomPaginationHeight` / `pos` 这几个 props 声明与两处调用点的传参**保留不动**，避免波及 `InteralTable.vue` L670 与 `Header.vue` L124 两个调用点；它们此后不再影响吸附行为。
+**`marginTop` 必须保留**：旧实现两个分支都返回 `marginTop: isApple ? scrollBarSize : 0`，漏掉会让 Apple 平台滚动条布局错位。`isApple` 与 `tableContext.scrollBarSize` 都是本文件既有的，直接用。
+
+**不要删 `counter`**（L120 仍在用 `setScrollViewportHeight`）。`horizontalScrollSticky` / `paginationSticky` / `bottomPaginationHeight` / `pos` 这几个 props 声明与两处调用点的传参**保留不动**，避免波及 `InteralTable.vue` L1083 与 `Header.vue` L126 两个调用点；它们此后不再影响吸附行为。
 
 - [ ] **Step 9: Body 顶部总结栏改读计算源**
 
@@ -845,15 +895,53 @@ git --no-pager status --porcelain -- $F
     })
 ```
 
-把模板里底部 `RenderSlot`（L710-715）的 `:style="bottomSummaryStyle"` 改为：
+**不存在 `bottomSummaryStyle`**（已核实）。底部 `RenderSlot` 的 holder（L690-696）绑的是 **`summaryStyle`**。把 L695 的 `:style="summaryStyle"` 改为：
 
 ```html
-      :style="[bottomSummaryStyle, bottomSummaryStickyStyle]"
+      :style="[summaryStyle, bottomSummaryStickyStyle]"
 ```
 
 并在 setup 的 return 对象里（`topSummaryStyle` 附近）加上 `bottomSummaryStickyStyle`，否则模板取不到。
 
-`z-index: 7` 低于横向滚动条的 8 与分页的 9，符合 spec 4.2 的层级设计。`summaryStyle`（L250-259）在 `summaryFixed` 为真时不设 `position: absolute`，因此 sticky 能生效；为假时是表体内绝对定位，此时 `bottomSummary` 层虽 enabled 但元素被 absolute 覆盖，属预期（要吸底须显式 `summaryPosition: 'bottom'`）。
+`z-index: 7` 低于横向滚动条的 8 与分页的 9，符合 spec 4.2。该 holder 有 `v-if="summary && summaryFixed === 'bottom'"`，只在显式吸底时渲染；此时 `summaryStyle`（L250-259）走 `summaryFixed` 为真的分支、只返回 `height` 不设 `position: absolute`，因此 sticky 能生效。
+
+- [ ] **Step 10b: 打通底部总结栏高度上报**
+
+Step 2 的 `bottomSummaryHeight` 目前恒为 0，降级算不准。`Body.vue` 的 `summaryHeight`（L82）由 `handleResize`（L485）写入，但该 handler 被 L553 / L607 / L703 三处共用，直接复用它上报会混入非底部的高度。**新增一个只服务底部 holder 的 handler**：
+
+`Body.vue` 的 `emits` 数组（L54-62）加一项：
+
+```ts
+    'bottomSummaryResize',
+```
+
+在 return 对象里 `handleResize`（L485-487）之后加：
+
+```ts
+      handleBottomSummaryResize: (e: CustomEvent) => {
+        // 保持既有行为：仍要写 summaryHeight，Body 自身的空态/占位计算依赖它
+        summaryHeight.value = e.detail.height
+        emit('bottomSummaryResize', e)
+      },
+```
+
+把底部 holder 内 L703 的 `<div v-resize:height="true" @resizeheight="handleResize">` 改为 `@resizeheight="handleBottomSummaryResize"`。**只改这一处**，L553 / L607 保持 `handleResize` 不动。
+
+`InteralTable.vue` 在 setup 的 return 对象里（`handlePaginationResize` 附近，L1022）加：
+
+```ts
+      handleBottomSummaryResize: (e: CustomEvent) => {
+        bottomSummaryHeight.value = e.detail.height
+      },
+```
+
+并在模板 `<ProBody>`（L1069-1081）上加一行绑定：
+
+```html
+          @bottom-summary-resize="handleBottomSummaryResize"
+```
+
+这与既有 `@resizeheight="handlePaginationResize"`（L1100）的上报模式一致，不新造机制。
 
 - [ ] **Step 11: 静态检查与回归**
 
@@ -862,14 +950,16 @@ Expected: 全部通过，单测 253 个（原 227 + sticky 26）。若 lint 报 
 
 - [ ] **Step 12: 浏览器实测吸附栈**
 
+**本步由控制方执行，实现者不要声称已实测。** 实现者只需保证静态检查与单测通过，并在报告里把本步标为「待控制方浏览器验证」。
+
 Run: `pnpm dev`，打开带总结栏与分页的示例页。
-Expected: 表头吸顶、顶部总结栏紧贴表头下沿、底部总结栏贴在滚动条上方、滚动条贴在分页上方，四层不重叠。给表格加 `sticky={{ offsetTop: 64 }}` 后顶部两层整体下移 64px。设 `scroll.y` 后页面级吸附全部失效、表头仍在表体内常驻。
+Expected: 表头吸顶、顶部总结栏紧贴表头下沿、底部总结栏贴在滚动条上方、滚动条贴在分页上方，四层不重叠。给表格加 `sticky={{ offsetTop: 64 }}` 后顶部两层整体下移 64px。设 `scroll.y` 后页面级吸附全部失效、表头仍在表体内常驻。另需确认表头高度未塌（`maxHeaderHeight` 保留）、Apple 平台滚动条 `marginTop` 未丢。
 
 - [ ] **Step 13: 提交**
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
-F=(packages/components/table/src/components/Header/Header.vue packages/components/table/src/components/AutoHeightHeader/Header.vue packages/components/table/src/components/Scrollbar/XScroll.tsx packages/components/table/src/components/Body/Body.vue)
+F=(packages/components/table/src/components/Header/Header.vue packages/components/table/src/components/AutoHeightHeader/Header.vue packages/components/table/src/components/Scrollbar/XScroll.tsx packages/components/table/src/components/Body/Body.vue packages/components/table/src/components/InteralTable.vue)
 git add $F && git commit -m "refactor(components): read sticky offsets from single resolution source"
 if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --amend --no-edit; fi
 git --no-pager status --porcelain -- $F
