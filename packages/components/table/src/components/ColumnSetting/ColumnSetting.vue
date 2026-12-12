@@ -69,10 +69,10 @@ export default defineComponent({
           if (columnKey) {
             columnKeyMap[columnKey] = {
               // 子节点 disable 时，不修改节点显示状态
-              show: disable ? columnsMap[columnKey]?.show : show,
+              show: disable ? columnsMap.value[columnKey]?.show : show,
               fixed,
               disable,
-              order: columnsMap[columnKey]?.order,
+              order: columnsMap.value[columnKey]?.order,
             }
           }
           if (children) {
