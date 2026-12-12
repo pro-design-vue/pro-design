@@ -1100,6 +1100,8 @@ if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --ame
 git --no-pager status --porcelain -- $F
 ```
 
+> 已按审查结论补录两处延后项（不阻塞）：① `checkStickyContainer` 未标记「声明的容器是否命中祖先链」，container 指向祖先链之外或 `document.body` 时告警可能不准（用户误配置场景）；② `container` 为延迟求值的 `Ref` / 函数、在 mount 后才就绪时不会重建 ResizeObserver 或重校验。均属边界，常规用法（模板 ref / 同步传入）无影响。
+
 ---
 
 ## Task 5: resolveSummary 聚合与格式化
