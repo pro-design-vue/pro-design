@@ -29,6 +29,7 @@ import FieldUploadDragger from './fields/FieldUploadDragger'
 import FieldUploadPicture from './fields/FieldUploadPicture'
 import FieldUploadPictureList from './fields/FieldUploadPictureList'
 import FieldColor from './fields/FieldColor'
+import FieldEditableTable from './fields/FieldEditableTable'
 // import FieldEditor from './fields/FieldEditor'
 
 export const fieldComponentMap: Partial<Record<`${ProFieldType}`, any>> = {
@@ -55,5 +56,6 @@ export const fieldComponentMap: Partial<Record<`${ProFieldType}`, any>> = {
   uploadPicture: FieldUploadPicture,
   uploadPictureList: FieldUploadPictureList,
   color: FieldColor,
+  editableTable: FieldEditableTable,
   // editor: FieldEditor
 }

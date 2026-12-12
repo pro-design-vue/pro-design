@@ -10,12 +10,15 @@ import type { ProFormItemType } from '../type'
 
 import { defineComponent, computed, watch, ref } from 'vue'
 import { Form } from 'ant-design-vue'
+import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useInjectSlots } from '../context/FormSlotsContext'
 import { useInjectForm } from '../context/FormContext'
 import { useInjectFormList } from '../context/FormListContext'
 import { useProvideFormFieldKey } from '../context/FormFieldContext'
 import { useFieldValue } from '../hooks/useFieldValue'
 import { fieldComponentMap } from '../fieldMap'
+import { ProFieldType } from '../fieldType'
+import { createEditableTableRules } from '../utils/editableTable'
 import { normalizeFieldType } from '../utils/fieldType'
 import { getLinkageTargetKeys, shouldApplyLinkageDisabled } from '../utils/formLinkage'
 import {
@@ -56,6 +59,12 @@ const ALL_ANTD_PROP_KEYS = [
 const IGNORE_WIDTH_VALUE_TYPE = ['switch', 'radioButton', 'radio', 'rate']
 const SLOT_NAMES = ['extra', 'help']
 
+/** 合并用户配置的规则与组件内置规则，没有内置规则时保持原引用 */
+const mergeRules = (rules?: any, builtInRules?: any[]) => {
+  if (!builtInRules?.length) return rules
+  return [...(Array.isArray(rules) ? rules : rules ? [rules] : []), ...builtInRules]
+}
+
 export default defineComponent({
   name: 'FormItem',
   inheritAttrs: false,
@@ -92,6 +101,7 @@ export default defineComponent({
     const { isList, listKey, listName, rowData } = useInjectFormList()
     const formSlotsContext = useInjectSlots()
     const formItemContext = Form.useInjectFormItemContext()
+    const intl = useIntl()
     const fieldLinkageKey = computed(() => String(props.item.key ?? ''))
     useProvideFormFieldKey(fieldLinkageKey)
     const { fieldValue, onValueChange } = useFieldValue<any>({
@@ -117,6 +127,19 @@ export default defineComponent({
     const mergeReadonlyProps = computed(() =>
       merge({}, readonlyProps?.value, props.item.readonlyProps),
     )
+    // 可编辑表格：提交时对表格内的所有单元格做全量校验
+    const editableTableRules = computed(() => {
+      if (mergeReadonly.value || fieldType.value !== ProFieldType.EDITABLE_TABLE) {
+        return undefined
+      }
+      return createEditableTableRules({
+        validateAll: () => fieldRef.value?.validateAll?.() ?? Promise.resolve(undefined),
+        getErrorMessage: (errorCount) =>
+          intl
+            .getMessage('editableTable.invalid', '表格中有 {count} 项未通过校验')
+            .replace('{count}', String(errorCount)),
+      })
+    })
     const linkageDisabledKeys = computed(() =>
       getLinkageTargetKeys(disabledKeys.value, fieldLinkageKey.value),
     )
@@ -135,6 +158,9 @@ export default defineComponent({
     })
     const restItemProps = computed(() => {
       const rulesProp = props.item.rules ?? formItemProps.value.rules
+      const rules = mergeReadonly.value
+        ? undefined
+        : runFunction(rulesProp, formData.value, action, rowData?.value)
       return omitUndefined({
         ...pickKeys(formItemProps.value, ALL_ANTD_PROP_KEYS),
         labelCol: formItemProps.value?.labelCol ?? labelCol?.value,
@@ -143,9 +169,7 @@ export default defineComponent({
         htmlFor: mergeReadonly.value
           ? undefined
           : (formItemProps.value?.htmlFor ?? `form-${formKey.value ?? ''}-${props.item.key}`),
-        rules: mergeReadonly.value
-          ? undefined
-          : runFunction(rulesProp, formData.value, action, rowData?.value),
+        rules: mergeRules(rules, editableTableRules.value),
       })
     })
 
