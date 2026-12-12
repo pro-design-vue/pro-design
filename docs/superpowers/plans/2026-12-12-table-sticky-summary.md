@@ -673,8 +673,11 @@ git --no-pager status --porcelain -- $F
 
 - context 由 **`useProvideTable`**（`InteralTable.vue:833`）提供，**不存在 `provideTable`**。全仓仅此一处调用，新增必填字段不波及其他文件。
 - `mergedSticky` 在 **L199**：`eagerComputed(() => (hasScrollY.value ? false : props.sticky))`。引用点只有 L850（provide）、L1032（return）、L1059/L1065（模板），**全部在 L661 之后**。
-- **TDZ 风险**：`scrollBarSize`(L349)、`pageData`/`pos`(L417/421，来自 `useData` 解构)、`bottomPaginationHeight`(L661) 都定义在 L199 之后。`eagerComputed` 会立即求值，因此 **`resolvedSticky` 与 `mergedSticky` 必须整体移到 `bottomPaginationHeight`(L661) 之后**，且 `resolvedSticky` 用惰性 `computed`。
-- **`pos` 是对象**：`Ref<{ top: false | 'left' | 'right'; bottom: false | 'left' | 'right' }>`。判断底部有无分页用 **`pos.value.bottom`**，不是 `pos.value === 'bottom'`。
+- **TDZ 风险**：`scrollBarSize`(L349)、`pageData`/`pos`(L415-427，来自 **`usePagination`** 解构)、`bottomPaginationHeight`(L661) 都定义在 L199 之后。`eagerComputed` 会立即求值，因此 **`resolvedSticky` 与 `mergedSticky` 必须整体移到 `bottomPaginationHeight`(L661) 之后**，且用惰性 `computed`。
+- **`eagerComputed` 在本文件另有 8 处使用者，import 必须保留**，只删 `mergedSticky` 那一行。
+- **`pos` 是对象**：`ComputedRef<{ top?: 'left' | 'right'; bottom?: 'left' | 'right' }>`。判断底部有无分页用 **`pos.value.bottom`**，不是 `pos.value === 'bottom'`。
+- `InteralTable.vue` **未导入 `CSSProperties`**，需加进 L9 的 `import type { WatchStopHandle } from 'vue'`。
+- `typing.ts` 既有 type import 用的是**包别名** `'@pro-design-vue/components/table/src/components/interface'`，把 `TableStickyConfig` 加进该既有 import 即可，不要新建相对路径 import。
 - **`InteralTable.vue` 里没有任何总结栏高度变量**。`summaryHeight` 只存在于 `Body.vue:82`（`ref(0)`，由 L485 的 `handleResize` 写入）。必须新增 Body → InteralTable 的上报通道，见 Step 9。
 - `Header.vue` 的 `counter` 仅用于 `hasFullScreen`（L36 定义、L62 使用），`AutoHeightHeader/Header.vue` 同理（L41、L77），移除后必须连带删 `useInjectContainer` import（L17、L15）。`XScroll.tsx` 的 `counter` **另有用途**（L120 `setScrollViewportHeight`），**必须保留**。
 - 两个 Header 都已注入 `tableContext`（L35、L38）。
@@ -707,7 +710,7 @@ import type { ResolvedSticky } from '../../utils/resolveSticky'
 import { resolveSticky } from '../utils/resolveSticky'
 ```
 
-**先删除 L199 的 `const mergedSticky = eagerComputed(...)` 整行**（`hasScrollY` L198 保留不动）。若 `eagerComputed` 此后在本文件无其他使用者，连带删除其 import，否则 lint 报 unused。
+**先删除 L199 的 `const mergedSticky = eagerComputed(...)` 整行**（`hasScrollY` L198 保留不动）。`eagerComputed` 另有 8 处使用者，**import 保留**。
 
 然后**在 `const bottomPaginationHeight = ref(0)`（L661）之后、`bottomPaginationStyle` 之前**插入下面整段。**位置不能提前**：`scrollBarSize` / `pageData` / `pos` / `bottomPaginationHeight` 都在 L199 之后才定义，放在原处会 TDZ。
 
@@ -789,7 +792,7 @@ import { resolveSticky } from '../utils/resolveSticky'
   sticky?: boolean | TableStickyConfig
 ```
 
-并把 `TableStickyConfig` 加进该文件既有的 `import type { ... } from '../../table/src/components/interface'`（若无此 import 则新建，**必须用 `import type`** 避免运行时循环依赖）。Task 10 会在此处补全 `summaryPosition` 等，本步只加 `sticky`。
+并把 `TableStickyConfig` 加进该文件**既有的** `import type { ... } from '@pro-design-vue/components/table/src/components/interface'`（用的是包别名，同一模块，不要新建相对路径 import）。必须保持 `import type` 以避免运行时循环依赖。Task 10 会在此处补全 `summaryPosition` 等，本步只加 `sticky`。
 
 Run: `pnpm typecheck:web`
 Expected: 通过。`mergedSticky` 现在是 `ComputedRef<boolean>`，可赋给 context 的 `ComputedRef<boolean | HeaderSticky>`，也满足两个 Header 的 `boolean | HeaderSticky` prop，无需改它们的类型。
@@ -846,8 +849,10 @@ git --no-pager status --porcelain -- $F
 
 ```ts
     const stickyStyle = computed(() => {
-      // Apple 平台滚动条占位补偿，与吸附无关，两个分支都必须保留
-      const marginTop = isApple ? tableContext.scrollBarSize.value : 0
+      // Apple 平台滚动条占位补偿，与吸附无关，两个分支都必须保留。
+      // 注意是负值 px 字符串且带 || 15 兜底，不是正数 number
+      const scrollBarSize = `-${tableContext.scrollBarSize.value || 15}px`
+      const marginTop = isApple ? scrollBarSize : 0
       const layer = tableContext.resolvedSticky.value.scrollbar
       if (!layer.enabled) return { marginTop }
       return {
@@ -865,19 +870,30 @@ git --no-pager status --porcelain -- $F
 
 - [ ] **Step 9: Body 顶部总结栏改读计算源**
 
-`Body.vue` 把 `topSummaryStyle`（L261-275）替换为：
+`Body.vue` 的 `topSummaryStyle` 实际在 **L410-423**，**所有分支都以 `summaryStyle.value` 为基底**（提供 `height` 与条件性 `borderTop`）。顶部 holder（L541-545）只绑 `:style="topSummaryStyle"`，其子层是 `calc(100% + …)`，**全靠 holder 的显式高度**。因此不能返回裸 sticky 对象，否则塌高。
+
+采用与 Step 10 对称的做法：`topSummaryStyle` 只负责吸附层，布局基底交给模板数组叠加。替换为：
 
 ```ts
-    const topSummaryStyle = computed(() => {
+    const topSummaryStyle = computed<CSSProperties>(() => {
       const layer = tableContext.resolvedSticky.value.topSummary
       if (!layer.enabled) return {}
       return {
         position: 'sticky',
         top: `${layer.top}px`,
-        zIndex: 3,
-      } as CSSProperties
+      }
     })
 ```
+
+并把 L545 的 `:style="topSummaryStyle"` 改为：
+
+```html
+      :style="[summaryStyle, topSummaryStyle]"
+```
+
+**不要加 `zIndex`**：旧实现顶部 holder 没有 zIndex，内层 `.pro-table-summary` 本身已是 3（spec 4.2）。给 holder 新增 zIndex 会凭空造层叠上下文，可能改变总结栏内固定列的相对层级。底部之所以要 7，是因为它要与滚动条 8 / 分页 9 竞争，顶部没有竞争者。
+
+该 holder 有 `v-if="summary && summaryFixed === 'top'"`，`summaryFixed` 为真时 `summaryStyle` 不含 `position: absolute`，sticky 能生效。
 
 - [ ] **Step 10: Body 底部总结栏新增吸底**
 
