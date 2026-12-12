@@ -15,6 +15,28 @@ import ComponentMenu from './components/ComponentMenu.vue'
 const token = ref({})
 const dark = ref(false)
 
+// 稳定的配置引用，避免每次渲染生成新对象导致 ConfigProvider/表格无谓重渲染
+const accessCodes = new Set(['admin', 'user'])
+const modalConfig = {
+  showFullscreen: true,
+  draggable: false,
+}
+const drawerConfig = {
+  showFullscreen: true,
+}
+const tableConfig = {
+  cardProps: false,
+  columnResizable: true,
+  columnDrag: true,
+  options: {
+    fullScreen: false,
+  },
+  pagination: {
+    pageSize: 25,
+    pageSizeOptions: ['5', '10', '25', '50'],
+  },
+}
+
 const handlePrimaryColor = () => {
   token.value = {
     colorPrimary: 'red',
@@ -38,26 +60,10 @@ const handleDark = () => {
     :token
     pro-prefix-cls="pro1"
     prefix-cls="pro-ant"
-    :access-codes="new Set(['admin', 'user'])"
-    :modal="{
-      showFullscreen: true,
-      draggable: false,
-    }"
-    :drawer="{
-      showFullscreen: true,
-    }"
-    :table="{
-      cardProps: false,
-      columnResizable: true,
-      columnDrag: true,
-      options: {
-        fullScreen: false,
-      },
-      pagination: {
-        pageSize: 25,
-        pageSizeOptions: ['5', '10', '25', '50'],
-      },
-    }"
+    :access-codes="accessCodes"
+    :modal="modalConfig"
+    :drawer="drawerConfig"
+    :table="tableConfig"
   >
     <div class="play-shell">
       <ComponentMenu />
