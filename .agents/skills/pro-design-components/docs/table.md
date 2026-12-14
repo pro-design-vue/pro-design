@@ -298,6 +298,51 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式，接受 dayjs、`string`、`Date`、`number` 输入                                                                                                                            |
 | 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
 
+### valueType 与编辑、搜索的映射
+
+`valueType` 只决定只读展示，但编辑态和搜索表单**默认**会从 `valueType` 推导出对应的编辑器。显式指定 `editable.fieldType` 或 `search.fieldType` 时，推导值会被覆盖。
+
+| valueType               | 只读展示                | 可编辑表格 editable.fieldType | 搜索表单 search.fieldType | 备注                                     |
+| ----------------------- | ----------------------- | ----------------------------- | ------------------------- | ---------------------------------------- |
+| `text`                  | 原样展示                | `text`                        | `text`                    | 默认值                                   |
+| `textarea`              | 原样展示                | `textarea`                    | `text`                    | 搜索无 textarea，回退 text               |
+| `password`              | 固定掩码                | `password`                    | `text`                    | 搜索无 password，回退 text               |
+| `digit`                 | 数字千分位              | `digit`                       | `digit`                   |                                          |
+| `digitRange`            | 数字区间                | `digitRange`                  | `digitRange`              |                                          |
+| `percent`               | 小数转百分比            | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
+| `second`                | 秒数转可读时长          | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
+| `code`                  | 行内代码样式            | `text`                        | `text`                    | 无对应编辑器                             |
+| `jsonCode`              | 块级代码样式            | `text`                        | `text`                    | 无对应编辑器                             |
+| `select`                | valueEnum 反查文本      | `select`                      | `select`                  | 需要 valueEnum                           |
+| `radioGroup`            | valueEnum 反查文本      | `radioGroup`                  | `select`                  | 搜索无 radioGroup，回退 select           |
+| `checkboxGroup`         | valueEnum 反查文本      | `checkboxGroup`               | `select`                  | 搜索无 checkboxGroup，回退 select        |
+| `switch`                | 是 / 否                 | `switch`                      | `switch`                  |                                          |
+| `treeSelect`            | 递归反查树节点文本      | `treeSelect`                  | `treeSelect`              | 数据源支持 children / options / treeData |
+| `cascader`              | 反查级联路径            | `cascader`                    | `cascader`                | 数据源支持 children / options            |
+| `date`                  | YYYY-MM-DD              | `date`                        | `date`                    |                                          |
+| `dateRange`             | YYYY-MM-DD ~ YYYY-MM-DD | `dateRange`                   | `dateRange`               |                                          |
+| `time`                  | HH:mm:ss                | `time`                        | `time`                    |                                          |
+| `timeRange`             | HH:mm:ss ~ HH:mm:ss     | `timeRange`                   | `timeRange`               |                                          |
+| `color`                 | 色块 + 色值             | `color`                       | `text`                    | 搜索无 color，回退 text                  |
+| `rate`                  | 只读星级                | `rate`                        | `rate`                    |                                          |
+| `slider`                | 只读进度条 + 数值       | `slider`                      | `slider`                  |                                          |
+| `index` / `indexBorder` | 行序号                  | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+| `avatar` / `image`      | 头像 / 图片             | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+| `progress`              | 进度条                  | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+
+说明：
+
+- 推导出的 fieldType 是默认值；`editable.fieldType` 或 `search.fieldType` 显式存在时**优先使用**。
+- 对于搜索表单，若 `valueType` 无对应表单组件，推导结果为 undefined，搜索表单会回退为 text 输入框；这类展示型列建议配合 `hideInSearch: true` 使用。
+- 可编辑表格中，若 `valueType` 无对应编辑器，编辑单元格会回退为 text 输入框。
+
+```vue
+// 最简写法：只写 valueType，编辑和搜索自动推导 { title: '状态', dataIndex: 'status', valueType:
+'select', valueEnum: StatusValueEnum, } // 覆盖编辑/搜索组件 { title: '完成率', dataIndex:
+'percent', valueType: 'percent', editable: { fieldType: 'digit' }, // 编辑时按数字输入 search: {
+fieldType: 'digit' }, // 搜索时按数字输入 }
+```
+
 本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
 列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
