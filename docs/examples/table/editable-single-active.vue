@@ -3,14 +3,9 @@ import { ref } from 'vue'
 import {
   Button as AButton,
   Checkbox,
-  DatePicker,
   Input,
   InputNumber,
-  RadioGroup,
-  Rate,
-  Select,
   Switch as ASwitch,
-  TreeSelect,
 } from 'ant-design-vue'
 import {
   ProTable,
@@ -61,6 +56,7 @@ const columns: ProTableColumnType[] = [
     title: '年龄（0-120）',
     dataIndex: 'age',
     width: 130,
+    valueType: 'digit',
     editable: {
       component: InputNumber,
       defaultEdit: true,
@@ -74,13 +70,13 @@ const columns: ProTableColumnType[] = [
     title: '选项（必填）',
     dataIndex: 'option',
     width: 130,
+    valueType: 'select',
     valueEnum: {
       '1': { text: '选项一', status: 'success' },
       '2': { text: '选项二', status: 'processing' },
       '3': { text: '选项三', status: 'default' },
     },
     editable: {
-      component: Select,
       defaultEdit: true,
       rules: requiredRule('请选择选项'),
     },
@@ -89,8 +85,8 @@ const columns: ProTableColumnType[] = [
     title: '地区',
     dataIndex: 'region',
     width: 140,
+    valueType: 'treeSelect',
     editable: {
-      component: TreeSelect,
       defaultEdit: true,
       fieldProps: { treeData, treeCheckable: false },
     },
@@ -99,23 +95,21 @@ const columns: ProTableColumnType[] = [
     title: '性别',
     dataIndex: 'gender',
     width: 110,
+    valueType: 'radioGroup',
+    valueEnum: {
+      male: '男',
+      female: '女',
+    },
     editable: {
-      component: RadioGroup,
       defaultEdit: true,
-      fieldProps: {
-        options: [
-          { label: '男', value: 'male' },
-          { label: '女', value: 'female' },
-        ],
-      },
     },
   },
   {
     title: '启用',
     dataIndex: 'enabled',
     width: 90,
+    valueType: 'switch',
     editable: {
-      component: ASwitch,
       defaultEdit: true,
     },
   },
@@ -123,8 +117,8 @@ const columns: ProTableColumnType[] = [
     title: '评分',
     dataIndex: 'score',
     width: 130,
+    valueType: 'rate',
     editable: {
-      component: Rate,
       defaultEdit: true,
     },
   },
@@ -132,8 +126,8 @@ const columns: ProTableColumnType[] = [
     title: '生日',
     dataIndex: 'birthday',
     width: 160,
+    valueType: 'date',
     editable: {
-      component: DatePicker,
       defaultEdit: true,
     },
   },
@@ -141,6 +135,7 @@ const columns: ProTableColumnType[] = [
     title: '已确认',
     dataIndex: 'confirmed',
     width: 100,
+    valueType: 'switch',
     editable: {
       component: Checkbox,
       defaultEdit: true,

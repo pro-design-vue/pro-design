@@ -5,6 +5,7 @@ import { Switch } from 'ant-design-vue'
 
 import {
   EDITABLE_FIELD_COMPONENT_MAP,
+  getEditableFieldTypeFromValueType,
   normalizeEditableFieldType,
   resolveEditableEditor,
 } from '../src/utils/editable'
@@ -69,12 +70,47 @@ test('resolveEditableEditor maps fieldType and falls back to text', () => {
   const fallback = EDITABLE_FIELD_COMPONENT_MAP.text
 
   assert.equal(
-    resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
-    EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
-  )
+      resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
+      EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
+    )
   assert.equal(resolveEditableEditor({}, context, fallback).Component, fallback)
   assert.equal(
     resolveEditableEditor({ fieldType: 'bad' as any }, context, fallback).Component,
     fallback,
   )
+})
+
+test('getEditableFieldTypeFromValueType maps built-in value types', () => {
+  assert.equal(getEditableFieldTypeFromValueType('select'), 'select')
+  assert.equal(getEditableFieldTypeFromValueType('treeSelect'), 'treeSelect')
+  assert.equal(getEditableFieldTypeFromValueType('date'), 'date')
+  assert.equal(getEditableFieldTypeFromValueType('switch'), 'switch')
+  assert.equal(getEditableFieldTypeFromValueType('money'), 'digit')
+  assert.equal(getEditableFieldTypeFromValueType('percent'), 'digit')
+  assert.equal(getEditableFieldTypeFromValueType('tree-select'), 'treeSelect')
+})
+
+test('getEditableFieldTypeFromValueType ignores functions and unknown types', () => {
+  assert.equal(getEditableFieldTypeFromValueType(undefined), undefined)
+  assert.equal(getEditableFieldTypeFromValueType(''), undefined)
+  assert.equal(getEditableFieldTypeFromValueType(() => 'select'), undefined)
+  assert.equal(getEditableFieldTypeFromValueType('unknownValueType'), undefined)
+})
+
+test('resolveEditableEditor derives fieldType from valueType when not specified', () => {
+  const fallback = EDITABLE_FIELD_COMPONENT_MAP.text
+
+  const select = resolveEditableEditor({}, context, fallback, 'select')
+  assert.equal(select.Component, EDITABLE_FIELD_COMPONENT_MAP.select)
+  assert.equal(select.fieldType, 'select')
+
+  const date = resolveEditableEditor({}, context, fallback, 'date')
+  assert.equal(date.Component, EDITABLE_FIELD_COMPONENT_MAP.date)
+  assert.equal(date.fieldType, 'date')
+
+  const digit = resolveEditableEditor({}, context, fallback, 'money')
+  assert.equal(digit.Component, EDITABLE_FIELD_COMPONENT_MAP.digit)
+  assert.equal(digit.fieldType, 'digit')
+
+  assert.equal(resolveEditableEditor({}, context, fallback, 'unknown').Component, fallback)
 })

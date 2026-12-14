@@ -14,6 +14,7 @@ import {
   shouldSkipFocusOutExit,
   toEditorDateValue,
 } from '../src/utils/editable'
+import { formatWithValueType } from '../src/utils/valueType'
 
 test('getDateValueKind classifies date/time/range components', () => {
   assert.equal(getDateValueKind({ name: 'ADatePicker' }), 'date')
@@ -244,4 +245,18 @@ test('collectOtherEditingCells excludes persistent cells when requested', () => 
   const others = collectOtherEditingCells(cells, '1_name', { excludePersistent: true })
   assert.equal(others.length, 1)
   assert.equal(others[0]!.rowKey, 2)
+})
+
+test('formatWithValueType resolves option labels from options array', () => {
+  const options = [
+    { label: '选项一', value: 'a' },
+    { label: '选项二', value: 'b' },
+  ]
+  assert.equal(formatWithValueType('a', 'select', options), '选项一')
+  assert.equal(formatWithValueType(['a', 'b'], 'checkboxGroup', options), '选项一、选项二')
+})
+
+test('formatWithValueType resolves cascader path labels', () => {
+  const options = [{ label: '广东', value: 'gd', children: [{ label: '广州', value: 'gz' }] }]
+  assert.equal(formatWithValueType(['gd', 'gz'], 'cascader', options), '广东 / 广州')
 })

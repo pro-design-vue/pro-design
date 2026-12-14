@@ -176,7 +176,12 @@ export default defineComponent({
     }))
 
     const editor = computed(() =>
-      resolveEditableEditor(config.value as any, cellParams.value, Input),
+      resolveEditableEditor(
+        config.value as any,
+        cellParams.value,
+        Input,
+        props.column?.valueType as string | undefined,
+      ),
     )
     const persistent = computed(() =>
       shouldKeepEditing({

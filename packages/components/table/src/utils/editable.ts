@@ -124,6 +124,18 @@ export function normalizeEditableFieldType(fieldType?: string): EditableFieldTyp
   return 'text'
 }
 
+export function getEditableFieldTypeFromValueType(
+  valueType?: string | ((...args: any[]) => string),
+): EditableFieldType | undefined {
+  if (!valueType || typeof valueType === 'function') return undefined
+  const normalized = (valueType as string).includes('-')
+    ? kebabToCamelCase(valueType as string)
+    : (valueType as string)
+  if (EDITABLE_FIELD_TYPE_SET.has(normalized)) return normalized as EditableFieldType
+  if (['money', 'percent', 'second'].includes(normalized)) return 'digit'
+  return undefined
+}
+
 export interface EditableColumnConfig<T = Record<string, any>> {
   component?: any | ((context: EditableContext<T>) => any)
   fieldType?: EditableFieldType | `${EditableFieldType}`
@@ -651,6 +663,7 @@ export function resolveEditableEditor<T = Record<string, any>>(
   config: EditableColumnConfig<T> | Record<string, never> | undefined,
   context: EditableContext<T>,
   fallback: any,
+  valueType?: string | ((...args: any[]) => string),
 ): ResolvedEditableEditor {
   if (config?.component) {
     const Component = resolveEditComponent(config.component, context, fallback)
@@ -660,10 +673,12 @@ export function resolveEditableEditor<T = Record<string, any>>(
     }
   }
 
-  const fieldType = normalizeEditableFieldType(config?.fieldType)
+  const fieldType =
+    config?.fieldType || getEditableFieldTypeFromValueType(valueType)
+  const normalizedFieldType = normalizeEditableFieldType(fieldType)
   return {
-    Component: EDITABLE_FIELD_COMPONENT_MAP[fieldType] ?? fallback,
-    fieldType,
+    Component: EDITABLE_FIELD_COMPONENT_MAP[normalizedFieldType] ?? fallback,
+    fieldType: normalizedFieldType,
     isCustom: false,
   }
 }

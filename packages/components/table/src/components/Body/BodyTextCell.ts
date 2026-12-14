@@ -24,6 +24,7 @@ import {
 import { isEventSupported } from '../../utils/events'
 import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
+import { getColumnEditable } from '../../utils/editable'
 import { cellResize } from '@pro-design-vue/directives'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { ProClipboard } from '@pro-design-vue/components/clipboard'
@@ -86,8 +87,6 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     tooltipOpen,
   } = props
   const columnKey = column!.columnKey
-  const rawDisplayOptions = runFunction(column?.valueEnum, props.item)
-  const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
   const valueType = resolveValueType(column?.valueType, props.item)
   const isIndexValueType = valueType === 'index' || valueType === 'indexBorder'
   const rowDrag =
@@ -113,9 +112,24 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       ? column!.renderText(rawValue, item, rowIndex, pageIndex)
       : rawValue
     : undefined
+  const recordIndexs = tableContext.getIndexsByKey(rowKey!)
+  const cellParams = {
+    column: column!.originColumn ?? column,
+    record: item,
+    recordIndexs,
+    value,
+    updateValue: () => {},
+    updateRecord: () => {},
+    setFieldValue: () => {},
+  }
+  const rawValueEnumOptions = runFunction(column?.valueEnum, props.item)
+  const editableConfig = getColumnEditable(column?.editable)
+  const editableFieldProps = runFunction(editableConfig?.fieldProps, cellParams) || {}
+  const rawEditableOptions = editableFieldProps.options ?? editableFieldProps.treeData
+  const rawDisplayOptions = rawValueEnumOptions || rawEditableOptions
+  const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
   let tooltipTitle = value
   const valueStatus = runFunction(column?.valueStatus, value, props.item, valueEnum?.[value])
-  const recordIndexs = tableContext.getIndexsByKey(rowKey!)
 
   const cellInnerClass = { [`${prefixCls}-cell-inner`]: true }
   const isWrapText = column!.wrapText === undefined ? wrapText : column!.wrapText
