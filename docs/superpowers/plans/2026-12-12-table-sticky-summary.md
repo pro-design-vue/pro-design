@@ -1908,7 +1908,7 @@ git --no-pager status --porcelain -- $F
 
 > typing.ts 的 `summaryFixed` 窄化修正与 `summaryPosition` 全局默认已由 **Task 9** 完成；`sticky?: boolean | TableStickyConfig` 已由 **Task 3** 完成。本任务**无需再改 typing.ts**。
 
-`table/index.ts`（L52-70）已有 `ColumnType as ProTableColumnType` 等用户类型的导出惯例，但 Task 1 新增的 summary/sticky 类型全部未导出——用户在 TS 里构造 `summary` 行配置数组或 `value` / `render` 回调时拿不到类型，只能 `any`。按同一 `ProTable*` 前缀惯例，在既有 `export type { ... } from './src/components/interface'` 块（L52-70）末尾追加：
+`table/index.ts` 用「顶部 `import type` + 底部 `export type { 本地名 as ProTable别名 }`（**无 `from`**）」的惯例导出用户类型（`ColumnType as ProTableColumnType` 等）。Task 1 新增的 summary/sticky 类型全部未导出——用户在 TS 里构造 `summary` 行配置数组或 `value` / `render` 回调时拿不到类型。**两处都要改**：① 顶部 `import type { ... } from './src/components/interface'`（L11-28）增补这 8 个类型名；② 底部无 `from` 的 `export type`（L52-70）末尾追加下面 8 个 `本地名 as ProTable别名`：
 
 ```ts
   TableStickyConfig as ProTableStickyConfig,
@@ -1921,7 +1921,7 @@ git --no-pager status --porcelain -- $F
   SummaryContent as ProTableSummaryContent,
 ```
 
-放进既有的 `export type { ... } from './src/components/interface'` 块内，不要新开一个 export 语句。`SummaryCtx` 与 `context/SummaryContext.ts` 的同名 InjectionKey 不冲突（后者未在入口导出），别名 `ProTableSummaryCtx` 也避免了歧义。
+放进既有的无 `from` 的 `export type { ... }` 块（L52-70）内，不要新开 export 语句；也不要漏掉顶部 import（否则 L52 块里引用的是未导入名字，typecheck 报 TS2304/TS2552）。`SummaryCtx` 与 `context/SummaryContext.ts` 的同名 InjectionKey 不冲突（后者未在入口导出），别名 `ProTableSummaryCtx` 也避免歧义。
 
 - [ ] **Step 2: 核实样式是否需要改动**
 
