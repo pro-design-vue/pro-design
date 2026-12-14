@@ -1751,10 +1751,11 @@ git --no-pager status --porcelain -- $F
 
 **Files:**
 - Modify: `packages/components/table/src/components/InteralTable.vue`
+- Modify: `packages/components/config-provider/src/typing.ts`（前置：补全局 `summaryPosition` 类型，供 `mergedSummaryPosition` 读全局新字段）
 
-**已核实**：`setup(props, { expose, emit, slots })`（L132）故 `slots` 可用；`allColumns` 不是裸变量，要用 **`columns.allColumns.value`**；`columns` 在 L380 之前才定义，因此新增的 summary computed 必须放在 `bottomPaginationStyle`（L497）之后，不能放在 L147 附近。
+**已核实**（行号为当前快照，以符号名定位）：`setup(props, { expose, emit, slots })`（L135）故 `slots` 可用；`allColumns` 不是裸变量，要用 **`columns.allColumns.value`**；`columns` 在 L380 附近才定义，因此新增的 summary computed 必须放在 `bottomPaginationStyle`（L756）之后。`mergedSummaryFixed` 现位于 L150-154；context `summaryFixed: mergedSummaryFixed` 在 L1028；return 对象里 `mergedSummaryFixed` 在 L1110；模板 `:summary-fixed="mergedSummaryFixed"` 在 L1173、`:summary="$slots.summary"` 在 L1174。
 
-Body 的 summary 是通过 `:summary="$slots.summary"`（L1079）传下去的**函数**，所以只要把这里换成一个渲染 `Declarative` 的函数，Body 侧无需任何改动。
+Body 的 summary 是通过 `:summary="$slots.summary"`（L1174）传下去的**函数**，所以只要把这里换成一个渲染 `Declarative` 的函数，Body 侧无需任何改动。
 
 - [ ] **Step 1: 补 import**
 
@@ -1768,20 +1769,35 @@ import {
 } from '../utils/resolveSummary'
 ```
 
-`h` 与 `watchEffect` 合并进既有的 `from 'vue'` import；`TableSummaryConfig` 合并进既有的 `from './interface'` type import。
+`h` 合并进既有的 `from 'vue'` import（**`watchEffect` 已在 L15 导入，无需重复**）；`TableSummaryConfig` 合并进既有的 `from './interface'` type import（L71-82，当前无该项，需新增）。
 
-- [ ] **Step 2: summaryPosition 取代 summaryFixed**
+- [ ] **Step 2: 全局类型前置 + summaryPosition 取代 summaryFixed**
 
-把 `mergedSummaryFixed`（L147-151）替换为：
+**2a（typing.ts）**：`mergedSummaryPosition` 要读「全局新字段 `summaryPosition`」（规格 §7 L305-307 合并优先级：实例新 > 实例旧 > 全局 > 默认），但 typing.ts 尚无该项。先在 `packages/components/config-provider/src/typing.ts` 补类型：把既有 type import（L12-19，已含 `TableStickyConfig`）增补 `SummaryFixed`、`SummaryPosition` 两个类型；把 L47 的 `summaryFixed?: boolean` 替换为：
+
+```ts
+  /** @deprecated 使用 `summaryPosition` */
+  summaryFixed?: SummaryFixed
+  /** 总结栏在表体内的位置 */
+  summaryPosition?: SummaryPosition
+```
+
+（`sticky?: boolean | TableStickyConfig` 已在 L48-49，Task 3 完成，无需再加。）
+
+**2b（InteralTable.vue）**：把 `mergedSummaryFixed`（L150-154）替换为：
 
 ```ts
     const mergedSummaryPosition = computed(() => {
-      const raw = props.summaryPosition ?? props.summaryFixed ?? table?.value?.summaryFixed
+      const raw =
+        props.summaryPosition ??
+        props.summaryFixed ??
+        table?.value?.summaryPosition ??
+        table?.value?.summaryFixed
       return raw === true || raw === ('' as any) ? 'bottom' : (raw ?? false)
     })
 ```
 
-同步改三处引用：L936 的 `summaryFixed: mergedSummaryFixed` → `summaryFixed: mergedSummaryPosition`（**context 字段名保持 `summaryFixed`**，Body 侧不改）；L1018 return 里的 `mergedSummaryFixed` → `mergedSummaryPosition`；L1078 模板 `:summary-fixed="mergedSummaryFixed"` → `:summary-fixed="mergedSummaryPosition"`。
+同步改三处引用：L1028 的 `summaryFixed: mergedSummaryFixed` → `summaryFixed: mergedSummaryPosition`（**context 字段名保持 `summaryFixed`**，Body 侧不改）；L1110 return 里的 `mergedSummaryFixed` → `mergedSummaryPosition`；L1173 模板 `:summary-fixed="mergedSummaryFixed"` → `:summary-fixed="mergedSummaryPosition"`。
 
 - [ ] **Step 3: 择一与行配置**
 
@@ -1875,7 +1891,7 @@ Run: `pnpm dev`，依次验证：
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
-F=(packages/components/table/src/components/InteralTable.vue)
+F=(packages/components/table/src/components/InteralTable.vue packages/components/config-provider/src/typing.ts)
 git add $F && git commit -m "feat(components): support column-level and table-level summary config"
 if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --amend --no-edit; fi
 git --no-pager status --porcelain -- $F
