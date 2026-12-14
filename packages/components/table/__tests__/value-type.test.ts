@@ -172,3 +172,40 @@ test('formatWithValueType distinguishes value types and value enums in the cache
   assert.equal(formatWithValueType(1, 'select', undefined, { valueEnum: statusEnum }), '启用')
   assert.equal(formatWithValueType(1, 'select', undefined, { valueEnum: genderEnum }), '男')
 })
+
+test('formatWithValueType resolves treeSelect labels recursively', () => {
+  const treeData = [
+    {
+      title: '华东',
+      value: 'east',
+      children: [
+        { title: '上海', value: 'shanghai' },
+        { title: '杭州', value: 'hangzhou' },
+      ],
+    },
+    { title: '华北', value: 'north', children: [{ title: '北京', value: 'beijing' }] },
+  ]
+  assert.equal(formatWithValueType('shanghai', 'treeSelect', treeData), '上海')
+  assert.equal(formatWithValueType('beijing', 'treeSelect', treeData), '北京')
+  assert.equal(
+    formatWithValueType(['shanghai', 'hangzhou'], 'treeSelect', treeData),
+    '上海、杭州',
+  )
+  // unknown value falls back to raw value
+  assert.equal(formatWithValueType('unknown', 'treeSelect', treeData), 'unknown')
+})
+
+test('formatWithValueType resolves cascader path labels', () => {
+  const options = [
+    {
+      label: '广东',
+      value: 'gd',
+      children: [
+        { label: '广州', value: 'gz' },
+        { label: '深圳', value: 'sz' },
+      ],
+    },
+  ]
+  assert.equal(formatWithValueType(['gd', 'gz'], 'cascader', options), '广东 / 广州')
+  assert.equal(formatWithValueType('gz', 'cascader', options), '广东 / 广州')
+})

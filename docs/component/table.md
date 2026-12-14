@@ -602,7 +602,7 @@ table/custom-style
 | 选择类     | `radioGroup`    | 从 `valueEnum` 反查单选文本                              |
 | 选择类     | `checkboxGroup` | 从 `valueEnum` 反查多选文本，以 `、` 连接                |
 | 选择类     | `switch`        | 显示 `是` / `否`                                         |
-| 树与级联   | `treeSelect`    | 从 `valueEnum` 反查树节点文本                            |
+| 树与级联   | `treeSelect`    | 递归从 `valueEnum` / `editable.fieldProps.treeData` 反查树节点文本，`children` 支持嵌套 |
 | 树与级联   | `cascader`      | 从数组 `valueEnum` 反查级联路径，例如 `广州 / 天河`      |
 | 日期时间   | `date`          | dayjs 值按 `YYYY-MM-DD` 展示                             |
 | 日期时间   | `dateRange`     | dayjs 区间按 `YYYY-MM-DD ~ YYYY-MM-DD` 展示              |
