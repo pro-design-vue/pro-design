@@ -1902,33 +1902,13 @@ git --no-pager status --porcelain -- $F
 ## Task 10: 全局配置类型、包入口导出与样式核实
 
 **Files:**
-- Modify: `packages/components/config-provider/src/typing.ts`（L46）
 - Modify: `packages/components/table/index.ts`（类型导出区，约 L52-70）
 
-- [ ] **Step 1: 修 summaryFixed 窄化并补全局默认**
+- [ ] **Step 1: 补包入口类型导出**
 
-`typing.ts` 的 table 配置里 `summaryFixed?: boolean`（L46）把 `'top' | 'bottom'` 挡在了全局配置之外——实例 prop 是 `SummaryFixed` 而全局只允许 `boolean`，属既有不一致。
+> typing.ts 的 `summaryFixed` 窄化修正与 `summaryPosition` 全局默认已由 **Task 9** 完成；`sticky?: boolean | TableStickyConfig` 已由 **Task 3** 完成。本任务**无需再改 typing.ts**。
 
-新增 type import（用 `import type` 避免运行时循环依赖）：
-
-```ts
-import type { SummaryFixed, SummaryPosition, TableStickyConfig } from '../../table/src/components/interface'
-```
-
-把 L46 替换为：
-
-```ts
-  /** @deprecated 使用 `summaryPosition` */
-  summaryFixed?: SummaryFixed
-  /** 总结栏在表体内的位置 */
-  summaryPosition?: SummaryPosition
-  /** 页面级吸附全局默认，实例配置优先 */
-  sticky?: boolean | TableStickyConfig
-```
-
-若 Task 3 Step 5 已临时加过 `sticky`，此处是**替换为完整声明**，不要重复。
-
-**同时补包入口导出**。`table/index.ts`（约 L52-70）已有 `ColumnType as ProTableColumnType` 等用户类型的导出惯例，但 Task 1 新增的类型全部未导出——用户在 TS 里构造 `summary` 行配置数组或 `value` / `render` 回调时拿不到类型，只能 `any`。按同一 `ProTable*` 前缀惯例追加：
+`table/index.ts`（L52-70）已有 `ColumnType as ProTableColumnType` 等用户类型的导出惯例，但 Task 1 新增的 summary/sticky 类型全部未导出——用户在 TS 里构造 `summary` 行配置数组或 `value` / `render` 回调时拿不到类型，只能 `any`。按同一 `ProTable*` 前缀惯例，在既有 `export type { ... } from './src/components/interface'` 块（L52-70）末尾追加：
 
 ```ts
   TableStickyConfig as ProTableStickyConfig,
@@ -1961,12 +1941,17 @@ Expected: 通过。
 在 `docs/examples/table/global-config.vue` 里通过 ConfigProvider 设 `table: { sticky: { offsetTop: 40 }, summaryPosition: 'bottom' }`。
 Expected: 所有表格默认吸顶偏移 40、总结栏吸底；个别表格写 `sticky={{ offsetTop: 0 }}` 能覆盖全局。
 
+> **已知非阻断项（Task 9 code review 遗留，记入收尾清单，不属本任务）**
+> 1. `pickSummarySource` 用 truthiness 判 prop 生效：`summary: []` 会被判 prop 生效但渲染空结果（同时压制列级）；`summary: {}`（非法形）会在 `Declarative` 内 `row.cells.map` 抛 TypeError。可在后续对空数组/缺 `cells` 形状做归一化或 devWarning。
+> 2. `mergedSummaryPosition` 的 `raw === ''` 兜底原为旧 `summaryFixed` 布尔属性写法，现也作用于新字段 `summaryPosition`（Vue 裸写 `summary-position` 传 `''` 会被映射成 `'bottom'`），超出 `SummaryPosition` 定义，概率极低。
+> 3. `summaryFixed` 目前只有 `@deprecated` JSDoc，无运行时废弃告警；与既有 `paginationSticky`/`horizontalScrollSticky` 口径一致，可在文档任务（Task 11）统一说明。
+
 - [ ] **Step 5: 提交**
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
-F=(packages/components/config-provider/src/typing.ts packages/components/table/index.ts)
-git add $F && git commit -m "feat(components): expose sticky and summary config types and global defaults"
+F=(packages/components/table/index.ts)
+git add $F && git commit -m "feat(components): expose sticky and summary config types"
 if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --amend --no-edit; fi
 git --no-pager status --porcelain -- $F
 ```
