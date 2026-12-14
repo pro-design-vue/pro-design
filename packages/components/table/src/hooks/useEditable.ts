@@ -20,7 +20,7 @@ import type {
 
 import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef } from 'vue'
 import { message } from 'ant-design-vue'
-import { cloneDeep, get, set } from '@pro-design-vue/utils'
+import { cloneDeep, get, isEqual, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import {
   collectOtherEditingCells,
@@ -319,6 +319,8 @@ export const useProvideEditable = (
   ) => {
     const originRecord = getRecordByKey(rowKey)
     if (!originRecord) return
+    const originValue = get(originRecord, dataIndex as string)
+    if (isEqual(originValue, value)) return
     const nextRow = cloneDeep(originRecord)
     set(nextRow, dataIndex as string, value)
     updateRowData(rowKey, nextRow)
