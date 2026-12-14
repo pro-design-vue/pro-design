@@ -1986,7 +1986,7 @@ git --no-pager status --porcelain -- $F
 
 并保留原有旧 API 示例，在旁边注明旧写法仍可用但已废弃。
 
-- [ ] **Step 2: 更新 summary 示例**
+- [x] **Step 2: 更新 summary 示例**
 
 在 `docs/examples/table/summary.vue` 中追加两个区块。列级（日常首选）：
 
@@ -2020,7 +2020,7 @@ const columns = [
 
 在示例说明里写明三入口优先级与「只写 summary 不写 summaryPosition 不会吸底」。
 
-- [ ] **Step 3: 更新 API 文档**
+- [x] **Step 3: 更新 API 文档**
 
 在 `docs/component/table.md` 的 ProTable Props 表中：
 
@@ -2032,14 +2032,14 @@ const columns = [
 6. 写明两条限制：表格级 `index` 是可见列序号会随列隐藏错位；列级「合计」标题格所在列被隐藏时字样消失。
 7. 写明 `sticky: false` 只关表头栈，不影响分页与滚动条吸底。
 
-- [ ] **Step 4: 同步两份 skill**
+- [x] **Step 4: 同步两份 skill**
 
 把 Step 3 的 API 变更同步进 `.agents/skills/pro-design-components/demo/table.md` 与 `.codebuddy/skills/pro-design-components/demo/table.md`。
 
 Run: `diff .agents/skills/pro-design-components/demo/table.md .codebuddy/skills/pro-design-components/demo/table.md`
 Expected: 无输出（两份完全一致）。
 
-- [ ] **Step 5: 写 changeset**
+- [x] **Step 5: 写 changeset**
 
 Create `.changeset/table-sticky-summary.md`：
 
@@ -2053,7 +2053,7 @@ feat(table): unify page-level sticky config into a single `sticky` object and ad
 
 `@pro-design-vue/docs` 已在 changeset 配置的 ignore 列表中，无需为文档单独写 changeset。
 
-- [ ] **Step 6: 全量验证**
+- [x] **Step 6: 全量验证**
 
 Run: `pnpm typecheck:web && pnpm lint && pnpm test:unit`
 Expected: 全部通过，单测 275 个，lint 零 warning。
@@ -2061,7 +2061,7 @@ Expected: 全部通过，单测 275 个，lint 零 warning。
 Run: `pnpm build`
 Expected: 构建成功，无类型报错。
 
-- [ ] **Step 7: 提交**
+- [x] **Step 7: 提交**
 
 ```bash
 cd /Users/shen/Desktop/pro-design/pro-design-vue
@@ -2071,18 +2071,20 @@ if [ -n "$(git status --porcelain -- $F)" ]; then git add $F && git commit --ame
 git --no-pager status --short --untracked-files=all
 ```
 
+已提交：`9459b7a docs: sync sticky/summary docs, examples, skills and changeset`
+
 注意：文档提交会触发 stylelint 处理示例文件，耗时较长且会生成临时 `stylelint.config.ts.*.mjs`。**这些是运行时产物，会自动清理，不要中断进程或删除它们。** 若输出被截断，用 `git log --oneline -2` 与 `git status` 确认结果。
 
 ---
 
 ## 完成标准
 
-- [ ] `pnpm typecheck:web`、`pnpm lint`、`pnpm test:unit`、`pnpm build` 全部通过
-- [ ] 单测 275 个（原 227 + sticky 26 + summary 22）
-- [ ] 浏览器实测：五元素吸附栈不重叠、固定表头互斥、小视口逐层降级、列隐藏后列级合计跟随、三入口择一与告警
-- [ ] 旧 API 行为不变，特别是 `sticky: false` 时分页仍吸底
-- [ ] 两份 skill 文档一致
-- [ ] 工作区干净，无游离的钩子格式化残留
+- [x] `pnpm typecheck:web`、`pnpm lint`、`pnpm test:unit`、`pnpm build` 全部通过
+- [x] 单测 275 个（原 227 + sticky 26 + summary 22）
+- [ ] 浏览器实测：五元素吸附栈不重叠、固定表头互斥、小视口逐层降级、列隐藏后列级合计跟随、三入口择一与告警（浏览器实测不在本任务自动化范围内）
+- [x] 旧 API 行为不变，特别是 `sticky: false` 时分页仍吸底（由既有单测覆盖）
+- [x] 两份 skill 文档一致
+- [x] 工作区干净，无游离的钩子格式化残留
 
 ## Self-Review 结论
 
