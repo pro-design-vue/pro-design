@@ -51,7 +51,8 @@ interface TableStickyConfig {
   topSummary?: boolean
   bottomSummary?: boolean
   pagination?: boolean | { offset?: number }
-  scrollbar?: boolean | { offset?: number }
+  /** 位置由分页栈推导，不支持独立偏移 */
+  scrollbar?: boolean
   /** @deprecated 使用 offsetTop */
   offsetHeader?: number
 }
@@ -91,7 +92,7 @@ interface TableStickyConfig {
 |---|---|---|
 | 1 | 三层不重叠 | 底部栈偏移逐级累加，复用既有 `bottomPaginationHeight` / `scrollBarSize` |
 | 2 | 固定表头时失效 | `hasScrollY` 为真则整个 `sticky` 关闭，总结栏回到表体底部常驻 |
-| 3 | 全屏时失效 | `counter.hasFullScreen` |
+| 3 | 全屏时偏移归零 | `counter.hasFullScreen`，用户偏移归零但元素仍吸附、底部栈高仍叠加 |
 | 4 | 空数据不吸附 | `isEmpty` 时不施加 sticky，避免空表下方悬一条合计 |
 | 5 | 分页置顶或关闭 | `pos.bottom` 为空时底部栈不含分页高度，避免凭空留白 |
 | 6 | 横向滚动同步 | 复用既有 `useHScrollSync` + `summaryViewportRef`，吸底后仍与表体左右联动 |
@@ -219,7 +220,7 @@ columns: [
 
 | 项 | 规则 |
 |---|---|
-| 定位优先级 | `columnKey` > `dataIndex` > `index`，三者皆缺则 `devWarning` |
+| 定位优先级 | `columnKey` > `dataIndex` > `index`。三者皆缺、定位不到、或 `index` 越界均视为定位失败，`devWarning` 并跳过该格。越界必须拒绝，否则 `SummaryCtx.column` 承诺的非空契约不成立 |
 | `index` 稳定性 | `index` 是**可见列序号**，列隐藏或排序后会指向别的列且无提示。仅适合列固定不变的场景，推荐 `dataIndex` / `columnKey` |
 
 列级专有：
@@ -301,7 +302,9 @@ columns: [
 
 ## 7. 兼容与废弃
 
-合并优先级：**新字段 > 旧字段 > 全局配置 > 默认值**。
+合并优先级：**实例新字段 > 实例旧 prop > 全局配置 > 默认值**。
+
+实例与全局须分开取值，不可先把两者折叠成一个配置对象再逐字段取——否则全局的新字段会压过实例的旧 prop。迁移期恰恰存在「全局配了新 API、个别表格仍写旧 prop」的用法，此时必须实例优先。
 
 | 旧写法 | 新写法 | 迁移成本 |
 |---|---|---|

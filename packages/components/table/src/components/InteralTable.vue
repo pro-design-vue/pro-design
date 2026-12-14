@@ -6,10 +6,11 @@
  * @Description:
 -->
 <script lang="ts">
-import type { WatchStopHandle } from 'vue'
+import type { CSSProperties, Ref, WatchStopHandle } from 'vue'
 import {
   computed,
   defineComponent,
+  h,
   shallowRef,
   ref,
   watchEffect,
@@ -19,6 +20,7 @@ import {
   triggerRef,
   onActivated,
   onBeforeUnmount,
+  onMounted,
   isReactive,
   toRef,
 } from 'vue'
@@ -34,6 +36,7 @@ import { useProvideTable } from './context/TableContext'
 import { usePrefixCls } from '@pro-design-vue/hooks'
 import { resize } from '@pro-design-vue/directives'
 import { omit, debounce, isPromise, cloneDeep } from '@pro-design-vue/utils'
+import { useResizeObserver } from '@vueuse/core'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
 import { useInjectContainer } from '../hooks/useContainer'
@@ -54,6 +57,7 @@ import raf from '../utils/raf'
 import easeoutScroll from '../utils/easeoutScroll'
 import useData from '../hooks/useData'
 import supportSticky from '../utils/supportSticky'
+import { resolveSticky, findStickyBlockerIndex } from '../utils/resolveSticky'
 import classNames from '../utils/classNames'
 import useCellProps from '../hooks/useCellProps'
 import TableSlotsContextProvider from './context/TableSlotsContext'
@@ -63,6 +67,13 @@ import AutoHeightHeader from './AutoHeightHeader/Header.vue'
 import Header from './Header/Header.vue'
 import Body from './Body/Body.vue'
 import XScroll from './Scrollbar/XScroll'
+import SummaryDeclarative from './Summary/Declarative'
+import {
+  collectColumnSummary,
+  hasColumnSummary,
+  normalizeSummaryRows,
+  pickSummarySource,
+} from '../utils/resolveSummary'
 
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type {
@@ -70,6 +81,7 @@ import type {
   Key,
   SorterResult,
   TableLocale,
+  TableSummaryConfig,
   ColumnType,
   ResizeActionType,
   DragRowEventInfo,
@@ -144,11 +156,14 @@ export default defineComponent({
     const insertToRowKey = ref<Key | null>(null)
     const dragColumnsHandle = new Map<Key, Set<HTMLDivElement>>()
     const draggingColumnKey = ref<Key>('')
-    const mergedSummaryFixed = computed(() =>
-      props.summaryFixed === true || props.summaryFixed === ('' as any)
-        ? 'bottom'
-        : (props.summaryFixed ?? table?.value?.summaryFixed ?? false),
-    )
+    const mergedSummaryPosition = computed(() => {
+      const raw =
+        props.summaryPosition ??
+        props.summaryFixed ??
+        table?.value?.summaryPosition ??
+        table?.value?.summaryFixed
+      return raw === true || raw === ('' as any) ? 'bottom' : (raw ?? false)
+    })
     const realHeaderHeight = ref(0)
 
     watchEffect(() => {
@@ -196,7 +211,6 @@ export default defineComponent({
     const mergedScrollY = eagerComputed(() => props.scroll?.y ?? props.height ?? props.maxHeight)
     // 固定表头（表体内部纵向滚动）时，表头本身已常驻，页面级吸顶会让表头脱离表体，需禁用
     const hasScrollY = eagerComputed(() => !!mergedScrollY.value)
-    const mergedSticky = eagerComputed(() => (hasScrollY.value ? false : props.sticky))
     const bodyScrollWidth = ref(typeof mergedScrollX.value == 'number' ? mergedScrollX.value : 0)
 
     watch(mergedScrollX, () => {
@@ -659,17 +673,162 @@ export default defineComponent({
       }
     })
     const bottomPaginationHeight = ref(0)
-    const bottomPaginationStyle = computed<any>(() => {
-      if (!props.paginationSticky || counter.hasFullScreen.value || hasScrollY.value) {
-        return {}
+    // 底部总结栏高度，由 Body 通过 bottomSummaryResize 事件上报。
+    // 底部栈只含底部总结栏，不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
+    const bottomSummaryHeight = ref(0)
+    // 可视高，接入真实测量前恒为 0；为 0 时纯函数不降级
+    const stickyViewportHeight = ref(0)
+
+    // container 与其他新字段一样遵循「实例 > 全局」优先级（spec 7）
+    const stickyContainer = computed(() => {
+      const inst =
+        typeof props.sticky === 'object' && props.sticky !== null
+          ? props.sticky.container
+          : undefined
+      const glob =
+        typeof table?.value?.sticky === 'object' && table?.value?.sticky !== null
+          ? table?.value?.sticky.container
+          : undefined
+      return inst ?? glob
+    })
+
+    const getStickyContainerEl = (): HTMLElement | undefined => {
+      const c = stickyContainer.value
+      if (!c) return undefined
+      if (typeof c === 'string') return (document.querySelector(c) as HTMLElement) ?? undefined
+      if (typeof c === 'function') return c()
+      if (c instanceof HTMLElement) return c
+      return (c as Ref<HTMLElement | undefined>).value
+    }
+
+    const measureStickyViewport = () => {
+      const el = getStickyContainerEl()
+      stickyViewportHeight.value = el ? el.clientHeight : window.innerHeight
+    }
+
+    // container 仅用于校验：声明它是可滚动容器，但不改变 position: sticky 的实现。
+    // 祖先链上的 overflow: hidden / clip 会静默使吸附失效，这里显式告警。
+    const checkStickyContainer = () => {
+      const el = getStickyContainerEl()
+      if (!el) return
+      const overflows: string[] = []
+      let node: HTMLElement | null = rootRef.value ?? null
+      while (node && node !== document.body) {
+        overflows.push(getComputedStyle(node).overflowY)
+        if (node === el) break
+        node = node.parentElement
       }
-      if (props.paginationSticky === true) {
-        return { position: 'sticky', 'z-index': 9, bottom: '0px' }
-      }
+      const idx = findStickyBlockerIndex(overflows)
+      devWarning(
+        idx === -1,
+        'ProTable',
+        `sticky.container 到表格的祖先链上第 ${idx + 1} 层为 overflow: ${overflows[idx]}，页面级吸附不会生效。请移除该层 overflow 或改用可滚动容器。`,
+      )
+    }
+
+    let stopStickyObserve: (() => void) | undefined
+    onMounted(() => {
+      measureStickyViewport()
+      checkStickyContainer()
+      window.addEventListener('resize', measureStickyViewport)
+      const el = getStickyContainerEl()
+      if (el) stopStickyObserve = useResizeObserver(el, measureStickyViewport).stop
+    })
+    onBeforeUnmount(() => {
+      window.removeEventListener('resize', measureStickyViewport)
+      stopStickyObserve?.()
+    })
+
+    const resolvedSticky = computed(() =>
+      resolveSticky(
+        {
+          sticky: props.sticky,
+          paginationSticky: props.paginationSticky,
+          horizontalScrollSticky: props.horizontalScrollSticky,
+          globalSticky: table?.value?.sticky,
+        },
+        {
+          hasScrollY: !!hasScrollY.value,
+          hasFullScreen: counter.hasFullScreen.value,
+          isEmpty: !pageData.value?.length,
+          hasBottomPagination: !!(props.pagination && pos.value.bottom),
+          headerHeight: realHeaderHeight.value,
+          paginationHeight: bottomPaginationHeight.value,
+          scrollBarHeight: scrollBarSize.value,
+          summaryHeight: bottomSummaryHeight.value,
+          viewportHeight: stickyViewportHeight.value,
+        },
+      ),
+    )
+
+    // 对外仍只暴露布尔：Header 的 sticky prop 类型是 boolean | HeaderSticky，
+    // context 的 sticky 字段类型不变，避免波及未改造的消费方
+    const mergedSticky = computed(() => resolvedSticky.value.header.enabled)
+
+    const bottomPaginationStyle = computed<CSSProperties>(() => {
+      if (!props.pagination || !pos.value.bottom) return {}
+      const layer = resolvedSticky.value.pagination
+      if (!layer.enabled) return {}
       return {
         position: 'sticky',
-        'z-index': 9,
-        bottom: `${props.paginationSticky?.offsetBottom ?? 0}px`,
+        bottom: `${layer.bottom}px`,
+        zIndex: 9,
+      }
+    })
+
+    const summarySource = computed(() =>
+      pickSummarySource(
+        !!slots.summary,
+        !!props.summary,
+        hasColumnSummary(columns.allColumns.value),
+      ),
+    )
+
+    const summaryRows = computed<TableSummaryConfig[]>(() => {
+      if (summarySource.value === 'prop') return normalizeSummaryRows(props.summary)
+      if (summarySource.value === 'column') {
+        const { cells, skipped } = collectColumnSummary(columns.allColumns.value)
+        devWarning(
+          !skipped.length,
+          'ProTable',
+          `列级 summary 中序号 ${skipped.join(', ')} 的列被前序 colSpan 覆盖，其配置已忽略。`,
+        )
+        return cells.length ? [{ cells }] : []
+      }
+      return []
+    })
+
+    const mergedSummarySlot = computed(() => {
+      if (summarySource.value === 'slot') return slots.summary
+      if (!summaryRows.value.length) return undefined
+      return () =>
+        h(SummaryDeclarative, {
+          rows: summaryRows.value,
+        })
+    })
+
+    // 低优先级配置被忽略时显式告警，避免静默丢弃难以排查
+    watchEffect(() => {
+      const src = summarySource.value
+      const hasProp = !!props.summary
+      const hasCol = hasColumnSummary(columns.allColumns.value)
+      if (src === 'slot') {
+        devWarning(
+          !hasProp,
+          'ProTable',
+          '#summary 插槽已生效，表格级 summary prop 被忽略。三者只能用一个。',
+        )
+        devWarning(
+          !hasCol,
+          'ProTable',
+          '#summary 插槽已生效，列级 column.summary 被忽略。三者只能用一个。',
+        )
+      } else if (src === 'prop') {
+        devWarning(
+          !hasCol,
+          'ProTable',
+          '表格级 summary prop 已生效，列级 column.summary 被忽略。三者只能用一个。',
+        )
       }
     })
 
@@ -848,6 +1007,7 @@ export default defineComponent({
       props,
       hasScrollY,
       sticky: mergedSticky,
+      resolvedSticky,
       bodyWidth,
       scrollTo,
       scrollBarSize,
@@ -933,7 +1093,7 @@ export default defineComponent({
       onColumnDrag: () => {},
       columnDrag: computed(() => props.columnDrag ?? table?.value?.columnDrag),
       columnResizable: computed(() => props.columnResizable ?? table?.value?.columnResizable),
-      summaryFixed: mergedSummaryFixed,
+      summaryFixed: mergedSummaryPosition,
       realHeaderHeight,
       bottomPaginationHeight,
       pos,
@@ -1015,12 +1175,16 @@ export default defineComponent({
       flattenData,
       rootRef,
       paginationRef,
-      mergedSummaryFixed,
+      mergedSummaryPosition,
+      mergedSummarySlot,
       handleResize: (e: CustomEvent) => {
         realHeaderHeight.value = e.detail.height
       },
       handlePaginationResize: (e: CustomEvent) => {
         bottomPaginationHeight.value = e.detail.height
+      },
+      handleBottomSummaryResize: (e: CustomEvent) => {
+        bottomSummaryHeight.value = e.detail.height
       },
       popupContainer,
       tabGuardTopRef,
@@ -1075,9 +1239,10 @@ export default defineComponent({
           :wrap-text="wrapText"
           :scroll-x="mergedScrollX"
           :height="mergedScrollY"
-          :summary-fixed="mergedSummaryFixed"
-          :summary="$slots.summary"
+          :summary-fixed="mergedSummaryPosition"
+          :summary="mergedSummarySlot"
           :empty-text="$slots.emptyText"
+          @bottom-summary-resize="handleBottomSummaryResize"
         />
       </div>
       <HorizontalScroll />

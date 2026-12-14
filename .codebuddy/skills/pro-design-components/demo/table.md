@@ -300,41 +300,42 @@ const rowSelection = {
   :columns="columns"
   :pagination="{ pageSize: 20 }"
   :scroll="{ x: 1200 }"
-  :sticky="{ offsetHeader: 64 }"
-  paginationSticky
+  :sticky="{ offsetTop: 64, offsetBottom: 60 }"
 />
 ```
 
-- `sticky` 默认 `true`（吸顶偏移 0），`{ offsetHeader }` 对齐固定导航栏高度。
-- `paginationSticky` 默认 `true`，`{ offsetBottom }` 对齐固定底栏。
-- `horizontalScrollSticky` 默认 `true`，自动叠加分页器高度，也支持 `{ offsetBottom }`。
+- `sticky` 默认 `true`（吸顶偏移 0）。`offsetTop` / `offsetHeader` 对齐固定导航栏高度，`offsetBottom` 对齐固定底栏。
+- `paginationSticky` / `horizontalScrollSticky` 仍然可用，但已被废弃，建议迁移到 `sticky` 对象。
 - 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动、表头常驻，吸顶吸底自动失效；全屏时同样失效。
 - 吸顶失效先排查祖先元素的 `overflow`。
 
 ## 表尾总结栏
 
-用 `summary` 插槽 + `ProTableSummaryRow` / `ProTableSummaryCell` 设置，支持多行。`index` 是列位置（受展开列/选择列影响），`colSpan` 合并列，`default` 插槽可拿到内部计算的 `total`。
+支持三种方式设置总结栏，**同时存在时优先级：插槽 `#summary` > `summary` prop > 列级 `column.summary`**。
+
+- **列级 `column.summary`**：最简单，适合单行合计/平均值等，位置由 `summary-position` 统一控制。
+- **表格级 `summary` prop**：支持多行、跨列合并，完全声明式。
+- **`#summary` 插槽**：最灵活，使用 `ProTableSummaryRow` / `ProTableSummaryCell` 自定义。
 
 ```vue
-<ProTable :dataSource="dataSource" :columns="columns" :scroll="{ y: 300 }" summary-fixed>
-  <template #summary>
-    <ProTableSummaryRow>
-      <ProTableSummaryCell :index="0">总年龄</ProTableSummaryCell>
-      <ProTableSummaryCell :index="1">
-        <template #default="{ total }">{{ total }}</template>
-      </ProTableSummaryCell>
-    </ProTableSummaryRow>
-  </template>
-</ProTable>
+<ProTable
+  :dataSource="dataSource"
+  :columns="[
+    { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
+    { title: '年龄', dataIndex: 'age', summary: true },
+    { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+  ]"
+  summary-position="bottom"
+/>
 ```
 
-`summary-fixed` 固定的是**表体内位置**，不是页面级吸顶吸底：
+`summary-position` 控制总结栏位置（`summary-fixed` 已废弃，仍可兼容）：
 
 - 不设置：绝对定位在表体底部，跟随滚动。
-- `'bottom'` / `true`：排在表体之后，跟随滚动，需滚到表格末尾才可见。
-- `'top'`：排在表体之前，默认跟随滚动；只有 `sticky: { topSummary: true }` 才随表头吸顶（`sticky: true` 不生效）。
+- `'bottom'` / `true`：排在表体之后，页面级滚动时吸底（需开启 `sticky.bottomSummary`）。
+- `'top'`：排在表体之前，默认跟随滚动；开启 `sticky.topSummary` 后随表头吸顶。
 - 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动，`'top'` / `'bottom'` 自动常驻表体上/下边缘。
-- 底部总结栏不支持页面级吸底，需要常驻底部请用固定表头。
+- `sticky.topSummary` / `sticky.bottomSummary` 默认开启。
 
 ## 查询参数预处理
 

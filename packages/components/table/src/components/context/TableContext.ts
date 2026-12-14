@@ -17,6 +17,7 @@ import type { FlattenAllRecordsType } from '../../hooks/useKVMap'
 import type { SelectionsRes } from '../../hooks/useRowSelection'
 import type { SortState } from '../../hooks/useSorter'
 import type { EditableSaveError } from '../../utils/editable'
+import type { ResolvedSticky } from '../../utils/resolveSticky'
 import type {
   ColumnsType,
   DragColumnEventInfo,
@@ -58,6 +59,8 @@ export interface TableContextProps
   hasScrollY: ComputedRef<boolean>
   /** 合并后的表头吸顶配置，固定表头时为 false */
   sticky: ComputedRef<boolean | HeaderSticky>
+  /** 页面级吸附唯一计算源，五个元素的启用状态与偏移都已算好 */
+  resolvedSticky: ComputedRef<ResolvedSticky>
   bodyWidth: Ref<number>
   bodyScrollWidth: Ref<number>
   scrollBarSize: Ref<number>

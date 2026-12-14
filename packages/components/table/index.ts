@@ -25,6 +25,14 @@ import type {
   Key,
   OptionConfig,
   DensitySize,
+  TableStickyConfig,
+  TableSummaryConfig,
+  TableSummaryCellConfig,
+  TableColumnSummaryConfig,
+  SummaryContent,
+  SummaryCtx,
+  SummaryMethod,
+  SummaryPosition,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
@@ -67,6 +75,14 @@ export type {
   Key as ProTableKey,
   DensitySize as ProTableDensitySize,
   OptionConfig as ProTableOptionConfig,
+  TableStickyConfig as ProTableStickyConfig,
+  TableSummaryConfig as ProTableSummaryConfig,
+  TableSummaryCellConfig as ProTableSummaryCellConfig,
+  TableColumnSummaryConfig as ProTableColumnSummaryConfig,
+  SummaryCtx as ProTableSummaryCtx,
+  SummaryMethod as ProTableSummaryMethod,
+  SummaryPosition as ProTableSummaryPosition,
+  SummaryContent as ProTableSummaryContent,
 }
 export {
   Column as ProTableColumn,

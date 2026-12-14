@@ -13,8 +13,11 @@ import type {
   Bordered,
   OptionConfig,
   TablePaginationConfig,
+  TableStickyConfig,
   DensitySize,
   ExpandIconType,
+  SummaryFixed,
+  SummaryPosition,
 } from '@pro-design-vue/components/table/src/components/interface'
 import type { CSSProperties } from 'vue'
 
@@ -43,7 +46,12 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     editErrorDisplay?: 'inline' | 'tooltip'
     expandIconType?: ExpandIconType
     rowHover?: boolean
-    summaryFixed?: boolean
+    /** @deprecated 使用 `summaryPosition` */
+    summaryFixed?: SummaryFixed
+    /** 总结栏在表体内的位置 */
+    summaryPosition?: SummaryPosition
+    /** 页面级吸附全局默认，实例配置优先 */
+    sticky?: boolean | TableStickyConfig
     columnEmptyText?: string
     highlightSelectRow?: boolean
     options?: OptionConfig | false
