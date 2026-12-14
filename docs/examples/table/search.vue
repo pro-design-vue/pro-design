@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   ProTable,
-  ProFieldType,
   type ProTableValueEnumType,
   type ProTableProps,
   type ProTableColumnType,
@@ -39,7 +38,7 @@ const columns: ProTableColumnType[] = [
   {
     title: '性别',
     dataIndex: 'sex',
-    fieldType: ProFieldType.SELECT,
+    valueType: 'select',
     valueEnum: SexValueEnum,
   },
   {
@@ -48,13 +47,13 @@ const columns: ProTableColumnType[] = [
   },
   {
     title: '毕业日期',
-    fieldType: ProFieldType.DATE_RANGE,
+    valueType: 'dateRange',
     dataIndex: 'graduateDate',
   },
   {
     title: '状态',
     dataIndex: 'status',
-    fieldType: ProFieldType.SELECT,
+    valueType: 'select',
     valueEnum: StatusValueEnum,
     filters: [
       { value: '0', text: '禁用' },

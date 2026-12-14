@@ -44,6 +44,7 @@ import InteralTable from './InteralTable.vue'
 import ToolBar from './ToolBar/ToolBar.vue'
 import Alert from './Alert.vue'
 import FormRender from './Form/Form'
+import { getEditableFieldTypeFromValueType } from '../utils/editable'
 
 import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
 import type {
@@ -274,6 +275,9 @@ export default defineComponent({
           return true
         })
         .map((item) => {
+          const valueType = typeof item.valueType === 'function' ? undefined : item.valueType
+          const searchFieldType =
+            item.search?.fieldType ?? getEditableFieldTypeFromValueType(valueType)
           const mergeItem = merge(
             {
               ...item,
@@ -281,6 +285,7 @@ export default defineComponent({
               width: undefined,
               tooltip: item.headerTooltip,
               name: item.dataIndex,
+              fieldType: searchFieldType,
             },
             item.search,
           )
