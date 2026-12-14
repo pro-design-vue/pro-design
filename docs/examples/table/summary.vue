@@ -4,49 +4,35 @@ import {
   ProTable,
   ProTableSummaryRow,
   ProTableSummaryCell,
-  type ProTableValueEnumType,
   type ProTableProps,
   type ProTableColumnType,
+  type ProTableSummaryConfig,
 } from 'pro-design-vue'
 
-const SexValueEnum: Record<string, ProTableValueEnumType> = {
-  0: { value: '0', text: '未知' },
-  1: { value: '1', text: '男' },
-  2: { value: '2', text: '女' },
-}
-// 配置有color属性，即可生成tag
-const StatusValueEnum: Record<string, ProTableValueEnumType> = {
-  0: { value: '0', text: '禁用', color: 'error' },
-  1: { value: '1', text: '启用', color: 'success' },
-}
+// 列级总结（日常首选，仅支持单行）：位置由列自身决定，无需插槽
+const summaryColumns: ProTableColumnType[] = [
+  { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
+  { title: '年龄', dataIndex: 'age', summary: true },
+  { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+]
 
+// 普通列：供表格级 summary prop 与 #summary 插槽演示
 const columns: ProTableColumnType[] = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '年龄', dataIndex: 'age' },
+  { title: '分数', dataIndex: 'score' },
+]
+
+// 表格级总结（多行 / 跨列合并）
+const summary: ProTableSummaryConfig[] = [
   {
-    title: '姓名',
-    dataIndex: 'name',
+    cells: [{ dataIndex: 'name', text: '本页合计' }, { dataIndex: 'age' }, { dataIndex: 'score' }],
   },
   {
-    title: '年龄',
-    dataIndex: 'age',
-  },
-  {
-    title: '性别',
-    dataIndex: 'sex',
-    valueEnum: SexValueEnum,
-  },
-  {
-    title: '邮箱',
-    dataIndex: 'detail.email',
-    ellipsis: true,
-  },
-  {
-    title: '毕业日期',
-    dataIndex: 'graduateDate',
-  },
-  {
-    title: '状态',
-    dataIndex: 'status',
-    valueEnum: StatusValueEnum,
+    cells: [
+      { dataIndex: 'name', text: '平均年龄' },
+      { dataIndex: 'age', method: 'avg', precision: 1 },
+    ],
   },
 ]
 
@@ -56,12 +42,7 @@ for (let i = 0; i < 20; i++) {
     id: i + 1,
     name: ['王五', '张三', '李四'][i % 3],
     age: [20, 31, 18, 45][i % 4],
-    status: (i % 3) + '',
-    sex: ['1', '2', '0'][i % 3],
-    detail: {
-      email: ['w.cezkdudy@qq.com', 'r.nmgw@qq.com', 'p.cumx@qq.com'][i % 3],
-    },
-    graduateDate: ['2024-01-01', '2012-02-01', '2025-03-01', '2002-04-01'][i % 4],
+    score: [80, 92, 65, 99][i % 4],
   })
 }
 
@@ -69,20 +50,42 @@ const dataSource = ref(data)
 </script>
 
 <template>
+  <!-- 列级（日常首选）：只写 column.summary，summary-position 固定总结栏位置 -->
   <ProTable
-    virtual
     :search="false"
     :tool-bar="false"
-    :scroll="{ y: 300 }"
+    :scroll="{ y: 240 }"
+    :pagination="false"
+    :dataSource
+    :columns="summaryColumns"
+    summary-position="bottom"
+  />
+
+  <!-- 表格级（多行 / 跨列合并）：表格级 summary prop -->
+  <ProTable
+    :search="false"
+    :tool-bar="false"
+    :scroll="{ y: 240 }"
     :pagination="false"
     :dataSource
     :columns
-    bordered
-    summary-fixed
+    summary-position="bottom"
+    :summary
+  />
+
+  <!-- 插槽（优先级最高，最灵活）：三者同时存在时只生效插槽 -->
+  <ProTable
+    :search="false"
+    :tool-bar="false"
+    :scroll="{ y: 240 }"
+    :pagination="false"
+    :dataSource
+    :columns
+    summary-position="bottom"
   >
     <template #summary>
       <ProTableSummaryRow>
-        <ProTableSummaryCell :index="0"> 总年龄 </ProTableSummaryCell>
+        <ProTableSummaryCell :index="0"> 合计 </ProTableSummaryCell>
         <ProTableSummaryCell :index="1">
           <template #default="{ total }">
             {{ total }}

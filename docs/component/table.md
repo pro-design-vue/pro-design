@@ -361,9 +361,9 @@ table/fixed
 
 ### 表头吸顶/分页吸底
 
-- 表头吸顶，设置 `sticky=true` 即可。如果需要调整吸顶位置及更多配置，使用 `sticky: { offsetHeader: 80 }`。
-- 分页器/滚动条吸底，设置 `paginationSticky=true` 即可。如果需要调整吸底位置及更多配置，使用 `paginationSticky: { offsetBottom: 60 }`。
-- 横向滚动条吸底由 `horizontalScrollSticky` 控制（默认 `true`），会自动叠加分页器高度，也支持 `{ offsetBottom: 60 }`。
+- 表头吸顶，设置 `sticky` 即可（默认开启）。需要调整吸顶偏移及更多行为时使用对象：`sticky: { offsetTop: 80 }`（兼容旧字段 `offsetHeader`）。
+- 分页器吸底、横向滚动条吸底现在统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 会让分页器和滚动条一起吸底。
+- 旧属性 `paginationSticky` / `horizontalScrollSticky` 仍然可用，但已被废弃，建议迁移到 `sticky` 对象。
 - 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效，滚动条与分页器跟随表体底部；全屏时同样不生效。
 
 ::: tip 注意
@@ -511,33 +511,58 @@ table/column-resizable
 
 ### 表尾总结栏
 
-通过 `summary` 插槽设置总结栏。因为支持设置多行总结栏，所以不能简单的通过属性进行设置。
+支持三种方式设置总结栏，**同时存在时优先级：插槽 `#summary` > `summary` prop > 列级 `column.summary`**。
 
-使用 `pro-table-summary-row` 设置一行，`pro-table-summary-cell` 设置列。
+- **列级 `column.summary`**：最简单，适合单行合计/平均值等，位置由 `summary-position` 统一控制。
+- **表格级 `summary` prop**：支持多行、跨列合并，完全声明式。
+- **`#summary` 插槽**：最灵活，使用 `pro-table-summary-row` / `pro-table-summary-cell` 自定义。
 
-你可以通过在 `pro-table-summary-cell` 上设置 `index` 和 `colSpan`，来表示展示位置和合并列数。
+列级用法：
 
-注意 `index` 指的是所在列的位置，当有展开列或选择列时，会影响 `index` 的数据。
+```vue
+<ProTable
+  :dataSource="dataSource"
+  :columns="[
+    { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
+    { title: '年龄', dataIndex: 'age', summary: true },
+    { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+  ]"
+  summary-position="bottom"
+/>
+```
 
-你可以通过插槽 `default` 获取组件内部自动计算的和，当然你也可以设置任意内容。
+表格级 `summary` prop：
 
-`summary-fixed` 控制总结栏的位置，注意它固定的是**表体内的位置**，不是页面级吸顶吸底：
+```vue
+<ProTable
+  :dataSource="dataSource"
+  :columns="columns"
+  summary-position="bottom"
+  :summary="[
+    { cells: [{ dataIndex: 'name', text: '本页合计' }, { dataIndex: 'age' }, { dataIndex: 'score' }] },
+    { cells: [{ dataIndex: 'name', text: '平均年龄' }, { dataIndex: 'age', method: 'avg', precision: 1 }] },
+  ]"
+/>
+```
+
+`summary-position` 控制总结栏位置（`summary-fixed` 已废弃，仍可兼容）：
 
 | 取值                | 位置               | 页面滚动时的表现                                        |
 | ------------------- | ------------------ | ------------------------------------------------------- |
 | 不设置              | 绝对定位在表体底部 | 跟随表体滚动                                            |
-| `'bottom'` / `true` | 排在表体之后       | 跟随表体滚动，需滚到表格末尾才可见                      |
+| `'bottom'` / `true` | 排在表体之后       | 页面级滚动时吸底（需开启 `sticky.bottomSummary`）       |
 | `'top'`             | 排在表体之前       | 默认跟随表体滚动；开启 `sticky.topSummary` 后随表头吸顶 |
 
 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动，`'top'` / `'bottom'` 的总结栏会常驻表体上/下边缘，无需额外配置。
 
-顶部总结栏吸顶需要显式开启 `topSummary`（`sticky` 为布尔 `true` 时不生效）：
+`sticky.topSummary` / `sticky.bottomSummary` 默认开启，因此总结栏会随页面滚动自动吸顶/吸底：
 
 ```vue
-<ProTable :summary-fixed="'top'" :sticky="{ offsetHeader: 64, topSummary: true }" />
+<ProTable
+  summary-position="top"
+  :sticky="{ offsetTop: 64, topSummary: true, bottomSummary: false }"
+/>
 ```
-
-底部总结栏目前不支持页面级吸底，若需要总结栏常驻视口底部，请改用固定表头（如 `:scroll="{ y: 400 }"`）。
 
 
 :::demo
@@ -821,8 +846,8 @@ table/context-menu
 | show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性                                                              | `boolean` \| [TooltipProps](#tooltip)                                                     | `true`                                                          |
 | size                      | 表格大小                                                                                                                                          | `large` \| `middle` \| `small`                                                            | `'middle'`                                                      |
 | stripe                    | 是否显示斑马纹                                                                                                                                    | `boolean`                                                                                 | `false`                                                         |
-| sticky                    | 设置粘性表头，`offsetHeader` 为吸顶偏移，`topSummary` 让总结栏吸附在表头下方；固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| { offsetHeader?: number, topSummary?: boolean }`                              | `true`                                                          |
-| pagination-sticky         | 设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                           | `boolean` \| `{offsetBottom?: number }`                                                   | `true`                                                          |
+| sticky                    | 设置页面级吸附。`offsetTop`/`offsetHeader` 为吸顶偏移，`offsetBottom` 为吸底偏移；`topSummary`/`bottomSummary` 控制总结栏是否随表头/视口吸底。固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| StickyConfig`                                                                | `true`                                                          |
+| pagination-sticky         | 【废弃】仍可用，建议改用 `sticky`。原设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                       | `boolean` \| `{offsetBottom?: number }`                                                   | `true`                                                          |
 | title                     | 表格标题                                                                                                                                          | `string`                                                                                  | -                                                               |
 | sub-title                 | 表格子标题                                                                                                                                        | `string`                                                                                  | -                                                               |
 | tooltip                   | 表格标题 提示                                                                                                                                     | `string`                                                                                  | -                                                               |
@@ -831,7 +856,8 @@ table/context-menu
 | row-hover                 | 设置是否显示悬浮效果                                                                                                                              | `boolean`                                                                                 | -                                                               |
 | custom-row                | 设置行属性                                                                                                                                        | `Function(record, index)`                                                                 | -                                                               |
 | custom-cell               | 设置单元格属性, column 如配置了 `customCell`, 优先使用 column.customCell                                                                          | `Function(obj: {record: any; rowIndex: number; column: ColumnType}) `                     | -                                                               |
-| summary-fixed             | 把总结栏固定在表体顶部/底部，`true` 等价 `'bottom'`；不设置时总结栏绝对定位在表体底部。顶部总结栏可配合 `sticky.topSummary` 随表头一起吸顶        | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
+| summary-position          | 总结栏位置，`true` / `'bottom'` 等价。不设置时总结栏绝对定位在表体底部，跟随表体滚动                                | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
+| summary-fixed             | 【废弃】仍可用，等价于 `summary-position`                                                                                                        | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
 | column-drag               | 列表头是否允许拖拽                                                                                                                                | `boolean`                                                                                 | -                                                               |
 | x-virtual                 | 横向是否虚拟滚动                                                                                                                                  | `boolean`                                                                                 | -                                                               |
 | virtual                   | 是否虚拟滚动，包括横向和竖向                                                                                                                      | `boolean`                                                                                 | `false`                                                         |
@@ -873,7 +899,7 @@ table/context-menu
 | custom-header-cell        | 设置头部单元格属性，列的 `customHeaderCell` 优先级更高                                                                                            | `(column) => Record<string, any>`                                                         | -                                                               |
 | locale                    | 表格国际化文案，覆盖 `ProConfigProvider` 注入的 locale，[配置项](#tablelocale)                                                                    | `TableLocale`                                                                             | -                                                               |
 | scroll-x                  | 横向滚动区域宽度，优先级高于 `scroll.x`                                                                                                           | `string \| number`                                                                        | -                                                               |
-| horizontal-scroll-sticky  | 横向滚动条吸底，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                                 | `boolean \| { offsetBottom?: number }`                                                    | `true`                                                          |
+| horizontal-scroll-sticky  | 【废弃】仍可用，建议改用 `sticky`。原横向滚动条吸底，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                             | `boolean \| { offsetBottom?: number }`                                                    | `true`                                                          |
 | show-alert                | 是否显示选择提示栏，支持 `v-model:showAlert`                                                                                                      | `boolean`                                                                                 | -                                                               |
 | selected-row-keys         | 选中项的 key 数组，支持 `v-model:selectedRowKeys`，优先级高于 `rowSelection.selectedRowKeys`                                                      | `Key[]`                                                                                   | -                                                               |
 | editable                  | 表格级编辑配置，[配置项](#表格级-editable-配置)                                                                                                   | `boolean \| TableEditableConfig`                                                          | -                                                               |
@@ -1054,6 +1080,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | customHeaderCell           | 设置头部单元格属性                                                                                                                                                                                                                           | `Function(column)`                                                                                               | -                 |
 | customRender               | 生成复杂数据的渲染函数，参数分别为当前行的值，当前行数据，行索引，@return 里面可以设置表格行/列合并,可参考 demo 表格行/列合并                                                                                                                | `(opt: { value, text, record, index, column, startEdit, stopEdit, saveEdit, isEditing }) => any \| RenderedCell` | -                 |
 | editable                   | 可编辑单元格配置，`true` 使用默认编辑器，[配置项](#列级-editable-配置)                                                                                                                                                                       | `boolean \| EditableColumnConfig`                                                                                | -                 |
+| summary                    | 列级总结栏配置。`true` 自动对当前列求和，`{ text }` 自定义文本，`{ method, precision }` 指定计算方式与精度                                                                  | `boolean \| { text?: string; method?: 'sum' \| 'avg' \| 'count' \| 'min' \| 'max'; precision?: number }`           | -                 |
 | rowDrag                    | 当前列添加拖拽手柄                                                                                                                                                                                                                           | `boolean \| (arg: { record: RecordType; column: ColumnType }) => boolean`                                        | -                 |
 | drag                       | 当前列允许拖拽排序，配合表格 `columnDrag` 属性使用                                                                                                                                                                                           | `boolean`                                                                                                        | -                 |
 | flex                       | CSS flex-grow 值，用于 flex 布局时列宽分配                                                                                                                                                                                                   | `number`                                                                                                         | -                 |
@@ -1088,6 +1115,19 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | dependencies               | 依赖字段的 name，当依赖项值变化时会触发 `request` 和 `fieldProps` 重新执行                                                                                                                                                                   | `string[]`                                                                                                       | -                 |
 | rules                      | 查询表单校验规则                                                                                                                                                                                                                             | `FormItemProps['rules'] \\| ((formData, action, rowData) => FormItemProps['rules'])`                             | -                 |
 | children                   | 表格分组使用                                                                                                                                                                                                                                 | `ProTableColumnType[]`                                                                                           | -                 |
+
+### StickyConfig
+
+| 属性          | 说明                                                         | 类型                                                         | 默认值  |
+| ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------- |
+| offsetTop     | 吸顶基准偏移，兼容旧字段 `offsetHeader`                      | `number`                                                     | `0`     |
+| offsetBottom  | 吸底基准偏移，分页器与横向滚动条共同使用                     | `number`                                                     | `0`     |
+| header        | 表头是否吸顶                                                 | `boolean`                                                    | `true`  |
+| topSummary    | 顶部总结栏是否随表头吸顶                                     | `boolean`                                                    | `true`  |
+| bottomSummary | 底部总结栏是否吸底                                           | `boolean`                                                    | `true`  |
+| pagination    | 分页器是否吸底，可额外指定 `{ offset: number }`              | `boolean \| { offset?: number }`                            | `true`  |
+| scrollbar     | 横向滚动条是否吸底                                           | `boolean`                                                    | `true`  |
+| container     | 声明滚动容器，仅用于校验祖先链可滚动性，不改变定位实现       | `string \| HTMLElement \| (() => HTMLElement \| undefined)` | -       |
 
 ### Scroll
 
@@ -1442,7 +1482,9 @@ table/global-config
 | editErrorDisplay               | 编辑校验错误展示方式：`inline` / `tooltip`                 |
 | expandIconType                 | 展开图标样式                                               |
 | rowHover                       | 行悬浮高亮                                                 |
-| summaryFixed                   | 总结栏固定位置（`'top'` / `'bottom'`） |
+| sticky                         | 页面级吸附默认配置，支持 `offsetTop` / `offsetBottom` / `topSummary` / `bottomSummary` |
+| summaryPosition                  | 总结栏默认位置（`'top'` / `'bottom'`） |
+| summaryFixed                   | 【废弃】等价于 `summaryPosition` |
 | columnEmptyText                | 空值占位文本                                               |
 | highlightSelectRow             | 选中行高亮                                                 |
 | options                        | 工具栏按钮配置                                             |
