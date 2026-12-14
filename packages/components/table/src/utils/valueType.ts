@@ -263,10 +263,7 @@ function formatWithValueTypeInternal(
   }
   if (normalized === 'second') return formatSeconds(value)
 
-  if (
-    (normalized === 'cascader' || normalized === 'treeSelect') &&
-    Array.isArray(options)
-  ) {
+  if ((normalized === 'cascader' || normalized === 'treeSelect') && Array.isArray(options)) {
     return extractOptionText(value, options, normalized) ?? value
   }
   if (OPTION_VALUE_TYPES.has(normalized)) {

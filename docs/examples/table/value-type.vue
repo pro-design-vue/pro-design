@@ -19,10 +19,21 @@ const checkboxValueEnum: Record<string, ProTableValueEnumType> = {
   c: { text: '选项 C' },
 }
 
-const treeValueEnum: Record<string, ProTableValueEnumType> = {
-  gz: { text: '广州' },
-  sz: { text: '深圳' },
-}
+const treeValueEnum: ProTableValueEnumType[] = [
+  {
+    text: '广东',
+    value: 'gd',
+    children: [
+      { text: '广州', value: 'gz' },
+      { text: '深圳', value: 'sz' },
+    ],
+  },
+  {
+    text: '浙江',
+    value: 'zj',
+    children: [{ text: '杭州', value: 'hz' }],
+  },
+]
 
 const cascaderValueEnum: ProTableValueEnumType[] = [
   {
@@ -134,7 +145,7 @@ const treeColumns: ProTableColumnType[] = [
 
 const treeData: ProTableProps['dataSource'] = [
   { id: 1, treeSelect: 'gz', cascader: ['gz', 'tianhe'] },
-  { id: 2, treeSelect: 'sz', cascader: ['sz', 'nanshan'] },
+  { id: 2, treeSelect: 'hz', cascader: ['sz', 'nanshan'] },
 ]
 
 const dateColumns: ProTableColumnType[] = [

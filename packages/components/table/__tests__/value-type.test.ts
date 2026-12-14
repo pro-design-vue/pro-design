@@ -187,10 +187,7 @@ test('formatWithValueType resolves treeSelect labels recursively', () => {
   ]
   assert.equal(formatWithValueType('shanghai', 'treeSelect', treeData), '上海')
   assert.equal(formatWithValueType('beijing', 'treeSelect', treeData), '北京')
-  assert.equal(
-    formatWithValueType(['shanghai', 'hangzhou'], 'treeSelect', treeData),
-    '上海、杭州',
-  )
+  assert.equal(formatWithValueType(['shanghai', 'hangzhou'], 'treeSelect', treeData), '上海、杭州')
   // unknown value falls back to raw value
   assert.equal(formatWithValueType('unknown', 'treeSelect', treeData), 'unknown')
 })
