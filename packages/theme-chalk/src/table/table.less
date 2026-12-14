@@ -562,13 +562,13 @@
   &-cell-editing {
     align-items: center;
     height: 100%;
+    padding: 1px !important;
 
     .@{ant-prefix}-select,
     .@{ant-prefix}-picker,
     .@{ant-prefix}-cascader {
-      width: calc(100% - 2px);
-      height: calc(100% - 2px);
-      margin: 1px;
+      width: 100%;
+      height: 100%;
 
       .@{ant-prefix}-select-selector,
       .@{ant-prefix}-picker-input,
@@ -612,7 +612,6 @@
       flex-wrap: wrap;
       align-items: center;
       height: 100%;
-      margin: 1px;
       white-space: nowrap;
 
       .@{ant-prefix}-checkbox-wrapper,
@@ -622,15 +621,8 @@
       }
     }
 
-    .@{ant-prefix}-switch,
-    .@{ant-prefix}-checkbox-wrapper,
-    .@{ant-prefix}-radio-wrapper {
-      margin: 1px;
-    }
-
     .@{ant-prefix}-rate.@{ant-prefix}-rate {
       padding: 0 1px;
-      margin: 1px;
       font-size: 16px;
       line-height: 1;
     }
