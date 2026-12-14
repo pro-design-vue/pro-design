@@ -17,6 +17,8 @@ const setupConfig = (configEnv) => {
   const config: UserConfig<any> = {
     title: 'Pro Design',
 
+    srcExclude: ['**/superpowers/plans/**'],
+
     lastUpdated: true,
     cleanUrls: true,
     metaChunk: true,
