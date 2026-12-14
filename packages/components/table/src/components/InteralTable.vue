@@ -10,6 +10,7 @@ import type { CSSProperties, Ref, WatchStopHandle } from 'vue'
 import {
   computed,
   defineComponent,
+  h,
   shallowRef,
   ref,
   watchEffect,
@@ -66,6 +67,13 @@ import AutoHeightHeader from './AutoHeightHeader/Header.vue'
 import Header from './Header/Header.vue'
 import Body from './Body/Body.vue'
 import XScroll from './Scrollbar/XScroll'
+import SummaryDeclarative from './Summary/Declarative'
+import {
+  collectColumnSummary,
+  hasColumnSummary,
+  normalizeSummaryRows,
+  pickSummarySource,
+} from '../utils/resolveSummary'
 
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type {
@@ -73,6 +81,7 @@ import type {
   Key,
   SorterResult,
   TableLocale,
+  TableSummaryConfig,
   ColumnType,
   ResizeActionType,
   DragRowEventInfo,
@@ -147,11 +156,14 @@ export default defineComponent({
     const insertToRowKey = ref<Key | null>(null)
     const dragColumnsHandle = new Map<Key, Set<HTMLDivElement>>()
     const draggingColumnKey = ref<Key>('')
-    const mergedSummaryFixed = computed(() =>
-      props.summaryFixed === true || props.summaryFixed === ('' as any)
-        ? 'bottom'
-        : (props.summaryFixed ?? table?.value?.summaryFixed ?? false),
-    )
+    const mergedSummaryPosition = computed(() => {
+      const raw =
+        props.summaryPosition ??
+        props.summaryFixed ??
+        table?.value?.summaryPosition ??
+        table?.value?.summaryFixed
+      return raw === true || raw === ('' as any) ? 'bottom' : (raw ?? false)
+    })
     const realHeaderHeight = ref(0)
 
     watchEffect(() => {
@@ -764,6 +776,62 @@ export default defineComponent({
       }
     })
 
+    const summarySource = computed(() =>
+      pickSummarySource(
+        !!slots.summary,
+        !!props.summary,
+        hasColumnSummary(columns.allColumns.value),
+      ),
+    )
+
+    const summaryRows = computed<TableSummaryConfig[]>(() => {
+      if (summarySource.value === 'prop') return normalizeSummaryRows(props.summary)
+      if (summarySource.value === 'column') {
+        const { cells, skipped } = collectColumnSummary(columns.allColumns.value)
+        devWarning(
+          !skipped.length,
+          'ProTable',
+          `列级 summary 中序号 ${skipped.join(', ')} 的列被前序 colSpan 覆盖，其配置已忽略。`,
+        )
+        return cells.length ? [{ cells }] : []
+      }
+      return []
+    })
+
+    const mergedSummarySlot = computed(() => {
+      if (summarySource.value === 'slot') return slots.summary
+      if (!summaryRows.value.length) return undefined
+      return () =>
+        h(SummaryDeclarative, {
+          rows: summaryRows.value,
+        })
+    })
+
+    // 低优先级配置被忽略时显式告警，避免静默丢弃难以排查
+    watchEffect(() => {
+      const src = summarySource.value
+      const hasProp = !!props.summary
+      const hasCol = hasColumnSummary(columns.allColumns.value)
+      if (src === 'slot') {
+        devWarning(
+          !hasProp,
+          'ProTable',
+          '#summary 插槽已生效，表格级 summary prop 被忽略。三者只能用一个。',
+        )
+        devWarning(
+          !hasCol,
+          'ProTable',
+          '#summary 插槽已生效，列级 column.summary 被忽略。三者只能用一个。',
+        )
+      } else if (src === 'prop') {
+        devWarning(
+          !hasCol,
+          'ProTable',
+          '表格级 summary prop 已生效，列级 column.summary 被忽略。三者只能用一个。',
+        )
+      }
+    })
+
     const indentSize = computed(() => (typeof props.indentSize == 'number' ? props.indentSize : 15))
 
     const cellProps = useCellProps({
@@ -1025,7 +1093,7 @@ export default defineComponent({
       onColumnDrag: () => {},
       columnDrag: computed(() => props.columnDrag ?? table?.value?.columnDrag),
       columnResizable: computed(() => props.columnResizable ?? table?.value?.columnResizable),
-      summaryFixed: mergedSummaryFixed,
+      summaryFixed: mergedSummaryPosition,
       realHeaderHeight,
       bottomPaginationHeight,
       pos,
@@ -1107,7 +1175,8 @@ export default defineComponent({
       flattenData,
       rootRef,
       paginationRef,
-      mergedSummaryFixed,
+      mergedSummaryPosition,
+      mergedSummarySlot,
       handleResize: (e: CustomEvent) => {
         realHeaderHeight.value = e.detail.height
       },
@@ -1170,8 +1239,8 @@ export default defineComponent({
           :wrap-text="wrapText"
           :scroll-x="mergedScrollX"
           :height="mergedScrollY"
-          :summary-fixed="mergedSummaryFixed"
-          :summary="$slots.summary"
+          :summary-fixed="mergedSummaryPosition"
+          :summary="mergedSummarySlot"
           :empty-text="$slots.emptyText"
           @bottom-summary-resize="handleBottomSummaryResize"
         />
