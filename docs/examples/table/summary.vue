@@ -100,4 +100,33 @@ const dataSource = ref(data)
       </ProTableSummaryRow>
     </template>
   </ProTable>
+
+  <!-- 总结栏吸顶：summary-position='top' + sticky.topSummary -->
+  <ProTable
+    :search="false"
+    :tool-bar="false"
+    :dataSource
+    :columns
+    :pagination="false"
+    summary-position="top"
+    :summary
+    :sticky="{
+      offsetTop: 64,
+      topSummary: true,
+    }"
+  />
+
+  <!-- 总结栏吸底：summary-position='bottom' + sticky.bottomSummary（默认开启） -->
+  <ProTable
+    :search="false"
+    :tool-bar="false"
+    :dataSource
+    :columns
+    :pagination="false"
+    summary-position="bottom"
+    :summary
+    :sticky="{
+      bottomSummary: true,
+    }"
+  />
 </template>
