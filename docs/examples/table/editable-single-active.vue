@@ -194,8 +194,19 @@ const appendLog = (message: string) => {
 }
 
 const onDataSourceChange = (data: Record<string, any>[]) => {
+  const changes: string[] = []
+  data.forEach((row, index) => {
+    const prev = dataSource.value?.[index]
+    if (!prev || prev.id !== row.id) return
+    const changedKeys = Object.keys(row).filter((key) => prev[key] !== row[key])
+    if (changedKeys.length) {
+      changes.push(`id=${row.id} [${changedKeys.join(', ')}]`)
+    }
+  })
   dataSource.value = data
-  appendLog(`数据变化：第 ${data.length} 行数据已更新（id=${data[0]?.id} 等）`)
+  if (changes.length) {
+    appendLog(`数据变化：${changes.join('; ')}`)
+  }
 }
 
 const handleValidate = async () => {
