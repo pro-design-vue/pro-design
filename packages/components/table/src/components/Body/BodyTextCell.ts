@@ -89,6 +89,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const columnKey = column!.columnKey
   const valueType = resolveValueType(column?.valueType, props.item)
   const isIndexValueType = valueType === 'index' || valueType === 'indexBorder'
+  const effectiveDateFormatter =
+    column!.dateFormatter ??
+    tableContext.props.dateFormatter ??
+    table?.value?.dateFormatter ??
+    'string'
   const rowDrag =
     typeof column!.rowDrag == 'function'
       ? column!.rowDrag({ record: item, column: column!.originColumn! })
@@ -228,6 +233,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           const display = formatWithValueType(value, valueType, rawDisplayOptions, {
             index: pageIndex - 1,
             valueEnum,
+            dateFormatter: effectiveDateFormatter,
+            record: item,
+            column: column!.originColumn,
           })
           cellValue =
             display === null || display === undefined || display === '' ? emptyText : display
@@ -236,6 +244,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       } else {
         const display = formatWithValueType(value, valueType, undefined, {
           index: pageIndex - 1,
+          dateFormatter: effectiveDateFormatter,
+          record: item,
+          column: column!.originColumn,
         })
         cellValue =
           display === null || display === undefined || display === '' ? emptyText : display
