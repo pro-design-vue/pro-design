@@ -433,6 +433,56 @@ table/tooltip
 
 :::
 
+### 日期格式化
+
+`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `time` / `timeRange` 的展示格式，不影响搜索表单提交和编辑态行为。
+
+支持三个层级配置，优先级从高到低为：
+
+```
+column.dateFormatter
+  > ProTable.dateFormatter
+  > ProConfigProvider.table.dateFormatter
+  > 'string'
+```
+
+| 层级 | 配置位置 | 说明 |
+| --- | --- | --- |
+| 列级 | `column.dateFormatter` | 优先级最高，仅对当前列生效 |
+| 表格级 | `ProTable.dateFormatter` | 对当前表格所有日期时间列生效 |
+| 全局 | `ProConfigProvider.table.dateFormatter` | 全局默认值，优先级最低 |
+
+`dateFormatter` 类型：
+
+```ts
+type ProTableDateFormatter =
+  | 'string'
+  | 'number'
+  | false
+  | ((value: dayjs.Dayjs, valueType: string, record?: any, column?: any) => string | number)
+```
+
+不同取值的行为：
+
+| `dateFormatter` | 展示结果 |
+| --- | --- |
+| `'string'` | 默认字符串格式：`date` / `dateRange` 显示为 `YYYY-MM-DD`，`time` / `timeRange` 显示为 `HH:mm:ss` |
+| `'number'` | 输出时间戳，等价于 `dayjs(value).valueOf()` |
+| `false` | 不转换，原样返回原始值 |
+| `function` | 对每个有效日期调用 `fn(dayjsValue, valueType, record, column)`，返回自定义字符串或数字 |
+
+对于 `dateRange` / `timeRange`，函数会逐元素应用，最终用 ` ~ ` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。
+
+:::: tip 注意
+`dateFormatter` 只作用于 `valueType` 为 `date` / `dateRange` / `time` / `timeRange` 的只读单元格；`customRender`、`bodyCell` 插槽和 `renderText` 等优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
+::::
+
+::::demo
+
+table/date-formatter
+
+::::
+
 ### 一键复制
 
 给列配置 `copy: true` 后，只读单元格整格点击即可复制原始单元格值。复制内容由原始值序列化得到：字符串原样复制，数字/布尔值转为字符串，dayjs 按 `YYYY-MM-DD HH:mm:ss` 格式化，数组/对象用 `JSON.stringify`。

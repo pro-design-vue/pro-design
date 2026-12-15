@@ -444,6 +444,89 @@ HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', copy: { i
 showTitle: false }, tooltip: true, copy: { icon: true } }
 ```
 
+## 日期格式化
+
+`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `time` / `timeRange` 的展示格式。支持列级、表格级和 `ProConfigProvider.table` 全局配置三级优先级：
+
+```
+column.dateFormatter
+  > ProTable.dateFormatter
+  > ProConfigProvider.table.dateFormatter
+  > 'string'
+```
+
+```vue
+<script setup lang="ts">
+import { ProConfigProvider, ProTable, type ProTableColumnType } from 'pro-design-vue'
+
+const columns: ProTableColumnType[] = [
+  { title: '名称', dataIndex: 'name', width: 120 },
+  { title: '创建时间', dataIndex: 'createdAt', valueType: 'date', width: 140 },
+  {
+    title: '更新时间（自定义）',
+    dataIndex: 'updatedAt',
+    valueType: 'date',
+    width: 180,
+    dateFormatter: (value) => value.format('YYYY-MM-DD HH:mm:ss'),
+  },
+  {
+    title: '节假日标记',
+    dataIndex: 'holidayAt',
+    valueType: 'date',
+    width: 160,
+    dateFormatter: (value, _valueType, record) => {
+      return record?.isHoliday ? value.format('[节假日]YYYY-MM-DD') : value.format('YYYY-MM-DD')
+    },
+  },
+]
+
+const dataSource = [
+  {
+    id: 1,
+    name: '默认字符串',
+    createdAt: '2026-12-08',
+    updatedAt: '2026-12-08 10:11:12',
+    holidayAt: '2026-12-08',
+    isHoliday: false,
+  },
+  {
+    id: 2,
+    name: '时间戳',
+    createdAt: 1760640000000,
+    updatedAt: 1760640000000,
+    holidayAt: '2026-10-01',
+    isHoliday: true,
+  },
+]
+</script>
+
+<template>
+  <ProConfigProvider :table="{ dateFormatter: 'string' }">
+    <ProTable
+      row-key="id"
+      date-formatter="number"
+      :columns
+      :data-source="dataSource"
+      :search="false"
+      :tool-bar="false"
+      :pagination="false"
+    />
+  </ProConfigProvider>
+</template>
+```
+
+`dateFormatter` 类型：
+
+```ts
+type ProTableDateFormatter =
+  | 'string'
+  | 'number'
+  | false
+  | ((value: dayjs.Dayjs, valueType: string, record?: any, column?: any) => string | number)
+```
+
+完整示例：`docs/examples/table/date-formatter.vue`。
+
 ## 表格全局配置
 
 ```vue
