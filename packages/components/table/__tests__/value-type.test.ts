@@ -4,6 +4,7 @@ import { EyeOutlined } from '@ant-design/icons-vue'
 import { Image, Rate } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
+import type { ProTableDateFormatter } from '../src/components/interface'
 import {
   formatWithValueType,
   normalizeDisplayOptions,
@@ -254,5 +255,45 @@ test('formatWithValueType dateFormatter supports string/number/false and functio
   )
 
   // non-date valueType ignores dateFormatter
-  assert.equal(formatWithValueType('hello', 'text', undefined, { dateFormatter: 'number' }), 'hello')
+  assert.equal(
+    formatWithValueType('hello', 'text', undefined, { dateFormatter: 'number' }),
+    'hello',
+  )
+})
+
+test('formatWithValueType applies function dateFormatter element-wise for dateRange', () => {
+  const d = dayjs('2026-12-08')
+  const d2 = dayjs('2026-12-09')
+  assert.equal(
+    formatWithValueType([d, d2], 'dateRange', undefined, {
+      dateFormatter: (dayjsValue) => dayjsValue.format('YYYY/MM/DD'),
+    }),
+    '2026/12/08 ~ 2026/12/09',
+  )
+})
+
+test('formatWithValueType applies function dateFormatter element-wise for timeRange', () => {
+  const t1 = dayjs('2026-12-08T10:11:12')
+  const t2 = dayjs('2026-12-08T11:12:13')
+  assert.equal(
+    formatWithValueType([t1, t2], 'timeRange', undefined, {
+      dateFormatter: (dayjsValue) => dayjsValue.format('HH:mm'),
+    }),
+    '10:11 ~ 11:12',
+  )
+})
+
+test('formatWithValueType does not cache function dateFormatter but caches string dateFormatter', () => {
+  const d = dayjs('2026-12-08')
+
+  const fnFormatter = ((dayjsValue: dayjs.Dayjs) =>
+    dayjsValue.clone()) as unknown as ProTableDateFormatter
+  const fnFirst = formatWithValueType(d, 'date', undefined, { dateFormatter: fnFormatter })
+  const fnSecond = formatWithValueType(d, 'date', undefined, { dateFormatter: fnFormatter })
+  assert.notEqual(fnFirst, fnSecond)
+  assert.equal(fnFirst.valueOf(), fnSecond.valueOf())
+
+  const strFirst = formatWithValueType(d, 'date', undefined, { dateFormatter: 'string' })
+  const strSecond = formatWithValueType(d, 'date', undefined, { dateFormatter: 'string' })
+  assert.equal(strFirst, strSecond)
 })

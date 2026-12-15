@@ -5,14 +5,9 @@ import type { ProFieldType } from '@pro-design-vue/components/form'
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 import dayjs from 'dayjs'
 
+import type { ProTableDateFormatter } from '../components/interface'
 import { LRUCache } from './lruCache'
 import { extractOptionText, formatDisplayValue, getDefaultDateFormat } from './editable'
-
-export type ProTableDateFormatter =
-  | 'string'
-  | 'number'
-  | false
-  | ((dayjsValue: dayjs.Dayjs, valueType: string, record: any, column: any) => any)
 
 export type ValueType =
   | `${ProFieldType}`
@@ -78,31 +73,35 @@ function toDayjs(value: any): dayjs.Dayjs | undefined {
 
 function formatDateValue(
   value: any,
-  format?: string,
+  valueType: string,
   dateFormatter: ProTableDateFormatter = 'string',
-  valueType: string = 'date',
-  context: { record?: any; column?: any } = {},
+  record?: any,
+  column?: any,
 ): any {
   const d = toDayjs(value)
   if (!d) return value
   if (dateFormatter === false) return value
   if (dateFormatter === 'number') return d.valueOf()
   if (typeof dateFormatter === 'function') {
-    return dateFormatter(d, valueType, context.record, context.column)
+    return dateFormatter(d, valueType, record, column)
   }
-  return d.format(format ?? 'YYYY-MM-DD')
+  const defaultFormat =
+    valueType === 'time' || valueType === 'timeRange'
+      ? getDefaultDateFormat('time')
+      : getDefaultDateFormat('date')
+  return d.format(defaultFormat)
 }
 
 function formatRangeValue(
   value: any,
-  format?: string,
+  valueType: string,
   dateFormatter: ProTableDateFormatter = 'string',
-  valueType: string = 'dateRange',
-  context: { record?: any; column?: any } = {},
+  record?: any,
+  column?: any,
 ): any {
-  if (!Array.isArray(value)) return formatDateValue(value, format, dateFormatter, valueType, context)
+  if (!Array.isArray(value)) return formatDateValue(value, valueType, dateFormatter, record, column)
   return value
-    .map((item) => formatDateValue(item, format, dateFormatter, valueType, context))
+    .map((item) => formatDateValue(item, valueType, dateFormatter, record, column))
     .join(' ~ ')
 }
 
@@ -214,7 +213,11 @@ function getFormatCacheKey(
   value: any,
   valueType: string,
   options?: any,
-  context: { index?: number; valueEnum?: Record<string, any>; dateFormatter?: ProTableDateFormatter } = {},
+  context: {
+    index?: number
+    valueEnum?: Record<string, any>
+    dateFormatter?: ProTableDateFormatter
+  } = {},
 ): string | undefined {
   if (UNCACHEABLE_VALUE_TYPES.has(valueType)) return undefined
   // context.valueEnum is only a fallback for missing options, so options alone cannot identify the result.
@@ -244,7 +247,13 @@ function formatWithValueTypeInternal(
   value: any,
   valueType: string,
   options?: any,
-  context: { index?: number; valueEnum?: Record<string, any>; dateFormatter?: ProTableDateFormatter; record?: any; column?: any } = {},
+  context: {
+    index?: number
+    valueEnum?: Record<string, any>
+    dateFormatter?: ProTableDateFormatter
+    record?: any
+    column?: any
+  } = {},
 ): any {
   const normalized = normalizeValueType(valueType)
 
@@ -278,13 +287,25 @@ function formatWithValueTypeInternal(
   const valueEnum = normalizeDisplayOptions(options) ?? context.valueEnum
 
   if (normalized === 'date')
-    return formatDateValue(value, undefined, context.dateFormatter, 'date', context)
+    return formatDateValue(value, 'date', context.dateFormatter, context.record, context.column)
   if (normalized === 'dateRange')
-    return formatRangeValue(value, undefined, context.dateFormatter, 'dateRange', context)
+    return formatRangeValue(
+      value,
+      'dateRange',
+      context.dateFormatter,
+      context.record,
+      context.column,
+    )
   if (normalized === 'time')
-    return formatDateValue(value, getDefaultDateFormat('time'), context.dateFormatter, 'time', context)
+    return formatDateValue(value, 'time', context.dateFormatter, context.record, context.column)
   if (normalized === 'timeRange')
-    return formatRangeValue(value, getDefaultDateFormat('time'), context.dateFormatter, 'timeRange', context)
+    return formatRangeValue(
+      value,
+      'timeRange',
+      context.dateFormatter,
+      context.record,
+      context.column,
+    )
 
   if (normalized === 'password') return '••••••'
   if (normalized === 'switch') return value ? '是' : '否'
@@ -419,7 +440,13 @@ export function formatWithValueType(
   value: any,
   valueType: string,
   options?: any,
-  context: { index?: number; valueEnum?: Record<string, any>; dateFormatter?: ProTableDateFormatter; record?: any; column?: any } = {},
+  context: {
+    index?: number
+    valueEnum?: Record<string, any>
+    dateFormatter?: ProTableDateFormatter
+    record?: any
+    column?: any
+  } = {},
 ): any {
   const normalized = normalizeValueType(valueType)
   const cacheKey = getFormatCacheKey(value, normalized, options, context)
