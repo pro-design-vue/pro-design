@@ -181,6 +181,8 @@ const OPTION_VALUE_TYPES = new Set([
   'cascader',
 ])
 
+const DATE_VALUE_TYPES = new Set(['date', 'dateRange', 'time', 'timeRange'])
+
 const optionsKeyMap = new WeakMap<object, string>()
 
 function getOptionsCacheKey(options: any): string | undefined {
@@ -225,8 +227,8 @@ function getFormatCacheKey(
   const optionsKey = getOptionsCacheKey(options)
   if (optionsKey === undefined) return undefined
   let suffix = `:${valueType}:${optionsKey}`
-  if (context.dateFormatter !== undefined) {
-    if (typeof context.dateFormatter === 'function') return undefined
+  if (typeof context.dateFormatter === 'function') return undefined
+  if (DATE_VALUE_TYPES.has(valueType) && context.dateFormatter !== undefined) {
     suffix += `:${context.dateFormatter}`
   }
 

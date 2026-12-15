@@ -235,7 +235,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
             valueEnum,
             dateFormatter: effectiveDateFormatter,
             record: item,
-            column: column!.originColumn,
+            column: column!.originColumn ?? column,
           })
           cellValue =
             display === null || display === undefined || display === '' ? emptyText : display
@@ -246,7 +246,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           index: pageIndex - 1,
           dateFormatter: effectiveDateFormatter,
           record: item,
-          column: column!.originColumn,
+          column: column!.originColumn ?? column,
         })
         cellValue =
           display === null || display === undefined || display === '' ? emptyText : display
