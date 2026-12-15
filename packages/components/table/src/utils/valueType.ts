@@ -451,12 +451,16 @@ export function formatWithValueType(
   } = {},
 ): any {
   const normalized = normalizeValueType(valueType)
-  const cacheKey = getFormatCacheKey(value, normalized, options, context)
+  const normalizedContext = {
+    ...context,
+    dateFormatter: context.dateFormatter ?? 'string',
+  }
+  const cacheKey = getFormatCacheKey(value, normalized, options, normalizedContext)
   if (cacheKey !== undefined) {
     const cached = formatResultCache.get(cacheKey)
     if (cached !== undefined) return cached
   }
-  const result = formatWithValueTypeInternal(value, normalized, options, context)
+  const result = formatWithValueTypeInternal(value, normalized, options, normalizedContext)
   // Only primitives are safe to share between cells.
   if (cacheKey !== undefined && (result === null || typeof result !== 'object')) {
     formatResultCache.set(cacheKey, result)
