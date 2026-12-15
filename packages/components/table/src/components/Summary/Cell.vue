@@ -83,9 +83,10 @@ export default defineComponent({
     const prefixCls = computed(() => tableContext.prefixCls.value)
 
     const cellClass = computed(() => {
-      const { fixed, isLastFixedLeft, isFirstFixedRight } = cellConfig.value
+      const { fixed, isLastFixedLeft, isFirstFixedRight, index } = cellConfig.value
       return {
         [`${prefixCls.value}-cell`]: true,
+        [`${prefixCls.value}-first-cell`]: index === 0,
         [`${prefixCls.value}-summary-cell`]: true,
         [`${prefixCls.value}-summary-cell-fixed-${fixed}`]: !!fixed,
         [`${prefixCls.value}-summary-cell-last-fixed-left`]: isLastFixedLeft,

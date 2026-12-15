@@ -2,21 +2,11 @@ import { computed, defineComponent } from 'vue'
 import { useInjectTable } from '../context/TableContext'
 import SummaryRow from './Row.vue'
 import SummaryCell from './Cell.vue'
-import {
-  aggregate,
-  formatSummaryValue,
-  getRecordValue,
-  resolveCellIndex,
-} from '../../utils/resolveSummary'
+import { renderSummaryCellContent, resolveCellIndex } from '../../utils/resolveSummary'
 import devWarning from '../../utils/devWarning'
 
 import type { PropType } from 'vue'
-import type {
-  SummaryContent,
-  SummaryCtx,
-  TableSummaryCellConfig,
-  TableSummaryConfig,
-} from '../interface'
+import type { SummaryCtx, TableSummaryConfig } from '../interface'
 
 export default defineComponent({
   name: 'ProTableSummaryDeclarative',
@@ -43,25 +33,6 @@ export default defineComponent({
       })),
     )
 
-    const renderContent = (cfg: TableSummaryCellConfig, ctx: SummaryCtx): SummaryContent => {
-      if (cfg.render) return cfg.render(ctx)
-      if (cfg.value) return formatSummaryValue(cfg.value(ctx), cfg)
-      const dataIndex = ctx.column?.dataIndex
-      if (dataIndex !== undefined) {
-        const method = cfg.method ?? 'sum'
-        // sum 已由 Cell 算好，直接复用，避免重复遍历
-        const total =
-          method === 'sum'
-            ? ctx.total
-            : aggregate(
-                method,
-                ctx.data.map((r) => getRecordValue(r, dataIndex)),
-              )
-        return formatSummaryValue(total, cfg)
-      }
-      return cfg.text ?? ''
-    }
-
     return () =>
       resolvedRows.value.map((row) => (
         <SummaryRow key={row.key}>
@@ -74,7 +45,7 @@ export default defineComponent({
                   colSpan={cell.cfg.colSpan}
                   align={cell.cfg.align}
                 >
-                  {{ default: (ctx: SummaryCtx) => renderContent(cell.cfg, ctx) }}
+                  {{ default: (ctx: SummaryCtx) => renderSummaryCellContent(cell.cfg, ctx) }}
                 </SummaryCell>
               )),
           }}

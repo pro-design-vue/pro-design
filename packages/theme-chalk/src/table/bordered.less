@@ -67,6 +67,10 @@
   .@{table-prefix-cls}-summary-fixed-top {
     border-right: none;
   }
+  // 带边框时，最后一行总结栏的下边框会和表格底部外边框重叠成 2px
+  .@{table-prefix-cls}-summary-row:last-child {
+    border-bottom: none;
+  }
   .@{table-prefix-cls}-cell-fix-left-first::after,
   .@{table-prefix-cls}-cell-fix-left-last::after {
     right: -1px;

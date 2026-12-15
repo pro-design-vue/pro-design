@@ -134,6 +134,11 @@
     border-bottom: @table-border-width-base @table-border-style-base @table-border-color;
   }
 
+  // 底部固定总结栏向上重叠 1px，避免容器上边框与 body 最后一行的下边框叠加成 2px
+  &-summary-fixed-bottom {
+    margin-top: -@table-border-width-base;
+  }
+
   &-summary-container {
     flex-direction: column;
     width: 100%;

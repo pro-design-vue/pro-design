@@ -254,7 +254,7 @@ export interface TableSummaryCellConfig {
   index?: number
   colSpan?: number
   align?: AlignType
-  /** 静态内容。内容优先级：render > value > method > text */
+  /** 静态文案。存在时直接展示，不再按 method 聚合 */
   text?: SummaryContent
   /** 聚合方式，默认 sum。无定位信息或该列无 dataIndex 时忽略，回退 text */
   method?: SummaryMethod

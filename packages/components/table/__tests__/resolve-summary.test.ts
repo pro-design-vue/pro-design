@@ -11,6 +11,7 @@ import {
   resolveCellIndex,
   collectColumnSummary,
   hasColumnSummary,
+  renderSummaryCellContent,
 } from '../src/utils/resolveSummary'
 
 test('合法数值与数字字符串被接受', () => {
@@ -165,5 +166,46 @@ test('列级按 columnIndex 升序处理，与传入顺序无关', () => {
   assert.deepEqual(
     cells.map((c) => c.index),
     [0, 2],
+  )
+})
+
+const baseCtx = (over: Record<string, any> = {}) =>
+  ({
+    column: { dataIndex: 'age' },
+    total: 100,
+    data: [{ age: 20 }, { age: 30 }, { age: 50 }],
+    ...over,
+  }) as any
+
+test('renderSummaryCellContent 显式 text 优先于 method 聚合', () => {
+  assert.equal(renderSummaryCellContent({ text: '合计' }, baseCtx()), '合计')
+  assert.equal(renderSummaryCellContent({ text: '本页合计' }, baseCtx()), '本页合计')
+})
+
+test('renderSummaryCellContent 无 text 时按 method 聚合', () => {
+  assert.equal(renderSummaryCellContent({}, baseCtx()), '100')
+  assert.equal(renderSummaryCellContent({ method: 'avg' }, baseCtx()), '33.333333333333336')
+  assert.equal(renderSummaryCellContent({ method: 'count' }, baseCtx()), '3')
+})
+
+test('renderSummaryCellContent value 与 render 优先级高于 text', () => {
+  assert.equal(renderSummaryCellContent({ text: '忽略', value: () => 123 }, baseCtx()), '123')
+  assert.equal(
+    renderSummaryCellContent({ text: '忽略', render: () => '自定义' }, baseCtx()),
+    '自定义',
+  )
+})
+
+test('renderSummaryCellContent 无 dataIndex 且无 text 时返回空字符串', () => {
+  assert.equal(renderSummaryCellContent({}, baseCtx({ column: {} })), '')
+})
+
+test('renderSummaryCellContent 支持 precision / prefix / suffix', () => {
+  assert.equal(
+    renderSummaryCellContent(
+      { method: 'avg', precision: 2, prefix: '￥', suffix: ' 元' },
+      baseCtx(),
+    ),
+    '￥33.33 元',
   )
 })

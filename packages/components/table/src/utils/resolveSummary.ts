@@ -2,6 +2,8 @@ import type {
   DataIndex,
   DefaultRecordType,
   FinallyColumnType,
+  SummaryContent,
+  SummaryCtx,
   SummaryMethod,
   TableColumnSummaryConfig,
   TableSummaryCellConfig,
@@ -54,6 +56,30 @@ export const formatSummaryValue = (
       ? value.toFixed(cfg.precision)
       : String(value)
   return `${cfg.prefix ?? ''}${text}${cfg.suffix ?? ''}`
+}
+
+/** 渲染单个总结栏单元格内容。优先级：render > value > text > method */
+export const renderSummaryCellContent = (
+  cfg: TableSummaryCellConfig,
+  ctx: SummaryCtx,
+): SummaryContent => {
+  if (cfg.render) return cfg.render(ctx)
+  if (cfg.value) return formatSummaryValue(cfg.value(ctx), cfg)
+  const dataIndex = ctx.column?.dataIndex
+  // 显式提供 text 时直接展示文案，不再按 method 聚合（例如 `text: '合计'`）
+  if (dataIndex !== undefined && cfg.text === undefined) {
+    const method = cfg.method ?? 'sum'
+    // sum 已由 Cell 算好，直接复用，避免重复遍历
+    const total =
+      method === 'sum'
+        ? ctx.total
+        : aggregate(
+            method,
+            ctx.data.map((r) => getRecordValue(r, dataIndex)),
+          )
+    return formatSummaryValue(total, cfg)
+  }
+  return cfg.text ?? ''
 }
 
 /** 支持字符串与数组路径两种 dataIndex */

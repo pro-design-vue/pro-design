@@ -198,12 +198,10 @@ export default defineComponent({
           fixed !== 'left' ||
           (allCellsConfig[idx + 1] && allCellsConfig[idx + 1]!.fixed === 'left')
         ) {
-          if (
-            !(
-              fixed !== 'right' ||
-              (allCellsConfig[idx - 1] && allCellsConfig[idx - 1]!.fixed === 'right')
-            )
-          ) {
+          if (!(
+            fixed !== 'right' ||
+            (allCellsConfig[idx - 1] && allCellsConfig[idx - 1]!.fixed === 'right')
+          )) {
             summaryCellConfig.isFirstFixedRight = true
           }
         } else {
@@ -263,6 +261,7 @@ export default defineComponent({
         :class="[
           cellClass,
           {
+            [`${prefixCls}-first-cell`]: cell.index === 0,
             [`${prefixCls}-summary-cell-fixed-${cell.fixed}`]: !!cell.fixed,
             [`${prefixCls}-summary-cell-last-fixed-left`]: cell.isLastFixedLeft,
             [`${prefixCls}-summary-cell-first-fixed-right`]: cell.isFirstFixedRight,
