@@ -206,3 +206,53 @@ test('formatWithValueType resolves cascader path labels', () => {
   assert.equal(formatWithValueType(['gd', 'gz'], 'cascader', options), '广东 / 广州')
   assert.equal(formatWithValueType('gz', 'cascader', options), '广东 / 广州')
 })
+
+test('formatWithValueType dateFormatter supports string/number/false and function', () => {
+  const d = dayjs('2026-12-08')
+  const d2 = dayjs('2026-12-09')
+
+  // 'string' default format
+  assert.equal(formatWithValueType(d, 'date', undefined, { dateFormatter: 'string' }), '2026-12-08')
+  assert.equal(
+    formatWithValueType('10:11:12', 'time', undefined, { dateFormatter: 'string' }),
+    '10:11:12',
+  )
+
+  // 'number' returns timestamp
+  assert.equal(formatWithValueType(d, 'date', undefined, { dateFormatter: 'number' }), d.valueOf())
+
+  // false returns original value
+  assert.equal(formatWithValueType(d, 'date', undefined, { dateFormatter: false }), d)
+
+  // function returns custom string and receives record/column
+  const record = { id: 1 }
+  const column = { dataIndex: 'createdAt' }
+  assert.equal(
+    formatWithValueType(d, 'date', undefined, {
+      dateFormatter: (dayjsValue, valueType, rec, col) =>
+        `${valueType}-${col.dataIndex}-${dayjsValue.format('YYYY/MM/DD')}-${rec.id}`,
+      record,
+      column,
+    }),
+    'date-createdAt-2026/12/08-1',
+  )
+
+  // dateRange/timeRange behavior
+  assert.equal(
+    formatWithValueType([d, d2], 'dateRange', undefined, { dateFormatter: 'string' }),
+    '2026-12-08 ~ 2026-12-09',
+  )
+  assert.equal(
+    formatWithValueType([d, d2], 'dateRange', undefined, { dateFormatter: 'number' }),
+    `${d.valueOf()} ~ ${d2.valueOf()}`,
+  )
+  const t1 = dayjs('2026-12-08T10:11:12')
+  const t2 = dayjs('2026-12-08T11:12:13')
+  assert.equal(
+    formatWithValueType([t1, t2], 'timeRange', undefined, { dateFormatter: 'number' }),
+    `${t1.valueOf()} ~ ${t2.valueOf()}`,
+  )
+
+  // non-date valueType ignores dateFormatter
+  assert.equal(formatWithValueType('hello', 'text', undefined, { dateFormatter: 'number' }), 'hello')
+})
