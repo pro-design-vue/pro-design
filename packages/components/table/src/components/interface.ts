@@ -20,6 +20,7 @@ import type {
   TableEditableConfig,
 } from '../utils/editable'
 import type { ValueType, ValueTypeResolver } from '../utils/valueType'
+import type dayjs from 'dayjs'
 export type DefaultRecordType = Record<string, any>
 export interface TooltipAlignConfig {
   points?: [string, string]
@@ -34,6 +35,11 @@ export interface TooltipAlignConfig {
   useCssTransform?: boolean
 }
 export type RowType = 'left' | 'center' | 'right'
+export type ProTableDateFormatter =
+  | 'string'
+  | 'number'
+  | false
+  | ((value: dayjs.Dayjs, valueType: string, record?: any, column?: any) => string | number)
 export type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | string | undefined
 export type Key = string | number
 export interface Position {
@@ -534,6 +540,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   options: { type: [Object, Boolean] as PropType<OptionConfig | false>, default: undefined },
   alwaysShowAlert: { type: Boolean, default: undefined },
   showAlert: { type: Boolean, default: undefined },
+  dateFormatter: {
+    type: [String, Boolean, Function] as PropType<ProTableDateFormatter>,
+    default: undefined,
+  },
   // requst 相关配置
   request: Function as PropType<Request>,
   params: Object as PropType<Record<string, any>>,
@@ -837,6 +847,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
   search?: ProFormItemType
   valueType?: ValueType | ValueTypeResolver
   copy?: boolean | ProColumnCopyConfig<RecordType>
+  dateFormatter?: ProTableDateFormatter
   colSpan?: number
   dataIndex?: DataIndex
   key?: Key

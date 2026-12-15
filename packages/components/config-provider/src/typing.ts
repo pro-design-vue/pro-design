@@ -18,6 +18,7 @@ import type {
   ExpandIconType,
   SummaryFixed,
   SummaryPosition,
+  ProTableDateFormatter,
 } from '@pro-design-vue/components/table/src/components/interface'
 import type { CSSProperties } from 'vue'
 
@@ -56,6 +57,7 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     highlightSelectRow?: boolean
     options?: OptionConfig | false
     pagination?: TablePaginationConfig
+    dateFormatter?: ProTableDateFormatter
   }
   form?: {
     validateMessages?: ValidateMessages
