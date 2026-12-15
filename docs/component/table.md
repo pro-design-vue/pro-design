@@ -623,6 +623,119 @@ table/summary
 
 :::
 
+### 总结栏单元格配置
+
+总结栏单元格内容的渲染优先级为：`render` > `value` > `text` > `method`。即：
+
+1. 配置了 `render` 时，完全由 `render` 决定内容；
+2. 配置了 `value` 时，使用 `value(ctx)` 的返回值，并经过 `precision/prefix/suffix` 格式化；
+3. 配置了 `text` 时，直接展示该静态文案，不再按 `method` 聚合；
+4. 未配置上述内容时，默认按 `method`（默认 `sum`）对当前列聚合，再格式化展示。
+
+`precision`、`prefix`、`suffix` 仅在 `value` 或 `method` 的结果为数值时生效。
+
+`ctx` 结构：
+
+```ts
+{
+  column: FinallyColumnType  // 当前列配置
+  total: number              // 已按 method 聚合好的总值
+  data: DefaultRecordType[]  // 当前页数据
+}
+```
+
+#### 列级 `column.summary`
+
+`column.summary` 支持 `boolean` 简写或完整配置 `TableColumnSummaryConfig`：
+
+| 属性 | 说明 | 类型 |
+| ---- | ---- | ---- |
+| `text` | 静态文案，配置后不再按 `method` 聚合 | `string` |
+| `method` | 聚合方式，默认 `'sum'` | `'sum' \| 'avg' \| 'count' \| 'max' \| 'min'` |
+| `value` | 自定义计算函数，返回值再经 `precision/prefix/suffix` 格式化 | `(ctx) => number \| string` |
+| `render` | 自定义渲染函数，优先级最高 | `(ctx) => VNode \| string \| number` |
+| `precision` | 数值保留小数位 | `number` |
+| `prefix` | 前缀，例如 `￥` | `string` |
+| `suffix` | 后缀，例如 ` 元` | `string` |
+| `align` | 单元格对齐方式 | `'left' \| 'center' \| 'right'` |
+| `colSpan` | 跨列合并 | `number` |
+
+```vue
+<ProTable
+  :columns="[
+    { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
+    { title: '年龄', dataIndex: 'age', summary: true },
+    { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+  ]"
+  summary-position="bottom"
+/>
+```
+
+列级也支持 `colSpan` 跨列合并，例如把前两列合并成一格显示“合计”：
+
+```vue
+<ProTable
+  :columns="[
+    { title: '姓名', dataIndex: 'name', summary: { text: '合计', colSpan: 2 } },
+    { title: '年龄', dataIndex: 'age' },
+    { title: '分数', dataIndex: 'score', summary: true },
+  ]"
+  summary-position="bottom"
+/>
+```
+
+注意：`colSpan` 会向右覆盖后续列，被覆盖的列在该总结行中无需再配置 `summary`。
+
+#### 表格级 `summary` prop
+
+`summary` 为 `TableSummaryConfig[]`，每行 `cells` 为 `TableSummaryCellConfig`。相比列级配置，额外支持定位字段：
+
+| 属性 | 说明 | 类型 |
+| ---- | ---- | ---- |
+| `columnKey` | 列 key，定位优先级最高 | `Key` |
+| `dataIndex` | 列 dataIndex | `string \| string[]` |
+| `index` | 可见列下标，优先级最低，列隐藏/排序后易错位 | `number` |
+| `text` / `method` / `value` / `render` / `precision` / `prefix` / `suffix` / `align` / `colSpan` | 同列级配置 | - |
+
+```vue
+<ProTable
+  :columns="columns"
+  summary-position="bottom"
+  :summary="[
+    {
+      cells: [
+        { dataIndex: 'name', text: '本页合计' },
+        { dataIndex: 'age' },
+        { dataIndex: 'score' },
+      ],
+    },
+    {
+      cells: [
+        { dataIndex: 'name', text: '平均年龄' },
+        { dataIndex: 'age', method: 'avg', precision: 1 },
+      ],
+    },
+  ]"
+/>
+```
+
+表格级同样支持 `colSpan`，例如把“姓名”、“年龄”两列合并为“合计”说明：
+
+```vue
+<ProTable
+  :columns="columns"
+  summary-position="bottom"
+  :summary="[
+    {
+      cells: [
+        { dataIndex: 'name', text: '合计', colSpan: 2, align: 'center' },
+        { dataIndex: 'score' },
+      ],
+    },
+  ]"
+/>
+```
+
 ### 自定义样式
 
 自定义 `Header、Body、Summary、Row、Cell` 的样式。 由于有固定列、固定行等功能，没有办法简单的改变样式。
@@ -965,6 +1078,7 @@ table/context-menu
 | custom-row                | 设置行属性                                                                                                                                        | `Function(record, index)`                                                                 | -                                                               |
 | custom-cell               | 设置单元格属性, column 如配置了 `customCell`, 优先使用 column.customCell                                                                          | `Function(obj: {record: any; rowIndex: number; column: ColumnType}) `                     | -                                                               |
 | summary-position          | 总结栏位置，`true` / `'bottom'` 等价。不设置时总结栏绝对定位在表体底部，跟随表体滚动                                | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
+| summary                   | 表格级总结栏配置，支持多行、跨列合并。完整字段见 [总结栏单元格配置](#总结栏单元格配置)                              | `TableSummaryConfig[]`                                                                       | -                                                               |
 | summary-fixed             | 【废弃】仍可用，等价于 `summary-position`                                                                                                        | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
 | column-drag               | 列表头是否允许拖拽                                                                                                                                | `boolean`                                                                                 | -                                                               |
 | x-virtual                 | 横向是否虚拟滚动                                                                                                                                  | `boolean`                                                                                 | -                                                               |
@@ -1188,7 +1302,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | customHeaderCell           | 设置头部单元格属性                                                                                                                                                                                                                           | `Function(column)`                                                                                               | -                 |
 | customRender               | 生成复杂数据的渲染函数，参数分别为当前行的值，当前行数据，行索引，@return 里面可以设置表格行/列合并,可参考 demo 表格行/列合并                                                                                                                | `(opt: { value, text, record, index, column, startEdit, stopEdit, saveEdit, isEditing }) => any \| RenderedCell` | -                 |
 | editable                   | 可编辑单元格配置，`true` 使用默认编辑器，[配置项](#列级-editable-配置)                                                                                                                                                                       | `boolean \| EditableColumnConfig`                                                                                | -                 |
-| summary                    | 列级总结栏配置。`true` 自动对当前列求和，`{ text }` 自定义文本，`{ method, precision }` 指定计算方式与精度                                                                  | `boolean \| { text?: string; method?: 'sum' \| 'avg' \| 'count' \| 'min' \| 'max'; precision?: number }`           | -                 |
+| summary                    | 列级总结栏配置，`true` 自动对当前列求和。完整字段见 [总结栏单元格配置](#总结栏单元格配置)                                                                 | `boolean \| TableColumnSummaryConfig`                                                                             | -            |
 | rowDrag                    | 当前列添加拖拽手柄                                                                                                                                                                                                                           | `boolean \| (arg: { record: RecordType; column: ColumnType }) => boolean`                                        | -                 |
 | drag                       | 当前列允许拖拽排序，配合表格 `columnDrag` 属性使用                                                                                                                                                                                           | `boolean`                                                                                                        | -                 |
 | flex                       | CSS flex-grow 值，用于 flex 布局时列宽分配                                                                                                                                                                                                   | `number`                                                                                                         | -                 |

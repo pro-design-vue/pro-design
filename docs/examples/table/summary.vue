@@ -10,9 +10,10 @@ import {
 } from 'pro-design-vue'
 
 // 列级总结（日常首选，仅支持单行）：位置由列自身决定，无需插槽
+// colSpan: 2 表示把“姓名”和“年龄”两列在总结栏合并成一个单元格
 const summaryColumns: ProTableColumnType[] = [
-  { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
-  { title: '年龄', dataIndex: 'age', summary: true },
+  { title: '姓名', dataIndex: 'name', summary: { text: '合计', colSpan: 2 } },
+  { title: '年龄', dataIndex: 'age' },
   { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
 ]
 
@@ -26,7 +27,11 @@ const columns: ProTableColumnType[] = [
 // 表格级总结（多行 / 跨列合并）
 const summary: ProTableSummaryConfig[] = [
   {
-    cells: [{ dataIndex: 'name', text: '本页合计' }, { dataIndex: 'age' }, { dataIndex: 'score' }],
+    // colSpan: 2 把“姓名”和“年龄”在总结栏合并成一个单元格
+    cells: [
+      { dataIndex: 'name', text: '本页合计', colSpan: 2, align: 'center' },
+      { dataIndex: 'score' },
+    ],
   },
   {
     cells: [
@@ -56,9 +61,11 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    bordered
     :dataSource
     :columns="summaryColumns"
     summary-position="bottom"
+    style="margin: 16px 0"
   />
 
   <!-- 表格级（多行 / 跨列合并）：表格级 summary prop -->
@@ -67,10 +74,12 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    bordered
     :dataSource
     :columns
     summary-position="bottom"
     :summary
+    style="margin: 16px 0"
   />
 
   <!-- 插槽（优先级最高，最灵活）：三者同时存在时只生效插槽 -->
@@ -79,9 +88,11 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    bordered
     :dataSource
     :columns
     summary-position="bottom"
+    style="margin: 16px 0"
   >
     <template #summary>
       <ProTableSummaryRow>
@@ -110,6 +121,7 @@ const dataSource = ref(data)
     :pagination="false"
     summary-position="top"
     :summary
+    style="margin: 16px 0"
     :sticky="{
       offsetTop: 64,
       topSummary: true,
@@ -125,6 +137,7 @@ const dataSource = ref(data)
     :pagination="false"
     summary-position="bottom"
     :summary
+    style="margin: 16px 0"
     :sticky="{
       bottomSummary: true,
     }"
