@@ -45,6 +45,10 @@
 | pagination-sticky        | 设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                           | `boolean \| { offsetBottom? }`                                                                                   | `true`       |
 | pagination               | 分页器，false 不展示                                                                                                                              | `PaginationProps`                                                                                                | -            |
 | search                   | 搜索表单配置，false 不显示                                                                                                                        | `false \| ProQueryFilterProps`                                                                                   | -            |
+| filters                  | 表格级受控过滤值，格式 `{ [columnKey]: value[] }`                                                                                                 | `Record<string, FilterValue \| null>`                                                                            | -            |
+| defaultFilters           | 表格级默认过滤值                                                                                                                                  | `Record<string, FilterValue \| null>`                                                                            | -            |
+| sortOrder                | 表格级受控排序状态，格式 `{ [columnKey]: 'ascend' \| 'descend' \| null }`                                                                          | `Record<string, SortOrder>`                                                                                       | -            |
+| defaultSortOrder         | 表格级默认排序状态                                                                                                                                | `Record<string, SortOrder>`                                                                                       | -            |
 | tool-bar                 | 是否显示工具栏                                                                                                                                    | `boolean`                                                                                                        | `true`       |
 | options                  | 工具栏选项控制                                                                                                                                    | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search）                                       | -            |
 | row-selection            | 列表项是否可选择                                                                                                                                  | `RowSelectionProps`                                                                                              | -            |
@@ -213,6 +217,10 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys` | `(keys: Key[]) => void`                                                  |
 | update:columns         | 列宽/列序变化，支持 `v-model:columns`      | `(columns, action: 'resize' \| 'drag') => void`                          |
 | update:showAlert       | 提示栏显隐变化                             | `(show: boolean) => void`                                                |
+| update:filters         | 过滤值变化，支持 `v-model:filters`          | `(filters: Record<string, FilterValue \| null>) => void`                  |
+| update:sortOrder       | 排序状态变化，支持 `v-model:sortOrder`      | `(sortOrder: Record<string, SortOrder>) => void`                           |
+| onFiltersChange        | 过滤值变化（非受控别名）                   | `(filters: Record<string, FilterValue \| null>, filterStates) => void`    |
+| onSorterChange         | 排序状态变化（非受控别名）                 | `(sorter, sortStates) => void`                                           |
 | resize-column          | 列宽拖拽，返回 `false` 阻止内部写回        | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
 | column-drag-end        | 列拖拽排序结束                             | `(dragKey, targetKey, position) => void`                                 |
 | row-drag-end           | 行拖拽排序结束（列上配 `rowDrag`）         | `(dragKey, targetKey, position) => void`                                 |
@@ -306,9 +314,8 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | hideInTable          | 在表格中隐藏                                                                                 | `boolean`                                                                                        | `false`           |
 | hideInSearch         | 在查询表单中隐藏                                                                             | `boolean`                                                                                        | `false`           |
 | sorter               | 排序配置                                                                                     | `boolean \| { compare, multiple? }`                                                              | -                 |
-| filters              | 表头筛选配置                                                                                 | `{ text, value }[]`                                                                              | -                 |
-| defaultSortOrder     | 默认排序                                                                                     | `'asc' \| 'desc'`                                                                                | -                 |
-| defaultFilteredValue | 默认筛选值                                                                                   | `(string \| number)[]`                                                                           | -                 |
+| filters              | 表头筛选配置（旧写法，与 `filter` 互斥）                                                     | `{ text, value }[]`                                                                              | -                 |
+| filter               | 表头过滤配置对象，配置后 `filters`/`filterMultiple` 等旧属性失效                             | `FilterConfig`                                                                                   | -                 |
 | search               | 搜索表单中为此列单独配置                                                                     | `ProFormItemType`                                                                                | -                 |
 | fieldType            | 查询表单组件类型                                                                             | `ProFieldType`                                                                                   | -                 |
 | valueType            | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑 | `string \| ((record, type) => string)`                                                           | -                 |
@@ -324,14 +331,154 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | showMenu             | 表头菜单图标，`'hover'` 悬浮才显示                                                           | `boolean \| 'hover'`                                                                             | -                 |
 | renderText           | 渲染前改写文本                                                                               | `(text, record, rowIndex, pageIndex) => string \| number`                                        | -                 |
 | valueStatus          | 单元格状态色                                                                                 | `ValueStatus \| ((value, row, valueEnum?) => ValueStatus)`                                       | -                 |
-| sortOrder            | 受控排序方向                                                                                 | `'desc' \| 'asc' \| 'descend' \| 'ascend' \| null`                                               | -                 |
 | sortDirections       | 排序切换顺序                                                                                 | `SortOrder[]`                                                                                    | `['asc', 'desc']` |
-| filteredValue        | 受控筛选值                                                                                   | `(Key \| boolean)[] \| null`                                                                     | -                 |
 | filterIcon           | 自定义筛选图标                                                                               | `(opt: { filtered, column }) => any`                                                             | -                 |
 | filterDropdown       | 自定义筛选菜单                                                                               | `((props: FilterDropdownProps) => any) \| VNode`                                                 | -                 |
 | customFilterDropdown | 使用内置筛选容器 + 自定义内容                                                                | `boolean`                                                                                        | `false`           |
 | customCell           | 单元格属性                                                                                   | `(record, rowIndex, column) => Record<string, any>`                                              | -                 |
 | customHeaderCell     | 表头单元格属性                                                                               | `(column) => Record<string, any>`                                                                | -                 |
+
+### 表头过滤配置（filter）
+
+`filter` 是一个对象，配置后旧的 `filters` / `filterMultiple` / `filterIcon` / `filterDropdown` / `onFilter` 等属性全部失效。
+
+| 参数        | 说明                                              | 类型                                                                                                                         |
+| ----------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `fieldType` | 过滤控件类型，默认从 `valueType` 推导，推导不出默认 `text` | `'text' \| 'textarea' \| 'password' \| 'digit' \| 'digitRange' \| 'date' \| 'dateRange' \| 'time' \| 'timeRange' \| 'select' \| 'radioGroup' \| 'checkboxGroup' \| 'switch' \| 'treeSelect' \| 'cascader'` |
+| `fieldProps`| 透传给对应 antd 组件的 props                       | `Record<string, any>`                                                                                                        |
+| `valueEnum` | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader` | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)` |
+| `defaultValue` | 默认值                                         | `any`                                                                                                                        |
+| `onFilter`  | 自定义前端过滤函数                                | `(value, record) => boolean`                                                                                                 |
+
+#### filter 简写与选项来源
+
+`filter` 也支持简写为 `true`，仅表示开启表头过滤。此时过滤控件类型仍由 `valueType` 推导（推导不出时默认 `text`），并不会因为是布尔列就固定为 `switch`。选择类控件的选项按以下优先级获取：
+
+1. `filter.valueEnum`
+2. `column.valueEnum`
+3. `filter.fieldProps.options`（`select` / `radioGroup` / `checkboxGroup` / `cascader`）或 `filter.fieldProps.treeData`（`treeSelect`）
+
+因此 `filter: true, valueType: 'select'` 的下拉选项来自列配置的 `valueEnum`；若未配置 `valueEnum`，下拉列表为空。
+
+```ts
+{
+  title: '状态',
+  dataIndex: 'status',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: true,
+}
+```
+
+#### 默认过滤规则
+
+未提供 `filter.onFilter` 时，根据 `fieldType` 自动匹配：
+
+| fieldType                              | 匹配规则                          |
+| -------------------------------------- | --------------------------------- |
+| `text` / `textarea` / `password` / ... | 字符串包含（忽略大小写）          |
+| `digit`                                | 数值相等                          |
+| `digitRange` / `dateRange` / `timeRange`| 值在区间内                        |
+| `select` / `radioGroup` / `switch`     | 单值相等                          |
+| `checkboxGroup` / `treeSelect` / `cascader` | 多值包含                     |
+
+#### 示例
+
+```ts
+{
+  dataIndex: 'status',
+  title: '状态',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: true,
+}
+```
+
+```ts
+{
+  dataIndex: 'age',
+  title: '年龄',
+  valueType: 'digit',
+  filter: true,
+}
+```
+
+#### 复杂 filter 配置
+
+当需要更精细的控制时，`filter` 可以传入对象，通过 `valueType` 推导控件类型，并配合 `fieldProps`、`defaultValue`、`onFilter` 等实现复杂过滤：
+
+```ts
+{
+  dataIndex: 'status',
+  title: '状态',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: {
+    fieldProps: { mode: 'multiple', allowClear: true, placeholder: '请选择状态' },
+    defaultValue: ['1'],
+    onFilter: (value, record) => value.includes(record.status),
+  },
+}
+```
+
+```ts
+{
+  dataIndex: 'age',
+  title: '年龄',
+  valueType: 'digit',
+  filter: {
+    fieldProps: { placeholder: '请输入年龄' },
+    defaultValue: 18,
+  },
+}
+```
+
+```ts
+{
+  dataIndex: 'score',
+  title: '分数',
+  valueType: 'digit',
+  filter: {
+    // 需要区间过滤时显式覆盖 fieldType
+    fieldType: 'digitRange',
+    fieldProps: { placeholder: ['最小值', '最大值'] },
+  },
+}
+```
+
+- `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，点击后立即清空当前列过滤并生效；`mode: 'multiple'` 开启多选。
+- `defaultValue`: 默认过滤值，类型与过滤控件返回值一致。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` / `defaultFilters` 设置初始值。
+- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；未提供时按默认规则匹配。
+- 清除过滤：控件内通过 `fieldProps.allowClear` 清除并立即生效；代码中可通过表格级受控 `v-model:filters` 删除对应 `columnKey` 来清除。
+
+#### 受控过滤与排序
+
+通过表格级 `filters` / `sortOrder` 统一控制过滤和排序状态：
+
+```vue
+<ProTable
+  :columns="columns"
+  :data-source="dataSource"
+  :search="false"
+  :tool-bar="false"
+  v-model:filters="filters"
+  v-model:sort-order="sortOrder"
+/>
+```
+
+- `filters` / `defaultFilters`：`{ [columnKey]: value[] }`。
+- `sortOrder` / `defaultSortOrder`：`{ [columnKey]: 'ascend' | 'descend' | null }`。
+
+示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
 
 ### 只读展示类型（valueType）
 
