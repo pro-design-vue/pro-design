@@ -16,22 +16,23 @@ export default defineComponent({
   setup(props) {
     const tableContext = useInjectTable()
 
-    const resolvedRows = computed(() =>
-      props.rows.map((row, ri) => ({
+    const resolvedRows = computed(() => {
+      const columns = tableContext.allColumns.value
+      return props.rows.map((row, ri) => ({
         key: row.key ?? ri,
         cells: row.cells
           .map((cfg, ci) => {
-            const index = resolveCellIndex(cfg, tableContext.allColumns.value)
+            const index = resolveCellIndex(cfg, columns)
             devWarning(
-              index >= 0,
+              index >= 0 || columns.length === 0,
               'ProTable',
               `总结栏第 ${ri + 1} 行第 ${ci + 1} 格定位不到列，已忽略。请改用 columnKey 或 dataIndex 定位。`,
             )
             return { cfg, index, key: ci }
           })
           .filter((c) => c.index >= 0),
-      })),
-    )
+      }))
+    })
 
     return () =>
       resolvedRows.value.map((row) => (

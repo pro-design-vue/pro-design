@@ -14,7 +14,7 @@ import HeaderCellTitle from './HeaderCellTitle.vue'
 
 import type { PropType } from 'vue'
 import type { FinallyColumnType, SortOrder } from '../interface'
-import type { SortState } from '../../hooks/useSorter'
+import type { SortState } from '../interface'
 
 export default defineComponent({
   name: 'TableHeaderSorter',
