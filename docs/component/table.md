@@ -944,6 +944,136 @@ table/dragable
 
 对某一列数据进行筛选，使用列的 `filters` 属性来指定需要筛选菜单的列，`onFilter` 用于筛选当前数据，`filterMultiple` 用于指定多选和单选。
 
+除了旧的平铺写法，ProTable 还支持 `filter` 对象配置。配置 `filter` 后，旧的 `filters` / `filterMultiple` / `filterIcon` / `filterDropdown` / `onFilter` 等属性全部失效。
+
+```ts
+{
+  dataIndex: 'status',
+  title: '状态',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: true,
+}
+```
+
+| 参数        | 说明                                              | 类型                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fieldType` | 过滤控件类型，默认从 `valueType` 推导，推导不出默认 `text` | `'text' \| 'textarea' \| 'password' \| 'digit' \| 'digitRange' \| 'date' \| 'dateRange' \| 'time' \| 'timeRange' \| 'select' \| 'radioGroup' \| 'checkboxGroup' \| 'switch' \| 'treeSelect' \| 'cascader'` |
+| `fieldProps`| 透传给对应 antd 组件的 props                       | `Record<string, any>`                                                                                                                                                                        |
+| `valueEnum` | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader`                                                                                                            | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`                                                                                              |
+| `defaultValue` | 默认值                                         | `any`                                                                                                                                                                                        |
+| `onFilter`  | 自定义前端过滤函数                                | `(value, record) => boolean`                                                                                                                                                                 |
+
+#### `filter` 简写与选项来源
+
+`filter` 也支持简写为 `true`，仅表示开启表头过滤。此时过滤控件类型仍由 `valueType` 推导（推导不出时默认 `text`），并不会因为是布尔列就固定为 `switch`。选择类控件的选项按以下优先级获取：
+
+1. `filter.valueEnum`
+2. `column.valueEnum`
+3. `filter.fieldProps.options`（`select` / `radioGroup` / `checkboxGroup` / `cascader`）或 `filter.fieldProps.treeData`（`treeSelect`）
+
+因此 `filter: true, valueType: 'select'` 的下拉选项来自列配置的 `valueEnum`；若未配置 `valueEnum`，下拉列表为空。
+
+```ts
+{
+  title: '状态',
+  dataIndex: 'status',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: true,
+}
+```
+
+未提供 `filter.onFilter` 时，根据 `fieldType` 自动匹配过滤规则：
+
+| fieldType                              | 匹配规则                          |
+| -------------------------------------- | --------------------------------- |
+| `text` / `textarea` / `password` / ... | 字符串包含（忽略大小写）          |
+| `digit`                                | 数值相等                          |
+| `digitRange` / `dateRange` / `timeRange`| 值在区间内                        |
+| `select` / `radioGroup` / `switch`     | 单值相等                          |
+| `checkboxGroup` / `treeSelect` / `cascader` | 多值包含                     |
+
+#### 复杂 filter 配置
+
+当需要更精细的控制时，`filter` 可以传入对象，在不显式指定 `fieldType` 的情况下通过 `valueType` 推导控件类型，并配合 `fieldProps`、`defaultValue`、`onFilter` 等实现复杂过滤：
+
+```ts
+{
+  dataIndex: 'status',
+  title: '状态',
+  valueType: 'select',
+  valueEnum: {
+    0: { text: '禁用' },
+    1: { text: '启用' },
+  },
+  filter: {
+    // 透传给过滤控件的 props，例如多选、清除、占位提示
+    fieldProps: { mode: 'multiple', allowClear: true, placeholder: '请选择状态' },
+    // 默认过滤值
+    defaultValue: ['1'],
+    // 自定义前端过滤逻辑
+    onFilter: (value, record) => value.includes(record.status),
+  },
+}
+```
+
+```ts
+{
+  dataIndex: 'age',
+  title: '年龄',
+  valueType: 'digit',
+  filter: {
+    fieldProps: { placeholder: '请输入年龄' },
+    defaultValue: 18,
+  },
+}
+```
+
+```ts
+{
+  dataIndex: 'score',
+  title: '分数',
+  valueType: 'digit',
+  filter: {
+    // 需要区间过滤时显式覆盖 fieldType
+    fieldType: 'digitRange',
+    fieldProps: { placeholder: ['最小值', '最大值'] },
+  },
+}
+```
+
+- `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，`mode: 'multiple'` 开启多选。
+- `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` / `defaultFilters` 设置初始值。
+- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；未提供时按默认规则匹配。
+
+##### 清除过滤
+
+- 控件内清除：通过 `filter.fieldProps.allowClear` 开启清除按钮，用户点击即可清空当前列过滤并立即生效。
+- 代码清除：使用表格级受控 `v-model:filters`，删除对应 `columnKey` 即可清空该列过滤。
+
+::::demo
+
+table/filter-advanced
+
+::::
+
+#### 完整示例
+
+以下示例覆盖了常用的 `filter.fieldType` 类型：
+
+::::demo
+
+table/filter
+
+::::
+
 对某一列数据进行排序，通过指定列的 `sorter` 属性来指定需要排序的列。`sorter: function(rowA, rowB) { ... }`， rowA、rowB 为比较的两个行数据。
 `sorter` 支持 `multiple` 字段以配置多列排序优先级。通过 `sorter.compare` 配置排序逻辑。
 
@@ -956,6 +1086,22 @@ table/dragable
 table/sorter-filter
 
 :::
+
+### 受控过滤与排序
+
+通过表格属性 `filters` / `sortOrder` 在表格级别统一控制过滤和排序状态。
+
+- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `{ [columnKey]: value[] }`。
+- `sortOrder` / `defaultSortOrder`：表格级受控 / 默认排序状态，格式为 `{ [columnKey]: 'ascend' | 'descend' | null }`。
+- 通过 `v-model:filters` / `v-model:sortOrder` 或 `@update:filters` / `@update:sort-order` 监听变化。
+
+示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
+
+::::demo
+
+table/table-level-state
+
+::::
 
 ### 可选择
 
@@ -1290,9 +1436,10 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | hideInSearch               | 在查询表单中不展示此项                                                                                                                                                                                                                       | `boolean`                                                                                                        | -                 |
 | hideInTable                | 在 Table 中不展示此列                                                                                                                                                                                                                        | `boolean`                                                                                                        | -                 |
 | hideInSetting              | 在列设置中不展示此列                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
-| filters                    | 表头的筛选菜单项`                                                                                                                                                                                                                            | `ColumnFilterItem[]`（支持 `children` 级联）                                                                     | -                 |
+| filters                    | 表头的筛选菜单项（旧写法，与 `filter` 互斥）`                                                                                                                                                                                                | `ColumnFilterItem[]`（支持 `children` 级联）                                                                     | -                 |
 | filterMultiple             | 是否多选 `                                                                                                                                                                                                                                   | `boolean`                                                                                                        | `true`            |
 | onFilter                   | 筛选表单处理                                                                                                                                                                                                                                 | `(value: string \| number \| boolean, record: RecordType) => boolean`                                            | -                 |
+| filter                     | 表头过滤配置对象，配置后 `filters` / `filterMultiple` 等旧属性失效                                                                                                                                                                           | `FilterConfig`                                                                                                   | -                 |
 | disable                    | 列设置中`disabled`的状态                                                                                                                                                                                                                     | `boolean` \| `{ checkbox: boolean; }`                                                                            | -                 |
 | headerTooltip              | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示，值为`true`时使用title作为提示，查询表单项中的`tooltp`                                                                                                                                      | `string` \| `true`                                                                                               | -                 |
 | showCellPopover            | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示气泡卡片。                                                                                                                                                                                   | `boolean` \| [PopoverProps](https://www.antdv.com/components/popover-cn#api)                                     | -                 |
@@ -1318,10 +1465,6 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | onFilterDropdownOpenChange | 筛选菜单展开/关闭回调                                                                                                                                                                                                                        | `(open: boolean) => void`                                                                                        | -                 |
 | customFilterDropdown       | 自定义整列筛选，菜单需要自行控制关闭                                                                                                                                                                                                         | `boolean`                                                                                                        | `false`           |
 | filtered                   | 标识当前列是否已筛选                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
-| filteredValue              | 筛选的受控属性，外部控制筛选值                                                                                                                                                                                                               | `(Key \| boolean)[] \| null`                                                                                     | -                 |
-| defaultFilteredValue       | 默认筛选值                                                                                                                                                                                                                                   | `(Key \| boolean)[] \| null`                                                                                     | -                 |
-| sortOrder                  | 排序的受控属性                                                                                                                                                                                                                               | `SortOrder`                                                                                                      | -                 |
-| defaultSortOrder           | 默认排序                                                                                                                                                                                                                                     | `SortOrder`                                                                                                      | -                 |
 | sortDirections             | 支持的排序方式，如 `['asc', 'desc']`                                                                                                                                                                                                         | `SortOrder[]`                                                                                                    | `['asc', 'desc']` |
 | search                     | 搜索表单中为此列单独配置，可覆盖全局 search 的列配置                                                                                                                                                                                         | `ProFormItemType`                                                                                                | -                 |
 | fieldType                  | 查询表单组件类型，参考 [表单 fieldType](/component/form#fieldtype-列表)                                                                                                                                                                      | `ProFieldType`                                                                                                   | -                 |
