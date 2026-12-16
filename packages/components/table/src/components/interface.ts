@@ -516,6 +516,38 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   onChange: {
     type: Function as PropType<ChangeEvent<T>>,
   },
+  filters: {
+    type: Object as PropType<Record<string, FilterValue | null>>,
+    default: undefined,
+  },
+  defaultFilters: {
+    type: Object as PropType<Record<string, FilterValue | null>>,
+    default: undefined,
+  },
+  'onUpdate:filters': {
+    type: Function as PropType<(filters: Record<string, FilterValue | null>) => void>,
+  },
+  onFiltersChange: {
+    type: Function as PropType<
+      (filters: Record<string, FilterValue | null>, filterStates: FilterState<T>[]) => void
+    >,
+  },
+  sortOrder: {
+    type: Object as PropType<Record<string, SortOrder>>,
+    default: undefined,
+  },
+  defaultSortOrder: {
+    type: Object as PropType<Record<string, SortOrder>>,
+    default: undefined,
+  },
+  'onUpdate:sortOrder': {
+    type: Function as PropType<(sortOrder: Record<string, SortOrder>) => void>,
+  },
+  onSorterChange: {
+    type: Function as PropType<
+      (sorter: SorterResult<T> | SorterResult<T>[], sortStates: SortState<T>[]) => void
+    >,
+  },
   /** @deprecated 使用 `summaryPosition`，`true` 对应 `'bottom'` */
   summaryFixed: {
     type: [Boolean, String] as PropType<SummaryFixed>,
@@ -546,6 +578,8 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   },
   // requst 相关配置
   request: Function as PropType<Request>,
+  /** request 模式下强制服务端处理过滤、排序；分页仍按 total 自动判断前端/后端模式 */
+  serverSide: Boolean,
   params: Object as PropType<Record<string, any>>,
   defaultData: Array as PropType<T[]>,
   manual: Boolean,
@@ -720,10 +754,55 @@ export interface ColumnFilterItem {
   value: string | number | boolean
   children?: ColumnFilterItem[]
 }
+export type FilterFieldType =
+  | 'text'
+  | 'textarea'
+  | 'password'
+  | 'digit'
+  | 'digitRange'
+  | 'date'
+  | 'dateRange'
+  | 'time'
+  | 'timeRange'
+  | 'select'
+  | 'radioGroup'
+  | 'checkboxGroup'
+  | 'switch'
+  | 'treeSelect'
+  | 'cascader'
+
+export interface FilterConfig<RecordType = DefaultRecordType> {
+  /** 过滤控件类型，默认从 valueType 推导，推导不出默认 text */
+  fieldType?: FilterFieldType
+  /** 透传给过滤控件的 props */
+  fieldProps?: Record<string, any>
+  /** 值枚举，用于 select / radioGroup / checkboxGroup / treeSelect / cascader */
+  valueEnum?:
+    | ((row: RecordType) => Record<string, ValueEnumType>)
+    | Record<string, ValueEnumType>
+    | ValueEnumType[]
+  /** 默认值 */
+  defaultValue?: any
+  /** 自定义前端过滤函数 */
+  onFilter?: (value: any, record: RecordType) => boolean
+}
+
 export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
-export type FilterValue = (Key | boolean)[]
-export type FilterKey = Key[] | null
+export type FilterValue = any[]
+export type FilterKey = any[] | null
+export interface SortState<RecordType = DefaultRecordType> {
+  column: FinallyColumnType<RecordType>
+  key: Key
+  sortOrder: SortOrder | null
+  multiplePriority: number | false
+}
+export interface FilterState<RecordType = DefaultRecordType> {
+  column: ColumnType<RecordType>
+  key: Key
+  filteredKeys?: FilterKey
+  forceFiltered?: boolean
+}
 export interface FilterDropdownProps {
   prefixCls: string
   confirm: (param?: FilterConfirmProps) => void
@@ -872,18 +951,16 @@ export interface ColumnType<RecordType = DefaultRecordType>
         multiple?: number
       }
   showCellPopover?: boolean | PopoverProps
-  sortOrder?: SortOrder
-  defaultSortOrder?: SortOrder
   sortDirections?: SortOrder[]
   showSorterTooltip?: boolean | TooltipProps
   filtered?: boolean
   filters?: ColumnFilterItem[]
+  /** 新 filter 对象，配置后旧的 filters/filterMultiple 等属性失效 */
+  filter?: boolean | FilterConfig<RecordType>
   filterIcon?: ({ filtered }: { filtered: boolean }) => any
   filterDropdown?: (props: FilterDropdownProps) => any
   filterMultiple?: boolean
-  filteredValue?: FilterValue | null
-  defaultFilteredValue?: FilterValue | null
-  onFilter?: (value: string | number | boolean, record: RecordType) => boolean
+  onFilter?: (value: any, record: RecordType) => boolean
   showFilter?: boolean
   showMenu?: boolean | 'hover'
   /** @deprecated Please use `filterDropdownOpen` instead */

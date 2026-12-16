@@ -9,23 +9,18 @@ import { isEqual } from '@pro-design-vue/utils'
 import type {
   ColumnsType,
   ColumnType,
-  Key,
   SortOrder,
   ProTableProps,
   SorterResult,
   DefaultRecordType,
   FinallyColumnType,
   CompareFn,
+  SortState,
 } from '../components/interface'
 import type { ComputedRef, Ref } from 'vue'
 import { shallowRef, watchEffect, computed } from 'vue'
 
-export interface SortState<RecordType = DefaultRecordType> {
-  column: FinallyColumnType<RecordType>
-  key: Key
-  sortOrder: SortOrder | null
-  multiplePriority: number | false
-}
+export type { SortState } from '../components/interface'
 export const ASCEND = 'asc'
 export const DESCEND = 'desc'
 
@@ -61,33 +56,32 @@ export declare function getNewColumnsBySorter<RecordType>(
 function collectSortStates<RecordType = DefaultRecordType>(
   columns: FinallyColumnType<RecordType>[],
   init: boolean,
+  defaultSortOrder?: Record<string, SortOrder>,
+  forceAll?: boolean,
 ): SortState<RecordType>[] {
   let sortStates: SortState<RecordType>[] = []
 
-  function pushState(column: FinallyColumnType<RecordType>) {
-    sortStates.push({
-      column,
-      key: column.columnKey,
-      multiplePriority: getMultiplePriority(column),
-      sortOrder: normalizeSortOrder(column.sortOrder),
-    })
-  }
-
   columns.forEach((column) => {
     if (column.children) {
-      if ('sortOrder' in column) {
-        pushState(column)
-      }
-      sortStates = [...sortStates, ...collectSortStates(column.children || [], init)]
+      sortStates = [
+        ...sortStates,
+        ...collectSortStates(column.children || [], init, defaultSortOrder, forceAll),
+      ]
     } else if (column.sorter) {
-      if ('sortOrder' in column) {
-        pushState(column)
-      } else if (init && column.defaultSortOrder) {
+      const tableDefaultOrder = defaultSortOrder?.[column.columnKey]
+      if (init && tableDefaultOrder) {
         sortStates.push({
           column,
           key: column.columnKey,
           multiplePriority: getMultiplePriority(column),
-          sortOrder: normalizeSortOrder(column.defaultSortOrder),
+          sortOrder: normalizeSortOrder(tableDefaultOrder),
+        })
+      } else if (forceAll) {
+        sortStates.push({
+          column,
+          key: column.columnKey,
+          multiplePriority: getMultiplePriority(column),
+          sortOrder: null,
         })
       }
     }
@@ -189,7 +183,7 @@ function generateSorterInfo<RecordType>(
 }
 
 export default function useSorter<RecordType = DefaultRecordType>(
-  _props: ProTableProps,
+  props: ProTableProps,
   allData: Ref<any[]>,
   allColumns: Ref<FinallyColumnType[]>,
   onSorterChange: (
@@ -209,16 +203,22 @@ export default function useSorter<RecordType = DefaultRecordType>(
     collectSortStates<RecordType>(
       (allColumns.value || []) as FinallyColumnType<RecordType>[],
       true,
+      props.defaultSortOrder,
+      props.sortOrder !== undefined,
     ),
   )
   const sorterStates = shallowRef<SortState<RecordType>[]>([])
   let sorterTouched = false
 
   watchEffect(() => {
+    const tableSortOrder = props.sortOrder
+    const hasTableSort = tableSortOrder !== undefined
     let validate = true
     const collectedStates = collectSortStates(
       allColumns.value,
-      !sorterTouched,
+      !sorterTouched || hasTableSort,
+      props.defaultSortOrder,
+      hasTableSort,
     ) as SortState<RecordType>[]
     let validateStates: SortState<RecordType>[] = []
     const patchStates = (state: SortState<RecordType>) => {
@@ -231,7 +231,15 @@ export default function useSorter<RecordType = DefaultRecordType>(
         })
       }
     }
-    if (collectedStates.length) {
+    if (hasTableSort) {
+      collectedStates.forEach((state: SortState<RecordType>) => {
+        const order = tableSortOrder?.[state.key]
+        patchStates({
+          ...state,
+          sortOrder: order !== undefined ? normalizeSortOrder(order) : null,
+        })
+      })
+    } else if (collectedStates.length) {
       let multipleMode: boolean | null = null
       collectedStates.forEach((state: SortState<RecordType>) => {
         if (multipleMode === null) {
