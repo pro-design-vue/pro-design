@@ -36,12 +36,12 @@ export default function useData(
       if (flattenData.value.length !== rowPosition.value.length) {
         return
       }
+      const lastIndex = getTableSliceEndIndex(_props, startIndex.value, endIndex.value)
+      const sliceData = flattenData.value?.slice(startIndex.value, lastIndex) || []
       const newData: any[] = []
       const newPos: number[] = []
       const recordPositionArr: [FlatRecord, number][] = []
       const newRowKeyIndexMap: Record<Key, number> = {}
-      const lastIndex = getTableSliceEndIndex(_props, startIndex.value, endIndex.value)
-      const sliceData = flattenData.value?.slice(startIndex.value, lastIndex) || []
       const sliceRowPosition = rowPosition.value.slice(startIndex.value, lastIndex) || []
       const flattenIndex = getRowFlattenIndexByKey(draggingRowKey.value as Key) as number
 

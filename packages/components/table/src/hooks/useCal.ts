@@ -161,7 +161,7 @@ export default function useCal(
     },
   )
 
-  watch([rowHeightsStatus, rowHeights], () => {
+  watch([rowHeightsStatus, rowHeights, flattenData], () => {
     raf.cancel(refreshRaf)
     refreshRaf = raf(
       () => {
