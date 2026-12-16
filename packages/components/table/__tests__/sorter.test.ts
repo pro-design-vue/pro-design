@@ -3,16 +3,21 @@ import test from 'node:test'
 
 import { shallowRef, nextTick } from 'vue'
 import type { FinallyColumnType } from '../src/components/interface'
-import useSorter from '../src/hooks/useSorter'
+import useSorter, { nextSortDirection } from '../src/hooks/useSorter'
 
-test('defaultSortOrder is applied after columns become available', async () => {
+test('table-level defaultSortOrder is applied after columns become available', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([])
   const allData = shallowRef([
     { key: 2, age: 2 },
     { key: 1, age: 1 },
   ])
 
-  const { sorterStates, sortedData } = useSorter({} as any, allData, allColumns, () => {})
+  const { sorterStates, sortedData } = useSorter(
+    { defaultSortOrder: { age: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
 
   await nextTick()
   allColumns.value = [
@@ -20,7 +25,6 @@ test('defaultSortOrder is applied after columns become available', async () => {
       columnKey: 'age',
       dataIndex: 'age',
       sorter: (a: any, b: any) => a.age - b.age,
-      defaultSortOrder: 'ascend',
     } as FinallyColumnType,
   ]
   await nextTick()
@@ -32,13 +36,12 @@ test('defaultSortOrder is applied after columns become available', async () => {
   )
 })
 
-test('user interaction prevents defaultSortOrder from being reapplied', async () => {
+test('user interaction prevents table-level defaultSortOrder from being reapplied', async () => {
   const createColumn = () =>
     ({
       columnKey: 'age',
       dataIndex: 'age',
       sorter: true,
-      defaultSortOrder: 'asc',
     }) as FinallyColumnType
 
   const allColumns = shallowRef<FinallyColumnType[]>([createColumn()])
@@ -46,7 +49,12 @@ test('user interaction prevents defaultSortOrder from being reapplied', async ()
     { key: 2, age: 2 },
     { key: 1, age: 1 },
   ])
-  const { sorterStates, changeSorter } = useSorter({} as any, allData, allColumns, () => {})
+  const { sorterStates, changeSorter } = useSorter(
+    { defaultSortOrder: { age: 'asc' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
 
   await nextTick()
   assert.equal(sorterStates.value[0]?.sortOrder, 'asc')
@@ -62,4 +70,216 @@ test('user interaction prevents defaultSortOrder from being reapplied', async ()
   await nextTick()
 
   assert.equal(sorterStates.value[0]?.sortOrder, null)
+})
+
+test('table-level defaultSortOrder initializes sort state', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: (a: any, b: any) => a.age - b.age,
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 2, age: 2 },
+    { key: 1, age: 1 },
+  ])
+
+  const { sorterStates, sortedData } = useSorter(
+    { defaultSortOrder: { age: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  assert.equal(sorterStates.value[0]?.sortOrder, 'asc')
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [1, 2],
+  )
+})
+
+test('table-level controlled sortOrder overrides default sort state', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: (a: any, b: any) => a.age - b.age,
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 2, age: 2 },
+    { key: 1, age: 1 },
+  ])
+
+  const { sorterStates, sortedData } = useSorter(
+    { sortOrder: { age: 'descend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  assert.equal(sorterStates.value[0]?.sortOrder, 'desc')
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [2, 1],
+  )
+})
+
+test('multiple sort applies columns by multiple priority', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: { compare: (a: any, b: any) => a.age - b.age, multiple: 2 },
+    } as FinallyColumnType,
+    {
+      columnKey: 'name',
+      dataIndex: 'name',
+      sorter: { compare: (a: any, b: any) => a.name.localeCompare(b.name), multiple: 1 },
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 1, age: 2, name: 'b' },
+    { key: 2, age: 1, name: 'z' },
+    { key: 3, age: 2, name: 'a' },
+  ])
+
+  const { sortedData } = useSorter(
+    { defaultSortOrder: { age: 'ascend', name: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [2, 3, 1],
+  )
+})
+
+test('single-column sort replaces previous sort state', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: (a: any, b: any) => a.age - b.age,
+    } as FinallyColumnType,
+    {
+      columnKey: 'name',
+      dataIndex: 'name',
+      sorter: (a: any, b: any) => a.name.localeCompare(b.name),
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 1, age: 2, name: 'b' },
+    { key: 2, age: 1, name: 'a' },
+  ])
+
+  const { sorterStates, sortedData, changeSorter } = useSorter(
+    {} as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: 'desc',
+  })
+  changeSorter({
+    column: allColumns.value[1]!,
+    key: 'name',
+    multiplePriority: false,
+    sortOrder: 'desc',
+  })
+  await nextTick()
+
+  assert.equal(sorterStates.value.length, 1)
+  assert.equal(sorterStates.value[0]?.key, 'name')
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [1, 2],
+  )
+})
+
+test('tree children are sorted recursively', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: (a: any, b: any) => a.age - b.age,
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    {
+      key: 1,
+      age: 2,
+      children: [
+        { key: 11, age: 9 },
+        { key: 12, age: 3 },
+      ],
+    },
+    { key: 2, age: 1 },
+  ])
+
+  const { sortedData } = useSorter(
+    { defaultSortOrder: { age: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [2, 1],
+  )
+  assert.deepEqual(
+    sortedData.value[1]!.children.map((item: any) => item.key),
+    [12, 11],
+  )
+})
+
+test('sorter=true keeps local data order for server-side sorting', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: true,
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 2, age: 2 },
+    { key: 1, age: 1 },
+  ])
+
+  const { sorterStates, sortedData, sorter } = useSorter(
+    { defaultSortOrder: { age: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+
+  assert.equal(sorterStates.value[0]?.sortOrder, 'asc')
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [2, 1],
+  )
+  assert.equal((sorter.value as any).order, 'asc')
+  assert.equal((sorter.value as any).field, 'age')
+})
+
+test('nextSortDirection cycles through sortDirections', () => {
+  const directions = ['ascend', 'descend'] as any[]
+  assert.equal(nextSortDirection(directions, null), 'ascend')
+  assert.equal(nextSortDirection(directions, 'ascend'), 'descend')
+  assert.equal(nextSortDirection(directions, 'descend'), undefined)
 })
