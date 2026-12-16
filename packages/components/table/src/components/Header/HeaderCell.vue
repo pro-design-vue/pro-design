@@ -111,6 +111,7 @@ export default defineComponent({
         showFilter:
           !!(
             column.filters ||
+            column.filter ||
             column.filterDropdown ||
             (column.slots && column.slots.filterDropdown) ||
             column.customFilterDropdown

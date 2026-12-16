@@ -59,11 +59,13 @@ export default defineComponent({
           }
         : {},
     )
+    const getFilterKey = (filter: ColumnFilterItem, index: number) => String(filter.value ?? index)
     return {
       emptyImage: Empty.PRESENTED_IMAGE_SIMPLE,
       menuProps,
       rootPrefixCls,
       props,
+      getFilterKey,
     }
   },
 })
@@ -74,30 +76,28 @@ export default defineComponent({
     <template v-if="filters && filters.length">
       <template
         v-for="(filter, index) in filters"
-        :key="filter.value === undefined ? index : filter.value"
+        :key="getFilterKey(filter, index)"
       >
         <SubMenu
           v-if="filter.children"
           :title="filter.text"
           :popup-class-name="`${prefixCls}-dropdown-submenu`"
-          :key="filter.value === undefined ? index : String(filter.value)"
+          :key="getFilterKey(filter, index)"
         >
           <FilterItems
             v-bind="props"
             v-for="(child, childIndex) in filter.children"
-            :key="child.value === undefined ? childIndex : String(child.value)"
+            :key="getFilterKey(child, childIndex)"
             :filters="[child]"
             :root="false"
           ></FilterItems>
         </SubMenu>
         <template v-else>
-          <MenuItem :key="filter.value === undefined ? index : String(filter.value)">
+          <MenuItem :key="getFilterKey(filter, index)">
             <component
               :is="filterMultiple ? 'Checkbox' : 'Radio'"
               :prefix-cls="rootPrefixCls"
-              :checked="
-                filteredKeys?.includes(filter.value === undefined ? index : String(filter.value))
-              "
+              :checked="filteredKeys?.includes(getFilterKey(filter, index))"
             />
             <span>{{ filter.text }}</span>
           </MenuItem>

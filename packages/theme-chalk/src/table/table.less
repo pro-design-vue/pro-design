@@ -1431,6 +1431,29 @@
       0 6px 16px 0 rgb(0 0 0 / 8%),
       0 9px 28px 8px rgb(0 0 0 / 5%);
 
+    &-field {
+      box-sizing: border-box;
+      width: 160px;
+      padding: 7px 8px;
+
+      &-range {
+        width: 240px;
+      }
+
+      .pro-table-filter-field-group-vertical {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+
+        .@{ant-prefix}-radio-wrapper,
+        .@{ant-prefix}-checkbox-wrapper {
+          margin-left: 0;
+          line-height: 1.5;
+        }
+      }
+    }
+
     // Reset menu
     &-menu {
       // https://github.com/ant-design/ant-design/issues/4916
