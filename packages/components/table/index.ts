@@ -33,6 +33,8 @@ import type {
   SummaryCtx,
   SummaryMethod,
   SummaryPosition,
+  FilterConfig,
+  FilterFieldType,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
@@ -83,6 +85,8 @@ export type {
   SummaryMethod as ProTableSummaryMethod,
   SummaryPosition as ProTableSummaryPosition,
   SummaryContent as ProTableSummaryContent,
+  FilterConfig as ProTableFilterConfig,
+  FilterFieldType as ProTableFilterFieldType,
 }
 export {
   Column as ProTableColumn,
