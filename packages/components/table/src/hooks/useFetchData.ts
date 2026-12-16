@@ -240,6 +240,9 @@ export const useFetchData = (
     if (keyword.value) {
       params[keywordName.value] = keyword.value
     }
+    const isBackendMode = props.serverSide || !isFrontendPaging.value
+    const requestSorters = isBackendMode ? toRaw(sorters.value) : undefined
+    const requestFilter = isBackendMode ? toRaw(filter.value) : undefined
     searchParams.value = {
       params,
       sorters: toRaw(sorters.value),
@@ -247,22 +250,20 @@ export const useFetchData = (
     }
     try {
       const response: Partial<RequestData> =
-        (await getData.value?.(params, toRaw(sorters.value), toRaw(filter.value), abort)) || {}
-      // 根据响应中是否包含 total 字段判定前端/后端分页模式
-      if (contextTablePagination.value !== false) {
-        isFrontendPaging.value = !('total' in response)
-      }
+        (await getData.value?.(params, requestSorters, requestFilter, abort)) || {}
       const { data = [], success, total = 0, ...rest } = response
       // 如果失败了，直接返回，不走剩下的逻辑了
       if (abort.signal.aborted || umountRef.value) return
       if (success === false) return []
+      // 根据响应中是否包含 total 字段判定前端/后端分页模式（失败请求不改变模式）
+      if (contextTablePagination.value !== false) {
+        isFrontendPaging.value = !('total' in response)
+      }
       setTableDataList(data)
-      if (pagination.value?.total !== total) {
-        pagination.value.total = total || data.length
-        // setPagination({
-        // 	...pagination.value,
-        // 	total: total || data.length
-        // })
+      // 响应无 total 时（前端分页）以数据长度作为 total
+      const finalTotal = total || data.length
+      if (pagination.value?.total !== finalTotal) {
+        pagination.value.total = finalTotal
       }
       props.onLoad?.(data, rest)
       return data
@@ -383,21 +384,28 @@ export const useFetchData = (
     },
   )
 
-  const requestKey = computed(() =>
-    createRequestKey(
+  const requestKey = computed(() => {
+    const isBackendMode = props.serverSide || !isFrontendPaging.value
+    return createRequestKey(
       props.params,
       innerParams.value,
       formSearch.value,
-      sorters.value,
-      filter.value,
-    ),
-  )
+      isBackendMode ? sorters.value : undefined,
+      isBackendMode ? filter.value : undefined,
+    )
+  })
 
+  let requestKeyInitialized = false
   watchRequestKeyChange(requestKey, () => {
-    setPagination({
-      ...pagination.value,
-      current: 1,
-    })
+    // 首次 immediate 触发不重置页码，保留用户配置的初始 current；
+    // 之后查询条件变化时才回到第一页
+    if (requestKeyInitialized) {
+      setPagination({
+        ...pagination.value,
+        current: 1,
+      })
+    }
+    requestKeyInitialized = true
     abortFetch()
     fetchListDebounce(false)
   })

@@ -29,5 +29,7 @@ export function watchRequestKeyChange(
   requestKey: ComputedRef<RequestKey>,
   handler: () => void,
 ): WatchStopHandle {
-  return watch(requestKey, handler, { deep: true, immediate: true })
+  // 按序列化内容监听：computed 重新计算会生成新对象引用，
+  // 直接 deep watch 会在内容未变时（如前端/后端分页模式切换）误触发回调
+  return watch(() => JSON.stringify(requestKey.value), handler, { immediate: true })
 }
