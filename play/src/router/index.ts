@@ -25,6 +25,16 @@ const router = createRouter({
     },
     ...createComponentRoutes(),
     {
+      path: '/table-level-state',
+      name: 'TableLevelState',
+      component: () => import('../views/TableLevelState.vue'),
+    },
+    {
+      path: '/table-default-state',
+      name: 'TableDefaultState',
+      component: () => import('../views/TableDefaultState.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: NotFoundView,
