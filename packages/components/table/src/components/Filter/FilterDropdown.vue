@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
 import type { PropType } from 'vue'
-import type { FinallyColumnType, DefaultRecordType, Key, FilterConfirmProps } from '../interface'
+import type { FinallyColumnType, DefaultRecordType, Key, FilterConfirmProps, FilterFieldType } from '../interface'
 
 import { defineComponent, ref, computed, watch, onUnmounted } from 'vue'
 import { Dropdown } from 'ant-design-vue'
@@ -19,7 +19,30 @@ import { ProButton } from '../../../../button'
 import eagerComputed from '../../utils/eagerComputed'
 import FilterWrapper from './FilterWrapper'
 import FilterItems from './FilterItems.vue'
+import FilterField from './FilterField.vue'
 import devWarning from '../../utils/devWarning'
+
+const VALUE_TYPE_TO_FIELD_TYPE: Record<string, FilterFieldType> = {
+  text: 'text',
+  textarea: 'text',
+  password: 'text',
+  code: 'text',
+  jsonCode: 'text',
+  digit: 'digit',
+  digitRange: 'digitRange',
+  percent: 'digit',
+  second: 'digit',
+  date: 'date',
+  dateRange: 'dateRange',
+  time: 'time',
+  timeRange: 'timeRange',
+  select: 'select',
+  radioGroup: 'radioGroup',
+  checkboxGroup: 'checkboxGroup',
+  switch: 'switch',
+  treeSelect: 'treeSelect',
+  cascader: 'cascader',
+}
 
 export default defineComponent({
   name: 'FilterDropdown',
@@ -27,6 +50,7 @@ export default defineComponent({
     FilterFilled,
     Dropdown,
     FilterItems,
+    FilterField,
     ProButton,
     RenderVNode,
     FilterWrapper,
@@ -40,8 +64,10 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const tableSlotsContext = useInjectSlots()
 
-    const filteredKeys = ref<Key[]>([])
+    const filteredKeys = ref<any[]>([])
+    const filterValue = ref<any>(undefined)
     const openKeys = ref<string[]>([])
+    const confirming = ref(false)
     const dropdownPrefixCls = computed(() => tableContext.props.dropdownPrefixCls || 'ant-dropdown')
     const columnKey = computed(() => props.column.columnKey)
     const filterStates = computed(() => tableContext.filterStates.value)
@@ -49,10 +75,37 @@ export default defineComponent({
       filterStates.value.find(({ key }) => columnKey.value === key),
     )
 
+    const hasNewFilter = computed(() => !!props.column.filter)
+
+    const filterConfig = computed(() => {
+      const f = props.column.filter
+      return typeof f === 'object' ? f : null
+    })
+
+    const fieldType = computed<FilterFieldType>(() => {
+      if (hasNewFilter.value) {
+        return filterConfig.value?.fieldType ?? VALUE_TYPE_TO_FIELD_TYPE[props.column.valueType as string] ?? 'text'
+      }
+      return 'select'
+    })
+
+    const valueEnum = computed(() => {
+      const f = filterConfig.value
+      if (!f) return undefined
+      const raw = f.valueEnum ?? props.column.valueEnum
+      // 函数形式依赖行数据，过滤面板是列级上下文，按空记录求值（与查询表单约定一致）
+      return typeof raw === 'function' ? raw({} as DefaultRecordType) : raw
+    })
+
     watch(
       filterState,
       () => {
-        filteredKeys.value = filterState.value?.filteredKeys || []
+        const stateValue = filterState.value?.filteredKeys
+        if (hasNewFilter.value) {
+          filterValue.value = stateValue?.[0]
+        } else {
+          filteredKeys.value = (stateValue as any[]) || []
+        }
       },
       { immediate: true },
     )
@@ -97,8 +150,20 @@ export default defineComponent({
       window.clearTimeout(openKeysTimer)
     })
 
-    const changeFilter = (keys: Key[]) => {
-      const newKeys = keys && keys.length ? keys : null
+    const hasFilterValue = (value: any) => {
+      if (value === null || value === undefined || value === '') return false
+      if (Array.isArray(value)) return value.some((v) => hasFilterValue(v))
+      return true
+    }
+
+    const changeFilter = (keys: any[]) => {
+      let newKeys: any[] | null
+      if (hasNewFilter.value) {
+        const value = keys[0]
+        newKeys = hasFilterValue(value) ? keys : null
+      } else {
+        newKeys = keys && keys.length ? keys : null
+      }
       const state = filterState.value
 
       if (!(newKeys !== null || (state && state.filteredKeys))) return null
@@ -111,18 +176,42 @@ export default defineComponent({
     const onSelectKeys = ({ selectedKeys }: { selectedKeys?: Key[] }) => {
       filteredKeys.value = selectedKeys || []
     }
+    const onValueChange = (value: any) => {
+      filterValue.value = value
+      // 允许清空时立即清除过滤条件，无需再点确定
+      if (!hasFilterValue(value)) {
+        changeFilter([])
+      }
+    }
     const onConfirm = () => {
+      if (confirming.value) return
+      confirming.value = true
       triggerOpen(false)
-      changeFilter(filteredKeys.value)
+      if (hasNewFilter.value) {
+        changeFilter([filterValue.value])
+      } else {
+        changeFilter(filteredKeys.value)
+      }
+      confirming.value = false
     }
     const onReset = () => {
-      filteredKeys.value = []
-      triggerOpen(false)
-      changeFilter([])
+      if (hasNewFilter.value) {
+        filterValue.value = undefined
+        triggerOpen(false)
+        changeFilter([])
+      } else {
+        filteredKeys.value = []
+        triggerOpen(false)
+        changeFilter([])
+      }
     }
     const doFilter = (param: FilterConfirmProps = { closeDropdown: true }) => {
       triggerOpen(!param.closeDropdown)
-      changeFilter(filteredKeys.value)
+      if (hasNewFilter.value) {
+        changeFilter([filterValue.value])
+      } else {
+        changeFilter(filteredKeys.value)
+      }
     }
 
     const customFilterDropdown = computed(() => {
@@ -134,10 +223,10 @@ export default defineComponent({
       )
     })
 
-    const custocustomFilterDropdownProps = computed(() => ({
+    const customFilterDropdownProps = computed(() => ({
       prefixCls: props.prefixCls,
-      setSelectedKeys: (keys: Key[]) => onSelectKeys({ selectedKeys: keys }),
-      selectedKeys: filteredKeys.value,
+      setSelectedKeys: (keys: any[]) => onSelectKeys({ selectedKeys: keys }),
+      selectedKeys: hasNewFilter.value ? [filterValue.value] : filteredKeys.value,
       confirm: doFilter,
       clearFilters: onReset,
       filters: props.column.filters,
@@ -171,7 +260,12 @@ export default defineComponent({
       }
     })
 
-    const filtered = eagerComputed(() => !!filteredKeys.value?.length)
+    const filtered = eagerComputed(() => {
+      if (hasNewFilter.value) {
+        return hasFilterValue(filterValue.value)
+      }
+      return !!filteredKeys.value?.length
+    })
     const getPopupContainer = () => {
       return document.body
     }
@@ -181,9 +275,14 @@ export default defineComponent({
       mergedOpen,
       onReset,
       onConfirm,
+      onValueChange,
+      fieldType,
+      hasNewFilter,
+      filterConfig,
+      valueEnum,
       onDropdownOpenChange: (open: boolean) => {
         triggerOpen(open)
-        if (!(open || customFilterDropdown.value)) {
+        if (!open && !confirming.value && !customFilterDropdown.value) {
           onConfirm()
         }
       },
@@ -191,12 +290,13 @@ export default defineComponent({
       filterItemsProps,
       onSelectKeys,
       filteredKeys,
+      filterValue,
       dropdownPrefixCls,
       filtered,
       locale: tableContext.locale,
       customFilterDropdown,
       customFilterIcon,
-      custocustomFilterDropdownProps,
+      customFilterDropdownProps,
     }
   },
 })
@@ -216,21 +316,40 @@ export default defineComponent({
       <FilterWrapper :class="`${prefixCls}-dropdown`">
         <RenderVNode
           v-if="customFilterDropdown"
-          :vnode="customFilterDropdown(custocustomFilterDropdownProps)"
+          :vnode="customFilterDropdown(customFilterDropdownProps)"
         ></RenderVNode>
         <template v-else>
           <FilterItems
+            v-if="!hasNewFilter"
             v-bind="filterItemsProps"
             root
             :dropdown-prefix-cls="dropdownPrefixCls"
             :get-popup-container="getPopupContainer"
             :prefix-cls="prefixCls"
           />
+          <div
+            v-if="hasNewFilter"
+            :class="[
+              `${prefixCls}-dropdown-field`,
+              {
+                [`${prefixCls}-dropdown-field-range`]: ['digitRange', 'dateRange', 'timeRange'].includes(fieldType),
+              },
+            ]"
+          >
+            <FilterField
+              :field-type="fieldType"
+              :value="filterValue"
+              :field-props="filterConfig?.fieldProps"
+              :value-enum="valueEnum"
+              @change="onValueChange"
+              @confirm="onConfirm"
+            />
+          </div>
           <div :class="`${prefixCls}-dropdown-btns`">
             <ProButton
               type="link"
               size="small"
-              :disabled="filteredKeys.length === 0"
+              :disabled="!filtered"
               @click="onReset"
             >
               {{ locale.filterReset }}
@@ -242,7 +361,7 @@ export default defineComponent({
         </template>
       </FilterWrapper>
     </template>
-    <span :class="{ [`${prefixCls}-trigger`]: true, active: filtered }">
+    <span :class="{ [`${prefixCls}-trigger`]: true, active: filtered }" @click.stop>
       <RenderVNode
         v-if="customFilterIcon"
         :vnode="
