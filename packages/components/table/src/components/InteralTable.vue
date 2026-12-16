@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts">
-import type { CSSProperties, Ref, WatchStopHandle } from 'vue'
+import type { CSSProperties, Ref, WatchStopHandle, DefineComponent, ComputedRef } from 'vue'
 import {
   computed,
   defineComponent,
@@ -88,10 +88,11 @@ import type {
   DragColumnEventInfo,
   DefaultRecordType,
   TableAction,
+  ProTableProps,
 } from './interface'
 import type { CustomSlotsType } from '../utils/type'
-import type { SortState } from '../hooks/useSorter'
-import type { FilterState } from '../hooks/useFilter'
+import type { SortState } from './interface'
+import type { FilterState } from './interface'
 import type { ContextSlots } from './context/TableSlotsContext'
 
 export type FilterValue = (Key | boolean)[]
@@ -134,6 +135,7 @@ export default defineComponent({
     'update:columns',
     'update:sorter',
     'update:filters',
+    'update:sortOrder',
     'expand',
     'expandedRowsChange',
     'resizeColumn',
@@ -394,6 +396,14 @@ export default defineComponent({
       columns.allColumns,
       (sorter, sorterStates) => {
         scrollTop.value > bodyHeight.value && updateAnimate()
+        const sortOrder = sorterStates.reduce((acc, state) => {
+          if (state.sortOrder) {
+            acc[state.key] = state.sortOrder
+          }
+          return acc
+        }, {} as Record<string, any>)
+        props['onUpdate:sortOrder']?.(sortOrder)
+        props.onSorterChange?.(sorter, sorterStates)
         triggerOnChange({ sorter, sorterStates }, 'sort', false)
       },
     )
@@ -403,6 +413,8 @@ export default defineComponent({
       sortedData,
       columns.allColumns,
       (filters, filterStates) => {
+        props['onUpdate:filters']?.(filters)
+        props.onFiltersChange?.(filters, filterStates)
         triggerOnChange({ filters, filterStates }, 'filter', true)
       },
     )
@@ -1196,7 +1208,20 @@ export default defineComponent({
       mergedSticky,
     }
   },
-})
+  // 显式标注导出类型：组件 props/setup 推断类型过大，超出 TS 声明序列化上限（TS7056）。
+  // 以命名的 DefineComponent 类型替代匿名推断类型；RawBindings 中对模板里做展开/属性访问的
+  // 绑定给出类型，其余绑定仍由 setup 推断类型参与模板校验。
+  // 该断言为有意为之的类型收窄，按 TS 建议经 unknown 中转，避免 TS2352 重叠性误报。
+}) as unknown as DefineComponent<
+  ProTableProps,
+  {
+    pos: ComputedRef<{ top?: 'left' | 'right'; bottom?: 'left' | 'right' }>
+    spinProps: ComputedRef<SpinProps>
+    paginationProps: ComputedRef<Record<string, any>>
+    slots: Readonly<Record<string, any>>
+    [key: string]: any
+  }
+>
 </script>
 
 <template>
