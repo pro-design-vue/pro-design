@@ -59,17 +59,15 @@ async function setupFetchData(options: {
     ...options.props,
   }) as any
   // 与 Table.tsx 的 fetchData 包装保持一致：合并 props.params
-  const getData = computed(
-    () => async (params: any, sorters: any, filter: any) => {
-      const call: RequestCall = {
-        params: { ...params, ...(props.params || {}) },
-        sorters,
-        filter,
-      }
-      calls.push(call)
-      return options.respond(call, calls.length - 1)
-    },
-  )
+  const getData = computed(() => async (params: any, sorters: any, filter: any) => {
+    const call: RequestCall = {
+      params: { ...params, ...(props.params || {}) },
+      sorters,
+      filter,
+    }
+    calls.push(call)
+    return options.respond(call, calls.length - 1)
+  })
   let actions: any
   const app = createApp({
     setup() {
@@ -84,10 +82,15 @@ async function setupFetchData(options: {
 }
 
 const paginate = (actions: any, current: number, pageSize = 10) =>
-  actions.onTableChange({ current, pageSize }, {}, {}, {
-    action: 'paginate',
-    currentDataSource: [],
-  })
+  actions.onTableChange(
+    { current, pageSize },
+    {},
+    {},
+    {
+      action: 'paginate',
+      currentDataSource: [],
+    },
+  )
 
 test('request 首次加载携带默认分页参数并回填 total', async () => {
   const { actions, calls, unmount } = await setupFetchData({
@@ -181,10 +184,15 @@ test('过滤变化重置页码并传递 filter', async () => {
   paginate(actions, 2)
   await flush()
 
-  actions.onTableChange({ current: 2, pageSize: 10 }, { status: [1, 2] }, {}, {
-    action: 'filter',
-    currentDataSource: [],
-  })
+  actions.onTableChange(
+    { current: 2, pageSize: 10 },
+    { status: [1, 2] },
+    {},
+    {
+      action: 'filter',
+      currentDataSource: [],
+    },
+  )
   await flush()
 
   const last = calls[calls.length - 1]!
@@ -304,9 +312,7 @@ test('success=false 不更新已有数据', async () => {
   const { actions, props, calls, unmount } = await setupFetchData({
     props: { params: { kw: 'a' } },
     respond: (_call, index) =>
-      index === 0
-        ? { data: [{ id: 1 }], total: 1, success: true }
-        : { success: false },
+      index === 0 ? { data: [{ id: 1 }], total: 1, success: true } : { success: false },
   })
   await flush()
   assert.deepEqual(actions.dataSource.value, [{ id: 1 }])

@@ -8,17 +8,17 @@
 | --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------- |
 | mode            | 按钮模式：`default`普通按钮，`popconfirm`气泡确认框，`confirm`对话框，`dropdown`下拉菜单 | `'default' \| 'popconfirm' \| 'confirm' \| 'dropdown'`              | `'default'` |
 | tooltip         | 按钮文字提示                                                                             | `string`                                                            | -           |
-| tooltipProps    | [Ant Design Vue Tooltip](https://www.antdv.com/components/tooltip-cn#api) 的所有属性 | `TooltipProps` | - |
-| title           | 按钮原生 title 属性 | `string` | - |
-| stop            | 是否阻止事件冒泡 | `boolean` | - |
-| accessCode      | 权限码，配合 ProConfigProvider 的 accessCodes 使用 | `string` | - |
-| data            | 传递给回调事件的数据 | `any` | - |
-| icon            | 按钮图标，支持 ProIcon 图标名称、VNode 或渲染函数 | `string \| VNode \| Function` | - |
-| dropdownProps   | mode=`dropdown` 时有效，Ant Design Vue Dropdown 所有属性 | `DropdownProps` | - |
-| menuProps       | mode=`dropdown` 时有效，Ant Design Vue Menu 所有属性 | `MenuProps` | - |
-| items           | 下拉菜单项，mode=`dropdown` 时有效 | `{ key, label, accessCode?, hidden?, disabled?, ... }[]` | - |
-| popconfirmProps | mode=`popconfirm` 时有效，Ant Design Vue Popconfirm 所有属性 | `PopconfirmProps` | - |
-| confirmProps    | mode=`confirm` 时有效，Ant Design Vue Modal.confirm 所有属性 | `ModalFuncProps & { type?: 'danger' \| 'warning' }` | - |
+| tooltipProps    | [Ant Design Vue Tooltip](https://www.antdv.com/components/tooltip-cn#api) 的所有属性     | `TooltipProps`                                                      | -           |
+| title           | 按钮原生 title 属性                                                                      | `string`                                                            | -           |
+| stop            | 是否阻止事件冒泡                                                                         | `boolean`                                                           | -           |
+| accessCode      | 权限码，配合 ProConfigProvider 的 accessCodes 使用                                       | `string`                                                            | -           |
+| data            | 传递给回调事件的数据                                                                     | `any`                                                               | -           |
+| icon            | 按钮图标，支持 ProIcon 图标名称、VNode 或渲染函数                                        | `string \| VNode \| Function`                                       | -           |
+| dropdownProps   | mode=`dropdown` 时有效，Ant Design Vue Dropdown 所有属性                                 | `DropdownProps`                                                     | -           |
+| menuProps       | mode=`dropdown` 时有效，Ant Design Vue Menu 所有属性                                     | `MenuProps`                                                         | -           |
+| items           | 下拉菜单项，mode=`dropdown` 时有效                                                       | `{ key, label, accessCode?, hidden?, disabled?, ... }[]`            | -           |
+| popconfirmProps | mode=`popconfirm` 时有效，Ant Design Vue Popconfirm 所有属性                             | `PopconfirmProps`                                                   | -           |
+| confirmProps    | mode=`confirm` 时有效，Ant Design Vue Modal.confirm 所有属性                             | `ModalFuncProps & { type?: 'danger' \| 'warning' }`                 | -           |
 | block           | 将按钮宽度调整为其父宽度的选项                                                           | `boolean`                                                           | `false`     |
 | danger          | 设置危险按钮                                                                             | `boolean`                                                           | `false`     |
 | disabled        | 按钮失效状态                                                                             | `boolean`                                                           | `false`     |
