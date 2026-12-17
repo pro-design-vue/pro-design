@@ -30,6 +30,16 @@ export function normalizeSortOrder(order: SortOrder | undefined | null): SortOrd
   return order ?? null
 }
 
+/**
+ * 将内部排序方向还原为对外的 'ascend' | 'descend'，
+ * 与 sortOrder / defaultSortOrder 的文档格式保持一致
+ */
+export function denormalizeSortOrder(order: SortOrder | undefined | null): SortOrder {
+  if (order === ASCEND) return 'ascend'
+  if (order === DESCEND) return 'descend'
+  return order ?? null
+}
+
 export function getMultiplePriority<RecordType>(column: ColumnType<RecordType>): number | false {
   if (typeof column.sorter === 'object' && typeof column.sorter.multiple === 'number') {
     return column.sorter.multiple

@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { shallowRef, nextTick } from 'vue'
 import type { FinallyColumnType } from '../src/components/interface'
-import useSorter, { nextSortDirection } from '../src/hooks/useSorter'
+import useSorter, { denormalizeSortOrder, nextSortDirection } from '../src/hooks/useSorter'
 
 test('table-level defaultSortOrder is applied after columns become available', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([])
@@ -282,4 +282,13 @@ test('nextSortDirection cycles through sortDirections', () => {
   assert.equal(nextSortDirection(directions, null), 'ascend')
   assert.equal(nextSortDirection(directions, 'ascend'), 'descend')
   assert.equal(nextSortDirection(directions, 'descend'), undefined)
+})
+
+test('denormalizeSortOrder exposes ascend/descend for table-level sortOrder', () => {
+  assert.equal(denormalizeSortOrder('asc'), 'ascend')
+  assert.equal(denormalizeSortOrder('desc'), 'descend')
+  assert.equal(denormalizeSortOrder('ascend'), 'ascend')
+  assert.equal(denormalizeSortOrder('descend'), 'descend')
+  assert.equal(denormalizeSortOrder(null), null)
+  assert.equal(denormalizeSortOrder(undefined), null)
 })

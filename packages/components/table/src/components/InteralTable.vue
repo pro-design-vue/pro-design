@@ -47,7 +47,7 @@ import eagerComputed from '../utils/eagerComputed'
 import getScrollBarSize from '../utils/getScrollBarSize'
 import { clampColumnResizeWidth } from '../utils/columnWidth'
 import useColumns from '../hooks/useColumns'
-import useSorter from '../hooks/useSorter'
+import useSorter, { denormalizeSortOrder } from '../hooks/useSorter'
 import useFilter from '../hooks/useFilter'
 import useCal from '../hooks/useCal'
 import useFlattenRecords from '../hooks/useFlattenRecords'
@@ -396,12 +396,16 @@ export default defineComponent({
       columns.allColumns,
       (sorter, sorterStates) => {
         scrollTop.value > bodyHeight.value && updateAnimate()
-        const sortOrder = sorterStates.reduce((acc, state) => {
-          if (state.sortOrder) {
-            acc[state.key] = state.sortOrder
-          }
-          return acc
-        }, {} as Record<string, any>)
+        const sortOrder = sorterStates.reduce(
+          (acc, state) => {
+            if (state.sortOrder) {
+              // 对外按文档格式输出 ascend / descend，便于与 defaultSortOrder 互换
+              acc[state.key] = denormalizeSortOrder(state.sortOrder)
+            }
+            return acc
+          },
+          {} as Record<string, any>,
+        )
         props['onUpdate:sortOrder']?.(sortOrder)
         props.onSorterChange?.(sorter, sorterStates)
         triggerOnChange({ sorter, sorterStates }, 'sort', false)
