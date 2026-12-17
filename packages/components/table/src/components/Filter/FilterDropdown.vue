@@ -7,7 +7,13 @@
 -->
 <script lang="ts">
 import type { PropType } from 'vue'
-import type { FinallyColumnType, DefaultRecordType, Key, FilterConfirmProps, FilterFieldType } from '../interface'
+import type {
+  FinallyColumnType,
+  DefaultRecordType,
+  Key,
+  FilterConfirmProps,
+  FilterFieldType,
+} from '../interface'
 
 import { defineComponent, ref, computed, watch, onUnmounted } from 'vue'
 import { Dropdown } from 'ant-design-vue'
@@ -17,32 +23,11 @@ import { useInjectSlots } from '../context/TableSlotsContext'
 import { isEqual, RenderVNode } from '@pro-design-vue/utils'
 import { ProButton } from '../../../../button'
 import eagerComputed from '../../utils/eagerComputed'
+import { resolveFilterFieldType } from '../../utils/util'
 import FilterWrapper from './FilterWrapper'
 import FilterItems from './FilterItems.vue'
 import FilterField from './FilterField.vue'
 import devWarning from '../../utils/devWarning'
-
-const VALUE_TYPE_TO_FIELD_TYPE: Record<string, FilterFieldType> = {
-  text: 'text',
-  textarea: 'text',
-  password: 'text',
-  code: 'text',
-  jsonCode: 'text',
-  digit: 'digit',
-  digitRange: 'digitRange',
-  percent: 'digit',
-  second: 'digit',
-  date: 'date',
-  dateRange: 'dateRange',
-  time: 'time',
-  timeRange: 'timeRange',
-  select: 'select',
-  radioGroup: 'radioGroup',
-  checkboxGroup: 'checkboxGroup',
-  switch: 'switch',
-  treeSelect: 'treeSelect',
-  cascader: 'cascader',
-}
 
 export default defineComponent({
   name: 'FilterDropdown',
@@ -84,15 +69,15 @@ export default defineComponent({
 
     const fieldType = computed<FilterFieldType>(() => {
       if (hasNewFilter.value) {
-        return filterConfig.value?.fieldType ?? VALUE_TYPE_TO_FIELD_TYPE[props.column.valueType as string] ?? 'text'
+        return resolveFilterFieldType(props.column)
       }
       return 'select'
     })
 
     const valueEnum = computed(() => {
-      const f = filterConfig.value
-      if (!f) return undefined
-      const raw = f.valueEnum ?? props.column.valueEnum
+      // filter: true 时 filterConfig 为 null，仍需回退到列级 valueEnum
+      const raw = filterConfig.value?.valueEnum ?? props.column.valueEnum
+      if (!raw) return undefined
       // 函数形式依赖行数据，过滤面板是列级上下文，按空记录求值（与查询表单约定一致）
       return typeof raw === 'function' ? raw({} as DefaultRecordType) : raw
     })
@@ -332,7 +317,11 @@ export default defineComponent({
             :class="[
               `${prefixCls}-dropdown-field`,
               {
-                [`${prefixCls}-dropdown-field-range`]: ['digitRange', 'dateRange', 'timeRange'].includes(fieldType),
+                [`${prefixCls}-dropdown-field-range`]: [
+                  'digitRange',
+                  'dateRange',
+                  'timeRange',
+                ].includes(fieldType),
               },
             ]"
           >
@@ -346,12 +335,7 @@ export default defineComponent({
             />
           </div>
           <div :class="`${prefixCls}-dropdown-btns`">
-            <ProButton
-              type="link"
-              size="small"
-              :disabled="!filtered"
-              @click="onReset"
-            >
+            <ProButton type="link" size="small" :disabled="!filtered" @click="onReset">
               {{ locale.filterReset }}
             </ProButton>
             <ProButton type="primary" size="small" @click="onConfirm">

@@ -328,7 +328,12 @@ test('table-level controlled filters overrides column filter state', async () =>
     { key: 2, status: 0 },
   ])
 
-  const { filterData } = useFilter({ filters: { status: [1] } } as any, allData, allColumns, () => {})
+  const { filterData } = useFilter(
+    { filters: { status: [1] } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
   await nextTick()
 
   assert.equal(filterData.value.length, 1)
@@ -516,3 +521,84 @@ test('filter.defaultValue works with multiple select', async () => {
   assert.deepEqual(filters.value, { status: [[0, 1]] })
 })
 
+test('filter: true filters by valueType-derived select with column valueEnum', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'status',
+      dataIndex: 'status',
+      columnIndex: 0,
+      showTitle: true,
+      valueType: 'select',
+      valueEnum: { active: { text: '启用' }, inactive: { text: '禁用' } },
+      filter: true,
+    } as FinallyColumnType,
+  ])
+  const allData = computed<DefaultRecordType[]>(() => [
+    { key: 1, status: 'active' },
+    { key: 2, status: 'inactive' },
+    { key: 3, status: 'active' },
+  ])
+
+  const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
+  await nextTick()
+
+  changeFilter({ column: allColumns.value[0]!, key: 'status', filteredKeys: ['inactive'] })
+  await nextTick()
+
+  assert.equal(filterData.value.length, 1)
+  assert.equal(filterData.value[0]!.status, 'inactive')
+})
+
+test('filter: true derives fieldType from valueType (digit equality)', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      columnIndex: 0,
+      showTitle: true,
+      valueType: 'digit',
+      filter: true,
+    } as FinallyColumnType,
+  ])
+  const allData = computed<DefaultRecordType[]>(() => [
+    { key: 1, age: 25 },
+    { key: 2, age: 251 },
+    { key: 3, age: 30 },
+  ])
+
+  const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
+  await nextTick()
+
+  changeFilter({ column: allColumns.value[0]!, key: 'age', filteredKeys: [25] })
+  await nextTick()
+
+  // 若误用 text 的"字符串包含"规则，251 也会被保留
+  assert.equal(filterData.value.length, 1)
+  assert.equal(filterData.value[0]!.age, 25)
+})
+
+test('filter object without fieldType derives fieldType from valueType', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      columnIndex: 0,
+      showTitle: true,
+      valueType: 'digit',
+      filter: {},
+    } as FinallyColumnType,
+  ])
+  const allData = computed<DefaultRecordType[]>(() => [
+    { key: 1, age: 25 },
+    { key: 2, age: 251 },
+  ])
+
+  const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
+  await nextTick()
+
+  changeFilter({ column: allColumns.value[0]!, key: 'age', filteredKeys: [25] })
+  await nextTick()
+
+  assert.equal(filterData.value.length, 1)
+  assert.equal(filterData.value[0]!.age, 25)
+})

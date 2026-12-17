@@ -21,6 +21,7 @@ import type {
 
 import { computed, watchEffect, ref } from 'vue'
 import { isEqual } from '@pro-design-vue/utils'
+import { resolveFilterFieldType } from '../utils/util'
 
 export type { FilterState } from '../components/interface'
 
@@ -169,6 +170,7 @@ export function getFilterData<RecordType>(
   return filterStates.reduce((currentData, filterState) => {
     const {
       column: { onFilter, filters, filter: columnFilter, dataIndex },
+      column,
       filteredKeys,
     } = filterState
     if (onFilter && filteredKeys && filteredKeys.length) {
@@ -181,12 +183,14 @@ export function getFilterData<RecordType>(
         }),
       )
     }
-    if (columnFilter && typeof columnFilter === 'object' && filteredKeys) {
-      const fieldType = columnFilter.fieldType ?? 'text'
+    // filter: true 与 filter 对象配置均走前端默认过滤规则
+    if (columnFilter && filteredKeys) {
+      const fieldType = resolveFilterFieldType(column)
+      const customOnFilter = typeof columnFilter === 'object' ? columnFilter.onFilter : undefined
       return currentData.filter((record) => {
         const recordValue = getRecordValue(record, dataIndex)
-        if (columnFilter.onFilter) {
-          return filteredKeys.some((key) => columnFilter.onFilter!(key, record))
+        if (customOnFilter) {
+          return filteredKeys.some((key) => customOnFilter(key, record))
         }
         return runDefaultFilter(
           fieldType,

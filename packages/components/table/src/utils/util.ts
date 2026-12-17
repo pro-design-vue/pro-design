@@ -8,6 +8,7 @@ import type {
   ColumnsType,
   ColumnType,
   DataIndex,
+  FilterFieldType,
   Key,
   OptionConfig,
 } from '../components/interface'
@@ -365,4 +366,43 @@ export const isBordered = (borderType: BorderedType, border?: Bordered) => {
     return border
   }
   return border[borderType]
+}
+
+/** valueType 到过滤控件类型的映射，用于 filter 未显式指定 fieldType 时推导 */
+export const VALUE_TYPE_TO_FIELD_TYPE: Record<string, FilterFieldType> = {
+  text: 'text',
+  textarea: 'text',
+  password: 'text',
+  code: 'text',
+  jsonCode: 'text',
+  digit: 'digit',
+  digitRange: 'digitRange',
+  percent: 'digit',
+  second: 'digit',
+  date: 'date',
+  dateRange: 'dateRange',
+  time: 'time',
+  timeRange: 'timeRange',
+  select: 'select',
+  radioGroup: 'radioGroup',
+  checkboxGroup: 'checkboxGroup',
+  switch: 'switch',
+  treeSelect: 'treeSelect',
+  cascader: 'cascader',
+}
+
+/**
+ * 解析列过滤的实际控件类型：
+ * filter.fieldType > valueType 推导 > 'text'，`filter: true` 与对象配置保持一致
+ */
+export function resolveFilterFieldType(column: {
+  valueType?: unknown
+  filter?: unknown
+}): FilterFieldType {
+  const filterConfig = column.filter
+  const configured =
+    filterConfig && typeof filterConfig === 'object'
+      ? (filterConfig as { fieldType?: FilterFieldType }).fieldType
+      : undefined
+  return configured ?? VALUE_TYPE_TO_FIELD_TYPE[column.valueType as string] ?? 'text'
 }
