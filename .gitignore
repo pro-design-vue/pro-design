@@ -21,3 +21,6 @@ docs/.vitepress/cache
 
 # Temporary brainstorming artifacts
 .superpowers/
+
+# Playwright CLI runtime artifacts
+.playwright-cli/
