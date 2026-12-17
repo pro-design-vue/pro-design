@@ -216,9 +216,9 @@ test('响应无 total 时进入前端分页：翻页与排序不再触发 reques
   unmount()
 })
 
-test('serverSide 强制把排序/过滤交给服务端处理', async () => {
+test('remoteFilterSort 强制把排序/过滤交给服务端处理', async () => {
   const { actions, calls, unmount } = await setupFetchData({
-    props: { serverSide: true },
+    props: { remoteFilterSort: true },
     respond: () => ({ data: makeRows(25), success: true }),
   })
   await flush()

@@ -247,7 +247,7 @@ test('tree children are sorted recursively', async () => {
   )
 })
 
-test('sorter=true keeps local data order for server-side sorting', async () => {
+test('sorter=true keeps local data order for remote backend sorting', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     {
       columnKey: 'age',

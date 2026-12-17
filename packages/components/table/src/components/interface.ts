@@ -576,10 +576,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: [String, Boolean, Function] as PropType<ProTableDateFormatter>,
     default: undefined,
   },
-  // requst 相关配置
+  // request 相关配置
   request: Function as PropType<Request>,
-  /** request 模式下强制服务端处理过滤、排序；分页仍按 total 自动判断前端/后端模式 */
-  serverSide: Boolean,
+  /** request 模式下强制把过滤和排序交给服务端处理；分页仍按 total 自动判断前端/后端模式 */
+  remoteFilterSort: Boolean,
   params: Object as PropType<Record<string, any>>,
   defaultData: Array as PropType<T[]>,
   manual: Boolean,

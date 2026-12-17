@@ -240,7 +240,7 @@ export const useFetchData = (
     if (keyword.value) {
       params[keywordName.value] = keyword.value
     }
-    const isBackendMode = props.serverSide || !isFrontendPaging.value
+    const isBackendMode = props.remoteFilterSort || !isFrontendPaging.value
     const requestSorters = isBackendMode ? toRaw(sorters.value) : undefined
     const requestFilter = isBackendMode ? toRaw(filter.value) : undefined
     searchParams.value = {
@@ -385,7 +385,7 @@ export const useFetchData = (
   )
 
   const requestKey = computed(() => {
-    const isBackendMode = props.serverSide || !isFrontendPaging.value
+    const isBackendMode = props.remoteFilterSort || !isFrontendPaging.value
     return createRequestKey(
       props.params,
       innerParams.value,
