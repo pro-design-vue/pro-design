@@ -801,7 +801,6 @@ export interface FilterState<RecordType = DefaultRecordType> {
   column: ColumnType<RecordType>
   key: Key
   filteredKeys?: FilterKey
-  forceFiltered?: boolean
 }
 export interface FilterDropdownProps {
   prefixCls: string
@@ -953,7 +952,6 @@ export interface ColumnType<RecordType = DefaultRecordType>
   showCellPopover?: boolean | PopoverProps
   sortDirections?: SortOrder[]
   showSorterTooltip?: boolean | TooltipProps
-  filtered?: boolean
   filters?: ColumnFilterItem[]
   /** 新 filter 对象，配置后旧的 filters/filterMultiple 等属性失效 */
   filter?: boolean | FilterConfig<RecordType>

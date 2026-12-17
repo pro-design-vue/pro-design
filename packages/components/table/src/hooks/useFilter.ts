@@ -237,7 +237,6 @@ function collectFilterStates<RecordType = DefaultRecordType>(
         column,
         key: column.columnKey,
         filteredKeys,
-        forceFiltered: column.filtered,
       })
     }
     if ('children' in column) {
