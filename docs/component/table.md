@@ -1310,6 +1310,10 @@ table/context-menu
 | update:expandedRowKeys | 展开行变化时触发，支持 `v-model:expandedRowKeys`             | `(expandedRowKeys: Key[]) => void`                                                    |
 | update:columns         | 列宽拖拽、列顺序拖拽导致列变化时触发，支持 `v-model:columns` | `(columns: ProTableColumnType[], action: 'resize' \| 'drag') => void`                 |
 | update:showAlert       | 选择提示栏显隐变化时触发，支持 `v-model:showAlert`           | `(show: boolean) => void`                                                             |
+| update:filters         | 过滤值变化时触发，支持 `v-model:filters`                     | `(filters: Record<string, FilterValue \| null>) => void`                              |
+| update:sortOrder       | 排序状态变化时触发，值为 `{ [columnKey]: 'ascend' \| 'descend' }`，支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`        |
+| onFiltersChange        | 过滤值变化（非受控写法）                                     | `(filters: Record<string, FilterValue \| null>, filterStates) => void`                |
+| onSorterChange         | 排序状态变化（非受控写法）                                   | `(sorter: SorterResult, sortStates) => void`                                           |
 
 ### Exposes
 

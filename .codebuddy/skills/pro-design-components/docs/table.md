@@ -206,31 +206,31 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 ### Events
 
-| 事件名                 | 说明                                       | 类型                                                                     |
-| ---------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
-| load                   | 数据加载完成后触发                         | `(dataSource: T[]) => void`                                              |
-| request-error          | 数据加载失败时触发                         | `(error: Error) => void`                                                 |
-| reset                  | 重置查询表单时触发                         | `(params: Record<string, any>) => void`                                  |
-| submit                 | 查询表单提交                               | `(params: Record<string, any>) => void`                                  |
-| keydown                | 表格根节点键盘按下                         | `(event: KeyboardEvent) => void`                                         |
-| update:pagination      | 分页变化，支持 `v-model:pagination`        | `(pagination: TablePaginationConfig) => void`                            |
-| update:selectedRowKeys | 选中变化，支持 `v-model:selectedRowKeys`   | `(keys: Key[], rows: T[]) => void`                                       |
-| update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys` | `(keys: Key[]) => void`                                                  |
-| update:columns         | 列宽/列序变化，支持 `v-model:columns`      | `(columns, action: 'resize' \| 'drag') => void`                          |
-| update:showAlert       | 提示栏显隐变化                             | `(show: boolean) => void`                                                |
-| update:filters         | 过滤值变化，支持 `v-model:filters`         | `(filters: Record<string, FilterValue \| null>) => void`                 |
-| update:sortOrder       | 排序状态变化，支持 `v-model:sortOrder`     | `(sortOrder: Record<string, SortOrder>) => void`                         |
-| onFiltersChange        | 过滤值变化（非受控别名）                   | `(filters: Record<string, FilterValue \| null>, filterStates) => void`   |
-| onSorterChange         | 排序状态变化（非受控别名）                 | `(sorter, sortStates) => void`                                           |
-| resize-column          | 列宽拖拽，返回 `false` 阻止内部写回        | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
-| column-drag-end        | 列拖拽排序结束                             | `(dragKey, targetKey, position) => void`                                 |
-| row-drag-end           | 行拖拽排序结束（列上配 `rowDrag`）         | `(dragKey, targetKey, position) => void`                                 |
-| cell-click             | 单元格点击（行/单元格编辑模式下内部接管）  | `(e, { rowKey, record, column, columnIndex, isEdit }) => void`           |
-| row-click              | 行点击                                     | `(e, { rowKey, record, index }) => void`                                 |
-| expand                 | 展开/收起行                                | `(expanded, record) => void`                                             |
-| expanded-rows-change   | 展开行集合变化                             | `(expandedRows: T[]) => void`                                            |
-| scroll                 | 表格滚动                                   | `(event: UIEvent) => void`                                               |
-| data-change            | 内部数据源变化                             | `(data: T[]) => void`                                                    |
+| 事件名                 | 说明                                                                               | 类型                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| load                   | 数据加载完成后触发                                                                 | `(dataSource: T[]) => void`                                              |
+| request-error          | 数据加载失败时触发                                                                 | `(error: Error) => void`                                                 |
+| reset                  | 重置查询表单时触发                                                                 | `(params: Record<string, any>) => void`                                  |
+| submit                 | 查询表单提交                                                                       | `(params: Record<string, any>) => void`                                  |
+| keydown                | 表格根节点键盘按下                                                                 | `(event: KeyboardEvent) => void`                                         |
+| update:pagination      | 分页变化，支持 `v-model:pagination`                                                | `(pagination: TablePaginationConfig) => void`                            |
+| update:selectedRowKeys | 选中变化，支持 `v-model:selectedRowKeys`                                           | `(keys: Key[], rows: T[]) => void`                                       |
+| update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys`                                         | `(keys: Key[]) => void`                                                  |
+| update:columns         | 列宽/列序变化，支持 `v-model:columns`                                              | `(columns, action: 'resize' \| 'drag') => void`                          |
+| update:showAlert       | 提示栏显隐变化                                                                     | `(show: boolean) => void`                                                |
+| update:filters         | 过滤值变化，支持 `v-model:filters`                                                 | `(filters: Record<string, FilterValue \| null>) => void`                 |
+| update:sortOrder       | 排序状态变化（`{ [columnKey]: 'ascend' \| 'descend' }`），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`                         |
+| onFiltersChange        | 过滤值变化（非受控别名）                                                           | `(filters: Record<string, FilterValue \| null>, filterStates) => void`   |
+| onSorterChange         | 排序状态变化（非受控别名）                                                         | `(sorter, sortStates) => void`                                           |
+| resize-column          | 列宽拖拽，返回 `false` 阻止内部写回                                                | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
+| column-drag-end        | 列拖拽排序结束                                                                     | `(dragKey, targetKey, position) => void`                                 |
+| row-drag-end           | 行拖拽排序结束（列上配 `rowDrag`）                                                 | `(dragKey, targetKey, position) => void`                                 |
+| cell-click             | 单元格点击（行/单元格编辑模式下内部接管）                                          | `(e, { rowKey, record, column, columnIndex, isEdit }) => void`           |
+| row-click              | 行点击                                                                             | `(e, { rowKey, record, index }) => void`                                 |
+| expand                 | 展开/收起行                                                                        | `(expanded, record) => void`                                             |
+| expanded-rows-change   | 展开行集合变化                                                                     | `(expandedRows: T[]) => void`                                            |
+| scroll                 | 表格滚动                                                                           | `(event: UIEvent) => void`                                               |
+| data-change            | 内部数据源变化                                                                     | `(data: T[]) => void`                                                    |
 
 ### Exposes (TableExposeType)
 

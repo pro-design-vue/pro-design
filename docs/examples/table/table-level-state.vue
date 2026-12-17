@@ -8,7 +8,8 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'name',
     width: 150,
     valueType: 'text',
-    sorter: true,
+    // 本地数据使用函数排序；sorter: true 仅用于服务端排序
+    sorter: (a: any, b: any) => a.name.localeCompare(b.name),
     filter: true,
   },
   {
