@@ -10,6 +10,7 @@
 | description         | 页面描述（标题下的内容）                       | `string`                                   | -       |
 | content-class       | 内容区域的 class                               | `string`                                   | -       |
 | content-style       | 内容区域的 style                               | `CSSProperties`                            | -       |
+| page-style          | 页面根节点的 style，与全局配置 `page.pageStyle` 合并 | `CSSProperties`                            | -       |
 | content-padding     | 内容区域的内边距                               | `number`                                   | `16`    |
 | header-class        | 头部区域的 class                               | `string`                                   | -       |
 | header-style        | 头部区域的样式                                 | `CSSProperties`                            | -       |
@@ -18,7 +19,8 @@
 | height-offset       | 配合 autoContentHeight，自定义高度偏移值（px） | `number`                                   | `0`     |
 | tab-list            | tab 标题列表                                   | `(TabPaneProps & { key?, accessCode? })[]` | -       |
 | active-key(v-model) | 激活的 tab key                                 | `string \| number`                         | -       |
-| tab-props           | Antv Tabs 的所有属性                           | `TabsProps`                                | -       |
+| on-tab-change       | 切换标签时的回调                               | `(activeKey: string \| number) => void`    | -       |
+| tab-props           | Ant Design Vue Tabs 的所有属性                           | `TabsProps`                                | -       |
 | loading             | 页面级加载状态                                 | `boolean \| SpinProps`                     | -       |
 | content-loading     | 内容级加载状态                                 | `boolean \| SpinProps`                     | -       |
 

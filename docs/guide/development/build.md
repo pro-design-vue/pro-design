@@ -26,7 +26,7 @@ pnpm build
 
 发布之前可以在本地进行预览，有多种方式，这里介绍两种：
 
-- 使用项目自定的命令进行预览(推荐)
+- 使用项目自定的命令进行预览（推荐）
 
 **注意：** 请在项目根目录下执行以下命令
 
@@ -38,7 +38,7 @@ pnpm preview
 
 - 本地服务器预览
 
-可以在电脑全局安装 `serve` 服务，如 `live-server`,
+可以在电脑全局安装 `serve` 服务，如 `live-server`：
 
 ```bash
 npm i -g live-server
@@ -58,7 +58,7 @@ live-server --port=9000
 
 ### 开启 `gzip` 压缩
 
-需要在打包的时候更改`.env.production`配置:
+需要在打包的时候更改`.env.production` 配置:
 
 ```bash
 VITE_BUILD_COMPRESS=gzip
@@ -66,7 +66,7 @@ VITE_BUILD_COMPRESS=gzip
 
 ### 开启 `brotli` 压缩
 
-需要在打包的时候更改`.env.production`配置:
+需要在打包的时候更改`.env.production` 配置:
 
 ```bash
 VITE_BUILD_COMPRESS=brotli
@@ -74,7 +74,7 @@ VITE_BUILD_COMPRESS=brotli
 
 ### 同时开启 `gzip` 和 `brotli` 压缩
 
-需要在打包的时候更改`.env.production`配置:
+需要在打包的时候更改`.env.production` 配置:
 
 ```bash
 VITE_BUILD_COMPRESS=gzip,brotli
@@ -121,7 +121,7 @@ http {
 
 ## 构建分析
 
-如果你的构建文件很大，可以通过项目内置 [rollup-plugin-analyzer](https://github.com/doesdev/rollup-plugin-analyzer) 插件进行代码体积分析，从而优化你的代码。只需要在`根目录`下执行以下命令：
+如果你的构建文件很大，可以通过项目内置 [rollup-plugin-analyzer](https://github.com/doesdev/rollup-plugin-analyzer) 插件进行代码体积分析，从而优化你的代码。只需要在`根目录` 下执行以下命令：
 
 ```bash
 pnpm run build:analyze
@@ -151,7 +151,7 @@ location / {
 }
 ```
 
-部署时可能会发现资源路径不对，只需要修改`.env.production`文件即可。
+部署时可能会发现资源路径不对，只需要修改`.env.production` 文件即可。
 
 ```bash
 # 根据自己路径来配置更改
@@ -164,7 +164,7 @@ VITE_PUBLIC_PATH=/xxx/
 
 项目前端路由使用的是 vue-router，所以你可以选择两种方式：history 和 hash。
 
-- `hash` 默认会在 url 后面拼接`#`
+- `hash` 默认会在 url 后面拼接 `#`
 - `history` 则不会，不过 `history` 需要服务器配合
 
 可在 `.env.production` 内进行 mode 修改
@@ -193,7 +193,7 @@ server {
 
 #### 部署到非根目录
 
-- 首先需要在打包的时候更改`.env.production`配置:
+- 首先需要在打包的时候更改`.env.production` 配置:
 
 ```bash
 VITE_PUBLIC_PATH = /sub/
@@ -218,7 +218,7 @@ server {
 
 使用 nginx 处理项目部署后的跨域问题
 
-1. 配置前端项目接口地址，在项目目录下的``.env.production`文件中配置：
+1. 配置前端项目接口地址，在项目目录下的``.env.production` 文件中配置：
 
 ```bash
 VITE_API_URL_PREFIX=/api

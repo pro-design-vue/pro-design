@@ -47,7 +47,7 @@ page/tabs
 | tab-list            | tab 标题列表，`accessCode` 受全局权限码过滤                         | `(TabPaneProps & { key?: string, accessCode?: string })[]` | -       |
 | active-key(v-model) | 激活的tab key，缺省为第一个标签的 key                               | `string` \| `number`           | -       |
 | on-tab-change       | 切换标签时的回调                                                    | `(activeKey: string \| number) => void` | -       |
-| tab-props           | [Antv Tabs](https://www.antdv.com/components/tabs-cn#api)的属性（`activeKey`/`tabPosition`/`onChange` 由组件接管，传入无效） | `TabsProps`                    | -       |
+| tab-props           | [Ant Design Vue Tabs](https://www.antdv.com/components/tabs-cn#api) 的属性（`activeKey`/`tabPosition`/`onChange` 由组件接管，传入无效） | `TabsProps` | - |
 | loading             | 页面级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
 | content-loading     | 内容级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
 

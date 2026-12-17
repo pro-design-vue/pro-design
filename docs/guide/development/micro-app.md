@@ -4,7 +4,7 @@ outline: deep
 
 # 微前端
 
-项目内使用[micro-app](https://jd-opensource.github.io/micro-app/) 作为微前端框架。Pro Design Admin 是一个主子同构项目，独立访问时是主应用，被其他Pro Design Admin项目使用micro-app嵌入时是子应用，作为子应用时只会生成被访问页面的一个路由，且没有layout，大大减小了加载体积。
+项目内使用 [micro-app](https://jd-opensource.github.io/micro-app/) 作为微前端框架。Pro Design Admin 是一个主子同构项目，独立访问时是主应用，被其他 Pro Design Admin 项目使用 micro-app 嵌入时是子应用，作为子应用时只会生成被访问页面的一个路由，且没有 layout，大大减小了加载体积。
 
 ## 主应用入口
 
@@ -257,12 +257,12 @@ export { mount, unmount, bootstrap }
 
 ## 加载子应用
 
-在菜单或路由的`mata`下配置 `microUrl` 即可加载子应用，当然这个子应用最好是Pro Design Admin开发的
+在菜单或路由的 `meta` 下配置 `microUrl` 即可加载子应用，当然这个子应用最好是由 Pro Design Admin 开发的。
 
-Pro Design Admin 作为主应用加载子应用时是不限制框架的，`vue2`、`vue3`、`react`等都可以，只需要做一下适配即可。
+Pro Design Admin 作为主应用加载子应用时是不限制框架的，Vue 2、Vue 3、React 等都可以，只需要做一下适配即可。
 
-### vue2示例
-这只是vue2项目入口的简单示例，`props` 是主应用下发的参数，根据参数自行处理。
+### Vue 2 示例
+这只是 Vue 2 项目入口的简单示例，`props` 是主应用下发的参数，根据参数自行处理。
 ```ts
 // main.ts
 import Vue from "vue";
@@ -289,7 +289,7 @@ window.mount = (props) => {
   }).$mount("#app");
 };
 
-// 👇 将卸载操作放入 unmount 函数，就是上面步骤2中的卸载函数
+// 👇 将卸载操作放入 unmount 函数，就是上面步骤 2 中的卸载函数
 window.unmount = () => {
   app.$destroy();
   app.$el.innerHTML = "";
@@ -337,7 +337,7 @@ window.mount = (props) => {
   );
 };
 
-// 👇 将卸载操作放入 unmount 函数，就是上面步骤2中的卸载函数
+// 👇 将卸载操作放入 unmount 函数，就是上面步骤 2 中的卸载函数
 window.unmount = () => {
   root?.unmount();
 };

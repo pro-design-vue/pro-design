@@ -5,7 +5,7 @@ outline: deep
 
 # ProModalForm/ProDrawerForm 浮层表单
 
-ProModalForm 和 ProDrawerForm 是 ProForm 的一个变体，本质上仍然是个表单。所以无法通过 `footer` 来自定义页脚，如果要定义页脚需要使用 `submitter.render`或 `submitter插槽` 来进行自定义。这两个表单的表现与 ProForm 相同，可以从 ProForm 直接修改而来。
+ProModalForm 和 ProDrawerForm 是 ProForm 的一个变体，本质上仍然是个表单。所以无法通过 `footer` 来自定义页脚，如果要定义页脚需要使用 `submitter.render` 或 `submitter` 插槽来进行自定义。这两个表单的表现与 ProForm 相同，可以从 ProForm 直接修改而来。
 
 ProModalForm 组合了 ProModal 和 ProForm 可以减少繁琐的状态管理。
 
@@ -15,7 +15,7 @@ ProDrawerForm 组合了 ProDrawer 和 ProForm 可以减少繁琐的状态管理�
 
 ## 使用演示
 
-ProModalForm 和 ProDrawerForm 都提供了 `trigger插槽` 来减少 state 的使用，如果你需要使用 state 来控制可以使用 `open` 来控制打开与关闭。
+ProModalForm 和 ProDrawerForm 都提供了 `trigger` 插槽来减少 state 的使用，如果你需要使用 state 来控制，可以使用 `open` 来控制打开与关闭。
 
 ### Modal 表单
 
@@ -41,7 +41,7 @@ modal-form/custom-button
 
 :::
 
-### 使用open打开
+### 使用 open 打开
 
 :::demo
 
@@ -51,7 +51,7 @@ modal-form/open
 
 ### 重置表单
 
-由于弹窗加载后，form并没有加载，所以无法使用formRef调用方法，但可以使用`init`事件获取`form action`。
+由于弹窗加载后，form 并没有加载，所以无法使用 formRef 调用方法，但可以使用 `init` 事件获取 `form action`。
 
 :::demo
 
@@ -71,7 +71,7 @@ modal-form/submit-timeout
 
 ## API
 
-ProModalForm或ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API，以下的是 ProModalForm或ProDrawerForm 独有的 API，同时 `ProForm` 也支持以下 API。
+ProModalForm 或 ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API，以下的是 ProModalForm 或 ProDrawerForm 独有的 API，同时 `ProForm` 也支持以下 API。
 
 ### Props
 

@@ -9,7 +9,7 @@ ProCounter 是数字动画组件，支持数字动画效果。
 
 ## 使用演示
 
-通过 `start-val` 和 `end-val`设置数字动画的开始值和结束值，持续时间`3000`ms，通过 `prefix` 和 `separator` 设置数字动画的前缀和分隔符
+通过 `start-val` 和 `end-val` 设置数字动画的开始值和结束值，持续时间 `3000` ms，通过 `prefix` 和 `separator` 设置数字动画的前缀和分隔符
 
 :::demo
 

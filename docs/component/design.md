@@ -5,7 +5,7 @@ outline: deep
 
 # 组件设计
 
-Pro Design Vue 是基于Ant Design Vue 而开发的模板组件，提供了更高级别的抽象支持，开箱即用。可以显著地提升制作 CRUD 页面的效率，更加专注于页面。
+Pro Design Vue 是基于 Ant Design Vue 开发的模板组件，提供了更高级别的抽象，开箱即用，可以显著提升 CRUD 页面的制作效率，让你更加专注于页面本身。
 
 ::: info 写在前面
 

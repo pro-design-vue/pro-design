@@ -4,15 +4,15 @@ outline: deep
 
 # 自定义命名空间
 
-Pro Design Vue 的组件`class`前缀统一为`pro`，在一些业务场景中，有需要改变组件样式前缀来满足业务的使用场景。通过全局配置修改classPrefix，并配合 less-loader 修改@prefix这个 less vars 来保证组件样式的正常。
+Pro Design Vue 的组件 `class` 前缀统一为 `pro`，在一些业务场景中，有需要改变组件样式前缀来满足业务的使用场景。通过全局配置修改 `classPrefix`，并配合 less-loader 修改 `@prefix` 这个 Less 变量来保证组件样式的正常。
 
 ::: tip 提示
 同时支持修改 `Pro Design Vue` 和 `Ant Design Vue` 的样式前缀
 :::
 
-## 在 main.ts 中引入less样式
+## 在 main.ts 中引入 Less 样式
 
-一定要使用less样式源文件，方便修改less变量
+一定要使用 Less 样式源文件，方便修改 Less 变量
 
 ```ts
 import { createApp } from 'vue'
@@ -31,7 +31,7 @@ app.mount('#app')
 
 ```vue
 <template>
-  <ProConfigProvider  
+  <ProConfigProvider
     pro-prefix-cls="pro1"
     prefix-cls="ant1"
   >
@@ -41,9 +41,9 @@ app.mount('#app')
 
 ```
 
-## 在vite中配置
+## 在 Vite 中配置
 
-vite中配置的less变量要和`ProConfigProvider`的参数值保持一致。
+Vite 中配置的 Less 变量要和 `ProConfigProvider` 的参数值保持一致。
 
 ```ts
 import { fileURLToPath, URL } from 'node:url'

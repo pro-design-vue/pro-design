@@ -11,12 +11,12 @@ ProForm 是核心组件之一，高性能表单控件，自带数据域管理。
 
 当你想快速实现一个表单但不想花太多时间去布局时 ProForm 是最好的选择。
 
-ProForm 是基于 antdv Form 的JSON Schema封装，但是在其之上还增加一些预设行为和多种布局。这些布局之间可以无缝切换，并且拥有公共的 API。
+ProForm 是基于 Ant Design Vue Form 的 JSON Schema 封装，但在其之上还增加了一些预设行为和多种布局。这些布局之间可以无缝切换，并且拥有公共的 API。
 
 | 布局                                        | 使用场景                                                                                                                      |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | [ProForm](#props)                           | 标准 Form，增加了 `onFinish` 中自动 `loading` 和根据 `request` 自动获取默认值的功能。通过设置 `layoutType` 可以实现所有布局。 |
-| [ProModalForm\|ProDrawerForm](./modal-form) | 在 ProForm 的基础上增加了 `trigger` ，无需维护 `open` 状态。                                                                  |
+| [ProModalForm / ProDrawerForm](./modal-form) | 在 ProForm 的基础上增加了 `trigger`，无需维护 `open` 状态。 |
 | [ProQueryFilter](./query-filter)            | 一般用于作为筛选表单，需要配合其他数据展示组件使用。                                                                          |
 | [ProStepsForm](./steps-form)                | 分步表单，需要配置 `steps` 生成步骤使用。                                                                                     |
 
@@ -54,7 +54,7 @@ form/upload
 
 ### 标签与表单项布局
 
-除了 `ProQueryFilter` 这样固定布局的表单样式，其他表单布局支持配置与 antdv 一致的二种布局方式，不支持`inline`布局方式。
+除了 `ProQueryFilter` 这样固定布局的表单样式，其他表单布局支持配置与 Ant Design Vue 一致的两种布局方式，不支持 `inline` 布局方式。
 
 :::demo
 
@@ -84,11 +84,11 @@ form/readonly
 
 ### 表单联动
 
-表单联动是及其常用的功能，由于场景非常多，实现时比较复杂，组件内部支持了各种联动方式，可以满足大多数业务场景。大多数情况下，你不再需要使用`onChange`事件手动处理表单联动。
+表单联动是及其常用的功能，由于场景非常多，实现时比较复杂，组件内部支持了各种联动方式，可以满足大多数业务场景。大多数情况下，你不再需要使用`onChange` 事件手动处理表单联动。
 
-1. 使用表单项`linkage`配置，支持`clear`、`disabled`、`hidden`、`request`四种配置，还支持函数方式使用，例如：`{hidden: ['name'], clear: ['name'], disabled: ['name'], request: ['city']}`。其中`request`用于主动触发目标表单项重新请求远程 options，目标项通过`key`指定。
-2. 使用函数，表单项很多配置都支持函数类型，如：`title`、`options`、`valueEnum`、`formItemProps`、`readonly`、`disabled`、`rules`、`fieldProps`、`render`、`renderFormItem`。在`FormList`内这些函数会收到当前行`rowData`。
-3. 使用表单项`dependencies`配置，此配置只针对使用request请求的Field有效，会根据dependencies配置的`namePath`值变化重新请求，非常适合下拉多级联动功能。在`FormList`内依赖路径会自动补全为行内路径，请求参数会按完整路径注入，例如`users[0].status`。`null`/`undefined`不会注入，`0`、`false`、空字符串会保留。`dependencies` 只接受`NamePath[]`，不是函数；如果需要按当前行计算展示或参数，请使用`valueEnum`、`options`、`params`等函数，或在`request(params, index)`中使用行索引。
+1. 使用表单项`linkage` 配置，支持 `clear`、`disabled`、`hidden`、`request` 四种配置，还支持函数方式使用，例如：`{hidden: ['name'], clear: ['name'], disabled: ['name'], request: ['city']}`。其中`request` 用于主动触发目标表单项重新请求远程 options，目标项通过`key` 指定。
+2. 使用函数，表单项很多配置都支持函数类型，如：`title`、`options`、`valueEnum`、`formItemProps`、`readonly`、`disabled`、`rules`、`fieldProps`、`render`、`renderFormItem`。在`FormList` 内这些函数会收到当前行 `rowData`。
+3. 使用表单项`dependencies` 配置，此配置只针对使用request请求的Field有效，会根据dependencies配置的`namePath` 值变化重新请求，非常适合下拉多级联动功能。在`FormList` 内依赖路径会自动补全为行内路径，请求参数会按完整路径注入，例如 `users[0].status`。`null`/`undefined` 不会注入，`0`、`false`、空字符串会保留。`dependencies` 只接受 `NamePath[]`，不是函数；如果需要按当前行计算展示或参数，请使用 `valueEnum`、`options`、`params` 等函数，或在`request(params, index)` 中使用行索引。
 
 ::: details 表单项部分配置类型
 
@@ -208,7 +208,7 @@ form/form-set
 
 `ProStepsForm` 暴露 `formArrayRef`，可通过 `formRef.value.formArrayRef[current]` 获取当前步骤表单实例。
 
-表单项配置`onChange`事件最后一个参数都是`action`，可以在`onChange`事件内直接使用表单方法，不需要使用`formRef`，这个所有布局都支持。
+表单项配置`onChange` 事件最后一个参数都是 `action`，可以在`onChange` 事件内直接使用表单方法，不需要使用 `formRef`，这个所有布局都支持。
 
 :::demo
 
@@ -218,15 +218,15 @@ form/method
 
 ### 自定义提交
 
-ProForm 默认内置验证提交，只需要在`finish`回调事件中执行业务逻辑即可，比如执行网络请求，当然完全可以自定义提交逻辑。
+ProForm 默认内置验证提交，只需要在`finish` 回调事件中执行业务逻辑即可，比如执行网络请求，当然完全可以自定义提交逻辑。
 
-自定义提交按钮需要使用 `submitter.render` 或 `submitter插槽` 来进行自定义，使用 `submitter.render` 自定义按钮时可以使用`jsx|tsx`的方式或使用`h`函数，submitter.render和submitter插槽的参数完全一致。
+自定义提交按钮需要使用 `submitter.render` 或 `submitter插槽 ` 来进行自定义，使用 `submitter.render` 自定义按钮时可以使用`jsx|tsx` 的方式或使用`h` 函数，submitter.render和submitter插槽的参数完全一致。
 
-ProForm 支持修改提交按钮到位置，使用 `submitter.teleport` 配置可以实现提交按钮放到你想要的任意位置，`teleport` 使用的vue3内置的组件[Teleport](https://cn.vuejs.org/guide/built-ins/teleport.html)。
+ProForm 支持修改提交按钮位置，使用 `submitter.teleport` 配置可以将提交按钮放到你想要的任意位置，`teleport` 使用 Vue 3 内置的 [Teleport](https://cn.vuejs.org/guide/built-ins/teleport.html) 组件。
 
-1. 使用 `submitter.onSubmit` 事件自定义提交，如果返回一个 `false`，会阻止默认提交，当然如果你确定不使用默认提交时，请一定要返回`false`，否会默认提交也会执行。
+1. 使用 `submitter.onSubmit` 事件自定义提交，如果返回一个 `false`，会阻止默认提交，当然如果你确定不使用默认提交时，请一定要返回 `false`，否会默认提交也会执行。
 
-2. 使用`submitter插槽`自定义提交按钮配合`validateFields`表单实例方法，实现完全自定义。
+2. 使用`submitter插槽 ` 自定义提交按钮配合`validateFields` 表单实例方法，实现完全自定义。
 
 ::: details submitter 配置类型
 
@@ -316,19 +316,19 @@ form/editable-components
 
 ### 自定义渲染
 
-ProForm 内置了很多[Field](#fieldtype-列表)，基本能满足大多数业务场景，当然任何组件不支持自定义，那是不完美的，ProForm 不仅仅支持自定义 `Field`，还支持自定义`title、extra、render`等，并且所有都支持使用`函数|插槽` 两种方式实现，且参数一致。
+ProForm 内置了很多[Field](#fieldtype-列表)，基本能满足大多数业务场景，当然任何组件不支持自定义，那是不完美的，ProForm 不仅仅支持自定义 `Field`，还支持自定义`title、extra、render` 等，并且所有都支持使用 `函数|插槽` 两种方式实现，且参数一致。
 
-自定义Field支持局部和全局配置，局部使用`renderFormItem`配置，全局使用`registerField`注册。如果自定义组件如果希望 `Form.Item` 进行校验展示，你需要 `const {id, onFieldChange, onFieldBlur} = useInjectFormItemContext()` 注入，并调用相应的方法。
+自定义Field支持局部和全局配置，局部使用`renderFormItem` 配置，全局使用`registerField` 注册。如果自定义组件如果希望 `Form.Item` 进行校验展示，你需要 `const {id, onFieldChange, onFieldBlur} = useInjectFormItemContext()` 注入，并调用相应的方法。
 
-支持Antv FormItem的`'extra'、'help'`自定义插槽，使用方式：`formItemProps: {extra: 'custom-item-extra', help: 'custom-item-help'}`。
+支持Ant Design Vue FormItem的`'extra'、'help'` 自定义插槽，使用方式：`formItemProps: {extra: 'custom-item-extra', help: 'custom-item-help'}`。
 
-支持Antv Form Field的自定义插槽，如：`Input|Select|Checkbox`，根据定义的`fieldType`使用，使用方式：`fieldProps: {addonAfter: 'addonAfter', suffix: 'suffix'}`。
+支持Ant Design Vue Form Field的自定义插槽，如：`Input|Select|Checkbox`，根据定义的`fieldType` 使用，使用方式：`fieldProps: {addonAfter: 'addonAfter', suffix: 'suffix'}`。
 
-1. 使用函数时，需要返回 `jsx|tsx` 或 `h函数` 的VNode，`((params: { formData: T }) => VNode)`。
-2. 使用插槽时，没有固定的`slot name`，在支持插槽的配置下使用字符串时会优先查找有没有插槽，如：`title: 'custom-title'`，需要在 ProForm 下使用插槽，`<template #custom-title={formData}>我是自定义标题</template>`。
+1. 使用函数时，需要返回 `jsx|tsx` 或 `h函数 ` 的VNode，`((params: { formData: T }) => VNode)`。
+2. 使用插槽时，没有固定的 `slot name`，在支持插槽的配置下使用字符串时会优先查找有没有插槽，如：`title: 'custom-title'`，需要在 ProForm 下使用插槽，`<template #custom-title={formData}>我是自定义标题</template>`。
 
 ::: tip
-在 script setup 下使用`jsx|tsx`时，需要设置语言`<script setup lang="tsx">`。
+在 script setup 下使用`jsx|tsx` 时，需要设置语言 `<script setup lang="tsx">`。
 
 全局注册：
 
@@ -338,7 +338,7 @@ import CustomField from '@/components/custom-field'
 registerField('custom-field', CustomField)
 ```
 
-使用时`fieldType:'custom-field'`即可，当然全局注册组件也需要满足一些基本条件，参考下方详情。
+使用时`fieldType:'custom-field'` 即可，当然全局注册组件也需要满足一些基本条件，参考下方详情。
 :::
 
 :::demo
@@ -526,13 +526,13 @@ const onConfirm = () => {
 | disabled          | 设置全部表单项禁用，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
 | required-mark    | 是否展示必选标记，支持 `optional` 表示可选                                                                                                                               | `boolean \| 'optional'`                                                                                       | -                                    |
 | label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | -                                    |
-| label-col         | label 标签布局，[Antv Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}` | `ColProps`                                                                                                   | -                                    |
+| label-col         | label 标签布局，[Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}` | `ColProps`                                                                                                   | -                                    |
 | label-wrap        | label 标签的文本换行方式                                                                                                                                                 | `boolean`                                                                                                    | `false`                              |
 | layout            | 表单布局                                                                                                                                                                 | `horizontal`\|`vertical`                                                                                     | `'horizontal'`                       |
 | form-key          | 表单key，默认不需要配置，系统自动递增                                                                                                                                    | `string`                                                                                                     | -                                    |
-| name              | 表单名称，与 [Antv Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                             | `string`                                                                                                     | -                                    |
+| name              | 表单名称，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                             | `string`                                                                                                     | -                                    |
 | wrapper-col        | 需要为输入控件设置布局样式时，使用该属性，用法同 labelCol                                                                                                                | `ColProps`                                                                                                   | -                                    |
-| validate-messages   | 验证提示模板，与 [Antv Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                         | `object`                                                                                                     | -                                    |
+| validate-messages   | 验证提示模板，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                         | `object`                                                                                                     | -                                    |
 | validate-trigger    | 统一设置字段触发验证的时机                                                                                                                                               | `string \\| string[]`                                                                                         | `'change'`                           |
 | validate-on-rule-change | 是否在 rules 属性改变后立即触发一次验证                                                                                                                              | `boolean`                                                                                                    | `true`                               |
 | scroll-to-first-error | 提交失败自动滚动到第一个错误字段                                                                                                                                       | `boolean \\| ScrollOptions`                                                                                   | `false`                              |
@@ -542,10 +542,10 @@ const onConfirm = () => {
 | readonly          | 设置全部表单项只读，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
 | readonly-props    | 全部只读表单项的配置，与表单项单独配置合并处理                                                                                                                           | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
 | grid              | 表单布局的栅格化，基于行（row）和列（col）来定义信息区块的外部框架                                                                                                       | `boolean`                                                                                                    | `false`                              |
-| col-props         | 在开启 grid 模式时传递给 Col，表单项单独配置优先级更高，支持[Antv Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性                                         | `ColProps`                                                                                                   | `{ xs: 24 }`                         |
-| row-props         | 在开启 grid 模式时传递给 Row，表单项(group、formList、formSet)单独配置优先级更高，支持[Antv Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性               | `RowProps`                                                                                                   | `{ gutter: 16 }`                     |
+| col-props         | 在开启 grid 模式时传递给 Col，表单项单独配置优先级更高，支持 [Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性 | `ColProps` | `{ xs: 24 }` |
+| row-props         | 在开启 grid 模式时传递给 Row，表单项（group、formList、formSet）单独配置优先级更高，支持 [Ant Design Vue Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性 | `RowProps` | `{ gutter: 16 }` |
 | initial-values    | 表单默认值，只有初始化以及重置时生效                                                                                                                                     | `object`                                                                                                     | -                                    |
-| request           | 获取表单默认值的网络请求，返回值会和`initialValues`合并                                                                                                                  | `(params)=>Promise<data>`                                                                                    | -                                    |
+| request           | 获取表单默认值的网络请求，返回值会和`initialValues` 合并                                                                                                                  | `(params)=>Promise<data>`                                                                                    | -                                    |
 | params            | 用于 request 查询的额外参数，变化不会触发重新加载                                                                                                                        | `object`                                                                                                     | -                                    |
 | request-abort     | 终止网络请求，初始化有效                                                                                                                                                 | `boolean`                                                                                                    | `false`                              |
 | submitter         | 提交按钮相关配置                                                                                                                                                         | `boolean` \| `SubmitterProps`                                                                                | `true`                               |
@@ -616,17 +616,17 @@ const onConfirm = () => {
 | className      | 表单项自定义 class 名称                                                                                                                      | `string`                                                                                                                                                                                     | -                                    |
 | customUi       | 是否使用自定义 UI 模式，设置为 true 后 formItemProps 不会自动合并默认样式                                                                    | `boolean`                                                                                                                                                                                    | `false`                              |
 | defaultKeyWords | 搜索表单中使用，表单项的默认搜索关键词                                                                                                       | `string`                                                                                                                                                                                     | -                                    |
-| grid           | 开启 grid 模式，仅在`group`中有效，默认继承表单配置                                                                                          | `boolean`                                                                                                                                                                                    | -                                    |
-| colProps       | 在开启 grid 模式时传递给 Col，支持[Antv Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性                                       | `ColProps`                                                                                                                                                                                   | `{ xs: 24 }`                         |
-| rowProps       | 在开启 grid 模式时传递给 Row，仅在`group、formList、formSet`中有效，支持[Antv Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性 | `RowProps`                                                                                                                                                                                   | `{ gutter: 16 }`                     |
-| spaceProps     | 没有开启grid 模式时传递给 Space，仅在`group、formSet`中有效，支持[Antv Space](https://www.antdv.com/components/space-cn/#api) 的所有属性     | `SpaceProps`                                                                                                                                                                                 | -                                    |
+| grid           | 开启 grid 模式，仅在 `group` 中有效，默认继承表单配置 | `boolean` | - |
+| colProps       | 在开启 grid 模式时传递给 Col，支持 [Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性 | `ColProps` | `{ xs: 24 }` |
+| rowProps       | 在开启 grid 模式时传递给 Row，仅在 `group、formList、formSet` 中有效，支持 [Ant Design Vue Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性 | `RowProps` | `{ gutter: 16 }` |
+| spaceProps     | 没有开启 grid 模式时传递给 Space，仅在 `group、formSet` 中有效，支持 [Ant Design Vue Space](https://www.antdv.com/components/space-cn/#api) 的所有属性 | `SpaceProps` | - |
 | allowClear     | 可以点击清除图标删除内容                                                                                                                     | `boolean`                                                                                                                                                                                    | `false`                              |
-| rules          | 表单验证规则 ，和`FormItem` 的 `rules` 相同                                                                                                  | `FormItemProps['rules'] \| ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])`                                                                           | -                                    |
+| rules          | 表单验证规则，和 `FormItem` 的 `rules` 相同 | `FormItemProps['rules'] \| ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])` | - |
 | hidden         | 是否隐藏                                                                                                                                     | `boolean`                                                                                                                                                                                    | `false`                              |
 | disabled       | 是否禁用状态                                                                                                                                 | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                                                                                    | `false`                              |
 | readonly       | 是否只读状态                                                                                                                                 | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                                                                                    | `false`                              |
 | readonlyProps  | 只读状态配置                                                                                                                                 | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}`                                                                                 | `{ emptyText: '-', ellipsis: true }` |
-| formItemProps  | [Antv FormItem](https://www.antdv.com/components/form-cn/#form-item) 的部分属性                                                              | `FormItemProps \| ((formData: T, config: ProFormItemType<T, FieldType>) => FormItemProps`                                                                                                    | -                                    |
+| formItemProps  | [Ant Design Vue FormItem](https://www.antdv.com/components/form-cn/#form-item) 的部分属性                                                              | `FormItemProps \| ((formData: T, config: ProFormItemType<T, FieldType>) => FormItemProps`                                                                                                    | -                                    |
 | fieldProps     | Field 的额外属性，不同 Field 值不同                                                                                                          | `((formData: T, action: ProFormActionType, rowData?: Entity) => Record<string, any>) \| Record<string, any>`                                                                                | -                                    |
 | extra          | 额外扩展，支持标题及表单控件后方展示                                                                                                         | `{ label?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode); item?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode) }`                         | -                                    |
 | valueEnum      | 部分表单项支持，支持 object 和 Map，Map 是支持其他基础类型作为 key                                                                           | `((formData: T, rowData?: Entity) => ProValueEnumObj \| ProValueEnumMap) \| ProValueEnumObj \| ProValueEnumMap`                                                                                                | -                                    |
@@ -634,13 +634,13 @@ const onConfirm = () => {
 | convertValue   | 前置转化，发生在组件获得数据之前，一般是后端直接给前端的数据，有时需要精加工一下                                                             | `(value: any,namePath: NamePath) => string \| boolean \| Record<string, any>`                                                                                                                | -                                    |
 | transform      | 提交时转化，发生在提交的时候，一般来说都是吐给后端的存在数据库里的数据                                                                       | `(value: any,namePath: NamePath,allValues: any) => string \| Record<string, any>`                                                                                                           | -                                    |
 | options        | 部分表单项支持，select、checkboxGroud、radioGroup、treeSelect等                                                                              | `(string \| number \| RequestOptionsType)[] \| ((formData: T, rowData?: Entity) => (string \| number \| RequestOptionsType)[])`                                                              | -                                    |
-| request        | 部分表单项支持，从网络获取`options`数据                                                                                                      | `(params: U,index?: number) => Promise<(string \| number \| RequestOptionsType)[] \| { success: true; total: number; data: (string \| number \| RequestOptionsType)[] }>`                      | -                                    |
-| params         | 用于 request 查询的额外参数，改变了会触发重新加载；函数中收到完整`formData`，不直接收到`rowData`                                                | `((formData: T) => Record<string, any>) \| Record<string, any>`                                                                                                                                | -                                    |
+| request        | 部分表单项支持，从网络获取`options` 数据                                                                                                      | `(params: U,index?: number) => Promise<(string \| number \| RequestOptionsType)[] \| { success: true; total: number; data: (string \| number \| RequestOptionsType)[] }>`                      | -                                    |
+| params         | 用于 request 查询的额外参数，改变了会触发重新加载；函数中收到完整 `formData`，不直接收到 `rowData`                                                | `((formData: T) => Record<string, any>) \| Record<string, any>`                                                                                                                                | -                                    |
 | dependencies   | 所依赖的 values 变化后，触发 request 重新执行，并把 values 注入到 params 里                                                                  | `NamePath[]`                                                                                                                                                                                 | -                                    |
-| linkage        | 联动功能，可以`清空、禁用、隐藏`其他表单项，也支持触发其他表单项的`request`请求                                                               | `{ disabled?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); hidden?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); clear?: NamePath[] \| ((value: any, formData: any, rowData?: Entity) => NamePath[]); request?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]) }` | -                                    |
-| renderFormItem | 自定义渲染表单项的Field，支持`jsx、插槽`等多种渲染方式                                                                                       | `string \| (({value: any; onChange: <T = any>(value: T, ...args: any[]) => void;defaultDom: VNode; formData: T; rowData?: Entity; action: ProFormActionType }) => VNode \| string)`        | -                                    |
+| linkage        | 联动功能，可以`清空、禁用、隐藏 ` 其他表单项，也支持触发其他表单项的`request` 请求                                                               | `{ disabled?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); hidden?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); clear?: NamePath[] \| ((value: any, formData: any, rowData?: Entity) => NamePath[]); request?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]) }` | -                                    |
+| renderFormItem | 自定义渲染表单项的Field，支持`jsx、插槽 ` 等多种渲染方式                                                                                       | `string \| (({value: any; onChange: <T = any>(value: T, ...args: any[]) => void;defaultDom: VNode; formData: T; rowData?: Entity; action: ProFormActionType }) => VNode \| string)`        | -                                    |
 | render         | 自定义渲染表单项，包含label                                                                                                                  | `ProVNode \| ((params: { formData: T; defaultDom: VNode; rowData?: Entity }) => ProVNode)`                                                                                                    | -                                    |
-| onChange       | 表单项value变化时的回调，在强大`linkage`下，基本使用不到                                                                                     | `(...args: any[]) => void`                                                                                                                                                                   | -                                    |
+| onChange       | 表单项value变化时的回调，在强大`linkage` 下，基本使用不到                                                                                     | `(...args: any[]) => void`                                                                                                                                                                   | -                                    |
 | onInit         | 表单项初始化时的回调，此处可以回去到Field的ref                                                                                               | `(ref: any) => void`                                                                                                                                                                         | -                                    |
 | children       | 表单控件，`group、formList、formSet` 下有效                                                                                                  | `ProFormItemType<T, FieldType>[] \| ((formData: T, rowData?: Entity) => ProFormItemType<T, FieldType>[])`                                                                                    | -                                    |
 
@@ -685,7 +685,7 @@ interface ListOperations {
 
 ### fieldType 列表
 
-fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不同的表单项。以下是支持的常见表单项：
+fieldType 是 ProForm 的灵魂，ProForm 会根据 fieldType 来映射成不同的表单项。以下是支持的常见表单项：
 
 | fieldType           | 枚举                               | 说明             |
 | ------------------- | ---------------------------------- | ---------------- |

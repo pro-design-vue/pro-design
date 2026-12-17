@@ -2,7 +2,7 @@
 
 ### ProConfigProvider
 
-基于 Antv `ConfigProvider` 和 `App` 组件的二次包装，为组件提供统一的全局化配置。使用 Vue 的 `provide / inject`，只需在应用外围包裹一次即可全局生效。
+基于 Ant Design Vue `ConfigProvider` 和 `App` 组件的二次包装，为组件提供统一的全局化配置。使用 Vue 的 `provide / inject`，只需在应用外围包裹一次即可全局生效。
 
 ```ts
 import { ProConfigProvider } from 'pro-design-vue'

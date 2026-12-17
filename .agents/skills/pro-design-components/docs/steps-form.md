@@ -7,9 +7,9 @@
 | 参数            | 说明                                                 | 类型                                            | 默认值 |
 | --------------- | ---------------------------------------------------- | ----------------------------------------------- | ------ |
 | current         | 当前表单的步骤数，从 `0` 开始                        | `number`                                        | `0`    |
-| steps           | 配置分步内容（Antv Step 配置），额外支持 `formProps` | `(StepProps & { formProps?: BaseFormProps })[]` | `[]`   |
+| steps           | 配置分步内容（Ant Design Vue Step 配置），额外支持 `formProps` | `(StepProps & { formProps?: BaseFormProps })[]` | `[]`   |
 | items           | 表单定义，分步表单使用二维数组                       | `ProFormItemType[][]`                           | `[]`   |
-| steps-props     | 步骤条配置（Antv Steps）                             | `StepsProps`                                    | -      |
+| steps-props     | 步骤条配置（Ant Design Vue Steps）                             | `StepsProps`                                    | -      |
 | container-style | 分步表单容器样式                                     | `CSSProperties`                                 | -      |
 
 ### Events

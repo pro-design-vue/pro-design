@@ -2,7 +2,7 @@
 
 ### ProModal
 
-基于 [Antv Modal](https://www.antdv.com/components/modal-cn) 扩展，支持 Antv Modal 所有属性。
+基于 [Ant Design Vue Modal](https://www.antdv.com/components/modal-cn) 扩展，支持 Ant Design Vue Modal 所有属性。
 
 | 参数                | 说明                              | 类型                        | 默认值                |
 | ------------------- | --------------------------------- | --------------------------- | --------------------- |
@@ -11,6 +11,7 @@
 | show-fullscreen     | 显示全屏按钮                      | `boolean`                   | `false`               |
 | default-fullscreen  | 默认全屏显示                      | `boolean`                   | `false`               |
 | draggable           | 开启对话框页头拖动                | `boolean`                   | `false`               |
+| autofocus           | 弹窗打开后是否将焦点切换至其 Dom 节点 | `boolean`                 | `false`               |
 | after-close         | Modal 完全关闭后的回调            | `function`                  | -                     |
 | body-style          | Modal body 样式                   | `CSSProperties`             | -                     |
 | cancel-button-props | cancel 按钮 props                 | `ButtonProps`               | -                     |

@@ -46,4 +46,4 @@ clipboard/custom-feedback
 
 | 插槽名  | 说明            | 类型 |
 | ------- | --------------- | ---- |
-| default | 点击复制触发dom | -    |
+| default | 点击复制触发 DOM | -    |

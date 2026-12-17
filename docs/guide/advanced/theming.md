@@ -4,7 +4,7 @@ outline: deep
 
 # 主题
 
-`Pro Design Vue` 在`Ant Design Vue`主题的基础上，动态生成了`CSS 变量`。主题使用方式和`Ant Design Vue`保持一致。
+`Pro Design Vue` 在 `Ant Design Vue` 主题的基础上，动态生成了 `CSS` 变量。主题使用方式和 `Ant Design Vue` 保持一致。
 
 ## 在 ProConfigProvider 中配置主题
 
@@ -23,15 +23,15 @@ outline: deep
 
 ```
 
-## Css 变量
+## CSS 变量
 
-我们对颜色使用一个简单的约定。background变量用于组件的背景颜色，foreground变量用于文本颜色。
+我们对颜色使用一个简单的约定。`background` 变量用于组件的背景颜色，`foreground` 变量用于文本颜色。
 
 ::: warning 注意
-css 变量内的颜色，必须使用 hsl 格式，如 0 0% 100%，不需要加 hsl()和 ，。
+CSS 变量内的颜色必须使用 hsl 格式，如 `0 0% 100%`，不需要加 `hsl()` 和逗号。
 :::
 
-你可以查看下面的CSS变量列表，以了解所有可用的变量。
+你可以查看下面的 CSS 变量列表，以了解所有可用的变量。
 
 
 ::: details 默认主题 css 变量

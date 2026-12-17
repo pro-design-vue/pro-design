@@ -6,9 +6,9 @@ outline: deep
 
 路由与菜单的管理，是前端项目中非常重要的一部分。
 
-为了减少开发配置和理解成本，在 Pro Design Admin 项目中，管理菜单路由都规范在`src/router/routes` 这个目录下进行配置。
+为了减少开发配置和理解成本，在 Pro Design Admin 项目中，管理菜单路由都规范在 `src/router/routes` 这个目录下进行配置。
 
-tips: 通常情况下不需要去理解和修改index.ts, 只需要在modules目录下增删文件，即可自动添加更新路由。
+tips: 通常情况下不需要去理解和修改 `index.ts`，只需要在 `modules` 目录下增删文件，即可自动添加更新路由。
 
 项目放弃了使用路由层级生成菜单的做法，因为菜单是后端根据用户权限生成的，所以 `src/router/routes/modules` 下的动态路由是可以不存在的。
 
@@ -120,9 +120,9 @@ const externalRoutes: RouteRecordRaw[] = mergeRouteModules(externalRouteFiles); 
 ### 动态路由
 动态路由的配置在对应应用 `src/router/routes/modules` 目录下，这个目录下存放了所有的路由文件。每个文件的内容格式如下，与 Vue Router 的路由配置格式一致，此处路由配置不需要有层级。
 
-其实此处配置的的动态路由已经可有可无了，动态路由已经迁移到通过权限菜单动态生成，如果菜单中有配置 `component`字段，根据`component`配置的路径，可以直接对应  `src/views` 下的页面组件。但是如果没有`component`字段，那么菜单会根据`path`字段和动态路由的`path`查找到路由配置的`component`进行渲染。同时会合并 `meta` 配置。菜单中的优先级更高。
+其实此处配置的的动态路由已经可有可无了，动态路由已经迁移到通过权限菜单动态生成，如果菜单中有配置 `component` 字段，根据`component` 配置的路径，可以直接对应  `src/views` 下的页面组件。但是如果没有`component` 字段，那么菜单会根据`path` 字段和动态路由的`path` 查找到路由配置的`component` 进行渲染。同时会合并 `meta` 配置。菜单中的优先级更高。
 
-所有动态路由不需要配置 `Layout`，因为根路由已经配置了`BasicLayout`，如果动态路由不需要使用 `Layout`布局，可以配置 `meta.noBasicLayout = ture`。
+所有动态路由不需要配置 `Layout`，因为根路由已经配置了 `BasicLayout`，如果动态路由不需要使用 `Layout` 布局，可以配置 `meta.noBasicLayout = ture`。
 
 ```ts
 import type { RouteRecordRaw } from 'vue-router'
@@ -298,14 +298,14 @@ interface RouteMeta {
 - 类型：`string`
 - 默认值：`''`
 
-用于配置页面的图标，会在菜单和标签页中显示。一般会配合图标库使用，如果是`http`链接，会自动加载图片。
+用于配置页面的图标，会在菜单和标签页中显示。一般会配合图标库使用，如果是`http` 链接，会自动加载图片。
 
 ### activeIcon
 
 - 类型：`string`
 - 默认值：`''`
 
-用于配置页面的激活图标，会在菜单中显示。一般会配合图标库使用，如果是`http`链接，会自动加载图片。
+用于配置页面的激活图标，会在菜单中显示。一般会配合图标库使用，如果是`http` 链接，会自动加载图片。
 
 ### keepAlive
 
@@ -503,7 +503,7 @@ router.push({
 ```
 * 路由的完整路径作为key
 
-`meta` 属性中的 `fullPathKey` 不为 false，则使用路由`fullPath` 作为 key。
+`meta` 属性中的 `fullPathKey` 不为 false，则使用路由 `fullPath` 作为 key。
 
 * 路由的path作为key
 

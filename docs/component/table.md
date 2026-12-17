@@ -37,6 +37,8 @@ table/basic
 
 另外，本例也展示了筛选排序功能如何交给服务端实现，列不需要指定具体的 `onFilter` 和 `sorter` 函数，而是在把筛选和排序的参数发到服务端来处理。
 
+使用表格属性 `remoteFilterSort` 可以强制在 `request` 模式下把过滤和排序交给服务端处理；不设置时，若响应未返回 `total`（走前端分页），过滤和排序默认在本地处理。分页模式始终由响应是否返回 `total` 决定。
+
 使用 `rowSelection` 时，表格内部已开启 `preserveSelectedRowKeys`，数据更新后会保留选中项的 `key`。
 
 使用表格属性 `manualRequest` 是否需要手动触发首次请求，可以通过控制 `params` 变化触发请求，也可以通过搜索表单手动请求数据。
@@ -57,7 +59,7 @@ table/request
 
 Form 的列是根据 fieldType 来生成不同的类型，详细的值类型请查看[表单配置](/component/form#fieldtype-列表)。
 
-表格属性 `search` 支持 form(ProQueryFilter) 的所有属性，设置值为 `false` 将不显示搜索表单。设置 `search.items` 时，将不会使用表格列生成表单项。设置`search.cardProps` 添加标签搜索。
+表格属性 `search` 支持 form(ProQueryFilter) 的所有属性，设置值为 `false` 将不显示搜索表单。设置 `search.items` 时，将不会使用表格列生成表单项。设置 `search.cardProps` 添加标签搜索。
 
 :::demo
 
@@ -77,10 +79,10 @@ table/before-search-submit
 
 ### 列表工具栏
 
-用于自定义表格的工具栏部分。 `ProTable` 默认显示工具栏，配置表格属性 `tool-bar=false` 隐藏工具栏。
+用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，配置表格属性 `tool-bar=false` 隐藏工具栏。
 
 使用表格属性 `options` 可以控制某些栏，`options.density` 控制密度是否显示，`options.reload` 控制刷新是否显示，
-`options.setting` 控制列设置是否显示，`options.search` 控制工具栏搜索框是否显示，默认不显示。`options=false`隐藏所有工具。
+`options.setting` 控制列设置是否显示，`options.search` 控制工具栏搜索框是否显示，默认不显示。`options=false` 隐藏所有工具。
 
 :::demo
 
@@ -345,7 +347,7 @@ const onFinish = async () => {
 
 ### 固定表头和列
 
-对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据。对于数据量非常大且没有分页的数据，可以固定表头，竖向滚动查看其它数据。如果数据行和列都非常多，建议开启`virtual`虚拟滚动。
+对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据。对于数据量非常大且没有分页的数据，可以固定表头，竖向滚动查看其它数据。如果数据行和列都非常多，建议开启 `virtual` 虚拟滚动。
 
 可通过给列属性设置 `fixed: 'left'` 或 `fixed: 'right'` 以达成固定列效果。
 
@@ -421,9 +423,9 @@ table/scroll
 
 使用 `tooltip.title` 自定义更加友好的单元格提示。
 
-使用 `headerTooltip` 配置表头提示。`headerTooltip = true`使用title配置提示。
+使用 `headerTooltip` 配置表头提示。`headerTooltip = true` 使用title配置提示。
 
-使用 `showCellPopover` 配置表头气泡卡片提示。`showCellPopover = true`使用title配置标题。使用 `headerCellPopover` 插槽定义更加复杂的卡片内容。
+使用 `showCellPopover` 配置表头气泡卡片提示。`showCellPopover = true` 使用title配置标题。使用 `headerCellPopover` 插槽定义更加复杂的卡片内容。
 
 你可以全量开启 tooltip，不用担心性能问题。本示例，姓名、邮箱 两列开启了 tooltip。
 
@@ -533,12 +535,12 @@ table/ellipsis
 
 配置表格属性 `auto-header-height` 开启表头自动高度。拖动第一列查看效果吧。
 
-列设置`autoHeight: true` 开启列自动行高。拖动邮箱列查看效果吧。
+列设置 `autoHeight: true` 开启列自动行高。拖动邮箱列查看效果吧。
 
 ::: tip 注意
 当自动表头高度时，表头部分会降级到全量渲染，如果你有很多很多很多列，全量渲染对表格性能有一定的影响。
 
-不建议对每一列都设置自动行高，虽然你可以这么做， 对于大多数场景，一般只有少数几列会有自动行高的需求。
+不建议对每一列都设置自动行高，虽然你可以这么做，对于大多数场景，一般只有少数几列会有自动行高的需求。
 :::
 
 :::demo
@@ -656,7 +658,7 @@ table/summary
 | `render` | 自定义渲染函数，优先级最高 | `(ctx) => VNode \| string \| number` |
 | `precision` | 数值保留小数位 | `number` |
 | `prefix` | 前缀，例如 `￥` | `string` |
-| `suffix` | 后缀，例如 ` 元` | `string` |
+| `suffix` | 后缀，例如 `元` | `string` |
 | `align` | 单元格对齐方式 | `'left' \| 'center' \| 'right'` |
 | `colSpan` | 跨列合并 | `number` |
 
@@ -738,7 +740,7 @@ table/summary
 
 ### 自定义样式
 
-自定义 `Header、Body、Summary、Row、Cell` 的样式。 由于有固定列、固定行等功能，没有办法简单的改变样式。
+自定义 `Header、Body、Summary、Row、Cell` 的样式。由于有固定列、固定行等功能，没有办法简单地改变样式。
 
 :::demo
 
@@ -774,9 +776,9 @@ table/custom-style
 | 展示型     | `color`         | 18×18 色块 + 色值                                        |
 | 展示型     | `index`         | 当前行序号，跨页连续，不需要 `dataIndex`                 |
 | 展示型     | `indexBorder`   | 浅蓝 pill 样式的当前行序号，跨页连续，不需要 `dataIndex` |
-| 展示型     | `avatar`        | antdv `Avatar`，值作为图片地址                           |
-| 展示型     | `image`         | antdv `Image`，hover 只显示眼睛图标                      |
-| 展示型     | `progress`      | antdv `Progress`，值作为百分比                           |
+| 展示型     | `avatar`        | Ant Design Vue `Avatar`，值作为图片地址                           |
+| 展示型     | `image`         | Ant Design Vue `Image`，hover 只显示眼睛图标                      |
+| 展示型     | `progress`      | Ant Design Vue `Progress`，值作为百分比                           |
 | 展示型     | `rate`          | 紧凑只读星级，支持半星                                   |
 | 展示型     | `slider`        | 只读进度条 + 数值                                        |
 
@@ -875,13 +877,13 @@ table/value-type
 表头标题默认使用 `title` 渲染，自定义标题则有以下 2 种方式：
 
 - 使用 `title` 作为渲染函数，函数参数为：`({ column, sortColumns, filters }) => VNode`。
-- 使用 `headerCell` 插槽，插槽参数为：`#headerCell="{ title, column }"`，根据`column.key`判断自定义渲染那一列。
+- 使用 `headerCell` 插槽，插槽参数为：`#headerCell="{ title, column }"`，根据 `column.key` 判断自定义渲染那一列。
 
 单元格默认使用 row[dataIndex] 渲染数据内容，自定义单元格有以下 3 种方式：
 
 - 【推荐】使用 `customRender` 作为渲染函数，函数参数为：`({ value, text, record, index, column }) => { props: {key, class,    style, colSpan, rowSpan }, children: VNode } | VNode`。
-- 使用 `bodyCell` 插槽，插槽参数为：`#bodyCell="{ record, column, text, value, index, recordIndexs }"`，根据`column.key`判断自定义渲染那一列。
-- 使用 `renderText` 渲染函数，函数参数为：`({text, record, rowIndex}) => string | number`，只支持返回`字符串`，适合`拼接｜计算`等操作。
+- 使用 `bodyCell` 插槽，插槽参数为：`#bodyCell="{ record, column, text, value, index, recordIndexs }"`，根据 `column.key` 判断自定义渲染那一列。
+- 使用 `renderText` 渲染函数，函数参数为：`({text, record, rowIndex}) => string | number`，只支持返回 ` 字符串`，适合 ` 拼接｜计算` 等操作。
 
 :::demo
 
@@ -904,12 +906,12 @@ table/virtual
 
 ### 分页配置
 
-组件默认开启了分页，你不但可以通过表格属性 `pagination` 配置显示或隐藏，还可以配置显示位置。你还可以配置 [Antv Pagination](https://www.antdv.com/components/pagination-cn#api) 组件的其它部分属性。
+组件默认开启了分页，你不但可以通过表格属性 `pagination` 配置显示或隐藏，还可以配置显示位置。你还可以配置 [Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api) 组件的其它部分属性。
 
-当 `dataSource.length` 长度超过 `pageSize`，单页已无法完整地显示数据，此时会自动开启本地数据分页，组件内部会对 `dataSource` 进行分页。如果希望禁用组件内部分页，可以设置 `pagination=false`关闭分页。
+当 `dataSource.length` 长度超过 `pageSize`，单页已无法完整地显示数据，此时会自动开启本地数据分页，组件内部会对 `dataSource` 进行分页。如果希望禁用组件内部分页，可以设置 `pagination=false` 关闭分页。
 
 ::: tip
-如果关闭了分页，且表格没有设置`height` | `scroll.y`和开启 `virtual`虚拟滚动，表格数据将全量渲染，数据量大将会造成性能问题。
+如果关闭了分页，且表格没有设置 `height` | `scroll.y` 和开启 `virtual` 虚拟滚动，表格数据将全量渲染，数据量大将会造成性能问题。
 :::
 :::demo
 
@@ -1074,7 +1076,7 @@ table/filter
 
 ::::
 
-对某一列数据进行排序，通过指定列的 `sorter` 属性来指定需要排序的列。`sorter: function(rowA, rowB) { ... }`， rowA、rowB 为比较的两个行数据。
+对某一列数据进行排序，通过指定列的 `sorter` 属性来指定需要排序的列。`sorter: function(rowA, rowB) { ... }`，rowA、rowB 为比较的两个行数据。
 `sorter` 支持 `multiple` 字段以配置多列排序优先级。通过 `sorter.compare` 配置排序逻辑。
 
 ::: tip
@@ -1109,13 +1111,13 @@ table/table-level-state
 
 第一列是联动的选择框。可以通过表格属性 `rowSelection.type` 属性指定选择类型，默认为 `checkbox`。
 
-根据 HTML 标准规范， Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
+根据 HTML 标准规范，Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
 
 设置表格属性 `select-row-by-click` 后，点击整行即可切换选中状态；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
 
-多选模式下，设置表格属性 `alwaysShowAlert`， 是否显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`。
+多选模式下，设置表格属性 `alwaysShowAlert`，是否显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`。
 
-设置表格属性 `highlightSelectRow`， 启用高亮选中行。
+设置表格属性 `highlightSelectRow`，启用高亮选中行。
 
 :::demo
 
@@ -1143,7 +1145,7 @@ table/controlled-selection
 
 设置表格属性 `indentSize` 以控制每一层的缩进宽度。
 
-当表格内容较多不能一次性完全展示时，通过 `expandedRowRender` 插槽可以添加可展开的额外内容`#expandedRowRender="{ record }"`，树形表格和可展开表格不能同时使用。
+当表格内容较多不能一次性完全展示时，通过 `expandedRowRender` 插槽可以添加可展开的额外内容 `#expandedRowRender="{ record }"`，树形表格和可展开表格不能同时使用。
 
 :::demo
 
@@ -1203,7 +1205,7 @@ table/context-menu
 | expand-icon-column-index  | 自定义展开按钮的列顺序，`-1` 时不展示                                                                                                             | `number`                                                                                  | -                                                               |
 | get-popup-container       | 设置表格内各类浮层的渲染节点，如筛选菜单                                                                                                          | `(triggerNode) => HTMLElement   `                                                         | `() => TableHtmlElement`                                        |
 | loading                   | 页面是否加载中                                                                                                                                    | `boolean` \| [SpinProps](https://www.antdv.com/components/spin-cn#api)                    | `false`                                                         |
-| pagination                | 分页器，参考[Antv Pagination](https://www.antdv.com/components/pagination-cn#api)，设为 false 时不展示和进行分页                                  | `PaginationProps`                                                                         | -                                                               |
+| pagination                | 分页器，参考[Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api)，设为 false 时不展示和进行分页                                  | `PaginationProps`                                                                         | -                                                               |
 | row-class-name            | 表格行的类名                                                                                                                                      | `string \| (record, index, indent?) => string`                                            | -                                                               |
 | row-key                   | 表格行 key 的取值，可以是字符串或一个函数                                                                                                         | `string` \| `(record) => string`                                                          | `'id'`                                                          |
 | row-selection             | 列表项是否可选择，[配置项](#rowselection)                                                                                                         | `object`                                                                                  | `null`                                                          |
@@ -1234,16 +1236,17 @@ table/context-menu
 | row-height                | 配置行高，组件内部默认会根据 size 自动调整高度，如果需要自定义高度可使用该属性                                                                    | `number \| ((record, isExpandRow: boolean, baseHeight: number) => number \| undefined)`   | `undefined`                                                     |
 | request                   | 获取 `dataSource` 的方法                                                                                                                          | `(params?, sorters, filter, abort: AbortController) => Promise<{data, success?, total?}>` | -                                                               |
 | params                    | 用于 `request` 查询的额外参数，一旦变化会触发重新加载                                                                                             | `object`                                                                                  | -                                                               |
+| remote-filter-sort        | `request` 模式下强制把过滤和排序交给服务端处理；分页仍按响应是否返回 `total` 自动判断前后端模式                                                   | `boolean`                                                                                 | `false`                                                         |
 | manual-request            | 用于 `request` 是否需要手动触发首次请求                                                                                                           | `boolean`                                                                                 | -                                                               |
 | polling                   | 用于 `request` 是否自动轮询请求，最低 `2000` ms；函数形式接收当前数据并返回间隔                                                                   | `number \| ((dataSource: RecordType[]) => number)`                                        | -                                                               |
 | tool-bar                  | table 标题栏，包含标题和工具栏，设为 `false` 时不显示                                                                                             | `boolean`                                                                                 | `true`                                                          |
 | options                   | table 工具栏，设为 `false` 时不显示，[配置项](#optionconfig)                                                                                      | `false \| OptionConfig`                                                                   | `{ search: false, reload: true, density: true, setting: true }` |
 | search                    | 是否显示搜索表单，传入对象时为搜索表单的配置                                                                                                      | `false \| SearchConfig`                                                                   | -                                                               |
-| column-empty-text         | 空值时的显示，不设置时显示 `-`， `false` 可以关闭此功能                                                                                           | `false \| string`                                                                         | `'-'`                                                           |
+| column-empty-text         | 空值时的显示，不设置时显示 `-`，`false` 可以关闭此功能                                                                                           | `false \| string`                                                                         | `'-'`                                                           |
 | height                    | 表格高度                                                                                                                                          | `number \| string`                                                                        | -                                                               |
 | min-height                | 表格最小高度                                                                                                                                      | `number \| string`                                                                        | -                                                               |
 | max-height                | 表格最大高度                                                                                                                                      | `number \| string`                                                                        | -                                                               |
-| always-show-alert         | 总是展示 `alert`，默认无选择不展示（`rowSelection`内置属性）                                                                                      | `boolean`                                                                                 | `true`                                                          |
+| always-show-alert         | 总是展示 `alert`，默认无选择不展示（`rowSelection` 内置属性）                                                                                      | `boolean`                                                                                 | `true`                                                          |
 | highlight-select-row      | 单选或多选时是否高亮选中行                                                                                                                        | `boolean`                                                                                 | `false`                                                         |
 | card-props                | 表格外层 Card 的属性，设为 `false` 时不包裹 Card                                                                                                  | `CardProps` \\| `boolean`                                                                 | -                                                               |
 | card-bordered             | Card 是否有边框，可分别控制查询表单与表格                                                                                                         | `boolean \| { search?: boolean, table?: boolean }`                                        | -                                                               |
@@ -1315,7 +1318,7 @@ table/context-menu
 | scrollTo         | 滚动到指定位置, 优先级：left > columnIndex > columnKey             | `(pos: {left?: number; top?: number; columnIndex?: number; columnKey?: Key; rowKey?: Key; }, behavior?: 'auto' \| 'smooth') => void` |
 | scrollLeft       | 当前横向滚动位置                                                   | `ComputedRef<number>`                                                                                                                |
 | scrollTop        | 当前纵向滚动位置                                                   | `ComputedRef<number>`                                                                                                                |
-| reload           | 重新加载数据，使用内置`request`时有效                              | `(resetPageIndex?: boolean) => Promise<void>`                                                                                        |
+| reload           | 重新加载数据，使用内置`request` 时有效                              | `(resetPageIndex?: boolean) => Promise<void>`                                                                                        |
 | reset            | 重置分页等状态                                                     | `() => void`                                                                                                                         |
 | clearDataSource  | 清空数据                                                           | `() => void`                                                                                                                         |
 | saveEdit         | 校验并保存，返回内部完整数据源                                     | `(rowKey?: Key) => Promise<[err, dataSource]>`                                                                                       |
@@ -1415,7 +1418,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | 属性                       | 描述                                                                                                                                                                                                                                         | 类型                                                                                                             | 默认值            |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------- |
 | key                        | 确定这个列的唯一值，一般用于 `dataIndex` 重复的情况                                                                                                                                                                                          | `string` \| `number`                                                                                             | -                 |
-| dataIndex                  | 与实体映射的 key，映射到查询表单中的`name`，数组会被转化 [a,b] => Entity.a.b                                                                                                                                                                 | `string` \| `number` \| `readonly (string \| number)[]`                                                          | -                 |
+| dataIndex                  | 与实体映射的 key，映射到查询表单中的 `name`，数组会被转化 [a,b] => Entity.a.b                                                                                                                                                                 | `string` \| `number` \| `readonly (string \| number)[]`                                                          | -                 |
 | title                      | 与 antd 中基本相同，但是支持通过传入一个方法                                                                                                                                                                                                 | `string \| number \| object \| ((props: ColumnTitleProps) => any)`                                               | -                 |
 | tooltip                    | 单元格是否显示 tooltip，它和 ellipsis.showTitle 是独立不相关的功能，`tooltip` 内容需要额外通过 `tooltip.title` 或 `cellTooltip` 插槽传递。设置为 true 时，使用 cellTooltip 内容。                                                            | `true \| CellTooltip`                                                                                            | -                 |
 | ellipsis                   | 超过宽度将自动省略。设置为 true 时，showTitle 默认为 true，支持多行省略                                                                                                                                                                      | `boolean` \| `{showTitle?: boolean,  line?: number}`                                                             | -                 |
@@ -1428,9 +1431,9 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | autoHeight                 | 是否启用自动行高                                                                                                                                                                                                                             | `boolean`                                                                                                        | `false`           |
 | hidden                     | 隐藏列，一般不会使用                                                                                                                                                                                                                         | `boolean`                                                                                                        | `false`           |
 | sorter                     | 排序函数，本地排序使用一个函数(参考 [Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) 的 compareFunction)。需要服务端排序可设为 true（单列排序） 或 { multiple: number }（多列排序） | `boolean \| CompareFn \| { compare?: CompareFn, multiple?: number }`                                             | -                 |
-| showSorterTooltip          | 表头显示下一次排序的 tooltip 提示, 覆盖 table 中 `showSorterTooltip` \| [Antd Tooltip](https://www.antdv.com/components/tooltip-cn#api)                                                                                                      | `boolean \| TooltipProps`                                                                                        | `true`            |
-| valueEnum                  | 值的枚举，会自动转化把值当成 key 来取出要显示的内容，有color会生成`Tag`                                                                                                                                                                      | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row: RecordType) => Record<string, ValueEnumType>)`       | -                 |
-| valueStatus                | 单元格状态，设置颜色，内置`'success' \| 'processing' \| 'error' \| 'warning'`状态，还可以返回自定义颜色值                                                                                                                                    | `ValueStatus \| ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus)`                       | -                 |
+| showSorterTooltip          | 表头显示下一次排序的 tooltip 提示，覆盖 table 中 `showSorterTooltip` \| [Ant Design Vue Tooltip](https://www.antdv.com/components/tooltip-cn#api)                                                                                           | `boolean \| TooltipProps`                                                                                        | `true`            |
+| valueEnum                  | 值的枚举，会自动转化把值当成 key 来取出要显示的内容，有color会生成 `Tag`                                                                                                                                                                      | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row: RecordType) => Record<string, ValueEnumType>)`       | -                 |
+| valueStatus                | 单元格状态，设置颜色，内置`'success' \| 'processing' \| 'error' \| 'warning'` 状态，还可以返回自定义颜色值                                                                                                                                    | `ValueStatus \| ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus)`                       | -                 |
 | renderText                 | 类似 table 的 render，但是必须返回 string，如果只是希望转化枚举，可以使用 valueEnum                                                                                                                                                          | `(text: any, record: RecordType, rowIndex: number, pageIndex: number) => string \| number`                       | -                 |
 | copy                       | 只读单元格点击复制原始值；为 `true` 时整格点击复制，为对象时可开启图标复制或自定义复制内容；自定义渲染和编辑态不生效                                                                                                                         | `boolean` \| `{ icon?: boolean, text?: string \| (text, record, rowIndex) => string }`                           | `false`           |
 | hideInSearch               | 在查询表单中不展示此项                                                                                                                                                                                                                       | `boolean`                                                                                                        | -                 |
@@ -1440,8 +1443,8 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | filterMultiple             | 是否多选 `                                                                                                                                                                                                                                   | `boolean`                                                                                                        | `true`            |
 | onFilter                   | 筛选表单处理                                                                                                                                                                                                                                 | `(value: string \| number \| boolean, record: RecordType) => boolean`                                            | -                 |
 | filter                     | 表头过滤配置对象，配置后 `filters` / `filterMultiple` 等旧属性失效                                                                                                                                                                           | `FilterConfig`                                                                                                   | -                 |
-| disable                    | 列设置中`disabled`的状态                                                                                                                                                                                                                     | `boolean` \| `{ checkbox: boolean; }`                                                                            | -                 |
-| headerTooltip              | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示，值为`true`时使用title作为提示，查询表单项中的`tooltp`                                                                                                                                      | `string` \| `true`                                                                                               | -                 |
+| disable                    | 列设置中`disabled` 的状态                                                                                                                                                                                                                     | `boolean` \| `{ checkbox: boolean; }`                                                                            | -                 |
+| headerTooltip              | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示，值为`true` 时使用title作为提示，查询表单项中的 `tooltp`                                                                                                                                      | `string` \| `true`                                                                                               | -                 |
 | showCellPopover            | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示气泡卡片。                                                                                                                                                                                   | `boolean` \| [PopoverProps](https://www.antdv.com/components/popover-cn#api)                                     | -                 |
 | colSpan                    | 表头列合并,设置为 0 时，不渲染                                                                                                                                                                                                               | `number`                                                                                                         | -                 |
 | rowSpan                    | 表体行合并，设置为 0 时，不渲染。配合 `customRender` 返回 `{ props: { rowSpan } }` 使用                                                                                                                                                      | `number`                                                                                                         | -                 |

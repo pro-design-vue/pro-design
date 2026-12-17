@@ -2,7 +2,7 @@
 
 ### ProDrawer
 
-基于 [Antv Drawer](https://www.antdv.com/components/drawer-cn) 扩展，支持 Antv Drawer 所有属性。
+基于 [Ant Design Vue Drawer](https://www.antdv.com/components/drawer-cn) 扩展，支持 Ant Design Vue Drawer 所有属性。
 
 | 参数                  | 说明                                     | 类型                                        | 默认值              |
 | --------------------- | ---------------------------------------- | ------------------------------------------- | ------------------- |

@@ -25,7 +25,7 @@ hero:
 features:
   - icon: 🚀
     title: 最新技术栈
-    details: 基于 Vue3、Pinia、Vue Router、TypeScript、等最新技术栈。
+    details: 基于 Vue 3、Pinia、Vue Router、TypeScript 等最新技术栈。
     link: /guide/introduction/quick-start
     linkText: 快速开始
  
@@ -52,7 +52,7 @@ features:
   - title: 微前端
     icon:
       src: /logos/micro-app.png
-    details: 基于Micro App微前端框架，主子同构框架，一套框架既可以是主应用，也可以是子应用。
+    details: 基于 Micro App 微前端框架，主子同构框架，一套框架既可以是主应用，也可以是子应用。
     link: /guide/development/micro-app
     linkText: 微前端文档
   - title: Vite

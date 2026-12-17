@@ -6,7 +6,7 @@ outline: deep
 
 ## 项目结构
 
-正如您初始化项目后可以看到，Pro Design Admin 的整个项目的目录结构大致如下：
+正如你初始化项目后可以看到，Pro Design Admin 的整个项目的目录结构大致如下：
 
 ```
 .
@@ -24,16 +24,16 @@ outline: deep
 ├── src                               # 页面代码
 ├── .env                              # 生产环境变量
 ├── .env.development                  # 开发环境变量
-├── commitlint.config.ts              # commintlint 规范
-├── tsconfig.json                     # typescript 配置文件
+├── commitlint.config.ts              # commitlint 规范
+├── tsconfig.json                     # TypeScript 配置文件
 └── vite.config.js                    # vite 配置文件
 ```
 
 ## 页面代码结构
 
-如上图所示，`src`目录下是页面代码，大部分情况下，您只需要增删`src`目录下的代码即可。
+如上图所示，`src` 目录下是页面代码，大部分情况下，你只需要增删 `src` 目录下的代码即可。
 
-`src`内的结构大致如下所示，Pro Design 推荐您在使用的过程中，遵守既有的目录结构，以规范项目代码的组织结构。
+`src` 内的结构大致如下所示，Pro Design 推荐你在使用的过程中，遵守既有的目录结构，以规范项目代码的组织结构。
 
 ```
 src
@@ -144,7 +144,7 @@ src
 
 ## 环境变量
 
-在项目的根目录，有 `.env` 配置文件，项目会根据启动的命令中的 `mode` 参数，加载指定的配置文件的配置来运行， 如本地环境执行 `pnpm run dev`，因为对于命令中的`mode` 参数为`development`，项目运行会加载`.env.development`的配置来运行。 项目初始化内置了 `.env.development`、`.env.production` 分别对应本地开发环境、生产环境 ，也可以根据实际需求继续扩展。
+在项目的根目录，有 `.env` 配置文件，项目会根据启动命令中的 `mode` 参数，加载指定的配置文件来运行。例如本地环境执行 `pnpm run dev`，因为命令中的 `mode` 参数为 `development`，项目会加载 `.env.development` 的配置来运行。项目初始化内置了 `.env.development`、`.env.production`，分别对应本地开发环境、生产环境，也可以根据实际需求继续扩展。
 
 ### 内置环境变量
 
@@ -159,7 +159,7 @@ src
 * `VITE_APP_LANGUAGE`：项目默认语言
 * `VITE_LOGGER_LEVEL`：项目本地日期输出级别
 * `VITE_PROXY`：项目请求代理
-* `VITE_DROP_CONSOLE`：项目打包是否删除concole
+* `VITE_DROP_CONSOLE`：项目打包是否删除 console
 * `VITE_REQUEST_MOCK`：项目是否启用mock数据
 * `VITE_API_URL_PREFIX`：项目默认请求的前缀
 * `VITE_WS_URL_PREFIX`：项目wx默认请求的前缀
@@ -182,19 +182,19 @@ cd my-new-page && touch index.vue  # 可根据实际需求增加样式、变量�
 
 ```
 ::: warning 注意
-页面业务目录下，只可以存放被route配置的组件，该页面组件用到的子组件需要放置到其目录下的`components`文件夹下。
+页面业务目录下，只可以存放被 route 配置的组件，该页面组件用到的子组件需要放置到其目录下的 `components` 文件夹下。
 
-页面及组件需要使用`ProPage`包裹，子组件不需要。
+页面及组件需要使用 `ProPage` 包裹，子组件不需要。
 :::
 
 Options API 示例
 
 ```vue
-<templates>
+<template>
   <div>
-    <ProPage>index.vue示例</ProPage>
+    <ProPage>index.vue 示例</ProPage>
   </div>
-</templates>
+</template>
 <script>
 import { ProPage } from 'pro-design-vue'
 export default {
@@ -209,20 +209,20 @@ export default {
 </script>
 <style lang="less">
 </style>
-
 ```
 
 Composition API 示例
 
 ```vue
-<templates>
+<template>
   <div>
-    <ProPage>index.vue示例</ProPage>
+    <ProPage>index.vue 示例</ProPage>
   </div>
-</templates>
-<script>
+</template>
+<script setup>
 import { ProPage } from 'pro-design-vue'
-import { ref, onMounted } from "vue";
+import { ref, onMounted } from 'vue'
+
 // 定义变量
 const count = ref(0);
 
@@ -238,10 +238,9 @@ onMounted(() => {
 </script>
 <style lang="less">
 </style>
-
 ```
 
-**tips: 一般情况下推荐您使用Composition API进行开发，Composition API有关的好处请[点击此处](https://vuejs.org/guide/introduction.html#api-styles)**
+**tips：一般情况下推荐你使用 Composition API 进行开发，Composition API 有关的好处请[点击此处](https://vuejs.org/guide/introduction.html#api-styles)**
 
 ### 添加路由
 
@@ -353,9 +352,9 @@ export const genMenuData = (lang: 'zh-CN' | 'en-US' = 'zh-CN'): MenuData[] => {
 
 ## 开发组件
 
-当 `Pro Design Vue` 提供的组件不能满足您的需求的时候，您可以根据需要开发新的组件, 推荐放置在`src/component`目录下。
+当 `Pro Design Vue` 提供的组件不能满足你的需求的时候，你可以根据需要开发新的组件，推荐放置在 `src/component` 目录下。
 
-组件的开发方式和 页面组件 的开发方式类似，不过您不再需要去为它增加路由，而是在您的组件中引用即可。
+组件的开发方式和页面组件的开发方式类似，不过你不再需要去为它增加路由，而是在你的组件中引用即可。
 
 在 `src/components` 下新增一个组件文件，`new-component.vue`
 
@@ -373,4 +372,4 @@ export const genMenuData = (lang: 'zh-CN' | 'en-US' = 'zh-CN'): MenuData[] => {
 
 项目在动态生成路由时，自动使用了布局，无需你手动在routes中配置
 
-如果项目内置的布局不能满足您的需求，您也可以自己实现定制化布局。
+如果项目内置的布局不能满足你的需求，你也可以自己实现定制化布局。

@@ -6,9 +6,9 @@ outline: deep
 
 项目中有以下多种图标使用方式，可以根据实际情况选择使用：
 
-## Iconify 图标 
+## Iconify 图标
 
-集成了 [iconify](https://github.com/iconify/iconify) 图标库
+集成了 [Iconify](https://github.com/iconify/iconify) 图标库
 
 ### 新增
 
@@ -33,12 +33,12 @@ import { MdiKeyboardEsc } from '@/icons';
 </template>
 ```
 
-## Svg 图标
+## SVG 图标
 
-没有采用 Svg Sprite 的方式，而是直接引入 Svg 图标
+没有采用 SVG Sprite 的方式，而是直接引入 SVG 图标
 
 ### 新增
-可以在 `src/icons/svg/icons` 目录下新增图标文件test.svg, 然后在 `src/icons/svg/index.ts` 中引入：
+可以在 `src/icons/svg/icons` 目录下新增图标文件 `test.svg`，然后在 `src/icons/svg/index.ts` 中引入：
 
 ```ts
 // src/icons/svg/index.ts

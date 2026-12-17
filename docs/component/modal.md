@@ -5,11 +5,11 @@ outline: deep
 
 # ProModal 对话框
 
-ProModal 是基于[Antv Modal](https://www.antdv.com/components/modal-cn)的扩展，支持`Antv Modal`的所有属性。
+ProModal 是基于 [Ant Design Vue Modal](https://www.antdv.com/components/modal-cn) 的扩展，支持 `Ant Design Vue Modal` 的所有属性。
 
 ## 使用演示
 
-通过 `description` 设置对话框描述，通过 `showFullscreen` 设置对话框全屏按钮显示，通过 `defaultFullscreen` 设置对话框默认全屏显示，通过 `draggable` 开启对话框页头拖动，其他使用示例请前往[Antv Modal](https://www.antdv.com/components/modal-cn)查看。
+通过 `description` 设置对话框描述，通过 `showFullscreen` 设置对话框全屏按钮显示，通过 `defaultFullscreen` 设置对话框默认全屏显示，通过 `draggable` 开启对话框页头拖动，其他使用示例请前往 [Ant Design Vue Modal](https://www.antdv.com/components/modal-cn) 查看。
 
 :::demo
 
@@ -47,7 +47,7 @@ modal/draggable-fullscreen
 | closable            | 是否显示右上角的关闭按钮                          | `boolean`                                                       | `true`                |
 | confirm-loading     | 确定按钮 loading                                  | `boolean`                                                       | -                     |
 | destroy-on-close    | 关闭时销毁 Modal 里的子元素                       | `boolean`                                                       | `true`               |
-| footer              | 当不需要默认底部按钮时，可以设为 `:footer="null"` | `string \| VNode \| (() => VNode) \| null`                        | `确定取消按钮`        |
+| footer              | 当不需要默认底部按钮时，可以设为 `:footer="null"` | `string \| VNode \| (() => VNode) \| null`                        | ` 确定取消按钮`        |
 | force-render        | 强制渲染 Modal                                    | `boolean`                                                       | `false`               |
 | get-container       | 指定 Modal 挂载的 HTML 节点                       | `(instance): HTMLElement`                                       | `() => document.body` |
 | keyboard            | 是否支持键盘 esc 关闭                             | `boolean`                                                       | `true`                |

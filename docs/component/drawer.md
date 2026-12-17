@@ -5,11 +5,11 @@ outline: deep
 
 # ProDrawer 抽屉
 
-ProDrawer 是基于[Antv Drawer](https://www.antdv.com/components/drawer-cn)的扩展，支持`Antv Drawer`的所有属性。
+ProDrawer 是基于 [Ant Design Vue Drawer](https://www.antdv.com/components/drawer-cn) 的扩展，支持 `Ant Design Vue Drawer` 的所有属性。
 
 ## 使用演示
 
-通过 `description` 设置抽屉描述，通过 `showFullscreen` 设置抽屉全屏按钮显示，通过 `defaultFullscreen` 设置抽屉默认全屏显示，其他使用示例请前往[Antv Drawer](https://www.antdv.com/components/drawer-cn)查看。
+通过 `description` 设置抽屉描述，通过 `showFullscreen` 设置抽屉全屏按钮显示，通过 `defaultFullscreen` 设置抽屉默认全屏显示，其他使用示例请前往 [Ant Design Vue Drawer](https://www.antdv.com/components/drawer-cn) 查看。
 
 :::demo
 
