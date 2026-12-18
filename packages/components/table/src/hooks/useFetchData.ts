@@ -7,7 +7,12 @@
  */
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type { ComputedRef, Ref } from 'vue'
-import type { RequestData, ProTableProps, SorterResult } from '../components/interface'
+import type {
+  RequestData,
+  ProTableProps,
+  SorterResult,
+  TableFilters,
+} from '../components/interface'
 import type { IntlType } from '@pro-design-vue/components/config-provider'
 import {
   ref,
@@ -119,7 +124,7 @@ export const useFetchData = (
     | ((
         params?: Record<string, any>,
         sorters?: SorterResult<any>[],
-        filter?: Record<string, (string | number)[] | null>,
+        filter?: TableFilters,
         abort?: AbortController,
       ) => Promise<RequestData>)
     | undefined

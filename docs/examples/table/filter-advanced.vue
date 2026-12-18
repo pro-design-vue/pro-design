@@ -66,9 +66,10 @@ const dataSource = [
   { key: 5, name: 'Eve', age: 30, status: 'active', score: 95 },
 ]
 
+// 新版 filter 配置的过滤值为控件原始值：单值为基本类型，区间 / 多选为数组
 const filters = ref<Record<string, any>>({
-  age: [25],
-  status: ['active'],
+  age: 25,
+  status: 'active',
 })
 
 function clearAllFilters() {
@@ -79,10 +80,7 @@ function clearAllFilters() {
 <template>
   <div style="padding: 24px">
     <h2>复杂 filter 配置示例</h2>
-    <p>
-      演示 fieldProps、onFilter 的使用，以及通过 v-model:filters
-      在代码中清除过滤。
-    </p>
+    <p>演示 fieldProps、onFilter 的使用，以及通过 v-model:filters 在代码中清除过滤。</p>
     <button @click="clearAllFilters">清除全部过滤</button>
     <div style="margin-top: 16px">
       <ProTable

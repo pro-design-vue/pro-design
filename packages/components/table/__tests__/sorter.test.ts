@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { shallowRef, nextTick } from 'vue'
 import type { FinallyColumnType } from '../src/components/interface'
-import useSorter, { denormalizeSortOrder, nextSortDirection } from '../src/hooks/useSorter'
+import useSorter, { nextSortDirection, normalizeSortOrder } from '../src/hooks/useSorter'
 
 test('table-level defaultSortOrder is applied after columns become available', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([])
@@ -277,6 +277,52 @@ test('sorter=true keeps local data order for remote backend sorting', async () =
   assert.equal((sorter.value as any).field, 'age')
 })
 
+test('user sort click updates state after table-level defaultSortOrder was applied', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      sorter: (a: any, b: any) => a.age - b.age,
+    } as FinallyColumnType,
+    {
+      columnKey: 'name',
+      dataIndex: 'name',
+      sorter: (a: any, b: any) => a.name.localeCompare(b.name),
+    } as FinallyColumnType,
+  ])
+  const allData = shallowRef([
+    { key: 2, age: 2, name: 'b' },
+    { key: 1, age: 1, name: 'a' },
+  ])
+
+  const { sorterStates, sortedData, changeSorter } = useSorter(
+    { defaultSortOrder: { age: 'ascend' } } as any,
+    allData,
+    allColumns,
+    () => {},
+  )
+  await nextTick()
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [1, 2],
+  )
+
+  changeSorter({
+    column: allColumns.value[1]!,
+    key: 'name',
+    multiplePriority: false,
+    sortOrder: 'desc',
+  })
+  await nextTick()
+
+  assert.equal(sorterStates.value[0]?.key, 'name')
+  assert.equal(sorterStates.value[0]?.sortOrder, 'desc')
+  assert.deepEqual(
+    sortedData.value.map((item) => item.key),
+    [2, 1],
+  )
+})
+
 test('nextSortDirection cycles through sortDirections', () => {
   const directions = ['ascend', 'descend'] as any[]
   assert.equal(nextSortDirection(directions, null), 'ascend')
@@ -284,11 +330,12 @@ test('nextSortDirection cycles through sortDirections', () => {
   assert.equal(nextSortDirection(directions, 'descend'), undefined)
 })
 
-test('denormalizeSortOrder exposes ascend/descend for table-level sortOrder', () => {
-  assert.equal(denormalizeSortOrder('asc'), 'ascend')
-  assert.equal(denormalizeSortOrder('desc'), 'descend')
-  assert.equal(denormalizeSortOrder('ascend'), 'ascend')
-  assert.equal(denormalizeSortOrder('descend'), 'descend')
-  assert.equal(denormalizeSortOrder(null), null)
-  assert.equal(denormalizeSortOrder(undefined), null)
+test('sortOrder accepts ascend / descend aliases and normalizes to asc / desc', () => {
+  // 输入兼容 antd 写法，内部状态、sorter.order 与 update:sortOrder 统一输出 asc / desc
+  assert.equal(normalizeSortOrder('ascend'), 'asc')
+  assert.equal(normalizeSortOrder('descend'), 'desc')
+  assert.equal(normalizeSortOrder('asc'), 'asc')
+  assert.equal(normalizeSortOrder('desc'), 'desc')
+  assert.equal(normalizeSortOrder(null), null)
+  assert.equal(normalizeSortOrder(undefined), null)
 })

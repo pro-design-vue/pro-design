@@ -42,7 +42,7 @@ const dataSource = [
 ]
 
 const filters = ref<Record<string, any>>({})
-const sortOrder = ref({ age: 'ascend' } as Record<string, any>)
+const sortOrder = ref({ age: 'asc' } as Record<string, any>)
 
 watch(
   () => filters.value,
@@ -53,11 +53,11 @@ watch(
 )
 
 function setFilters() {
-  filters.value = { status: ['active'] }
+  filters.value = { status: 'active' }
 }
 
 function setSortOrder() {
-  sortOrder.value = { name: 'ascend' }
+  sortOrder.value = { name: 'asc' }
 }
 </script>
 

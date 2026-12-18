@@ -24,19 +24,13 @@ export type { SortState } from '../components/interface'
 export const ASCEND = 'asc'
 export const DESCEND = 'desc'
 
+/**
+ * 统一排序方向：内部状态、sorter.order、compareFn 入参以及 update:sortOrder 均使用 'asc' | 'desc'，
+ * 'ascend' | 'descend' 仅作为兼容 antd 的输入写法
+ */
 export function normalizeSortOrder(order: SortOrder | undefined | null): SortOrder {
   if (order === 'ascend') return ASCEND
   if (order === 'descend') return DESCEND
-  return order ?? null
-}
-
-/**
- * 将内部排序方向还原为对外的 'ascend' | 'descend'，
- * 与 sortOrder / defaultSortOrder 的文档格式保持一致
- */
-export function denormalizeSortOrder(order: SortOrder | undefined | null): SortOrder {
-  if (order === ASCEND) return 'ascend'
-  if (order === DESCEND) return 'descend'
   return order ?? null
 }
 
@@ -123,9 +117,14 @@ function getSortData<RecordType>(
 
   const cloneData = data.slice()
 
-  const runningSorters = innerSorterStates.filter(
-    ({ column: { sorter }, sortOrder }) => getSortFunction(sorter) && sortOrder,
-  )
+  // 比较函数与方向只解析一次，避免在 O(n log n) 次比较中重复读取 sorter 配置
+  const runningSorters = innerSorterStates
+    .map((state) => {
+      const compareFn = getSortFunction(state.column.sorter)
+      const direction = state.sortOrder === DESCEND ? -1 : 1
+      return compareFn && state.sortOrder ? { compareFn, direction } : false
+    })
+    .filter(Boolean) as { compareFn: CompareFn<RecordType>; direction: number }[]
 
   if (!runningSorters.length) {
     return cloneData
@@ -133,20 +132,11 @@ function getSortData<RecordType>(
   return cloneData
     .sort((record1, record2) => {
       for (let i = 0; i < runningSorters.length; i += 1) {
-        const sorterState = runningSorters[i]
-        const {
-          column: { sorter },
-          sortOrder,
-        } = sorterState!
+        const { compareFn, direction } = runningSorters[i]!
+        const compareResult = compareFn(record1, record2, direction === 1 ? ASCEND : DESCEND)
 
-        const compareFn = getSortFunction(sorter)
-
-        if (compareFn && sortOrder) {
-          const compareResult = compareFn(record1, record2, sortOrder)
-
-          if (compareResult !== 0) {
-            return sortOrder === ASCEND ? compareResult : -compareResult
-          }
+        if (compareResult !== 0) {
+          return direction * compareResult
         }
       }
 
@@ -223,6 +213,9 @@ export default function useSorter<RecordType = DefaultRecordType>(
   watchEffect(() => {
     const tableSortOrder = props.sortOrder
     const hasTableSort = tableSortOrder !== undefined
+    // 始终读取内部排序状态：用户点击表头（changeSorter）后需要重新计算，
+    // 否则已应用 defaultSortOrder 时首次点击不会更新排序
+    const internalStates = sortStates.value
     let validate = true
     const collectedStates = collectSortStates(
       allColumns.value,
@@ -269,7 +262,7 @@ export default function useSorter<RecordType = DefaultRecordType>(
         }
       })
     } else {
-      validateStates = sortStates.value
+      validateStates = internalStates
     }
     if (!(sorterStates.value === validateStates || isEqual(sorterStates.value, validateStates))) {
       sorterStates.value = validateStates

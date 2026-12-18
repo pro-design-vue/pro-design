@@ -7,11 +7,13 @@
  */
 
 import type { ComputedRef, Ref } from 'vue'
+import type { Dayjs, OpUnitType } from 'dayjs'
 import type {
   ColumnsType,
   ProTableProps,
-  FilterKey,
+  ColumnFilterValue,
   FilterValue,
+  TableFilters,
   FinallyColumnType,
   DefaultRecordType,
   ColumnFilterItem,
@@ -20,8 +22,9 @@ import type {
 } from '../components/interface'
 
 import { computed, watchEffect, ref } from 'vue'
+import dayjs from 'dayjs'
 import { isEqual } from '@pro-design-vue/utils'
-import { resolveFilterFieldType } from '../utils/util'
+import { normalizeFilterValue, resolveFilterFieldType } from '../utils/util'
 
 export type { FilterState } from '../components/interface'
 
@@ -36,20 +39,24 @@ export function flattenKeys(filters?: ColumnFilterItem[]) {
   return keys
 }
 
+/**
+ * 汇总各列过滤值，键为 columnKey：
+ * - 新版 `filter` 配置 / 自定义 filterDropdown：控件原始值（单值为基础类型，区间 / 多选为数组）
+ * - 旧版 `filters` 列表：选中 key 映射回原始 filter value 后的数组
+ * - 未过滤或已清除：`null`
+ */
 export function generateFilterInfo<RecordType>(
   filterStates: FilterState<RecordType>[],
-): Record<string, FilterValue | null> {
-  const currentFilters: Record<string, FilterValue | null> = {}
+): TableFilters {
+  const currentFilters: TableFilters = {}
 
   filterStates.forEach(({ key, filteredKeys, column }) => {
     const hasFilterDropdown =
       column.filterDropdown || column?.slots?.filterDropdown || column.customFilterDropdown
     const { filters } = column
-    if (hasFilterDropdown) {
-      currentFilters[key] = filteredKeys || null
-    } else if (column.filter) {
-      // 新 filter 对象配置，直接使用过滤值
-      currentFilters[key] = filteredKeys || null
+    if (column.filter || hasFilterDropdown) {
+      // `0` / `false` 也是合法的过滤值，不能用 `||` 判断
+      currentFilters[key] = isEmptyFilterValue(filteredKeys) ? null : (filteredKeys ?? null)
     } else if (Array.isArray(filteredKeys)) {
       const keys = flattenKeys(filters)
       currentFilters[key] = keys.filter((originKey) => filteredKeys.includes(String(originKey)))
@@ -69,6 +76,7 @@ function getRecordValue(record: any, dataIndex?: DataIndex) {
 }
 
 function getTimeSeconds(value: any): number | null {
+  if (value === null || value === undefined || value === '') return null
   if (typeof value === 'string') {
     const parts = value.split(':').map(Number)
     if (parts.length >= 2 && parts.every((n) => !Number.isNaN(n))) {
@@ -82,85 +90,248 @@ function getTimeSeconds(value: any): number | null {
   return null
 }
 
-function normalizeFilterValue(fieldType: string, value: any): any {
-  if (!Array.isArray(value)) return value
-  if (['digitRange', 'dateRange', 'timeRange', 'dateTimeRange'].includes(fieldType)) {
-    if (value.length && Array.isArray(value[0])) {
-      return value[0]
-    }
-  }
-  if (['select', 'radioGroup', 'checkboxGroup', 'treeSelect', 'switch'].includes(fieldType)) {
-    if (value.length === 1 && Array.isArray(value[0])) {
-      return value[0]
-    }
-  }
-  return value
+/** 过滤值为空（undefined / null / '' 或全为空值的数组）时视为未过滤 */
+function isEmptyFilterValue(value: any): boolean {
+  if (value === undefined || value === null || value === '') return true
+  if (Array.isArray(value)) return value.every((item) => isEmptyFilterValue(item))
+  return false
 }
 
-function runDefaultFilter(fieldType: string, value: any, recordValue: any): boolean {
-  if (value === undefined || value === null || value === '') return true
+/** 空值记录不参与任何默认过滤，避免 `String(null)` === 'null'、`Number('')` === 0 造成的误命中 */
+function isEmptyRecordValue(value: any): boolean {
+  return value === undefined || value === null || value === ''
+}
+
+/**
+ * 日期类过滤值统一按本地时区解析。
+ * 原实现使用 `new Date()`：'YYYY-MM-DD' 按 UTC 解析、'YYYY-MM-DD HH:mm:ss' 按本地时区解析，
+ * 在非 UTC 时区下同一天的记录会因时间部分被排除。
+ */
+function toFilterDayjs(value: any) {
+  if (value === undefined || value === null || value === '') return undefined
+  const parsed = dayjs(value as any)
+  return parsed.isValid() ? parsed : undefined
+}
+
+const DATE_FILTER_UNITS: Record<string, string> = {
+  date: 'day',
+  dateWeek: 'week',
+  dateMonth: 'month',
+  dateQuarter: 'quarter',
+  dateYear: 'year',
+}
+
+function matchesOptionValue(recordValue: any, filterValue: any): boolean {
+  // 多选类列的记录值可能是数组，只要包含任一选中项即命中
+  if (Array.isArray(recordValue)) {
+    return recordValue.some((item) => String(item) === String(filterValue))
+  }
+  return String(recordValue) === String(filterValue)
+}
+
+type DateParts = [number, number, number, number, number, number, number]
+
+/** dayjs 按本地时区解析的常规格式：YYYY-MM-DD[ HH:mm[:ss[.SSS]]] */
+const PLAIN_DATE_STRING_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(?:\.(\d{1,3}))?)?$/
+
+function parsePlainDateParts(value: string): DateParts | null {
+  const matched = PLAIN_DATE_STRING_RE.exec(value)
+  if (!matched) return null
+  return [
+    +matched[1]!,
+    +matched[2]! - 1,
+    +matched[3]!,
+    +(matched[4] ?? 0),
+    +(matched[5] ?? 0),
+    +(matched[6] ?? 0),
+    +(matched[7] ?? 0),
+  ]
+}
+
+const dayStartValue = (day: Dayjs) => day.startOf('day').valueOf()
+const timeValue = (day: Dayjs) => day.valueOf()
+// 与 dayjs 解析同一字符串后的 startOf('day') / valueOf() 结果一致
+const dayStartFromParts = ([year, month, day]: DateParts) => new Date(year, month, day).getTime()
+const timeFromParts = ([year, month, day, hour, minute, second, ms]: DateParts) =>
+  new Date(year, month, day, hour, minute, second, ms).getTime()
+
+/**
+ * 按原始字符串缓存日期的派生值（如当天零点的时间戳）。
+ * 同一次过滤中记录的日期值往往大量重复，而解析与换算结果只取决于值本身；
+ * 常规格式字符串直接按本地时间换算，避免逐值构造 dayjs
+ */
+function createDateValueCache(
+  derive: (day: Dayjs) => number,
+  deriveFast?: (parts: DateParts) => number,
+) {
+  const cache = new Map<string, number | null>()
+  return (value: any): number | null => {
+    if (typeof value !== 'string') {
+      const day = toFilterDayjs(value)
+      return day ? derive(day) : null
+    }
+    if (!cache.has(value)) {
+      const parts = deriveFast ? parsePlainDateParts(value) : null
+      let result: number | null
+      if (parts) {
+        result = deriveFast!(parts)
+      } else {
+        const day = toFilterDayjs(value)
+        result = day ? derive(day) : null
+      }
+      cache.set(value, result)
+    }
+    return cache.get(value)!
+  }
+}
+
+/** 与 dayjs `isSame(unit)` 等价：单位起点的时间戳相同 */
+function dayUnitValue(unit: string) {
+  // quarter 粒度按年份 + 季度换算，避免依赖 quarterOfYear 插件
+  if (unit === 'quarter') return (day: Dayjs) => day.year() * 4 + Math.floor(day.month() / 3)
+  return (day: Dayjs) => day.startOf(unit as OpUnitType).valueOf()
+}
+
+/**
+ * 把过滤值预编译为针对单条记录的判断函数。
+ * 过滤值相关的解析（大小写转换、日期解析、区间边界）与记录无关，只执行一次；
+ * 空值记录不参与任何默认过滤，避免 `String(null)` === 'null'、`Number('')` === 0 造成的误命中
+ */
+function compileDefaultFilter(fieldType: string, value: any): (recordValue: any) => boolean {
+  if (isEmptyFilterValue(value)) return () => true
+  let match: (recordValue: any) => boolean
 
   switch (fieldType) {
     case 'text':
     case 'textarea':
-    case 'password':
-      return String(recordValue).toLowerCase().includes(String(value).toLowerCase())
+    case 'password': {
+      const keyword = String(value).toLowerCase()
+      match = (recordValue) => String(recordValue).toLowerCase().includes(keyword)
+      break
+    }
     case 'digit':
     case 'rate':
     case 'progress':
-    case 'money':
-      return Number(recordValue) === Number(value)
-    case 'digitRange':
-      if (!Array.isArray(value) || value.length < 2) return true
-      return Number(recordValue) >= Number(value[0]) && Number(recordValue) <= Number(value[1])
+    case 'money': {
+      const target = Number(value)
+      match = (recordValue) => Number(recordValue) === target
+      break
+    }
+    case 'digitRange': {
+      if (!Array.isArray(value) || value.length < 2) {
+        match = () => true
+        break
+      }
+      const min = Number(value[0])
+      const max = Number(value[1])
+      match = (recordValue) => Number(recordValue) >= min && Number(recordValue) <= max
+      break
+    }
     case 'date':
-    case 'dateTime':
     case 'dateWeek':
     case 'dateMonth':
     case 'dateQuarter':
-    case 'dateYear':
-      return new Date(recordValue).getTime() === new Date(value).getTime()
-    case 'time':
-      return getTimeSeconds(recordValue) === getTimeSeconds(value)
+    case 'dateYear': {
+      const unit = DATE_FILTER_UNITS[fieldType]!
+      const filterDay = toFilterDayjs(value)
+      const filterUnitValue = filterDay ? dayUnitValue(unit)(filterDay) : null
+      const recordUnitValue = createDateValueCache(dayUnitValue(unit), unit === 'day' ? dayStartFromParts : undefined)
+      const fallback = new Date(value).getTime()
+      match = (recordValue) => {
+        const recordStart = recordUnitValue(recordValue)
+        if (recordStart === null || filterUnitValue === null) {
+          return new Date(recordValue).getTime() === fallback
+        }
+        return recordStart === filterUnitValue
+      }
+      break
+    }
+    case 'dateTime': {
+      const filterDay = toFilterDayjs(value)
+      const filterTime = filterDay?.valueOf() ?? null
+      const recordTime = createDateValueCache(timeValue, timeFromParts)
+      const fallback = new Date(value).getTime()
+      match = (recordValue) => {
+        const time = recordTime(recordValue)
+        if (time === null || filterTime === null) {
+          return new Date(recordValue).getTime() === fallback
+        }
+        return time === filterTime
+      }
+      break
+    }
+    case 'time': {
+      const target = getTimeSeconds(value)
+      match = (recordValue) => getTimeSeconds(recordValue) === target
+      break
+    }
     case 'dateRange':
-    case 'dateTimeRange':
-      if (!Array.isArray(value) || value.length < 2) return true
-      return (
-        new Date(recordValue).getTime() >= new Date(value[0]).getTime() &&
-        new Date(recordValue).getTime() <= new Date(value[1]).getTime()
-      )
-    case 'timeRange':
-      if (!Array.isArray(value) || value.length < 2) return true
-      return (
-        getTimeSeconds(recordValue)! >= getTimeSeconds(value[0])! &&
-        getTimeSeconds(recordValue)! <= getTimeSeconds(value[1])!
-      )
+    case 'dateTimeRange': {
+      if (!Array.isArray(value) || value.length < 2) {
+        match = () => true
+        break
+      }
+      // 日期区间按天包含边界；日期时间区间按时间点包含边界
+      const byDay = fieldType === 'dateRange'
+      const start = toFilterDayjs(value[0])
+      const end = toFilterDayjs(value[1])
+      const startCompare = byDay && start ? start.startOf('day').valueOf() : (start?.valueOf() ?? null)
+      const endCompare = byDay && end ? end.startOf('day').valueOf() : (end?.valueOf() ?? null)
+      const recordValueOf = byDay
+        ? createDateValueCache(dayStartValue, dayStartFromParts)
+        : createDateValueCache(timeValue, timeFromParts)
+      const [rawStart, rawEnd] = value
+      match = (recordValue) => {
+        const time = recordValueOf(recordValue)
+        if (time === null || startCompare === null || endCompare === null) {
+          const rawTime = new Date(recordValue).getTime()
+          return rawTime >= new Date(rawStart).getTime() && rawTime <= new Date(rawEnd).getTime()
+        }
+        return time >= startCompare && time <= endCompare
+      }
+      break
+    }
+    case 'timeRange': {
+      if (!Array.isArray(value) || value.length < 2) {
+        match = () => true
+        break
+      }
+      const startSeconds = getTimeSeconds(value[0])
+      const endSeconds = getTimeSeconds(value[1])
+      match = (recordValue) => {
+        const recordSeconds = getTimeSeconds(recordValue)
+        if (recordSeconds === null || startSeconds === null || endSeconds === null) return false
+        return recordSeconds >= startSeconds && recordSeconds <= endSeconds
+      }
+      break
+    }
     case 'select':
     case 'radioGroup':
     case 'switch':
-      return Array.isArray(value)
-        ? value.some((v) => String(v) === String(recordValue))
-        : String(recordValue) === String(value)
     case 'checkboxGroup':
-    case 'treeSelect':
-      return Array.isArray(value)
-        ? value.some((v) => String(v) === String(recordValue))
-        : String(recordValue) === String(value)
-    case 'cascader':
-      if (Array.isArray(value[0])) {
-        return value.some((path: any[]) =>
+    case 'treeSelect': {
+      // 多选类列的记录值可能是数组，只要包含任一选中项即命中
+      const options = Array.isArray(value) ? value : [value]
+      match = (recordValue) => options.some((option) => matchesOptionValue(recordValue, option))
+      break
+    }
+    case 'cascader': {
+      // 单选级联的值为一条路径（如 ['zhejiang', 'hangzhou']），多选为路径数组
+      const paths = Array.isArray(value[0]) ? value : [value]
+      match = (recordValue) =>
+        paths.some((path: any[]) =>
           Array.isArray(recordValue)
             ? path.length === recordValue.length &&
               path.every((v, i) => String(v) === String(recordValue[i]))
             : String(path[path.length - 1]) === String(recordValue),
         )
-      }
-      return Array.isArray(value)
-        ? value.some((v) => String(v) === String(recordValue))
-        : String(recordValue) === String(value)
+      break
+    }
     default:
-      return true
+      match = () => true
   }
+
+  return (recordValue) => !isEmptyRecordValue(recordValue) && match(recordValue)
 }
 
 export function getFilterData<RecordType>(
@@ -168,36 +339,27 @@ export function getFilterData<RecordType>(
   filterStates: FilterState<RecordType>[],
 ): RecordType[] {
   return filterStates.reduce((currentData, filterState) => {
-    const {
-      column: { onFilter, filters, filter: columnFilter, dataIndex },
-      column,
-      filteredKeys,
-    } = filterState
-    if (onFilter && filteredKeys && filteredKeys.length) {
-      return currentData.filter((record) =>
-        filteredKeys.some((key) => {
-          const keys = flattenKeys(filters)
-          const keyIndex = keys.findIndex((k) => String(k) === String(key))
-          const realKey = keyIndex !== -1 ? keys[keyIndex] : key
-          return onFilter(realKey!, record)
-        }),
-      )
-    }
-    // filter: true 与 filter 对象配置均走前端默认过滤规则
-    if (columnFilter && filteredKeys) {
-      const fieldType = resolveFilterFieldType(column)
-      const customOnFilter = typeof columnFilter === 'object' ? columnFilter.onFilter : undefined
-      return currentData.filter((record) => {
-        const recordValue = getRecordValue(record, dataIndex)
-        if (customOnFilter) {
-          return filteredKeys.some((key) => customOnFilter(key, record))
-        }
-        return runDefaultFilter(
-          fieldType,
-          normalizeFilterValue(fieldType, filteredKeys),
-          recordValue,
-        )
+    const { column, filteredKeys } = filterState
+    const { onFilter, filters, filter: columnFilter, dataIndex } = column
+    // 旧版 filters 列表 + onFilter：按选中的每个 key 调用，与 antd 行为一致
+    if (!columnFilter && onFilter && Array.isArray(filteredKeys) && filteredKeys.length) {
+      // 选中 key 到原始 filter value 的映射与记录无关，只解析一次，避免每条记录重复查找
+      const keys = flattenKeys(filters)
+      const realKeys = filteredKeys.map((key) => {
+        const keyIndex = keys.findIndex((k) => String(k) === String(key))
+        return keyIndex !== -1 ? keys[keyIndex] : key
       })
+      return currentData.filter((record) => realKeys.some((realKey) => onFilter(realKey!, record)))
+    }
+    // filter: true 与 filter 对象配置均走前端默认过滤规则，过滤值为控件原始值
+    if (columnFilter) {
+      if (isEmptyFilterValue(filteredKeys)) return currentData
+      const customOnFilter = typeof columnFilter === 'object' ? columnFilter.onFilter : undefined
+      if (customOnFilter) {
+        return currentData.filter((record) => customOnFilter(filteredKeys, record))
+      }
+      const matches = compileDefaultFilter(resolveFilterFieldType(column), filteredKeys)
+      return currentData.filter((record) => matches(getRecordValue(record, dataIndex)))
     }
     return currentData
   }, data)
@@ -212,7 +374,7 @@ export declare function getNewColumnsByFilters<RecordType>(
 function collectFilterStates<RecordType = DefaultRecordType>(
   columns: FinallyColumnType<RecordType>[],
   init: boolean,
-  defaultFilters?: Record<string, FilterValue | null>,
+  defaultFilters?: TableFilters,
 ): FilterState<RecordType>[] {
   let filterStates: FilterState<RecordType>[] = []
 
@@ -220,9 +382,10 @@ function collectFilterStates<RecordType = DefaultRecordType>(
     const hasFilterDropdown =
       column.filterDropdown || column?.slots?.filterDropdown || column.customFilterDropdown
     if (column.filters || hasFilterDropdown || 'onFilter' in column || column.filter) {
-      let filteredKeys: FilterKey | undefined = undefined
+      // 新版 filter 配置的过滤值统一归一为控件原始值
+      let filteredKeys: ColumnFilterValue | undefined = undefined
       if (init && defaultFilters && column.columnKey in defaultFilters) {
-        filteredKeys = defaultFilters[column.columnKey] as FilterKey
+        filteredKeys = normalizeFilterValue(column, defaultFilters[column.columnKey])
       }
       if (
         filteredKeys === undefined &&
@@ -231,7 +394,7 @@ function collectFilterStates<RecordType = DefaultRecordType>(
         typeof column.filter === 'object' &&
         column.filter.defaultValue !== undefined
       ) {
-        filteredKeys = [column.filter.defaultValue] as FilterKey
+        filteredKeys = normalizeFilterValue(column, column.filter.defaultValue)
       }
       filterStates.push({
         column,
@@ -252,15 +415,13 @@ function collectFilterStates<RecordType = DefaultRecordType>(
 
 export default function useFilter<RecordType = DefaultRecordType>(
   props: ProTableProps,
-  sortedData: ComputedRef<RecordType[]>,
+  // 过滤作用于原始数据，排序在其后进行（见 InteralTable 的接线）
+  sourceData: Ref<RecordType[]>,
   allColumns: Ref<FinallyColumnType<RecordType>[]>,
-  onFilterChange: (
-    filters: Record<string, FilterValue | null>,
-    filterStates: FilterState<RecordType>[],
-  ) => void,
+  onFilterChange: (filters: TableFilters, filterStates: FilterState<RecordType>[]) => void,
 ): {
   filterStates: Ref<FilterState<RecordType>[]>
-  filters: ComputedRef<Record<string, FilterValue | null>>
+  filters: ComputedRef<TableFilters>
   filterData: ComputedRef<RecordType[]>
   getFilters: (newFilterStates: FilterState<RecordType>[]) => RecordType[]
   changeFilter: (filterState: FilterState<RecordType>) => void
@@ -284,10 +445,15 @@ export default function useFilter<RecordType = DefaultRecordType>(
       newFilterStates = collectedStates.map((state) => {
         const tableFilteredKeys = tableFilters?.[state.key]
         if (tableFilteredKeys !== undefined) {
-          return { ...state, filteredKeys: tableFilteredKeys as FilterKey }
+          return { ...state, filteredKeys: normalizeFilterValue(state.column, tableFilteredKeys) }
         }
         return state
       })
+      // 受控时同步内部状态：changeFilter 以内部状态为基准生成 update:filters，
+      // 否则其他列已生效的受控值会在事件载荷中丢失
+      if (!(filtStates.value === newFilterStates || isEqual(filtStates.value, newFilterStates))) {
+        filtStates.value = newFilterStates
+      }
     } else {
       // 非表格级受控时保留内部状态，同时为新增列应用默认值
       const stateMap = new Map(filtStates.value.map((s) => [s.key, s]))
@@ -302,17 +468,21 @@ export default function useFilter<RecordType = DefaultRecordType>(
   })
 
   const filters = computed(() => generateFilterInfo(filterStates.value))
-  const filterData = computed(() => getFilterData(sortedData.value, filterStates.value))
+  const filterData = computed(() => getFilterData(sourceData.value, filterStates.value))
 
   return {
     filterStates,
     filters,
     filterData,
     getFilters: (newFilterStates: FilterState<RecordType>[]) =>
-      getFilterData(sortedData.value, newFilterStates),
+      getFilterData(sourceData.value, newFilterStates),
     changeFilter: (filterState: FilterState<RecordType>) => {
-      const newFilterStates = filterStates.value.filter(({ key }) => key !== filterState.key)
-      newFilterStates.push(filterState)
+      // 以最新的内部状态为基准，避免同一 tick 内连续调用时相互覆盖
+      const newFilterStates = filtStates.value.filter(({ key }) => key !== filterState.key)
+      newFilterStates.push({
+        ...filterState,
+        filteredKeys: normalizeFilterValue(filterState.column, filterState.filteredKeys),
+      })
       filtStates.value = newFilterStates
       onFilterChange(generateFilterInfo(newFilterStates), newFilterStates)
     },

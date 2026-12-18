@@ -243,7 +243,13 @@ export default defineComponent({
     watch(
       filterState,
       () => {
-        selectedKeysRef.value = filterState.value?.filteredKeys || []
+        const value = filterState.value?.filteredKeys
+        // 新版 filter 列的状态值为控件原始值，列菜单过滤面板仍按 key 数组展示
+        selectedKeysRef.value = Array.isArray(value)
+          ? value
+          : value === undefined || value === null || value === ''
+            ? []
+            : [value]
       },
       { immediate: true },
     )

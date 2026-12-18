@@ -151,7 +151,7 @@ export interface TableCurrentDataSource<RecordType = DefaultRecordType> {
 }
 type ChangeEvent<RecordType> = (
   pagination: TablePaginationConfig,
-  filters: Record<string, FilterValue | null>,
+  filters: TableFilters,
   sorter: SorterResult<RecordType> | SorterResult<RecordType>[],
   extra: TableCurrentDataSource<RecordType>,
 ) => void
@@ -517,20 +517,18 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Function as PropType<ChangeEvent<T>>,
   },
   filters: {
-    type: Object as PropType<Record<string, FilterValue | null>>,
+    type: Object as PropType<TableFilters>,
     default: undefined,
   },
   defaultFilters: {
-    type: Object as PropType<Record<string, FilterValue | null>>,
+    type: Object as PropType<TableFilters>,
     default: undefined,
   },
   'onUpdate:filters': {
-    type: Function as PropType<(filters: Record<string, FilterValue | null>) => void>,
+    type: Function as PropType<(filters: TableFilters) => void>,
   },
   onFiltersChange: {
-    type: Function as PropType<
-      (filters: Record<string, FilterValue | null>, filterStates: FilterState<T>[]) => void
-    >,
+    type: Function as PropType<(filters: TableFilters, filterStates: FilterState<T>[]) => void>,
   },
   sortOrder: {
     type: Object as PropType<Record<string, SortOrder>>,
@@ -730,7 +728,7 @@ export interface ColumnTitleProps<RecordType> {
     column: ColumnType<RecordType>
     order: SortOrder
   }[]
-  filters?: Record<string, string[]>
+  filters?: TableFilters
 }
 export type ColumnTitle<RecordType = DefaultRecordType> =
   string | number | object | ((props: ColumnTitleProps<RecordType>) => any)
@@ -791,6 +789,15 @@ export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 export type FilterValue = any[]
 export type FilterKey = any[] | null
+/**
+ * 单列过滤值：
+ * - 旧版 `filters` 列表 / `filterDropdown`：选中 key 组成的数组（`FilterKey`），与 antd 保持一致
+ * - 新版 `filter` 配置：控件原始值 —— 单值控件为基础类型（日期类为 Dayjs），区间为 `[start, end]`，
+ *   多选为数组，清除后为 `null`
+ */
+export type ColumnFilterValue = FilterKey | string | number | boolean | object
+/** 表格级过滤值，键为 `columnKey` */
+export type TableFilters = Record<string, ColumnFilterValue>
 export interface SortState<RecordType = DefaultRecordType> {
   column: FinallyColumnType<RecordType>
   key: Key
@@ -800,7 +807,7 @@ export interface SortState<RecordType = DefaultRecordType> {
 export interface FilterState<RecordType = DefaultRecordType> {
   column: ColumnType<RecordType>
   key: Key
-  filteredKeys?: FilterKey
+  filteredKeys?: ColumnFilterValue
 }
 export interface FilterDropdownProps {
   prefixCls: string
@@ -1147,7 +1154,7 @@ export type Request<T = DefaultRecordType, U = Record<string, any>> = (
     keyword?: string
   },
   sorters?: SorterResult<T>[],
-  filter?: Record<string, (string | number)[] | null>,
+  filter?: TableFilters,
   abort?: AbortController,
 ) => Promise<Partial<RequestData<T>>>
 

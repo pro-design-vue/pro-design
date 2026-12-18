@@ -23,7 +23,7 @@ import { useInjectSlots } from '../context/TableSlotsContext'
 import { isEqual, RenderVNode } from '@pro-design-vue/utils'
 import { ProButton } from '../../../../button'
 import eagerComputed from '../../utils/eagerComputed'
-import { resolveFilterFieldType } from '../../utils/util'
+import { normalizeFilterValue, resolveFilterFieldType } from '../../utils/util'
 import FilterWrapper from './FilterWrapper'
 import FilterItems from './FilterItems.vue'
 import FilterField from './FilterField.vue'
@@ -87,7 +87,8 @@ export default defineComponent({
       () => {
         const stateValue = filterState.value?.filteredKeys
         if (hasNewFilter.value) {
-          filterValue.value = stateValue?.[0]
+          // 新版 filter 的状态值即控件原始值（单值 / [start, end] / 多选数组）
+          filterValue.value = stateValue ?? undefined
         } else {
           filteredKeys.value = (stateValue as any[]) || []
         }
@@ -141,13 +142,12 @@ export default defineComponent({
       return true
     }
 
-    const changeFilter = (keys: any[]) => {
-      let newKeys: any[] | null
+    const changeFilter = (value: any) => {
+      let newKeys: any
       if (hasNewFilter.value) {
-        const value = keys[0]
-        newKeys = hasFilterValue(value) ? keys : null
+        newKeys = hasFilterValue(value) ? value : null
       } else {
-        newKeys = keys && keys.length ? keys : null
+        newKeys = value && value.length ? value : null
       }
       const state = filterState.value
 
@@ -159,13 +159,20 @@ export default defineComponent({
     }
 
     const onSelectKeys = ({ selectedKeys }: { selectedKeys?: Key[] }) => {
+      if (hasNewFilter.value) {
+        // 自定义 filterDropdown 以数组形式传递 selectedKeys，单值控件解包为原始值
+        filterValue.value = selectedKeys
+          ? normalizeFilterValue(props.column, selectedKeys)
+          : undefined
+        return
+      }
       filteredKeys.value = selectedKeys || []
     }
     const onValueChange = (value: any) => {
       filterValue.value = value
       // 允许清空时立即清除过滤条件，无需再点确定
       if (!hasFilterValue(value)) {
-        changeFilter([])
+        changeFilter(value)
       }
     }
     const onConfirm = () => {
@@ -173,7 +180,7 @@ export default defineComponent({
       confirming.value = true
       triggerOpen(false)
       if (hasNewFilter.value) {
-        changeFilter([filterValue.value])
+        changeFilter(filterValue.value)
       } else {
         changeFilter(filteredKeys.value)
       }
@@ -183,7 +190,7 @@ export default defineComponent({
       if (hasNewFilter.value) {
         filterValue.value = undefined
         triggerOpen(false)
-        changeFilter([])
+        changeFilter(undefined)
       } else {
         filteredKeys.value = []
         triggerOpen(false)
@@ -193,7 +200,7 @@ export default defineComponent({
     const doFilter = (param: FilterConfirmProps = { closeDropdown: true }) => {
       triggerOpen(!param.closeDropdown)
       if (hasNewFilter.value) {
-        changeFilter([filterValue.value])
+        changeFilter(filterValue.value)
       } else {
         changeFilter(filteredKeys.value)
       }
@@ -208,10 +215,17 @@ export default defineComponent({
       )
     })
 
+    // 自定义 filterDropdown 按 antd 约定以数组传递 selectedKeys：单值控件为 [value]，区间 / 多选本身即数组
+    const getSelectedKeys = () => {
+      if (!hasNewFilter.value) return filteredKeys.value
+      const value = filterValue.value
+      return Array.isArray(value) ? value : [value]
+    }
+
     const customFilterDropdownProps = computed(() => ({
       prefixCls: props.prefixCls,
       setSelectedKeys: (keys: any[]) => onSelectKeys({ selectedKeys: keys }),
-      selectedKeys: hasNewFilter.value ? [filterValue.value] : filteredKeys.value,
+      selectedKeys: getSelectedKeys(),
       confirm: doFilter,
       clearFilters: onReset,
       filters: props.column.filters,

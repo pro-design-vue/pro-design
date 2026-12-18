@@ -47,7 +47,7 @@ import eagerComputed from '../utils/eagerComputed'
 import getScrollBarSize from '../utils/getScrollBarSize'
 import { clampColumnResizeWidth } from '../utils/columnWidth'
 import useColumns from '../hooks/useColumns'
-import useSorter, { denormalizeSortOrder } from '../hooks/useSorter'
+import useSorter from '../hooks/useSorter'
 import useFilter from '../hooks/useFilter'
 import useCal from '../hooks/useCal'
 import useFlattenRecords from '../hooks/useFlattenRecords'
@@ -92,17 +92,16 @@ import type {
 } from './interface'
 import type { CustomSlotsType } from '../utils/type'
 import type { SortState } from './interface'
-import type { FilterState } from './interface'
+import type { FilterState, TableFilters } from './interface'
 import type { ContextSlots } from './context/TableSlotsContext'
 
-export type FilterValue = (Key | boolean)[]
 export interface ChangeEventInfo<RecordType> {
   pagination: {
     current?: number
     pageSize?: number
     total?: number
   }
-  filters: Record<string, FilterValue | null>
+  filters: TableFilters
   sorter: SorterResult<RecordType> | SorterResult<RecordType>[]
   filterStates: FilterState<RecordType>[]
   sorterStates: SortState<RecordType>[]
@@ -390,31 +389,10 @@ export default defineComponent({
       draggingColumnKey,
     })
 
-    const { sortedData, sorterStates, sorter, changeSorter } = useSorter(
-      props,
-      rawData,
-      columns.allColumns,
-      (sorter, sorterStates) => {
-        scrollTop.value > bodyHeight.value && updateAnimate()
-        const sortOrder = sorterStates.reduce(
-          (acc, state) => {
-            if (state.sortOrder) {
-              // 对外按文档格式输出 ascend / descend，便于与 defaultSortOrder 互换
-              acc[state.key] = denormalizeSortOrder(state.sortOrder)
-            }
-            return acc
-          },
-          {} as Record<string, any>,
-        )
-        props['onUpdate:sortOrder']?.(sortOrder)
-        props.onSorterChange?.(sorter, sorterStates)
-        triggerOnChange({ sorter, sorterStates }, 'sort', false)
-      },
-    )
-
+    // 先过滤再排序：排序只作用于过滤后保留的行，切换排序时无需重排被过滤掉的记录
     const { filterData, filterStates, filters, changeFilter } = useFilter(
       props,
-      sortedData,
+      rawData,
       columns.allColumns,
       (filters, filterStates) => {
         props['onUpdate:filters']?.(filters)
@@ -423,7 +401,26 @@ export default defineComponent({
       },
     )
 
-    const total = eagerComputed(() => filterData.value.length)
+    const { sortedData, sorterStates, sorter, changeSorter } = useSorter(
+      props,
+      filterData,
+      columns.allColumns,
+      (sorter, sorterStates) => {
+        scrollTop.value > bodyHeight.value && updateAnimate()
+        // 与 sorter.order / sortStates 一致，统一输出 asc / desc（输入仍兼容 ascend / descend）
+        const sortOrder = sorterStates.reduce((acc, state) => {
+          if (state.sortOrder) {
+            acc[state.key] = state.sortOrder
+          }
+          return acc
+        }, {} as Record<string, any>)
+        props['onUpdate:sortOrder']?.(sortOrder)
+        props.onSorterChange?.(sorter, sorterStates)
+        triggerOnChange({ sorter, sorterStates }, 'sort', false)
+      },
+    )
+
+    const total = eagerComputed(() => sortedData.value.length)
     const paginationParam = computed(() => {
       if (props.pagination === false) {
         return {}
@@ -449,7 +446,7 @@ export default defineComponent({
       onChange: onPaginationChange,
       onShowSizeChange,
       pageData,
-    } = usePagination(total, props, filterData, (current, pageSize) => {
+    } = usePagination(total, props, sortedData, (current, pageSize) => {
       const pagination = { ...paginationParam.value, current, pageSize }
       triggeronPaginationChange(current, pageSize)
       updateAnimate()
@@ -666,7 +663,7 @@ export default defineComponent({
         info.filters || filters.value,
         info.sorter || sorter.value,
         {
-          currentDataSource: info.currentDataSource || filterData.value,
+          currentDataSource: info.currentDataSource || sortedData.value,
           action,
         },
       )

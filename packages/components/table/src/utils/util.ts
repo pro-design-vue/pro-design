@@ -406,3 +406,40 @@ export function resolveFilterFieldType(column: {
       : undefined
   return configured ?? VALUE_TYPE_TO_FIELD_TYPE[column.valueType as string] ?? 'text'
 }
+
+const RANGE_FILTER_FIELD_TYPES = ['digitRange', 'dateRange', 'timeRange', 'dateTimeRange']
+
+/** 过滤值本身即为数组的控件：多选、级联、多选模式下的 select / treeSelect */
+function isMultiValueFilterField(column: { filter?: unknown }, fieldType: FilterFieldType) {
+  if (fieldType === 'checkboxGroup' || fieldType === 'cascader') return true
+  const filterConfig = typeof column.filter === 'object' ? column.filter : undefined
+  const fieldProps = (filterConfig as { fieldProps?: Record<string, any> } | undefined)?.fieldProps
+  if (!fieldProps) return false
+  if (fieldType === 'select') return fieldProps.mode === 'multiple' || fieldProps.mode === 'tags'
+  if (fieldType === 'treeSelect') return !!fieldProps.multiple || !!fieldProps.treeCheckable
+  return false
+}
+
+/**
+ * 新版 `filter` 配置的过滤值统一使用控件原始值：单值控件为基础类型（日期类为 Dayjs），
+ * 区间控件为 `[start, end]`，多选控件为数组。`defaultValue`、受控 `filters`、`onFilter`、
+ * `onChange` / `request` 中的过滤值均为同一形态。
+ * 兼容旧的包裹写法：`[value]`、`[[start, end]]` 会被解包。
+ * 旧版 `filters` 列表 / `filterDropdown` 的值保持 key 数组不变，与 antd 一致。
+ */
+export function normalizeFilterValue(column: { filter?: unknown }, value: any): any {
+  if (!Array.isArray(value)) return value
+  if (!column.filter) return value
+  const fieldType = resolveFilterFieldType(column)
+  if (RANGE_FILTER_FIELD_TYPES.includes(fieldType)) {
+    return value.length === 1 && Array.isArray(value[0]) ? value[0] : value
+  }
+  if (
+    !isMultiValueFilterField(column, fieldType) &&
+    value.length === 1 &&
+    !Array.isArray(value[0])
+  ) {
+    return value[0]
+  }
+  return value
+}

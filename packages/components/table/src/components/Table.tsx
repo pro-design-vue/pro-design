@@ -56,6 +56,7 @@ import type {
   RequestData,
   SorterResult,
   TableRowSelection,
+  TableFilters,
 } from './interface'
 import type { EditableSaveError, EditableValidateScope } from '../utils/editable'
 import type { CustomSlotsType } from '../utils/type'
@@ -125,7 +126,7 @@ export default defineComponent({
       return async (
         params?: Record<string, any>,
         sorters?: SorterResult<any>[],
-        filter?: Record<string, (string | number)[] | null>,
+        filter?: TableFilters,
         abort?: AbortController,
       ) => {
         const actionParams = {
