@@ -27,6 +27,7 @@
     "typecheck:play": "vue-tsc -p tsconfig.play.json --composite false --noEmit",
     "typecheck:node": "tsc -p tsconfig.node.json --noEmit",
     "test:unit": "tsx --test packages/utils/__tests__/*.test.ts packages/components/table/__tests__/*.test.ts packages/components/form/__tests__/*.test.ts play/src/router/__tests__/*.test.ts scripts/__tests__/*.test.ts",
+    "test:perf": "tsx --test --test-concurrency=1 packages/components/table/__tests__/perf/*.perf.test.ts",
     "pack:skill": "tsx scripts/pack-skill.ts",
     "docs:dev": "pnpm run -C docs dev",
     "docs:build": "pnpm pack:skill && pnpm run -C docs build",
