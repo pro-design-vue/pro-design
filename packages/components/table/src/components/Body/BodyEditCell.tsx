@@ -16,7 +16,15 @@ import type {
 import type { EditableValidateScope } from '../../utils/editable'
 
 import { defineComponent, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
-import { set, isFunction, get, runFunction, isEqual, debounce } from '@pro-design-vue/utils'
+import {
+  set,
+  isFunction,
+  get,
+  runFunction,
+  isEqual,
+  debounce,
+  cloneDeep,
+} from '@pro-design-vue/utils'
 import { Input, Tooltip } from 'ant-design-vue'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useInjectTable } from '../context/TableContext'
@@ -26,7 +34,6 @@ import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
 import {
   extractChangeValue,
-  extractOptionText,
   fromEditorDateValue,
   getColumnDefaultEdit,
   getColumnEditable,
@@ -42,7 +49,11 @@ import {
   shouldSkipFocusOutExit,
   withDefaultEditProps,
   withFullWidthStyle,
+  writeEditRowValue,
 } from '../../utils/editable'
+
+/** 标记编辑缓存没有待忽略的自身写入 */
+const SELF_WRITE_NONE = Symbol('self-write-none')
 
 export const parsingValueEnumToArray = (
   valueEnum: Record<string, ValueEnumType> | ValueEnumType[] | undefined,
@@ -225,17 +236,20 @@ export default defineComponent({
       )
     })
 
-    const updateEditRow = (text?: string) => {
+    // 编辑器自身写入编辑缓存的值：watch 监听到相同值时不再经过 valueGetter 反向推导，
+    // 避免刚输入的值被二次转换
+    let selfWrittenValue: any = SELF_WRITE_NONE
+
+    const updateEditRow = () => {
       const dataIndex = props.column.dataIndex!
       const row = editableCtx.editRowsMap.value[props.rowKey!]
+      selfWrittenValue = editValue.value
       if (row) {
-        set(row, dataIndex, editValue.value)
-        set(row, `${String(dataIndex)}Text`, text)
+        writeEditRowValue(row, dataIndex, editValue.value)
         return
       }
       const nextRow = { ...editRow.value }
-      set(nextRow, dataIndex, editValue.value)
-      set(nextRow, `${String(dataIndex)}Text`, text)
+      writeEditRowValue(nextRow, dataIndex, editValue.value)
       editableCtx.editRowsMap.value[props.rowKey!] = nextRow
     }
 
@@ -338,12 +352,14 @@ export default defineComponent({
         : extractChangeValue(Component, val)
       if (editValue.value !== resolvedVal) editValue.value = resolvedVal
 
-      const text = extractOptionText(resolvedVal, options.value, editor.value.fieldType)
       const valueSetter = config.value?.valueSetter
       if (valueSetter) {
         await valueSetter(cellParams.value)
+        // valueSetter 内通过 updateValue 修改的值需同步到编辑缓存，
+        // 否则 saveEdit / getEditData 仍会拿到旧值
+        updateEditRow()
       } else {
-        updateEditRow(text)
+        updateEditRow()
       }
 
       const changeHandler = editProps.value?.onChange ?? config.value?.onChange
@@ -357,6 +373,11 @@ export default defineComponent({
     watch(
       () => get(editRow.value, props.column!.dataIndex!),
       (value) => {
+        // 编辑器自身写入的值不再反向推导，避免 valueGetter 覆盖刚输入的值
+        const isSelfWritten =
+          selfWrittenValue !== SELF_WRITE_NONE && isEqual(selfWrittenValue, value)
+        selfWrittenValue = SELF_WRITE_NONE
+        if (isSelfWritten) return
         editValue.value = config.value?.valueGetter?.(cellParams.value) ?? value
       },
       { immediate: true },
@@ -410,8 +431,11 @@ export default defineComponent({
     }
 
     onMounted(() => {
-      if (!isRowEdit.value && !editableCtx.editRowsMap.value[props.rowKey!]) {
-        editableCtx.editRowsMap.value[props.rowKey!] = { ...props.item }
+      // 行模式通过 defaultEditKeys / 受控 editKeys 初始进入编辑态时，编辑缓存尚未创建
+      if (!editableCtx.editRowsMap.value[props.rowKey!]) {
+        editableCtx.editRowsMap.value[props.rowKey!] = isRowEdit.value
+          ? cloneDeep(props.item)
+          : { ...props.item }
       }
       editableCtx.setEditingCell({
         recordIndexs: recordIndexs.value,
@@ -483,7 +507,7 @@ export default defineComponent({
               editValue.value,
               (value: any) => {
                 editValue.value = value
-                updateEditRow(extractOptionText(value, options.value, editor.value.fieldType))
+                updateEditRow()
               },
               editProps.value?.format,
               editor.value.isCustom,

@@ -18,13 +18,14 @@ import type {
   EditableValidateScope,
 } from '../utils/editable'
 
-import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef } from 'vue'
+import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { cloneDeep, get, isEqual, set } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import {
   collectOtherEditingCells,
   getTableEditable,
+  hasEditableColumn,
   insertRecord,
   matchesValidateScope,
 } from '../utils/editable'
@@ -102,8 +103,9 @@ export const useProvideEditable = (
   }
   const clearValidateToken = shallowRef(0)
   const clearValidateScope = shallowRef<EditableValidateScope | undefined>(undefined)
+  // 列分组（children）内的列开启 editable 时同样启用编辑能力
   const enabled = computed(
-    () => !!props.editable || allColumns.value.some((column) => !!column.editable),
+    () => !!props.editable || allColumns.value.some((column) => hasEditableColumn(column)),
   )
   const mode = computed<EditableMode>(() => config.value?.mode ?? 'cell')
   const trigger = computed<EditableTrigger>(() => config.value?.trigger ?? 'click')
@@ -111,7 +113,9 @@ export const useProvideEditable = (
   const singleActive = computed(() => !isRowEdit.value && !!config.value?.singleActive)
 
   const editCellKeys = shallowRef<string[]>([])
-  const editKeys = shallowRef<Key[]>([...(config.value?.editKeys ?? [])])
+  const editKeys = shallowRef<Key[]>([
+    ...(config.value?.editKeys ?? config.value?.defaultEditKeys ?? []),
+  ])
   const editRowsMap = shallowRef<Record<Key, Record<string, any>>>(reactive({}))
   const editingCells = shallowRef<Record<string, TableEditingCell>>({})
   const singleActiveToken = shallowRef(0)
@@ -334,7 +338,12 @@ export const useProvideEditable = (
       const row = editRowsMap.value[rowKey]
       const dataIndex = cell?.column?.dataIndex
       if (!cell || !row || dataIndex === undefined) return true
-      const originValue = get(cell.originRecord, dataIndex)
+      // cell 模式校验通过后会立即写回数据，退出编辑态时编辑缓存需与当前记录保持一致，
+      // 否则后续 saveEdit 写回整行缓存时会用挂载时的旧值覆盖已提交的值
+      const currentRecord = getRecordByKey(rowKey)
+      const originValue = currentRecord
+        ? get(currentRecord, dataIndex)
+        : get(cell.originRecord, dataIndex)
       if (originValue === undefined) deleteEditValue(row, dataIndex)
       else set(row, dataIndex, originValue)
       if (Object.keys(row).length === 0) delete editRowsMap.value[rowKey]
@@ -525,22 +534,52 @@ export const useProvideEditable = (
     finishEdit(rowKey)
     // 常驻编辑的单元格（defaultEdit / keepEdit）不会随行关闭，需要随行一并注销，
     // 否则已删除的行仍会参与校验
-    const restCellKeys = Object.keys(editingCells.value).filter(
-      (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
-    )
-    if (restCellKeys.length) {
-      restCellKeys.forEach((cellKey) => {
-        delete editingCells.value[cellKey]
-      })
-      if (activeErrorCellKey.value && restCellKeys.includes(activeErrorCellKey.value)) {
-        activeErrorCellKey.value = undefined
-      }
-      triggerRef(editingCells)
-    }
+    disposeRowEditors(rowKey)
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
     return true
   }
+
+  /** 关闭某一行的全部编辑器（含常驻编辑）并清理编辑缓存，不触发 onChange */
+  const disposeRowEditors = (rowKey: Key) => {
+    const cellKeys = Object.keys(editingCells.value).filter(
+      (cellKey) => editingCells.value[cellKey]!.rowKey === rowKey,
+    )
+    cellKeys.forEach((cellKey) => {
+      delete editingCells.value[cellKey]
+    })
+    if (cellKeys.length) {
+      editCellKeys.value = editCellKeys.value.filter((key) => !cellKeys.includes(key))
+      if (activeErrorCellKey.value && cellKeys.includes(activeErrorCellKey.value)) {
+        activeErrorCellKey.value = undefined
+      }
+      triggerRef(editingCells)
+    }
+    syncEditKeySets()
+    delete editRowsMap.value[rowKey]
+  }
+
+  // 受控 editKeys：外部增删编辑行时同步内部状态与编辑缓存
+  watch(
+    () => config.value?.editKeys,
+    (keys) => {
+      if (keys === undefined) return
+      const nextKeys = [...keys]
+      editKeys.value.filter((key) => !nextKeys.includes(key)).forEach(disposeRowEditors)
+      if (isRowEdit.value) {
+        nextKeys.forEach((key) => {
+          if (editRowsMap.value[key] === undefined) {
+            editRowsMap.value[key] = cloneDeep(getRecordByKey(key) ?? {})
+          }
+        })
+      }
+      if (!isEqual(nextKeys, editKeys.value)) {
+        editKeys.value = nextKeys
+        syncEditKeySets()
+      }
+    },
+    { deep: true },
+  )
 
   provide(EditableKey, {
     enabled,

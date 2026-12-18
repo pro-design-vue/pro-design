@@ -19,7 +19,7 @@ import {
   TimeRangePicker,
   TreeSelect,
 } from 'ant-design-vue'
-import { kebabToCamelCase } from '@pro-design-vue/utils'
+import { kebabToCamelCase, set } from '@pro-design-vue/utils'
 
 import type {
   ErrorListObjectType,
@@ -187,6 +187,26 @@ export function getColumnEditable<T extends Record<string, any>>(
   if (editable === true) return {}
   if (!editable) return undefined
   return editable
+}
+
+/** 表格未开启 editable 时，只要任意层级（含列分组 children）的列开启了 editable 即启用编辑能力 */
+export function hasEditableColumn(column: unknown): boolean {
+  const target = column as { editable?: unknown; children?: unknown[] } | undefined
+  if (!target) return false
+  if (target.editable) return true
+  return Array.isArray(target.children) && target.children.some((child) => hasEditableColumn(child))
+}
+
+/**
+ * 将编辑值同步到编辑态行数据。
+ * 只写入字段本身，不附加任何内部展示字段，避免通过 getEditData / onSave / saveEdit 泄漏到业务数据。
+ */
+export function writeEditRowValue(
+  row: Record<string, any>,
+  dataIndex: string | number | readonly (string | number)[],
+  value: any,
+): void {
+  set(row, dataIndex as string | string[], value)
 }
 
 export function matchesValidateScope(
@@ -673,8 +693,7 @@ export function resolveEditableEditor<T = Record<string, any>>(
     }
   }
 
-  const fieldType =
-    config?.fieldType || getEditableFieldTypeFromValueType(valueType)
+  const fieldType = config?.fieldType || getEditableFieldTypeFromValueType(valueType)
   const normalizedFieldType = normalizeEditableFieldType(fieldType)
   return {
     Component: EDITABLE_FIELD_COMPONENT_MAP[normalizedFieldType] ?? fallback,
