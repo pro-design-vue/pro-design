@@ -159,7 +159,9 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       }
     : undefined
 
-  const cellRender = tableContext.allCellProps.value?.[rowKey!]?.[column!.columnKey] || {}
+  // 通过非响应式快照读取单元格属性，避免函数式组件订阅整表 allCellProps（每帧整体替换）而全窗口重渲染。
+  // 单元格仍会随父级 BodyRow 的重渲染而更新（滚动/排序/分页/列宽/行高/编辑等真实变化都会触发 BodyRow）。
+  const cellRender = tableContext.getCellProps(rowKey!, columnKey) || {}
   const cellProps: any = cellRender.props || {}
   const cellRowSpan = cellProps.rowSpan!
 

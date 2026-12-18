@@ -13,7 +13,6 @@ import { useInjectBody } from '../context/BodyContext'
 import { ExpandColumnKey } from '../../hooks/useColumns'
 import { cellResize } from '@pro-design-vue/directives'
 import { RenderVNode } from '../../utils/renderVNode'
-import eagerComputed from '../../utils/eagerComputed'
 
 import type { PropType } from 'vue'
 export default defineComponent({
@@ -34,8 +33,9 @@ export default defineComponent({
     const tableContext = useInjectTable()
 
     const autoHeight = computed(() => tableContext.rowHeights.value[props.rowKey!] === undefined)
-    const renderedCell = eagerComputed(
-      () => tableContext.allCellProps.value[props.rowKey!]?.[ExpandColumnKey] || {},
+    // 使用非响应式快照，避免订阅整表 allCellProps（每帧整体替换）导致无意义重渲染。
+    const renderedCell = computed(
+      () => tableContext.getCellProps(props.rowKey!, ExpandColumnKey) || {},
     )
 
     const { onBodyCellContextmenu } = useInjectBody()

@@ -63,6 +63,12 @@ export default defineComponent({
 </script>
 
 <template>
+  <!--
+    这里的 key 用数组下标是**刻意**的：useData 通过 rowKeyIndexMap 做槽位复用，
+    同一 rowKey 在滚动前后尽量占据同一下标，等价于一层行回收（row recycling），
+    避免频繁 mount/unmount 整行。改成 rowKey 反而会让窗口平移时全部行重建。
+    pos 也是按下标与 data 对齐的（useData 里同步维护 newPos）。
+  -->
   <template v-for="(row, index) in data" :key="index">
     <Row
       v-if="row"

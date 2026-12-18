@@ -57,8 +57,9 @@ export default defineComponent({
       () => tableContext.checkboxPropsMap.value.get(props.rowKey!) as CheckboxProps,
     )
     const { onBodyCellContextmenu } = useInjectBody()
+    // 使用非响应式快照，避免订阅整表 allCellProps（每帧整体替换）导致无意义重渲染。
     const renderedCell = computed(
-      () => tableContext.allCellProps.value[props.rowKey!]?.[props.column.columnKey] ?? {},
+      () => tableContext.getCellProps(props.rowKey!, props.column.columnKey) ?? {},
     )
 
     watchEffect(() => {

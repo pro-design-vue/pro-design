@@ -26,6 +26,7 @@ import { addClass, removeClass } from '../../utils/class'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import ResizeObserver from 'resize-observer-polyfill'
 import eagerComputed from '../../utils/eagerComputed'
+import { stableComputed } from '../../utils/stableComputed'
 import classNames from '../../utils/classNames'
 import BodyCell from './BodyCell.vue'
 import ExpandedRow from './ExpandedRow.vue'
@@ -34,7 +35,10 @@ import ExpandIcon from '../ExpandIcon.vue'
 import BodyTextCell from './BodyTextCell'
 
 import type { CSSProperties, PropType } from 'vue'
-import type { RowClassName, RowType, Key } from '../interface'
+import type { RowClassName, RowType, Key, FinallyColumnType } from '../interface'
+
+// 列数组为空时复用的常量，避免每次返回新数组导致下游 vnode 全量 diff
+const EMPTY_COLUMNS: FinallyColumnType[] = []
 
 let uniIdCount = 0
 export default defineComponent({
@@ -125,10 +129,38 @@ export default defineComponent({
     })
 
     const { columns, columnStartIndex } = useInjectBodyRows()
+    // 列数组必须保持**引用稳定**：
+    // centerRowColumnsMap 每帧被 useCellProps 整体替换，且 filter 每次都返回新数组，
+    // 一旦 mergedColumns 引用变化，模板里的 v-for 就会把整行的单元格 vnode 全部重建，
+    // 而 BodyTextCell 是函数式组件（无实例、无缓存），每格 400+ 行渲染逻辑会完整重跑。
+    // 这里做双层复用：源数组同一引用直接返回；源换了但逐项内容相同也返回旧数组。
+    let lastColumnSource: FinallyColumnType[] | undefined
+    let lastMergedColumns: FinallyColumnType[] | undefined
+    const mergeColumnsStable = (source: FinallyColumnType[] | undefined) => {
+      // centerRowColumnsMap 在首帧可能还没有当前 rowKey 的条目（useCellProps 尚未算完），
+      // 这里返回同一个空数组常量，既能兜住 undefined，也不会引入新的引用抖动。
+      if (!source) return EMPTY_COLUMNS
+      if (source === lastColumnSource) return lastMergedColumns!
+      const filtered = source.filter((item) => !!item)
+      const prev = lastMergedColumns
+      if (
+        prev &&
+        prev.length === filtered.length &&
+        prev.every((column, i) => column === filtered[i])
+      ) {
+        lastColumnSource = source
+        return prev
+      }
+      lastColumnSource = source
+      lastMergedColumns = filtered
+      return filtered
+    }
     const mergedColumns = computed(() =>
-      (props.type === 'center'
-        ? tableContext.centerRowColumnsMap.value.get(props.rowKey)
-        : columns.value)!.filter((item) => !!item),
+      mergeColumnsStable(
+        props.type === 'center'
+          ? tableContext.centerRowColumnsMap.value.get(props.rowKey)
+          : columns.value,
+      ),
     )
 
     const { tooltipOpen, leftPopupContainer, centerPopupContainer, rightPopupContainer } =
@@ -176,7 +208,10 @@ export default defineComponent({
       return !tableContext.hasMultiRowSpanInfo.value[props.rowKey!]
     })
 
-    const customRowProps = computed(() => {
+    // customRow 是用户函数，每次调用都返回新对象；内容不变时复用旧引用，
+    // 避免整行因为「值相同但引用不同」而重渲染。
+    // 若用户返回的是内联箭头函数（每次都是新函数），浅比较自然不相等，行为与原来一致。
+    const customRowProps = stableComputed(() => {
       return tableContext.props.customRow?.(props.record!, props.rowIndex)
     })
 
@@ -268,11 +303,14 @@ export default defineComponent({
       )
     })
 
-    const expandColumnWidth = eagerComputed(() => {
-      return tableContext.allCellProps.value[props.rowKey!]?.[ExpandColumnKey]?.props?.style?.width
+    // 通过非响应式快照读取展开列宽度，避免订阅整表 allCellProps（每帧整体替换）导致无意义重渲染。
+    const expandColumnWidth = computed(() => {
+      return tableContext.getCellProps(props.rowKey!, ExpandColumnKey)?.props?.style?.width
     })
 
-    const rowStyle = computed<CSSProperties>(() => {
+    // stableComputed：滚动时上游 shallowRef 每帧整体替换，普通 computed 会返回
+    // 内容相同但引用全新的样式对象，从而判定「值变了」并触发整行重渲染。
+    const rowStyle = stableComputed<CSSProperties>(() => {
       const style: CSSProperties = {
         opacity: 1,
         [`--${props.prefixCls}-row-bg`]: `var(--${props.prefixCls}-row-bg-${props.rowKey}, var(--${props.prefixCls}-bg))`,
@@ -327,12 +365,12 @@ export default defineComponent({
       rowKey: computed(() => props.rowKey),
     })
 
-    const cellClass = computed(() => ({
+    const cellClass = stableComputed(() => ({
       [`${props.prefixCls}-cell`]: true,
       [`${props.prefixCls}-position-absolute`]: true,
     }))
 
-    return {
+    const setupResult = {
       rowClass,
       rowStyle,
       cellClass,
@@ -373,6 +411,8 @@ export default defineComponent({
       getPopupContainer: () => popupContainer.value!,
       mergedTooltipOpen,
     }
+
+    return setupResult
   },
 })
 </script>
