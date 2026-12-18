@@ -7,7 +7,12 @@ import { getFilterData } from '../src/hooks/useFilter'
 const ROWS = 100_000
 
 /** 预算按本地实测的数倍放宽，只用于拦截数量级退化，不作为精确基准 */
-function assertWithinBudget<T>(label: string, budgetMs: number, fn: () => T, afterWarmUp?: () => void): T {
+function assertWithinBudget<T>(
+  label: string,
+  budgetMs: number,
+  fn: () => T,
+  afterWarmUp?: () => void,
+): T {
   fn()
   afterWarmUp?.()
   const start = performance.now()
@@ -33,9 +38,14 @@ test('legacy filters + onFilter resolves selected keys once instead of per recor
   const selectedKeys = ['1', '5', '9', '13', '17']
   const states = [{ column, key: 'status', filteredKeys: selectedKeys }] as any
 
-  const result = assertWithinBudget('legacy onFilter', 200, () => getFilterData(data, states), () => {
-    calls = 0
-  })
+  const result = assertWithinBudget(
+    'legacy onFilter',
+    200,
+    () => getFilterData(data, states),
+    () => {
+      calls = 0
+    },
+  )
 
   assert.equal(result.length, ROWS / 10)
   // 每条记录最多按选中的 key 数调用，命中后短路；不会按全部 filters 数量调用
@@ -73,7 +83,11 @@ test('filter.onFilter is called exactly once per record', () => {
 })
 
 test('default text filter stays fast on large data', () => {
-  const column = { columnKey: 'name', dataIndex: 'name', filter: { fieldType: 'text' } } as FinallyColumnType
+  const column = {
+    columnKey: 'name',
+    dataIndex: 'name',
+    filter: { fieldType: 'text' },
+  } as FinallyColumnType
   const data = Array.from({ length: ROWS }, (_, i) => ({ key: i, name: `name-${i}` }))
 
   const result = assertWithinBudget('text filter', 200, () =>
@@ -85,7 +99,11 @@ test('default text filter stays fast on large data', () => {
 })
 
 test('default date filters do not re-parse the filter value for every record', () => {
-  const dateColumn = { columnKey: 'date', dataIndex: 'date', filter: { fieldType: 'date' } } as FinallyColumnType
+  const dateColumn = {
+    columnKey: 'date',
+    dataIndex: 'date',
+    filter: { fieldType: 'date' },
+  } as FinallyColumnType
   const rangeColumn = {
     columnKey: 'date',
     dataIndex: 'date',
@@ -104,10 +122,9 @@ test('default date filters do not re-parse the filter value for every record', (
   assert.ok(matched.every((item: any) => item.date === '2024-01-05'))
 
   const ranged = assertWithinBudget('dateRange filter', 200, () =>
-    getFilterData(
-      data,
-      [{ column: rangeColumn, key: 'date', filteredKeys: ['2024-01-05', '2024-01-10'] }] as any,
-    ),
+    getFilterData(data, [
+      { column: rangeColumn, key: 'date', filteredKeys: ['2024-01-05', '2024-01-10'] },
+    ] as any),
   )
   assert.equal(
     ranged.length,

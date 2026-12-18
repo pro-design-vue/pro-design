@@ -936,7 +936,12 @@ async function runDefaultFilter(
   column: Record<string, any> = {},
 ) {
   const allColumns = shallowRef<FinallyColumnType[]>([
-    { columnKey: 'v', dataIndex: 'v', filter: { fieldType }, ...column } as unknown as FinallyColumnType,
+    {
+      columnKey: 'v',
+      dataIndex: 'v',
+      filter: { fieldType },
+      ...column,
+    } as unknown as FinallyColumnType,
   ])
   const allData = computed<DefaultRecordType[]>(() => records)
   const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
@@ -957,14 +962,18 @@ test('dateTime filter matches the exact timestamp', async () => {
 })
 
 test('dateTimeRange filter includes both boundaries by time point', async () => {
-  const keys = await runDefaultFilter('dateTimeRange', ['2024-01-05 10:00:00', '2024-01-05 11:00:00'], [
-    { key: 1, v: '2024-01-05 09:59:59' },
-    { key: 2, v: '2024-01-05 10:00:00' },
-    { key: 3, v: '2024-01-05 10:30:00' },
-    { key: 4, v: '2024-01-05 11:00:00' },
-    { key: 5, v: '2024-01-05 11:00:01' },
-    { key: 6, v: '2024-01-06 10:30:00' },
-  ])
+  const keys = await runDefaultFilter(
+    'dateTimeRange',
+    ['2024-01-05 10:00:00', '2024-01-05 11:00:00'],
+    [
+      { key: 1, v: '2024-01-05 09:59:59' },
+      { key: 2, v: '2024-01-05 10:00:00' },
+      { key: 3, v: '2024-01-05 10:30:00' },
+      { key: 4, v: '2024-01-05 11:00:00' },
+      { key: 5, v: '2024-01-05 11:00:01' },
+      { key: 6, v: '2024-01-06 10:30:00' },
+    ],
+  )
   assert.deepEqual(keys, [2, 3, 4])
 })
 
@@ -1007,13 +1016,17 @@ test('time and timeRange filters compare by time of day', async () => {
     [1, 2, 3],
   )
   assert.deepEqual(
-    await runDefaultFilter('timeRange', ['09:00', '17:30'], [
-      { key: 1, v: '08:59:00' },
-      { key: 2, v: '09:00:00' },
-      { key: 3, v: '12:00:00' },
-      { key: 4, v: '17:30:00' },
-      { key: 5, v: '17:31:00' },
-    ]),
+    await runDefaultFilter(
+      'timeRange',
+      ['09:00', '17:30'],
+      [
+        { key: 1, v: '08:59:00' },
+        { key: 2, v: '09:00:00' },
+        { key: 3, v: '12:00:00' },
+        { key: 4, v: '17:30:00' },
+        { key: 5, v: '17:31:00' },
+      ],
+    ),
     [2, 3, 4],
   )
 })
@@ -1028,21 +1041,43 @@ test('date filter accepts Date, dayjs and timestamp record values', async () => 
 })
 
 test('radioGroup, switch, checkboxGroup and treeSelect match by option value', async () => {
-  assert.deepEqual(await runDefaultFilter('radioGroup', 1, [{ key: 1, v: 1 }, { key: 2, v: 0 }]), [1])
   assert.deepEqual(
-    await runDefaultFilter('switch', true, [{ key: 1, v: true }, { key: 2, v: false }, { key: 3, v: 1 }]),
+    await runDefaultFilter('radioGroup', 1, [
+      { key: 1, v: 1 },
+      { key: 2, v: 0 },
+    ]),
     [1],
   )
   assert.deepEqual(
-    await runDefaultFilter('checkboxGroup', [1, 3], [
-      { key: 1, v: 1 },
-      { key: 2, v: 2 },
-      { key: 3, v: [3, 4] },
+    await runDefaultFilter('switch', true, [
+      { key: 1, v: true },
+      { key: 2, v: false },
+      { key: 3, v: 1 },
     ]),
+    [1],
+  )
+  assert.deepEqual(
+    await runDefaultFilter(
+      'checkboxGroup',
+      [1, 3],
+      [
+        { key: 1, v: 1 },
+        { key: 2, v: 2 },
+        { key: 3, v: [3, 4] },
+      ],
+    ),
     [1, 3],
   )
   assert.deepEqual(
-    await runDefaultFilter('treeSelect', ['a'], [{ key: 1, v: 'a' }, { key: 2, v: ['a', 'b'] }, { key: 3, v: 'c' }]),
+    await runDefaultFilter(
+      'treeSelect',
+      ['a'],
+      [
+        { key: 1, v: 'a' },
+        { key: 2, v: ['a', 'b'] },
+        { key: 3, v: 'c' },
+      ],
+    ),
     [1, 2],
   )
 })
@@ -1077,7 +1112,10 @@ test('default filters read nested record values through array dataIndex', async 
   changeFilter({ column: allColumns.value[0]!, key: 'city', filteredKeys: 'shang' })
   await nextTick()
 
-  assert.deepEqual(filterData.value.map((item) => item.key), [1])
+  assert.deepEqual(
+    filterData.value.map((item) => item.key),
+    [1],
+  )
 })
 
 test('filter states are collected from nested column groups', async () => {
@@ -1098,10 +1136,15 @@ test('filter states are collected from nested column groups', async () => {
   await nextTick()
   assert.deepEqual(filters.value, { name: null, age: null })
 
-  const ageColumn = (allColumns.value[0]!.children as FinallyColumnType[]).find((col) => col.columnKey === 'age')!
+  const ageColumn = (allColumns.value[0]!.children as FinallyColumnType[]).find(
+    (col) => col.columnKey === 'age',
+  )!
   changeFilter({ column: ageColumn, key: 'age', filteredKeys: 18 })
   await nextTick()
-  assert.deepEqual(filterData.value.map((item) => item.key), [1])
+  assert.deepEqual(
+    filterData.value.map((item) => item.key),
+    [1],
+  )
 })
 
 test('adding a filterable column later registers its filter state', async () => {
@@ -1118,17 +1161,27 @@ test('adding a filterable column later registers its filter state', async () => 
 
   allColumns.value = [
     ...allColumns.value,
-    { columnKey: 'status', dataIndex: 'status', filter: { fieldType: 'digit' } } as FinallyColumnType,
+    {
+      columnKey: 'status',
+      dataIndex: 'status',
+      filter: { fieldType: 'digit' },
+    } as FinallyColumnType,
   ]
   await nextTick()
   assert.deepEqual(filters.value, { name: 'a', status: null })
   changeFilter({ column: allColumns.value[1]!, key: 'status', filteredKeys: 0 })
   await nextTick()
   // 与已有的 name 过滤按 AND 组合
-  assert.deepEqual(filterData.value.map((item) => item.key), [])
+  assert.deepEqual(
+    filterData.value.map((item) => item.key),
+    [],
+  )
   changeFilter({ column: allColumns.value[0]!, key: 'name', filteredKeys: null })
   await nextTick()
-  assert.deepEqual(filterData.value.map((item) => item.key), [2])
+  assert.deepEqual(
+    filterData.value.map((item) => item.key),
+    [2],
+  )
 })
 
 test('date fast path matches dayjs parsing for plain and non-plain formats', () => {
@@ -1166,9 +1219,16 @@ test('date fast path matches dayjs parsing for plain and non-plain formats', () 
 
   Object.entries(expectations).forEach(([fieldType, expected]) => {
     samples.forEach((sample) => {
-      const keys = getFilterData(records as any[], [
-        { column: columnFor(fieldType), key: 'v', filteredKeys: fieldType.endsWith('Range') ? [samples[0], sample] : sample },
-      ] as any).map((item) => item.key)
+      const keys = getFilterData(
+        records as any[],
+        [
+          {
+            column: columnFor(fieldType),
+            key: 'v',
+            filteredKeys: fieldType.endsWith('Range') ? [samples[0], sample] : sample,
+          },
+        ] as any,
+      ).map((item) => item.key)
       assert.deepEqual(
         keys,
         records.filter((item) => expected(item.v, sample)).map((item) => item.key),

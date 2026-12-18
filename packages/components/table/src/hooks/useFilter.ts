@@ -132,7 +132,8 @@ function matchesOptionValue(recordValue: any, filterValue: any): boolean {
 type DateParts = [number, number, number, number, number, number, number]
 
 /** dayjs 按本地时区解析的常规格式：YYYY-MM-DD[ HH:mm[:ss[.SSS]]] */
-const PLAIN_DATE_STRING_RE = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(?:\.(\d{1,3}))?)?$/
+const PLAIN_DATE_STRING_RE =
+  /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?(?:\.(\d{1,3}))?)?$/
 
 function parsePlainDateParts(value: string): DateParts | null {
   const matched = PLAIN_DATE_STRING_RE.exec(value)
@@ -235,7 +236,10 @@ function compileDefaultFilter(fieldType: string, value: any): (recordValue: any)
       const unit = DATE_FILTER_UNITS[fieldType]!
       const filterDay = toFilterDayjs(value)
       const filterUnitValue = filterDay ? dayUnitValue(unit)(filterDay) : null
-      const recordUnitValue = createDateValueCache(dayUnitValue(unit), unit === 'day' ? dayStartFromParts : undefined)
+      const recordUnitValue = createDateValueCache(
+        dayUnitValue(unit),
+        unit === 'day' ? dayStartFromParts : undefined,
+      )
       const fallback = new Date(value).getTime()
       match = (recordValue) => {
         const recordStart = recordUnitValue(recordValue)
@@ -275,7 +279,8 @@ function compileDefaultFilter(fieldType: string, value: any): (recordValue: any)
       const byDay = fieldType === 'dateRange'
       const start = toFilterDayjs(value[0])
       const end = toFilterDayjs(value[1])
-      const startCompare = byDay && start ? start.startOf('day').valueOf() : (start?.valueOf() ?? null)
+      const startCompare =
+        byDay && start ? start.startOf('day').valueOf() : (start?.valueOf() ?? null)
       const endCompare = byDay && end ? end.startOf('day').valueOf() : (end?.valueOf() ?? null)
       const recordValueOf = byDay
         ? createDateValueCache(dayStartValue, dayStartFromParts)

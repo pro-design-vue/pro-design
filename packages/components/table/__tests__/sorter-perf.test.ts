@@ -26,7 +26,12 @@ const data = Array.from({ length: ROWS }, (_, i) => ({
 }))
 
 /** 通过表头切换排序触发重新计算，只计量读取 sortedData（即排序本身）的耗时 */
-async function measureSort(label: string, budgetMs: number, change: () => void, sortedData: () => any[]) {
+async function measureSort(
+  label: string,
+  budgetMs: number,
+  change: () => void,
+  sortedData: () => any[],
+) {
   for (let i = 0; i < 2; i += 1) {
     change()
     await nextTick()
@@ -53,7 +58,12 @@ test('single sort on 100k rows stays within budget', async () => {
     300,
     () => {
       state.order = state.order === 'asc' ? 'desc' : 'asc'
-      changeSorter({ column: columns.value[0]!, key: 'age', multiplePriority: false, sortOrder: state.order })
+      changeSorter({
+        column: columns.value[0]!,
+        key: 'age',
+        multiplePriority: false,
+        sortOrder: state.order,
+      })
     },
     () => sortedData.value,
   )
@@ -75,7 +85,12 @@ test('multi sort on 100k rows stays within budget and keeps priority', async () 
     400,
     () => {
       state.order = state.order === 'asc' ? 'desc' : 'asc'
-      changeSorter({ column: columns.value[0]!, key: 'age', multiplePriority: 2, sortOrder: state.order })
+      changeSorter({
+        column: columns.value[0]!,
+        key: 'age',
+        multiplePriority: 2,
+        sortOrder: state.order,
+      })
     },
     () => sortedData.value,
   )
@@ -86,7 +101,8 @@ test('multi sort on 100k rows stays within budget and keeps priority', async () 
     const current = result[i]!
     // age 为高优先级，age 相同时按 score 升序
     assert.ok(
-      sign * (prev.age - current.age) < 0 || (prev.age === current.age && prev.score <= current.score),
+      sign * (prev.age - current.age) < 0 ||
+        (prev.age === current.age && prev.score <= current.score),
       `第 ${i} 行：${JSON.stringify(prev)} -> ${JSON.stringify(current)}`,
     )
   }

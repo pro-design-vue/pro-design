@@ -408,12 +408,15 @@ export default defineComponent({
       (sorter, sorterStates) => {
         scrollTop.value > bodyHeight.value && updateAnimate()
         // 与 sorter.order / sortStates 一致，统一输出 asc / desc（输入仍兼容 ascend / descend）
-        const sortOrder = sorterStates.reduce((acc, state) => {
-          if (state.sortOrder) {
-            acc[state.key] = state.sortOrder
-          }
-          return acc
-        }, {} as Record<string, any>)
+        const sortOrder = sorterStates.reduce(
+          (acc, state) => {
+            if (state.sortOrder) {
+              acc[state.key] = state.sortOrder
+            }
+            return acc
+          },
+          {} as Record<string, any>,
+        )
         props['onUpdate:sortOrder']?.(sortOrder)
         props.onSorterChange?.(sorter, sorterStates)
         triggerOnChange({ sorter, sorterStates }, 'sort', false)

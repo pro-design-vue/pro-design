@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { computed, nextTick, reactive, shallowRef } from 'vue'
-import type { DefaultRecordType, FinallyColumnType, TableFilters } from '../src/components/interface'
+import type {
+  DefaultRecordType,
+  FinallyColumnType,
+  TableFilters,
+} from '../src/components/interface'
 import useFilter, { generateFilterInfo } from '../src/hooks/useFilter'
 import useSorter from '../src/hooks/useSorter'
 
@@ -13,9 +17,7 @@ const sortColumn = (columnKey: string, multiple?: number) =>
   ({
     columnKey,
     dataIndex: columnKey,
-    sorter: multiple
-      ? { compare: compareValue(columnKey), multiple }
-      : compareValue(columnKey),
+    sorter: multiple ? { compare: compareValue(columnKey), multiple } : compareValue(columnKey),
   }) as FinallyColumnType
 
 function compareValue(columnKey: string) {
@@ -143,7 +145,11 @@ test('controlled filters clears a column with null, empty array or a missing key
 test('controlled filters normalizes legacy wrapped values', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     textColumn('name'),
-    { columnKey: 'age', dataIndex: 'age', filter: { fieldType: 'digitRange' } } as FinallyColumnType,
+    {
+      columnKey: 'age',
+      dataIndex: 'age',
+      filter: { fieldType: 'digitRange' },
+    } as FinallyColumnType,
   ])
   const allData = computed<DefaultRecordType[]>(() => [
     { key: 1, name: 'Alice', age: 18 },
@@ -326,7 +332,10 @@ test('controlled sortOrder ignores defaultSortOrder and unknown column keys', as
     { key: 1, age: 3 },
     { key: 2, age: 1 },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any>; defaultSortOrder?: Record<string, any> }>({
+  const props = reactive<{
+    sortOrder?: Record<string, any>
+    defaultSortOrder?: Record<string, any>
+  }>({
     sortOrder: { nope: 'ascend' },
     defaultSortOrder: { age: 'descend' },
   })
@@ -344,14 +353,24 @@ test('controlled sortOrder only applies header change after prop is updated', as
   ])
   const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: {} })
   const emitted: Record<string, any>[] = []
-  const { sortedData, changeSorter } = useSorter(props as any, allData, allColumns, (_s, states) => {
-    const order: Record<string, any> = {}
-    states.forEach((state) => state.sortOrder && (order[state.key] = state.sortOrder))
-    emitted.push(order)
-  })
+  const { sortedData, changeSorter } = useSorter(
+    props as any,
+    allData,
+    allColumns,
+    (_s, states) => {
+      const order: Record<string, any> = {}
+      states.forEach((state) => state.sortOrder && (order[state.key] = state.sortOrder))
+      emitted.push(order)
+    },
+  )
   await nextTick()
 
-  changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: 'asc' })
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: 'asc',
+  })
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [1, 2])
 
@@ -377,7 +396,10 @@ test('controlled multi-sort keeps other columns when one column changes', async 
   changeSorter({ column: allColumns.value[1]!, key: 'name', multiplePriority: 1, sortOrder: 'asc' })
   assert.deepEqual(
     calls[0][1].map((state: any) => [state.key, state.sortOrder]),
-    [['age', 'asc'], ['name', 'asc']],
+    [
+      ['age', 'asc'],
+      ['name', 'asc'],
+    ],
   )
 
   props.sortOrder = { age: 'ascend', name: 'ascend' }
@@ -414,14 +436,24 @@ test('sorter info exposes field / columnKey / order and empty state', async () =
   const { sorter, changeSorter } = useSorter(props as any, allData, allColumns, () => {})
   await nextTick()
 
-  changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: 'desc' })
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: 'desc',
+  })
   props.sortOrder = { age: 'descend' }
   await nextTick()
   assert.equal((sorter.value as any).order, 'desc')
   assert.equal((sorter.value as any).field, 'age')
   assert.equal((sorter.value as any).columnKey, 'age')
 
-  changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: null })
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: null,
+  })
   props.sortOrder = {}
   await nextTick()
   assert.equal((sorter.value as any).order, null)
@@ -446,7 +478,12 @@ test('filtering runs on sorted data and keeps the sort order', async () => {
   await nextTick()
   assert.deepEqual(keysOf(filterData.value), [2, 3])
 
-  changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: 'desc' })
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: 'desc',
+  })
   await nextTick()
   // 排序变化后过滤结果仍按最新排序展示
   assert.deepEqual(keysOf(filterData.value), [3, 2])
@@ -470,10 +507,28 @@ test('filter-then-sort yields the same result as sort-then-filter', async () => 
   await nextTick()
 
   for (const order of ['asc', 'desc'] as const) {
-    sortFirst.changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: order })
-    sortAfterFilter.changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: order })
-    filterAfterSort.changeFilter({ column: allColumns.value[1]!, key: 'status', filteredKeys: 'enabled' })
-    filterFirst.changeFilter({ column: allColumns.value[1]!, key: 'status', filteredKeys: 'enabled' })
+    sortFirst.changeSorter({
+      column: allColumns.value[0]!,
+      key: 'age',
+      multiplePriority: false,
+      sortOrder: order,
+    })
+    sortAfterFilter.changeSorter({
+      column: allColumns.value[0]!,
+      key: 'age',
+      multiplePriority: false,
+      sortOrder: order,
+    })
+    filterAfterSort.changeFilter({
+      column: allColumns.value[1]!,
+      key: 'status',
+      filteredKeys: 'enabled',
+    })
+    filterFirst.changeFilter({
+      column: allColumns.value[1]!,
+      key: 'status',
+      filteredKeys: 'enabled',
+    })
     await nextTick()
     assert.deepEqual(
       keysOf(sortAfterFilter.sortedData.value),
