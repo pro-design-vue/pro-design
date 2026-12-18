@@ -46,9 +46,9 @@
 | pagination-sticky        | 设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                           | `boolean \| { offsetBottom? }`                                                                                   | `true`          |
 | pagination               | 分页器，false 不展示                                                                                                                              | `PaginationProps`                                                                                                | -               |
 | search                   | 搜索表单配置，false 不显示                                                                                                                        | `false \| ProQueryFilterProps`                                                                                   | -               |
-| filters                  | 表格级受控过滤值，格式 `{ [columnKey]: value[] }`                                                                                                 | `Record<string, FilterValue \| null>`                                                                            | -               |
-| defaultFilters           | 表格级默认过滤值                                                                                                                                  | `Record<string, FilterValue \| null>`                                                                            | -               |
-| sortOrder                | 表格级受控排序状态，格式 `{ [columnKey]: 'ascend' \| 'descend' \| null }`                                                                         | `Record<string, SortOrder>`                                                                                      | -               |
+| filters                  | 表格级受控过滤值，格式 `{ [columnKey]: value }`，新版 `filter` 列为控件原始值（单值为基础类型，区间 / 多选为数组），旧版 `filters` 列表为选中 key 数组，未过滤为 `null`                                                                                                 | `Record<string, ColumnFilterValue>`                                                                            | -               |
+| defaultFilters           | 表格级默认过滤值                                                                                                                                  | `Record<string, ColumnFilterValue>`                                                                            | -               |
+| sortOrder                | 表格级受控排序状态，格式 `{ [columnKey]: 'asc' \| 'desc' \| null }`，兼容 `'ascend' \| 'descend'` 输入                                                                         | `Record<string, SortOrder>`                                                                                      | -               |
 | defaultSortOrder         | 表格级默认排序状态                                                                                                                                | `Record<string, SortOrder>`                                                                                      | -               |
 | tool-bar                 | 是否显示工具栏                                                                                                                                    | `boolean`                                                                                                        | `true`          |
 | options                  | 工具栏选项控制                                                                                                                                    | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search）                                       | -               |
@@ -192,7 +192,7 @@ updateValue }) => { updateValue(Array.isArray(value) ? value.join(',') : value) 
 
 `addEditRow(record)` 会同时写入内部 `rawData` 并 emit `update:dataSource`，调用方只需监听 `@update:data-source` 同步数据，不要手动先 push `dataSource`（会导致重复插入）。组件内部会在下一 tick 自动重新进入编辑态。
 
-表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 返回 `false` 或 `{ success: false }` 可中止保存。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
+表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 在 cell / row 两种模式下调用 `saveEdit` / `saveEditRow` 校验通过后都会触发，返回 `false` 或 `{ success: false }` 可中止保存，`changes` 为编辑行各字段当前的值（含 `record` / `originRecord`）。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
 
 #### Form.Item 校验
 
@@ -218,9 +218,9 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys`                                         | `(keys: Key[]) => void`                                                  |
 | update:columns         | 列宽/列序变化，支持 `v-model:columns`                                              | `(columns, action: 'resize' \| 'drag') => void`                          |
 | update:showAlert       | 提示栏显隐变化                                                                     | `(show: boolean) => void`                                                |
-| update:filters         | 过滤值变化，支持 `v-model:filters`                                                 | `(filters: Record<string, FilterValue \| null>) => void`                 |
-| update:sortOrder       | 排序状态变化（`{ [columnKey]: 'ascend' \| 'descend' }`），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`                         |
-| onFiltersChange        | 过滤值变化（非受控别名）                                                           | `(filters: Record<string, FilterValue \| null>, filterStates) => void`   |
+| update:filters         | 过滤值变化，支持 `v-model:filters`                                                 | `(filters: TableFilters) => void`                 |
+| update:sortOrder       | 排序状态变化（`{ [columnKey]: 'asc' \| 'desc' }`，与 `sorter.order` 一致），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`                         |
+| onFiltersChange        | 过滤值变化（非受控别名）                                                           | `(filters: TableFilters, filterStates) => void`   |
 | onSorterChange         | 排序状态变化（非受控别名）                                                         | `(sorter, sortStates) => void`                                           |
 | resize-column          | 列宽拖拽，返回 `false` 阻止内部写回                                                | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
 | column-drag-end        | 列拖拽排序结束                                                                     | `(dragKey, targetKey, position) => void`                                 |
@@ -250,7 +250,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | stopEditRow      | 停止行编辑，仅 row 模式生效                          | `(rowKey: Key) => boolean`                                            |
 | saveEdit         | 校验并保存，返回内部完整数据源                       | `(rowKey?: Key) => Promise<[err, dataSource]>`                        |
 | saveEditRow      | 校验并保存指定行，返回该行数据                       | `(rowKey: Key) => Promise<[err, rowData]>`                            |
-| validateEdit     | 按 scope 校验编辑数据                                | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
+| validateEdit     | 按 scope 校验编辑数据（省略校验全部；指定时需包含 `rowKey`，`columnKey` 可进一步限定到单元格） | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
 | validateAll      | 校验全部编辑单元格                                   | `() => Promise<TablePromiseErrorData>`                                |
 | clearValidate    | 清空校验错误                                         | `(scope?: { rowKey?, columnKey? }) => void`                           |
 | getEditData      | 获取编辑数据                                         | `(rowKey?: Key) => EditableChange[]`                                  |
@@ -349,7 +349,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | `fieldProps`   | 透传给对应 antd 组件的 props                                                       | `Record<string, any>`                                                                                                                                                                                      |
 | `valueEnum`    | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader` | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`                                                                                                             |
 | `defaultValue` | 默认值                                                                             | `any`                                                                                                                                                                                                      |
-| `onFilter`     | 自定义前端过滤函数                                                                 | `(value, record) => boolean`                                                                                                                                                                               |
+| `onFilter`     | 旧版 `filters` 列表的自定义前端过滤函数，按选中的每个 key 逐个调用                    | `(value, record) => boolean`                                                                                                                                                                               |
 
 #### filter 简写与选项来源
 
@@ -382,9 +382,14 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | ------------------------------------------- | ------------------------ |
 | `text` / `textarea` / `password` / ...      | 字符串包含（忽略大小写） |
 | `digit`                                     | 数值相等                 |
-| `digitRange` / `dateRange` / `timeRange`    | 值在区间内               |
+| `digitRange` / `timeRange`                  | 值在区间内               |
+| `dateRange`                                 | 按天比较，包含起止边界   |
+| `date` / `dateWeek` / `dateMonth` / `dateQuarter` / `dateYear` | 同一天 / 同一周 / 同一月 / 同一季度 / 同一年（统一按本地时区解析） |
+| `dateTime` / `dateTimeRange`                | 时间点相等 / 时间点在区间内 |
 | `select` / `radioGroup` / `switch`          | 单值相等                 |
 | `checkboxGroup` / `treeSelect` / `cascader` | 多值包含                 |
+
+空值记录（`null` / `undefined` / `''`）不会命中任何默认过滤规则；受控 `filters` 传入空数组（如 `{ status: [] }`）视为清除该列过滤。
 
 #### 示例
 
@@ -420,16 +425,19 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
   title: '状态',
   valueType: 'select',
   valueEnum: {
-    0: { text: '禁用' },
-    1: { text: '启用' },
+    0: { text: '禁用', value: 0 },
+    1: { text: '启用', value: 1 },
   },
   filter: {
     fieldProps: { mode: 'multiple', allowClear: true, placeholder: '请选择状态' },
-    defaultValue: ['1'],
+    // 多选控件的值是数组，默认值也是数组，元素需与选项值类型一致
+    defaultValue: [1],
     onFilter: (value, record) => value.includes(record.status),
   },
 }
 ```
+
+> 对象形式的 `valueEnum` 若不指定 `value`，过滤选项的值是对象键（字符串，如 `'1'`），与数字类型的记录字段用 `includes` / `===` 比较会不相等；默认过滤规则按字符串比较，不受影响。
 
 ```ts
 {
@@ -458,7 +466,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 - `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，点击后立即清空当前列过滤并生效；`mode: 'multiple'` 开启多选。
 - `defaultValue`: 默认过滤值，类型与过滤控件返回值一致。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` / `defaultFilters` 设置初始值。
-- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；未提供时按默认规则匹配。
+- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；`value` 为该列当前的过滤值（单值控件为基础类型，区间为 `[start, end]`，多选为数组），每条记录调用一次。未提供时按默认规则匹配。
 - 清除过滤：控件内通过 `fieldProps.allowClear` 清除并立即生效；代码中可通过表格级受控 `v-model:filters` 删除对应 `columnKey` 来清除。
 
 #### 受控过滤与排序
@@ -476,8 +484,8 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 />
 ```
 
-- `filters` / `defaultFilters`：`{ [columnKey]: value[] }`。
-- `sortOrder` / `defaultSortOrder`：`{ [columnKey]: 'ascend' | 'descend' | null }`。
+- `filters` / `defaultFilters`：`{ [columnKey]: value }`。新版 `filter` 配置列的 `value` 为控件原始值：单值控件为基础类型（日期类为 Dayjs，可在 `fieldProps` 中配置 `valueFormat` 转为字符串），区间为 `[start, end]`，多选为数组；旧版 `filters` 列表列为选中 key 组成的数组（与 antd 一致）；清除后为 `null`。兼容旧的 `[value]` / `[[start, end]]` 包裹写法，会自动解包。`request` 的第三个参数 `filter` 与此形态一致。
+- `sortOrder` / `defaultSortOrder`：`{ [columnKey]: 'asc' | 'desc' | null }`，兼容 `'ascend' | 'descend'` 输入；输出格式与 `sorter.order`、`update:sortOrder` 一致。
 
 示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
 
@@ -503,7 +511,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | `textarea`              | 原样展示                | `textarea`                    | `text`                    | 搜索无 textarea，回退 text               |
 | `password`              | 固定掩码                | `password`                    | `text`                    | 搜索无 password，回退 text               |
 | `digit`                 | 数字千分位              | `digit`                       | `digit`                   |                                          |
-| `digitRange`            | 数字区间                | `digitRange`                  | `digitRange`              |                                          |
+| `digitRange`            | 数字区间                | `text`                        | `digitRange`              | 可编辑表格无区间编辑器，回退 text        |
 | `percent`               | 小数转百分比            | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
 | `second`                | 秒数转可读时长          | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
 | `code`                  | 行内代码样式            | `text`                        | `text`                    | 无对应编辑器                             |

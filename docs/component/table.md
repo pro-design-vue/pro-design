@@ -167,7 +167,7 @@ table/editable-dependencies
 | onlyOne          | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示                            | `boolean`                                                                              | `false`     |
 | onOnlyOneReject  | `onlyOne` 阻止编辑时触发，未配置时使用默认提示                                           | `(keys: Key[]) => void`                                                                | -           |
 | onChange         | 编辑行变化时触发                                                                         | `(keys: Key[]) => void`                                                                | -           |
-| onSave           | row 模式保存时触发，返回 `false` 或 `{ success: false }` 可中止写回                      | `(changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
+| onSave           | 调用 `saveEdit` / `saveEditRow` 校验通过后触发（cell 模式同样触发），返回 `false` 或 `{ success: false }` 可中止写回；`changes` 为编辑行各字段当前的值（含 `record` / `originRecord`） | `(changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
 | onCancel         | 取消编辑时触发                                                                           | `(keys: Key[]) => void`                                                                | -           |
 | onValidate       | 校验完成后触发                                                                           | `(result: TablePromiseErrorData) => void`                                              | -           |
 
@@ -792,7 +792,7 @@ table/custom-style
 | `textarea` | 原样展示 | `textarea` | `text` | 搜索无 textarea，回退 text |
 | `password` | 固定掩码 | `password` | `text` | 搜索无 password，回退 text |
 | `digit` | 数字千分位 | `digit` | `digit` | |
-| `digitRange` | 数字区间 | `digitRange` | `digitRange` | |
+| `digitRange` | 数字区间 | `text` | `digitRange` | 可编辑表格无区间编辑器，回退 text |
 | `percent` | 小数转百分比 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
 | `second` | 秒数转可读时长 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
 | `code` | 行内代码样式 | `text` | `text` | 无对应编辑器 |
@@ -904,6 +904,12 @@ table/virtual
 
 :::
 
+:::demo 固定列横向滚动对比：1000 行、8 列（左固定 Full Name/Age，右固定 Action，中间 Column 1-5），`scroll={ x: 2000, y: 400 }`，用于在同数据量下对比横向虚拟滚动与固定列跟随表现。
+
+table/virtual-large
+
+:::
+
 ### 分页配置
 
 组件默认开启了分页，你不但可以通过表格属性 `pagination` 配置显示或隐藏，还可以配置显示位置。你还可以配置 [Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api) 组件的其它部分属性。
@@ -967,7 +973,7 @@ table/dragable
 | `fieldProps`| 透传给对应 antd 组件的 props                       | `Record<string, any>`                                                                                                                                                                        |
 | `valueEnum` | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader`                                                                                                            | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`                                                                                              |
 | `defaultValue` | 默认值                                         | `any`                                                                                                                                                                                        |
-| `onFilter`  | 自定义前端过滤函数                                | `(value, record) => boolean`                                                                                                                                                                 |
+| `onFilter`  | 旧版 `filters` 列表的自定义前端过滤函数，按选中的每个 key 逐个调用                                | `(value, record) => boolean`                                                                                                                                                                 |
 
 #### `filter` 简写与选项来源
 
@@ -998,9 +1004,14 @@ table/dragable
 | -------------------------------------- | --------------------------------- |
 | `text` / `textarea` / `password` / ... | 字符串包含（忽略大小写）          |
 | `digit`                                | 数值相等                          |
-| `digitRange` / `dateRange` / `timeRange`| 值在区间内                        |
+| `digitRange` / `timeRange`             | 值在区间内                        |
+| `dateRange`                            | 按天比较，包含起止边界            |
+| `date` / `dateWeek` / `dateMonth` / `dateQuarter` / `dateYear` | 同一天 / 同一周 / 同一月 / 同一季度 / 同一年（统一按本地时区解析） |
+| `dateTime` / `dateTimeRange`           | 时间点相等 / 时间点在区间内       |
 | `select` / `radioGroup` / `switch`     | 单值相等                          |
 | `checkboxGroup` / `treeSelect` / `cascader` | 多值包含                     |
+
+空值记录（`null` / `undefined` / `''`）不会命中任何默认过滤规则；受控 `filters` 传入空数组（如 `{ status: [] }`）视为清除该列过滤。
 
 #### 复杂 filter 配置
 
@@ -1012,19 +1023,21 @@ table/dragable
   title: '状态',
   valueType: 'select',
   valueEnum: {
-    0: { text: '禁用' },
-    1: { text: '启用' },
+    0: { text: '禁用', value: 0 },
+    1: { text: '启用', value: 1 },
   },
   filter: {
     // 透传给过滤控件的 props，例如多选、清除、占位提示
     fieldProps: { mode: 'multiple', allowClear: true, placeholder: '请选择状态' },
-    // 默认过滤值
-    defaultValue: ['1'],
-    // 自定义前端过滤逻辑
+    // 默认过滤值：多选控件的值是数组，默认值也是数组，元素需与选项值类型一致
+    defaultValue: [1],
+    // 自定义前端过滤逻辑，value 为当前选中值组成的数组
     onFilter: (value, record) => value.includes(record.status),
   },
 }
 ```
+
+> 对象形式的 `valueEnum` 若不指定 `value`，过滤选项的值是对象键（字符串，如 `'1'`），与数字类型的记录字段用 `includes` / `===` 比较会不相等；默认过滤规则按字符串比较，不受影响。
 
 ```ts
 {
@@ -1053,7 +1066,7 @@ table/dragable
 
 - `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，`mode: 'multiple'` 开启多选。
 - `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` / `defaultFilters` 设置初始值。
-- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；未提供时按默认规则匹配。
+- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；`value` 为该列当前的过滤值（单值控件为基础类型，区间为 `[start, end]`，多选为数组），每条记录调用一次。未提供时按默认规则匹配。
 
 ##### 清除过滤
 
@@ -1080,7 +1093,7 @@ table/filter
 `sorter` 支持 `multiple` 字段以配置多列排序优先级。通过 `sorter.compare` 配置排序逻辑。
 
 ::: tip
-表格使用 `request` 获取数据时，`sorter` 和 `filter` 值会传递给 `request` 函数，需要配合远程服务使用。
+表格使用 `request` 获取数据时，`sorter` 和 `filter` 值会传递给 `request` 函数，需要配合远程服务使用。`filter` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（新版 `filter` 列为控件原始值，旧版 `filters` 列表为选中 key 数组，未过滤为 `null`）。
 :::
 
 :::demo
@@ -1093,8 +1106,8 @@ table/sorter-filter
 
 通过表格属性 `filters` / `sortOrder` 在表格级别统一控制过滤和排序状态。
 
-- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `{ [columnKey]: value[] }`。
-- `sortOrder` / `defaultSortOrder`：表格级受控 / 默认排序状态，格式为 `{ [columnKey]: 'ascend' | 'descend' | null }`。
+- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `{ [columnKey]: value }`。新版 `filter` 配置列的 `value` 为控件原始值：单值控件为基础类型（日期类为 Dayjs，可在 `fieldProps` 中配置 `valueFormat` 转为字符串），区间为 `[start, end]`，多选为数组；旧版 `filters` 列表列为选中 key 组成的数组（与 antd 一致）；清除后为 `null`。兼容旧的 `[value]` / `[[start, end]]` 包裹写法，会自动解包。
+- `sortOrder` / `defaultSortOrder`：表格级受控 / 默认排序状态，格式为 `{ [columnKey]: 'asc' | 'desc' | null }`，输入兼容 `'ascend' | 'descend'` 写法；与 `sorter.order`、`update:sortOrder` 的输出格式一致。
 - 通过 `v-model:filters` / `v-model:sortOrder` 或 `@update:filters` / `@update:sort-order` 监听变化。
 
 示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
@@ -1310,9 +1323,9 @@ table/context-menu
 | update:expandedRowKeys | 展开行变化时触发，支持 `v-model:expandedRowKeys`             | `(expandedRowKeys: Key[]) => void`                                                    |
 | update:columns         | 列宽拖拽、列顺序拖拽导致列变化时触发，支持 `v-model:columns` | `(columns: ProTableColumnType[], action: 'resize' \| 'drag') => void`                 |
 | update:showAlert       | 选择提示栏显隐变化时触发，支持 `v-model:showAlert`           | `(show: boolean) => void`                                                             |
-| update:filters         | 过滤值变化时触发，支持 `v-model:filters`                     | `(filters: Record<string, FilterValue \| null>) => void`                              |
-| update:sortOrder       | 排序状态变化时触发，值为 `{ [columnKey]: 'ascend' \| 'descend' }`，支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`        |
-| onFiltersChange        | 过滤值变化（非受控写法）                                     | `(filters: Record<string, FilterValue \| null>, filterStates) => void`                |
+| update:filters         | 过滤值变化时触发，支持 `v-model:filters`                     | `(filters: TableFilters) => void`                              |
+| update:sortOrder       | 排序状态变化时触发，值为 `{ [columnKey]: 'asc' \| 'desc' }`（与 `sorter.order` 一致），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`        |
+| onFiltersChange        | 过滤值变化（非受控写法）                                     | `(filters: TableFilters, filterStates) => void`                |
 | onSorterChange         | 排序状态变化（非受控写法）                                   | `(sorter: SorterResult, sortStates) => void`                                           |
 
 ### Exposes
@@ -1343,7 +1356,7 @@ table/context-menu
 | stopEdit         | 退出行或单元格编辑态                                               | `(rowKey: Key, columnKey?: Key) => boolean`                                                                                          |
 | startEditRow     | 开始整行编辑，仅 `editable.mode='row'` 生效                        | `(rowKey: Key) => boolean`                                                                                                           |
 | stopEditRow      | 停止整行编辑，仅 `editable.mode='row'` 生效                        | `(rowKey: Key) => boolean`                                                                                                           |
-| validateEdit     | 按 scope 校验全部/指定行/指定单元格                                | `(scope?: { rowKey?: Key, columnKey?: Key }) => Promise<TablePromiseErrorData>`                                                      |
+| validateEdit     | 按 scope 校验全部/指定行/指定单元格（scope 省略时校验全部；指定时需包含 `rowKey`，`columnKey` 可进一步限定到单元格）     | `(scope?: { rowKey?: Key, columnKey?: Key }) => Promise<TablePromiseErrorData>`                                                      |
 | getEditData      | 获取编辑变更列表                                                   | `(rowKey?: Key) => EditableChange[]`                                                                                                 |
 | clearEdit        | 清空所有编辑态                                                     | `() => void`                                                                                                                         |
 | addEditRow       | 新增一条记录并进入编辑态                                           | `(record: RecordType, position?: 'top' \| 'bottom') => boolean`                                                                      |
@@ -1745,7 +1758,7 @@ interface FilterConfirmProps {
 ### SortOrder / ValueStatus {#sortorder}
 
 ```ts
-// 排序方向，兼容 antd 的 descend / ascend 写法
+// 排序方向：'asc' | 'desc' 为原生格式（sorter.order、update:sortOrder 均按此输出），'ascend' | 'descend' 为兼容 antd 的输入写法
 type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
 type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 
