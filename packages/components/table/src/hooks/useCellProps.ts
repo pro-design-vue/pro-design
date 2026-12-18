@@ -184,7 +184,11 @@ const useCellProps = ({
     rowIndex: number,
     record: any,
     overflow: string,
-  ): { cellProps: Record<string, RenderedCell>; hasRowSpan: boolean; currentColumn?: FinallyColumnType } => {
+  ): {
+    cellProps: Record<string, RenderedCell>
+    hasRowSpan: boolean
+    currentColumn?: FinallyColumnType
+  } => {
     const cellProps: Record<string, RenderedCell> = {}
     let hasRowSpan = false
     let currentColumnIndex = 0

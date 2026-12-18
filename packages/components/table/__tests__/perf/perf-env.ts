@@ -116,11 +116,7 @@ const jsxCache = new Map<string, string>()
 function compileTsLikeFile(filename: string): string {
   const cached = jsxCache.get(filename)
   if (cached) return cached
-  const loader = filename.endsWith('.tsx')
-    ? 'tsx'
-    : filename.endsWith('.jsx')
-      ? 'jsx'
-      : 'ts'
+  const loader = filename.endsWith('.tsx') ? 'tsx' : filename.endsWith('.jsx') ? 'jsx' : 'ts'
   const code = resolveEsbuild().transformSync(readFileSync(filename, 'utf-8'), {
     loader,
     // .tsx 在生产构建里由 @vitejs/plugin-vue-jsx 处理，这里对齐到 vue 的 jsx-runtime
@@ -176,43 +172,52 @@ function rewriteImports(code: string): string {
     }
   }
 
-  return code
-    // import Def, { a, b } from 'spec'
-    .replace(
-      /^import\s+([A-Za-z_$][\w$]*)\s*,\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\3\s*;?$/gm,
-      (_m, def: string, names: string, quote: string, spec: string) => {
-        const { mod, head } = header(spec, quote)
-        const list = parseNames(names).map((n) => `${n.orig}: ${n.local}`)
-        return [...head, `const ${def} = ${mod}.default;`, `const { ${list.join(', ')} } = ${mod};`].join('\n')
-      },
-    )
-    // import Def from 'spec'
-    .replace(
-      /^import\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+)\2\s*;?$/gm,
-      (_m, def: string, quote: string, spec: string) => {
-        const { mod, head } = header(spec, quote)
-        return [...head, `const ${def} = ${mod}.default !== undefined ? ${mod}.default : ${mod};`].join('\n')
-      },
-    )
-    // import * as NS from 'spec'
-    .replace(
-      /^import\s*\*\s*as\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+)\2\s*;?$/gm,
-      (_m, ns: string, quote: string, spec: string) => {
-        const { mod, head } = header(spec, quote)
-        return [...head, `const ${ns} = ${mod};`].join('\n')
-      },
-    )
-    // import { a, b } from 'spec'
-    .replace(
-      /^import\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\2\s*;?$/gm,
-      (_m, names: string, quote: string, spec: string) => {
-        const { mod, head } = header(spec, quote)
-        const list = parseNames(names).map((n) =>
-          n.orig === n.local ? n.orig : `${n.orig}: ${n.local}`,
-        )
-        return [...head, `const { ${list.join(', ')} } = ${mod};`].join('\n')
-      },
-    )
+  return (
+    code
+      // import Def, { a, b } from 'spec'
+      .replace(
+        /^import\s+([A-Za-z_$][\w$]*)\s*,\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\3\s*;?$/gm,
+        (_m, def: string, names: string, quote: string, spec: string) => {
+          const { mod, head } = header(spec, quote)
+          const list = parseNames(names).map((n) => `${n.orig}: ${n.local}`)
+          return [
+            ...head,
+            `const ${def} = ${mod}.default;`,
+            `const { ${list.join(', ')} } = ${mod};`,
+          ].join('\n')
+        },
+      )
+      // import Def from 'spec'
+      .replace(
+        /^import\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+)\2\s*;?$/gm,
+        (_m, def: string, quote: string, spec: string) => {
+          const { mod, head } = header(spec, quote)
+          return [
+            ...head,
+            `const ${def} = ${mod}.default !== undefined ? ${mod}.default : ${mod};`,
+          ].join('\n')
+        },
+      )
+      // import * as NS from 'spec'
+      .replace(
+        /^import\s*\*\s*as\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+)\2\s*;?$/gm,
+        (_m, ns: string, quote: string, spec: string) => {
+          const { mod, head } = header(spec, quote)
+          return [...head, `const ${ns} = ${mod};`].join('\n')
+        },
+      )
+      // import { a, b } from 'spec'
+      .replace(
+        /^import\s*\{([^}]*)\}\s*from\s*(['"])([^'"]+)\2\s*;?$/gm,
+        (_m, names: string, quote: string, spec: string) => {
+          const { mod, head } = header(spec, quote)
+          const list = parseNames(names).map((n) =>
+            n.orig === n.local ? n.orig : `${n.orig}: ${n.local}`,
+          )
+          return [...head, `const { ${list.join(', ')} } = ${mod};`].join('\n')
+        },
+      )
+  )
 }
 
 /**

@@ -132,17 +132,8 @@ function wrapContext(base: Record<string, any>) {
 export async function createTableHarness(options: HarnessOptions = {}): Promise<TableHarness> {
   installPerfEnv()
   const m = await loadModules()
-  const {
-    ref,
-    shallowRef,
-    computed,
-    reactive,
-    toRef,
-    defineComponent,
-    h,
-    provide,
-    nextTick,
-  } = vueApi
+  const { ref, shallowRef, computed, reactive, toRef, defineComponent, h, provide, nextTick } =
+    vueApi
 
   const rowCount = options.rowCount ?? 1000
   const columnCount = options.columnCount ?? 12
@@ -159,11 +150,13 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
       customRenderColumns: options.customRenderColumns ?? 0,
       valueEnumColumns: options.valueEnumColumns ?? 0,
     })
-  const data = options.data ?? (() => {
-    const rows = makeRows(rowCount)
-    fillFields(rows, columns.length)
-    return rows
-  })()
+  const data =
+    options.data ??
+    (() => {
+      const rows = makeRows(rowCount)
+      fillFields(rows, columns.length)
+      return rows
+    })()
 
   const renderer = m.createNullRenderer()
 
@@ -200,7 +193,7 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
       const childrenColumnName = computed(() => props.childrenColumnName)
       const expandedRowKeys = shallowRef<Set<any>>(new Set())
       const getRowKey = computed(() => (record: any) => record[props.rowKey ?? 'id'])
-      const mergedRowSelection = computed(() => ({} as any))
+      const mergedRowSelection = computed(() => ({}) as any)
       const expandable = computed(() => false)
       const expandType = computed(() => 'nest' as const)
       const baseHeight = ref(rowHeight)

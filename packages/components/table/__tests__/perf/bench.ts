@@ -28,7 +28,11 @@ export interface BenchOptions {
 }
 
 /** 多次运行取均值/最小值，返回可断言的统计结果 */
-export function bench<T>(label: string, fn: () => T, options: BenchOptions = {}): BenchResult & {
+export function bench<T>(
+  label: string,
+  fn: () => T,
+  options: BenchOptions = {},
+): BenchResult & {
   last: T
 } {
   const warmup = options.warmup ?? 2

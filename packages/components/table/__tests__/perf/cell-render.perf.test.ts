@@ -161,7 +161,8 @@ describe('ProTable 单元格渲染性能', () => {
     }
     const statsAfter = { ...harness.renderer.stats }
     const avg = samples.reduce((a, b) => a + b, 0) / samples.length
-    const cells = harness.api.windowData.value.length * harness.api.visibleCenterColumns.value.length
+    const cells =
+      harness.api.windowData.value.length * harness.api.visibleCenterColumns.value.length
 
     const delta = {
       elementsCreated: statsAfter.elementsCreated - statsBefore.elementsCreated,
@@ -186,9 +187,7 @@ describe('ProTable 单元格渲染性能', () => {
     )
     console.log(
       `[cell-render] 每帧回调调用次数: ${JSON.stringify(
-        Object.fromEntries(
-          Object.entries(counts).map(([k, v]) => [k, +(v / frames).toFixed(1)]),
-        ),
+        Object.fromEntries(Object.entries(counts).map(([k, v]) => [k, +(v / frames).toFixed(1)])),
       )}（单元格数 ${cells}）`,
     )
 
