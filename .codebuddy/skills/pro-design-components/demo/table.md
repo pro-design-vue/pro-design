@@ -487,7 +487,7 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 { title: '邮箱', dataIndex: 'email', copy: true } { title: '链接', dataIndex: 'url', copy: { icon:
 true, text: (text) => text?.replace(/^https?:\/\//, '') } } { title: '创建时间', dataIndex:
 'createdAt', copy: { icon: true, text: (text) => (dayjs.isDayjs(text) ? text.format('YYYY-MM-DD
-HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', copy: { icon: true, text:
+HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', valueType: 'jsonCode', copy: { icon: true, text:
 (text) => JSON.stringify(text) } } { title: '简介', dataIndex: 'desc', width: 150, ellipsis: {
 showTitle: false }, tooltip: true, copy: { icon: true } }
 ```

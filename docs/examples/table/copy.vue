@@ -28,6 +28,7 @@ const columns: ProTableColumnType[] = [
   {
     title: '对象（JSON 字符串）',
     dataIndex: 'json',
+    valueType: 'jsonCode',
     copy: { icon: true, text: (text: any) => JSON.stringify(text) },
   },
   {
