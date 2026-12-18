@@ -53,6 +53,12 @@ export default function useData(
         sliceRowPosition.push(rowPosition.value[flattenIndex]!)
       }
 
+      const currentRowKeys = sliceData.map((record) => record.rowKey)
+      const isOrderChanged = currentRowKeys.some((key, i) => rowKeyIndexMap[key] !== i)
+      if (isOrderChanged) {
+        rowKeyIndexMap = {}
+      }
+
       sliceData.forEach((record, index) => {
         const rowKeyIndex = rowKeyIndexMap[record.rowKey]
         if (rowKeyIndex !== undefined) {
