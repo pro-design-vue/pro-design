@@ -935,6 +935,7 @@ table/pagination
 - 组件内部默认使用当前单元格的内容显示提示，你可以使用 `rowDragGhost` 插槽自定义内容。
 - 使用 `rowDragEnd` 事件返回 `promise`，可以做行拖拽排序二次确认是否移动到目标位置。
 - 使用 `columnDragEnd` 事件返回 `promise`，可以做列拖拽排序二次确认是否移动到目标位置。
+- 行拖拽排序后，组件内部会修改数据源并更新页面显示；如需同步到外部数据源，请使用 `v-model:dataSource` 或监听 `@update:data-source` 自行维护。
 
 ::: tip
 拖拽是一个很酷的功能，但你要知道当用户刷新或重新获取数据后，状态会被重置，除非你开启了缓存，使用表格属性 `columns-state` 设置缓存及初始状态 `{persistenceType: 'localStorage',persistenceKey: 'dragable-local'}`。
