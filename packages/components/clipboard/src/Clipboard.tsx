@@ -42,8 +42,10 @@ export default defineComponent({
       }
     }
 
+    // legacy: 非安全上下文（如内网 HTTP）下 navigator.clipboard 不可用，回退到 execCommand 复制
     const { isSupported, copied, copy } = useClipboard({
       navigator: getNavigator(),
+      legacy: true,
     })
 
     watch(copied, (value) => {
@@ -60,7 +62,7 @@ export default defineComponent({
       if (!dom) {
         return null
       }
-      if (props.text && isSupported) {
+      if (props.text && isSupported.value) {
         if (!props.tooltip) {
           return cloneVNode(dom[0]!, {
             style: { cursor: 'pointer' },
