@@ -102,7 +102,8 @@ export default defineComponent({
             oldDom.removeEventListener('scroll', onScroll)
           }
           if (dom) {
-            addHScrollDom(dom, true)
+            // 与表头/body 的原生滚动同走同步路径，避免自定义滚动条慢一帧造成错位
+            addHScrollDom(dom)
             dom.addEventListener('scroll', onScroll, { passive: true })
             counter.setScrollViewportHeight(dom.getBoundingClientRect()?.height || 0)
           }

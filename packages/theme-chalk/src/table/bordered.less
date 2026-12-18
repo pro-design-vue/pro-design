@@ -8,7 +8,7 @@
       background-color: transparent;
     }
   }
-  .@{table-prefix-cls}-cell {
+  .@{table-prefix-cls}-cell:not(.@{table-prefix-cls}-cell-group) {
     border-left: @table-border;
   }
   .@{table-prefix-cls}-cell.@{table-prefix-cls}-first-cell {
@@ -22,6 +22,7 @@
   .@{table-prefix-cls}-cell-group-title {
     background-color: @table-header-bg !important;
     border-bottom: @table-border;
+    border-left: @table-border;
   }
   .@{table-prefix-cls}-cell-no-right-bordered {
     border-right: none;
