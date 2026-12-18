@@ -932,13 +932,13 @@ export default defineComponent({
                 insertToRowKey === nextTargetInfo?.rowKey
               ) {
                 if (dir === DOWN) {
+                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
                   addNestItemData(
                     parentRecord[childrenColumnName.value],
                     [],
                     childrenColumnName.value,
                     rawRecord,
                   )
-                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
                 } else {
                   deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
                   addNestItemData(
@@ -950,43 +950,49 @@ export default defineComponent({
                 }
               } else {
                 if (dir === DOWN) {
-                  addNestItemData(
-                    rawData.value,
-                    preTargetInfo?.indexs as number[],
-                    childrenColumnName.value,
-                    rawRecord,
-                  )
+                  const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
+                  const targetLastIndex = preTargetInfo!.indexs[preTargetInfo!.indexs.length - 1]!
+                  const insertIndexs = [...preTargetInfo!.indexs]
+                  insertIndexs[insertIndexs.length - 1] =
+                    fromLastIndex < targetLastIndex ? targetLastIndex - 1 : targetLastIndex
                   deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
+                  addNestItemData(rawData.value, insertIndexs, childrenColumnName.value, rawRecord)
                 } else {
+                  const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
+                  const preLastIndex = preTargetInfo!.indexs[preTargetInfo!.indexs.length - 1]!
+                  const insertIndexs = [...preTargetInfo!.indexs]
+                  insertIndexs[insertIndexs.length - 1] =
+                    fromLastIndex <= preLastIndex ? preLastIndex - 1 : preLastIndex
                   deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                  addNestItemData(
-                    rawData.value,
-                    preTargetInfo?.indexs as number[],
-                    childrenColumnName.value,
-                    rawRecord,
-                  )
+                  addNestItemData(rawData.value, insertIndexs, childrenColumnName.value, rawRecord)
                 }
               }
             } else {
               if (dir === DOWN && preTargetInfo) {
+                const fromIndex = fromIndexs[0]!
+                const targetIndex = preTargetInfo.indexs[0]!
+                deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
                 addNestItemData(
                   rawData.value,
-                  [preTargetInfo.indexs[0]!],
+                  [fromIndex < targetIndex ? targetIndex - 1 : targetIndex],
                   childrenColumnName.value,
                   rawRecord,
                 )
-                deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
               } else if (dir === UP && nextTargetInfo) {
+                const fromIndex = fromIndexs[0]!
+                const preIndex = preTargetInfo?.indexs?.[0]
+                const insertIndex =
+                  preIndex === undefined ? -1 : fromIndex <= preIndex ? preIndex - 1 : preIndex
                 deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
                 addNestItemData(
                   rawData.value,
-                  preTargetInfo?.indexs ? [preTargetInfo!.indexs[0]!] : [],
+                  insertIndex === -1 ? [] : [insertIndex],
                   childrenColumnName.value,
                   rawRecord,
                 )
               }
             }
-            triggerRef(rawData)
+            rawData.value = rawData.value.slice()
             emitDataSourceChange(rawData.value)
           }
         }
