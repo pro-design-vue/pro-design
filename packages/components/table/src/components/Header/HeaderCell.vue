@@ -15,7 +15,13 @@ import { MenuOutlined } from '@ant-design/icons-vue'
 import { useInjectTable } from '../context/TableContext'
 import { RenderVNode, RenderSlot } from '../../utils/renderVNode'
 import { AUTO_HEADER_HEIGHT } from '../../utils/constant'
-import { ASCEND, DESCEND, getMultiplePriority, normalizeSortOrder } from '../../hooks/useSorter'
+import {
+  ASCEND,
+  DESCEND,
+  getMultiplePriority,
+  getSorterConfig,
+  normalizeSortOrder,
+} from '../../hooks/useSorter'
 import { getCellFixedInfo } from '../../utils/fixUtil'
 import { useInjectHeader } from '../context/HeaderContext'
 import { useInjectSlots } from '../context/TableSlotsContext'
@@ -75,9 +81,10 @@ export default defineComponent({
     }
 
     const showSorterTooltip = computed(() => {
-      return undefined === props.column.showSorterTooltip
+      const sorterShowTooltip = getSorterConfig(props.column)?.showTooltip
+      return undefined === sorterShowTooltip
         ? tableContext.props.showSorterTooltip
-        : props.column.showSorterTooltip
+        : sorterShowTooltip
     })
 
     const tooltipProps = computed(() =>
@@ -89,7 +96,9 @@ export default defineComponent({
       const columnKey = column.columnKey
       const sorterState = tableContext.sorterStates.value.find(({ key }) => key === columnKey)
       const sorterOrder = sorterState ? sorterState.sortOrder : null
-      const sortDirections = (column.sortDirections || ['asc', 'desc']).map(normalizeSortOrder)
+      const sortDirections = (getSorterConfig(column)?.directions || ['asc', 'desc']).map(
+        normalizeSortOrder,
+      )
       const nextSortOrder = sorterOrder
         ? sortDirections[sortDirections.indexOf(sorterOrder) + 1]
         : sortDirections[0]

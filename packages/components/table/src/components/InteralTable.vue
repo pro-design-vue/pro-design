@@ -79,7 +79,7 @@ import type { SpinProps } from 'ant-design-vue/es/spin'
 import type {
   GetRowKey,
   Key,
-  SorterResult,
+  Sorters,
   TableLocale,
   TableSummaryConfig,
   ColumnType,
@@ -102,7 +102,7 @@ export interface ChangeEventInfo<RecordType> {
     total?: number
   }
   filters: TableFilters
-  sorter: SorterResult<RecordType> | SorterResult<RecordType>[]
+  sorters: Sorters
   filterStates: FilterState<RecordType>[]
   sorterStates: SortState<RecordType>[]
   currentDataSource: RecordType[]
@@ -132,9 +132,8 @@ export default defineComponent({
     'update:selectedRowKeys',
     'update:expandedRowKeys',
     'update:columns',
-    'update:sorter',
     'update:filters',
-    'update:sortOrder',
+    'update:sorters',
     'expand',
     'expandedRowsChange',
     'resizeColumn',
@@ -363,6 +362,7 @@ export default defineComponent({
     })
 
     let triggerOnChange: any = () => {}
+    let userInteractedBeforeInit = false
 
     const scrollBarSize = shallowRef(getScrollBarSize())
     const baseHeight = computed(() =>
@@ -397,32 +397,24 @@ export default defineComponent({
       props,
       rawData,
       columns.allColumns,
-      (filters, filterStates) => {
+      (filters, filterStates, changed) => {
+        userInteractedBeforeInit = true
         props['onUpdate:filters']?.(filters)
-        props.onFiltersChange?.(filters, filterStates)
+        props.onFiltersChange?.(filters, filterStates, changed)
         triggerOnChange({ filters, filterStates }, 'filter', true)
       },
     )
 
-    const { sortedData, sorterStates, sorter, changeSorter } = useSorter(
+    const { sortedData, sorterStates, sorters, changeSorter } = useSorter(
       props,
       filterData,
       columns.allColumns,
-      (sorter, sorterStates) => {
+      (sorters, sorterStates, changed) => {
+        userInteractedBeforeInit = true
         scrollTop.value > bodyHeight.value && updateAnimate()
-        // 与 sorter.order / sortStates 一致，统一输出 asc / desc（输入仍兼容 ascend / descend）
-        const sortOrder = sorterStates.reduce(
-          (acc, state) => {
-            if (state.sortOrder) {
-              acc[state.key] = state.sortOrder
-            }
-            return acc
-          },
-          {} as Record<string, any>,
-        )
-        props['onUpdate:sortOrder']?.(sortOrder)
-        props.onSorterChange?.(sorter, sorterStates)
-        triggerOnChange({ sorter, sorterStates }, 'sort', false)
+        props['onUpdate:sorters']?.(sorters)
+        props.onSortersChange?.(sorters, sorterStates, changed)
+        triggerOnChange({ sorters, sorterStates }, 'sort', false)
       },
     )
 
@@ -667,13 +659,33 @@ export default defineComponent({
       props.onChange?.(
         info.pagination || mergedPagination.value,
         info.filters || filters.value,
-        info.sorter || sorter.value,
+        info.sorters || sorters.value,
         {
           currentDataSource: info.currentDataSource || sortedData.value,
           action,
         },
       )
     }
+
+    const hasEffectiveValue = (value: Record<string, any> | undefined) =>
+      !!value && Object.values(value).some((item) => item !== null && item !== undefined)
+
+    let initialChangeTriggered = false
+    watch(
+      [filters, sorters],
+      () => {
+        if (
+          initialChangeTriggered ||
+          userInteractedBeforeInit ||
+          (!hasEffectiveValue(filters.value) && !hasEffectiveValue(sorters.value))
+        ) {
+          return
+        }
+        initialChangeTriggered = true
+        triggerOnChange({ filters: filters.value, sorters: sorters.value }, 'init')
+      },
+      { immediate: true, flush: 'post' },
+    )
 
     const paginationProps = computed(() => {
       return omit(mergedPagination.value, [

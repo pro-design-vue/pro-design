@@ -5,7 +5,7 @@ import dayjs from 'dayjs'
 import { computed, shallowRef, nextTick } from 'vue'
 import type { DefaultRecordType, FinallyColumnType } from '../src/components/interface'
 import useFilter, { generateFilterInfo, getFilterData } from '../src/hooks/useFilter'
-import { normalizeFilterValue } from '../src/utils/util'
+import { normalizeFilterValue, resolveFilterFieldType } from '../src/utils/util'
 
 test('text filter works with string value', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
@@ -263,6 +263,36 @@ test('custom onFilter in filter config works', async () => {
 
   assert.equal(filterData.value.length, 1)
   assert.equal(filterData.value[0]!.name, 'Alice')
+})
+
+test('function filter is used as onFilter with default field config', async () => {
+  const allColumns = shallowRef<FinallyColumnType[]>([
+    {
+      columnKey: 'name',
+      dataIndex: 'name',
+      valueType: 'text',
+      filter: (value: any, record: any) => !record.name.includes(value),
+    } as FinallyColumnType,
+  ])
+  const allData = computed<DefaultRecordType[]>(() => [
+    { key: 1, name: 'Alice' },
+    { key: 2, name: 'Bob' },
+    { key: 3, name: 'Vali' },
+  ])
+
+  assert.equal(resolveFilterFieldType(allColumns.value[0]!), 'text')
+
+  const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
+  await nextTick()
+
+  changeFilter({ column: allColumns.value[0]!, key: 'name', filteredKeys: 'Ali' })
+  await nextTick()
+
+  assert.equal(filterData.value.length, 2)
+  assert.deepEqual(
+    filterData.value.map((record) => record.name),
+    ['Bob', 'Vali'],
+  )
 })
 
 test('cascader filter matches array paths value', async () => {

@@ -35,6 +35,9 @@ import type {
   SummaryPosition,
   FilterConfig,
   FilterFieldType,
+  TableFilters,
+  ProTableDateFormatter,
+  Sorters,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
@@ -87,6 +90,9 @@ export type {
   SummaryContent as ProTableSummaryContent,
   FilterConfig as ProTableFilterConfig,
   FilterFieldType as ProTableFilterFieldType,
+  TableFilters as ProTableFilters,
+  ProTableDateFormatter,
+  Sorters as ProTableSorters,
 }
 export {
   Column as ProTableColumn,

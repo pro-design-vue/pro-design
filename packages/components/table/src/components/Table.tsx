@@ -54,7 +54,7 @@ import type {
   Key,
   Position,
   RequestData,
-  SorterResult,
+  Sorters,
   TableRowSelection,
   TableFilters,
 } from './interface'
@@ -125,15 +125,15 @@ export default defineComponent({
 
       return async (
         params?: Record<string, any>,
-        sorters?: SorterResult<any>[],
-        filter?: TableFilters,
+        sorters?: Sorters,
+        filters?: TableFilters,
         abort?: AbortController,
       ) => {
         const actionParams = {
           ...(params || {}),
           ...(props.params || {}),
         }
-        const response = await props.request!(actionParams, sorters, filter, abort)
+        const response = await props.request!(actionParams, sorters, filters, abort)
         return response as RequestData
       }
     })

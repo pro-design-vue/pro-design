@@ -7,12 +7,7 @@
  */
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type { ComputedRef, Ref } from 'vue'
-import type {
-  RequestData,
-  ProTableProps,
-  SorterResult,
-  TableFilters,
-} from '../components/interface'
+import type { RequestData, ProTableProps, Sorters, TableFilters } from '../components/interface'
 import type { IntlType } from '@pro-design-vue/components/config-provider'
 import {
   ref,
@@ -91,40 +86,26 @@ const mergePropsAndPagination = (intl: IntlType, pagination?: ProTableProps['pag
   }
 }
 
-const formatSorters = (
-  sorter: SorterResult<any> | SorterResult<any>[],
-): SorterResult<any>[] | undefined => {
-  if (!sorter) {
+const formatSorters = (sorters: Sorters | undefined): Sorters | undefined => {
+  if (!sorters) {
     return
   }
-  let result: SorterResult<any>[]
-  if (!Array.isArray(sorter)) {
-    result = [{ ...sorter }]
-  } else {
-    result = [...sorter]
-  }
-  result = result.filter((sort) => !!sort.order)
-  if (!result.length) {
-    return
-  }
-  if (result.length > 1) {
-    result = result.sort(
-      (a, b) =>
-        ((b.column?.sorter as any)?.multiple || 0) - ((a.column?.sorter as any)?.multiple || 0),
-    )
-  }
-  return result.map((item) => ({
-    field: item.field,
-    order: item.order,
-  })) as SorterResult<any>[]
+  const result: Sorters = {}
+  Object.keys(sorters).forEach((key) => {
+    const order = sorters[key]
+    if (order) {
+      result[key] = order
+    }
+  })
+  return Object.keys(result).length ? result : undefined
 }
 
 export const useFetchData = (
   getData: ComputedRef<
     | ((
         params?: Record<string, any>,
-        sorters?: SorterResult<any>[],
-        filter?: TableFilters,
+        sorters?: Sorters,
+        filters?: TableFilters,
         abort?: AbortController,
       ) => Promise<RequestData>)
     | undefined
@@ -148,8 +129,8 @@ export const useFetchData = (
   const intl = useIntl()
   const { table } = useProConfigInject()
   const innerParams = ref<Record<string, any>>({})
-  const sorters = ref<SorterResult<any>[]>()
-  const filter = ref<Record<string, any>>()
+  const sorters = ref<Sorters>()
+  const filters = ref<TableFilters>()
   const searchParams = ref<Record<string, any>>()
   /** 前端分页标记：请求响应中无 total 字段且 pagination 有效时为 true */
   const isFrontendPaging = ref(false)
@@ -247,15 +228,15 @@ export const useFetchData = (
     }
     const isBackendMode = props.remoteFilterSort || !isFrontendPaging.value
     const requestSorters = isBackendMode ? toRaw(sorters.value) : undefined
-    const requestFilter = isBackendMode ? toRaw(filter.value) : undefined
+    const requestFilters = isBackendMode ? toRaw(filters.value) : undefined
     searchParams.value = {
       params,
       sorters: toRaw(sorters.value),
-      filter: toRaw(filter.value),
+      filters: toRaw(filters.value),
     }
     try {
       const response: Partial<RequestData> =
-        (await getData.value?.(params, requestSorters, requestFilter, abort)) || {}
+        (await getData.value?.(params, requestSorters, requestFilters, abort)) || {}
       const { data = [], success, total = 0, ...rest } = response
       // 如果失败了，直接返回，不走剩下的逻辑了
       if (abort.signal.aborted || umountRef.value) return
@@ -396,35 +377,40 @@ export const useFetchData = (
       innerParams.value,
       formSearch.value,
       isBackendMode ? sorters.value : undefined,
-      isBackendMode ? filter.value : undefined,
+      isBackendMode ? filters.value : undefined,
     )
   })
 
   let requestKeyInitialized = false
+  let skipNextRequestKeyPaginationReset = false
   watchRequestKeyChange(requestKey, () => {
     // 首次 immediate 触发不重置页码，保留用户配置的初始 current；
-    // 之后查询条件变化时才回到第一页
-    if (requestKeyInitialized) {
+    // 之后查询条件变化时才回到第一页。init 动作写入默认值也视为首次，不重置页码。
+    if (requestKeyInitialized && !skipNextRequestKeyPaginationReset) {
       setPagination({
         ...pagination.value,
         current: 1,
       })
     }
+    skipNextRequestKeyPaginationReset = false
     requestKeyInitialized = true
     abortFetch()
     fetchListDebounce(false)
   })
 
   const onTableChange: ProTableProps['onChange'] = (pageInfo, filt, sort, extra) => {
+    if (extra.action === 'init') {
+      skipNextRequestKeyPaginationReset = true
+    }
     if (extra.action === 'paginate') {
       setPagination({ ...pagination.value, ...pageInfo })
     }
-    if (extra.action === 'sort') {
+    if (extra.action === 'sort' || extra.action === 'init') {
       sorters.value = formatSorters(sort)
     }
 
-    if (extra.action === 'filter') {
-      filter.value = filt
+    if (extra.action === 'filter' || extra.action === 'init') {
+      filters.value = filt
     }
     props.onChange?.(pageInfo, filt, sort, extra)
   }

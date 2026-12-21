@@ -68,8 +68,8 @@ export interface RowsRefsItem {
 }
 // const SpinSizes = ['small', 'default', 'large']
 export type SpinSize = 'small' | 'default' | 'large'
-// const TableActions = ['paginate', 'sort', 'filter']
-export type TableAction = 'paginate' | 'sort' | 'filter'
+// const TableActions = ['paginate', 'sort', 'filter', 'init']
+export type TableAction = 'paginate' | 'sort' | 'filter' | 'init'
 export interface StickyOffsets {
   left: readonly number[]
   right: readonly number[]
@@ -139,6 +139,7 @@ export type FlatRecord<T = DefaultRecordType> = {
   level: number
 }
 export type GetPopupContainer = (triggerNode: HTMLElement) => HTMLElement
+/** @internal 内部排序信息结构，对外统一使用 Sorters */
 export interface SorterResult<RecordType> {
   column?: ColumnType<RecordType>
   order?: SortOrder
@@ -152,7 +153,7 @@ export interface TableCurrentDataSource<RecordType = DefaultRecordType> {
 type ChangeEvent<RecordType> = (
   pagination: TablePaginationConfig,
   filters: TableFilters,
-  sorter: SorterResult<RecordType> | SorterResult<RecordType>[],
+  sorters: Sorters,
   extra: TableCurrentDataSource<RecordType>,
 ) => void
 type Scroll = {
@@ -528,22 +529,32 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Function as PropType<(filters: TableFilters) => void>,
   },
   onFiltersChange: {
-    type: Function as PropType<(filters: TableFilters, filterStates: FilterState<T>[]) => void>,
-  },
-  sortOrder: {
-    type: Object as PropType<Record<string, SortOrder>>,
-    default: undefined,
-  },
-  defaultSortOrder: {
-    type: Object as PropType<Record<string, SortOrder>>,
-    default: undefined,
-  },
-  'onUpdate:sortOrder': {
-    type: Function as PropType<(sortOrder: Record<string, SortOrder>) => void>,
-  },
-  onSorterChange: {
     type: Function as PropType<
-      (sorter: SorterResult<T> | SorterResult<T>[], sortStates: SortState<T>[]) => void
+      (
+        filters: TableFilters,
+        filterStates: FilterState<T>[],
+        changed?: { columnKey: string; value: ColumnFilterValue },
+      ) => void
+    >,
+  },
+  sorters: {
+    type: Object as PropType<Sorters>,
+    default: undefined,
+  },
+  defaultSorters: {
+    type: Object as PropType<Sorters>,
+    default: undefined,
+  },
+  'onUpdate:sorters': {
+    type: Function as PropType<(sorters: Sorters) => void>,
+  },
+  onSortersChange: {
+    type: Function as PropType<
+      (
+        sorters: Sorters,
+        sortStates: SortState<T>[],
+        changed?: { columnKey: string; sortOrder: SortOrder },
+      ) => void
     >,
   },
   /** @deprecated 使用 `summaryPosition`，`true` 对应 `'bottom'` */
@@ -769,6 +780,8 @@ export type FilterFieldType =
   | 'treeSelect'
   | 'cascader'
 
+export type FilterFn<RecordType = DefaultRecordType> = (value: any, record: RecordType) => boolean
+
 export interface FilterConfig<RecordType = DefaultRecordType> {
   /** 过滤控件类型，默认从 valueType 推导，推导不出默认 text */
   fieldType?: FilterFieldType
@@ -782,10 +795,12 @@ export interface FilterConfig<RecordType = DefaultRecordType> {
   /** 默认值 */
   defaultValue?: any
   /** 自定义前端过滤函数 */
-  onFilter?: (value: any, record: RecordType) => boolean
+  onFilter?: FilterFn<RecordType>
 }
 
 export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
+/** 表格级排序状态：键为 columnKey，值为排序方向 */
+export type Sorters = Record<string, SortOrder>
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 export type FilterValue = any[]
 export type FilterKey = any[] | null
@@ -956,13 +971,15 @@ export interface ColumnType<RecordType = DefaultRecordType>
         compare?: CompareFn<RecordType>
         /** Config multiple sorter order priority */
         multiple?: number
+        /** 排序方向循环顺序，默认 ['asc', 'desc'] */
+        directions?: SortOrder[]
+        /** 表头排序提示，覆盖表格级 showSorterTooltip */
+        showTooltip?: boolean | TooltipProps
       }
   showCellPopover?: boolean | PopoverProps
-  sortDirections?: SortOrder[]
-  showSorterTooltip?: boolean | TooltipProps
   filters?: ColumnFilterItem[]
-  /** 新 filter 对象，配置后旧的 filters/filterMultiple 等属性失效 */
-  filter?: boolean | FilterConfig<RecordType>
+  /** 新 filter 配置，函数写法等价于 { onFilter: fn }，其余属性取默认值；配置后旧的 filters/filterMultiple 等属性失效 */
+  filter?: boolean | FilterFn<RecordType> | FilterConfig<RecordType>
   filterIcon?: ({ filtered }: { filtered: boolean }) => any
   filterDropdown?: (props: FilterDropdownProps) => any
   filterMultiple?: boolean
@@ -1155,8 +1172,8 @@ export type Request<T = DefaultRecordType, U = Record<string, any>> = (
     current?: number
     keyword?: string
   },
-  sorters?: SorterResult<T>[],
-  filter?: TableFilters,
+  sorters?: Sorters,
+  filters?: TableFilters,
   abort?: AbortController,
 ) => Promise<Partial<RequestData<T>>>
 

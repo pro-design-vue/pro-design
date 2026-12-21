@@ -19,12 +19,47 @@ import type {
   ColumnFilterItem,
   DataIndex,
   FilterState,
+  ProTableDateFormatter,
 } from '../components/interface'
 
 import { computed, watchEffect, ref } from 'vue'
 import dayjs from 'dayjs'
 import { isEqual } from '@pro-design-vue/utils'
 import { normalizeFilterValue, resolveFilterFieldType } from '../utils/util'
+import { getDefaultDateFormat } from '../utils/editable'
+
+const DATE_FILTER_FIELD_TYPES = ['date', 'dateRange', 'time', 'timeRange']
+
+/**
+ * 日期类过滤值对外统一输出字符串或数字，不再泄漏 dayjs：
+ * - 默认 string：按列 valueType 选格式（time → HH:mm:ss，dateTime → YYYY-MM-DD HH:mm:ss，其余 YYYY-MM-DD）
+ * - number：时间戳
+ * - false：保持原值（显式不格式化）
+ * - 函数：交给调用方决定
+ */
+function formatFilterValueForOutput(
+  value: any,
+  column: { valueType?: unknown },
+  dateFormatter: ProTableDateFormatter | undefined,
+): any {
+  const formatOne = (item: any) => {
+    if (!dayjs.isDayjs(item)) return item
+    if (dateFormatter === false) return item
+    if (dateFormatter === 'number') return item.valueOf()
+    if (typeof dateFormatter === 'function') {
+      return dateFormatter(item, String(column.valueType ?? ''), undefined, column)
+    }
+    const valueType = String(column.valueType ?? '')
+    const fmt =
+      valueType === 'time' || valueType === 'timeRange'
+        ? getDefaultDateFormat('time')
+        : valueType === 'dateTime' || valueType === 'dateTimeRange'
+          ? 'YYYY-MM-DD HH:mm:ss'
+          : getDefaultDateFormat('date')
+    return item.format(fmt)
+  }
+  return Array.isArray(value) ? value.map(formatOne) : formatOne(value)
+}
 
 export type { FilterState } from '../components/interface'
 
@@ -47,6 +82,7 @@ export function flattenKeys(filters?: ColumnFilterItem[]) {
  */
 export function generateFilterInfo<RecordType>(
   filterStates: FilterState<RecordType>[],
+  dateFormatter?: ProTableDateFormatter,
 ): TableFilters {
   const currentFilters: TableFilters = {}
 
@@ -56,7 +92,14 @@ export function generateFilterInfo<RecordType>(
     const { filters } = column
     if (column.filter || hasFilterDropdown) {
       // `0` / `false` 也是合法的过滤值，不能用 `||` 判断
-      currentFilters[key] = isEmptyFilterValue(filteredKeys) ? null : (filteredKeys ?? null)
+      const value = isEmptyFilterValue(filteredKeys) ? null : (filteredKeys ?? null)
+      // 日期类过滤值对外统一转字符串/数字；内部过滤仍使用原始 dayjs 值
+      const effectiveFormatter =
+        (column as { dateFormatter?: ProTableDateFormatter }).dateFormatter ?? dateFormatter
+      currentFilters[key] =
+        value !== null && DATE_FILTER_FIELD_TYPES.includes(resolveFilterFieldType(column))
+          ? formatFilterValueForOutput(value, column, effectiveFormatter)
+          : value
     } else if (Array.isArray(filteredKeys)) {
       const keys = flattenKeys(filters)
       currentFilters[key] = keys.filter((originKey) => filteredKeys.includes(String(originKey)))
@@ -359,7 +402,12 @@ export function getFilterData<RecordType>(
     // filter: true 与 filter 对象配置均走前端默认过滤规则，过滤值为控件原始值
     if (columnFilter) {
       if (isEmptyFilterValue(filteredKeys)) return currentData
-      const customOnFilter = typeof columnFilter === 'object' ? columnFilter.onFilter : undefined
+      const customOnFilter =
+        typeof columnFilter === 'function'
+          ? columnFilter
+          : typeof columnFilter === 'object'
+            ? columnFilter.onFilter
+            : undefined
       if (customOnFilter) {
         return currentData.filter((record) => customOnFilter(filteredKeys, record))
       }
@@ -423,7 +471,11 @@ export default function useFilter<RecordType = DefaultRecordType>(
   // 过滤作用于原始数据，排序在其后进行（见 InteralTable 的接线）
   sourceData: Ref<RecordType[]>,
   allColumns: Ref<FinallyColumnType<RecordType>[]>,
-  onFilterChange: (filters: TableFilters, filterStates: FilterState<RecordType>[]) => void,
+  onFilterChange: (
+    filters: TableFilters,
+    filterStates: FilterState<RecordType>[],
+    changed?: { columnKey: string; value: ColumnFilterValue },
+  ) => void,
 ): {
   filterStates: Ref<FilterState<RecordType>[]>
   filters: ComputedRef<TableFilters>
@@ -435,9 +487,16 @@ export default function useFilter<RecordType = DefaultRecordType>(
     collectFilterStates<RecordType>(allColumns.value, true, props.defaultFilters),
   )
   const filterStates = ref<FilterState<RecordType>[]>([])
+  let lastFilters: TableFilters = {}
+  // 上一次读取到的受控 props，用于区分"外部改值"与"用户操作"；
+  // 初始化不算外部改值（首次生效值由 defaultFilters / 空状态决定）
+  let propsInitialized = false
 
   watchEffect(() => {
     const tableFilters = props.filters
+    // 初始化只记录基线，不算变化；之后任何来源导致的生效值变化都在这里 emit
+    const isInitial = !propsInitialized
+    propsInitialized = true
     const hasTableFilters = tableFilters !== undefined
     const collectedStates = collectFilterStates<RecordType>(
       allColumns.value,
@@ -470,9 +529,18 @@ export default function useFilter<RecordType = DefaultRecordType>(
     if (!(filterStates.value === newFilterStates || isEqual(filterStates.value, newFilterStates))) {
       filterStates.value = newFilterStates
     }
+
+    // 生效值变化（外部改值 / 列配置变化等）触发，changed 为 undefined（没有单一操作列）
+    const nextFilters = generateFilterInfo(newFilterStates, props.dateFormatter)
+    if (isInitial) {
+      lastFilters = nextFilters
+    } else if (!isEqual(lastFilters, nextFilters)) {
+      lastFilters = nextFilters
+      onFilterChange(nextFilters, newFilterStates, undefined)
+    }
   })
 
-  const filters = computed(() => generateFilterInfo(filterStates.value))
+  const filters = computed(() => generateFilterInfo(filterStates.value, props.dateFormatter))
   const filterData = computed(() => getFilterData(sourceData.value, filterStates.value))
 
   return {
@@ -489,7 +557,12 @@ export default function useFilter<RecordType = DefaultRecordType>(
         filteredKeys: normalizeFilterValue(filterState.column, filterState.filteredKeys),
       })
       filtStates.value = newFilterStates
-      onFilterChange(generateFilterInfo(newFilterStates), newFilterStates)
+      const nextFilters = generateFilterInfo(newFilterStates, props.dateFormatter)
+      lastFilters = nextFilters
+      onFilterChange(nextFilters, newFilterStates, {
+        columnKey: String(filterState.key),
+        value: nextFilters[filterState.key] ?? null,
+      })
     },
   }
 }

@@ -290,35 +290,35 @@ test('generateFilterInfo reports null for cleared columns', () => {
   assert.deepEqual(info, { name: null, status: null })
 })
 
-test('controlled sortOrder applies initial value and follows prop updates', async () => {
+test('controlled sorters applies initial value and follows prop updates', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age')])
   const allData = shallowRef([
     { key: 1, age: 3 },
     { key: 2, age: 1 },
     { key: 3, age: 2 },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: { age: 'descend' } })
+  const props = reactive<{ sorters?: Record<string, any> }>({ sorters: { age: 'descend' } })
   const { sortedData } = useSorter(props as any, allData, allColumns, () => {})
   await nextTick()
 
   assert.deepEqual(keysOf(sortedData.value), [1, 3, 2])
 
-  props.sortOrder = { age: 'ascend' }
+  props.sorters = { age: 'ascend' }
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [2, 3, 1])
 
-  props.sortOrder = {}
+  props.sorters = {}
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [1, 2, 3])
 })
 
-test('controlled sortOrder accepts asc / desc shorthand', async () => {
+test('controlled sorters accepts asc / desc shorthand', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age')])
   const allData = shallowRef([
     { key: 1, age: 3 },
     { key: 2, age: 1 },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: { age: 'desc' } })
+  const props = reactive<{ sorters?: Record<string, any> }>({ sorters: { age: 'desc' } })
   const { sortedData, sorterStates } = useSorter(props as any, allData, allColumns, () => {})
   await nextTick()
 
@@ -326,18 +326,18 @@ test('controlled sortOrder accepts asc / desc shorthand', async () => {
   assert.deepEqual(keysOf(sortedData.value), [1, 2])
 })
 
-test('controlled sortOrder ignores defaultSortOrder and unknown column keys', async () => {
+test('controlled sorters ignores defaultSorters and unknown column keys', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age')])
   const allData = shallowRef([
     { key: 1, age: 3 },
     { key: 2, age: 1 },
   ])
   const props = reactive<{
-    sortOrder?: Record<string, any>
-    defaultSortOrder?: Record<string, any>
+    sorters?: Record<string, any>
+    defaultSorters?: Record<string, any>
   }>({
-    sortOrder: { nope: 'ascend' },
-    defaultSortOrder: { age: 'descend' },
+    sorters: { nope: 'ascend' },
+    defaultSorters: { age: 'descend' },
   })
   const { sortedData } = useSorter(props as any, allData, allColumns, () => {})
   await nextTick()
@@ -345,13 +345,13 @@ test('controlled sortOrder ignores defaultSortOrder and unknown column keys', as
   assert.deepEqual(keysOf(sortedData.value), [1, 2])
 })
 
-test('controlled sortOrder only applies header change after prop is updated', async () => {
+test('controlled sorters only applies header change after prop is updated', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age')])
   const allData = shallowRef([
     { key: 1, age: 3 },
     { key: 2, age: 1 },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: {} })
+  const props = reactive<{ sorters?: Record<string, any> }>({ sorters: {} })
   const emitted: Record<string, any>[] = []
   const { sortedData, changeSorter } = useSorter(
     props as any,
@@ -374,7 +374,7 @@ test('controlled sortOrder only applies header change after prop is updated', as
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [1, 2])
 
-  props.sortOrder = { age: 'ascend' }
+  props.sorters = { age: 'ascend' }
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [2, 1])
 })
@@ -386,7 +386,7 @@ test('controlled multi-sort keeps other columns when one column changes', async 
     { key: 2, age: 1, name: 'z' },
     { key: 3, age: 2, name: 'a' },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: { age: 'ascend' } })
+  const props = reactive<{ sorters?: Record<string, any> }>({ sorters: { age: 'ascend' } })
   const calls: any[] = []
   const { changeSorter, sortedData } = useSorter(props as any, allData, allColumns, (...args) => {
     calls.push(args)
@@ -402,7 +402,7 @@ test('controlled multi-sort keeps other columns when one column changes', async 
     ],
   )
 
-  props.sortOrder = { age: 'ascend', name: 'ascend' }
+  props.sorters = { age: 'ascend', name: 'ascend' }
   await nextTick()
   assert.deepEqual(keysOf(sortedData.value), [2, 3, 1])
 })
@@ -410,30 +410,29 @@ test('controlled multi-sort keeps other columns when one column changes', async 
 test('cancelling controlled multi-sort emits remaining columns', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age', 2), sortColumn('name', 1)])
   const allData = shallowRef([{ key: 1, age: 2, name: 'b' }])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({
-    sortOrder: { age: 'ascend', name: 'ascend' },
+  const props = reactive<{ sorters?: Record<string, any> }>({
+    sorters: { age: 'ascend', name: 'ascend' },
   })
   const calls: any[] = []
-  const { sorter, changeSorter } = useSorter(props as any, allData, allColumns, (...args) => {
+  const { changeSorter } = useSorter(props as any, allData, allColumns, (...args) => {
     calls.push(args)
   })
   await nextTick()
-  assert.equal(Array.isArray(sorter.value), true)
 
   changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: 2, sortOrder: null })
   const remaining = calls[0][0]
-  assert.equal(Array.isArray(remaining), false)
-  assert.equal((remaining as any).columnKey, 'name')
+  assert.deepEqual(remaining, { name: 'asc' })
+  assert.deepEqual(calls[0][2], { columnKey: 'age', sortOrder: null })
 })
 
-test('sorter info exposes field / columnKey / order and empty state', async () => {
+test('sorters map reflects order and empty state', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([sortColumn('age')])
   const allData = shallowRef([
     { key: 1, age: 3 },
     { key: 2, age: 1 },
   ])
-  const props = reactive<{ sortOrder?: Record<string, any> }>({ sortOrder: {} })
-  const { sorter, changeSorter } = useSorter(props as any, allData, allColumns, () => {})
+  const props = reactive<{ sorters?: Record<string, any> }>({ sorters: {} })
+  const { sorters, changeSorter } = useSorter(props as any, allData, allColumns, () => {})
   await nextTick()
 
   changeSorter({
@@ -442,11 +441,9 @@ test('sorter info exposes field / columnKey / order and empty state', async () =
     multiplePriority: false,
     sortOrder: 'desc',
   })
-  props.sortOrder = { age: 'descend' }
+  props.sorters = { age: 'descend' }
   await nextTick()
-  assert.equal((sorter.value as any).order, 'desc')
-  assert.equal((sorter.value as any).field, 'age')
-  assert.equal((sorter.value as any).columnKey, 'age')
+  assert.deepEqual(sorters.value, { age: 'desc' })
 
   changeSorter({
     column: allColumns.value[0]!,
@@ -454,10 +451,9 @@ test('sorter info exposes field / columnKey / order and empty state', async () =
     multiplePriority: false,
     sortOrder: null,
   })
-  props.sortOrder = {}
+  props.sorters = {}
   await nextTick()
-  assert.equal((sorter.value as any).order, null)
-  assert.equal((sorter.value as any).column, undefined)
+  assert.deepEqual(sorters.value, {})
 })
 
 test('filtering runs on sorted data and keeps the sort order', async () => {

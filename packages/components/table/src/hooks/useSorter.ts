@@ -11,11 +11,11 @@ import type {
   ColumnType,
   SortOrder,
   ProTableProps,
-  SorterResult,
   DefaultRecordType,
   FinallyColumnType,
   CompareFn,
   SortState,
+  Sorters,
 } from '../components/interface'
 import type { ComputedRef, Ref } from 'vue'
 import { shallowRef, watchEffect, computed } from 'vue'
@@ -40,6 +40,19 @@ export function getMultiplePriority<RecordType>(column: ColumnType<RecordType>):
   }
   return false
 }
+
+export interface SorterConfig<RecordType> {
+  compare?: CompareFn<RecordType>
+  multiple?: number
+  directions?: SortOrder[]
+  showTooltip?: boolean | import('ant-design-vue').TooltipProps
+}
+
+export function getSorterConfig<RecordType>(
+  column: ColumnType<RecordType>,
+): SorterConfig<RecordType> | undefined {
+  return typeof column.sorter === 'object' ? column.sorter : undefined
+}
 export function nextSortDirection(
   sortDirections: SortOrder[],
   current: SortOrder | null,
@@ -60,7 +73,7 @@ export declare function getNewColumnsBySorter<RecordType>(
 function collectSortStates<RecordType = DefaultRecordType>(
   columns: FinallyColumnType<RecordType>[],
   init: boolean,
-  defaultSortOrder?: Record<string, SortOrder>,
+  defaultSorters?: Sorters,
   forceAll?: boolean,
 ): SortState<RecordType>[] {
   let sortStates: SortState<RecordType>[] = []
@@ -69,10 +82,10 @@ function collectSortStates<RecordType = DefaultRecordType>(
     if (column.children) {
       sortStates = [
         ...sortStates,
-        ...collectSortStates(column.children || [], init, defaultSortOrder, forceAll),
+        ...collectSortStates(column.children || [], init, defaultSorters, forceAll),
       ]
     } else if (column.sorter) {
-      const tableDefaultOrder = defaultSortOrder?.[column.columnKey]
+      const tableDefaultOrder = defaultSorters?.[column.columnKey]
       if (init && tableDefaultOrder) {
         sortStates.push({
           column,
@@ -154,97 +167,87 @@ function getSortData<RecordType>(
     })
 }
 
-function stateToInfo<RecordType>(sorterStates: SortState<RecordType>) {
-  const { column, sortOrder } = sorterStates
-  return {
-    column: column.originColumn,
-    order: sortOrder,
-    field: column.dataIndex,
-    columnKey: column.columnKey,
-  }
-}
-
-function generateSorterInfo<RecordType>(
-  sorterStates: SortState<RecordType>[],
-): SorterResult<RecordType> | SorterResult<RecordType>[] {
-  const list = sorterStates.filter(({ sortOrder }) => sortOrder).map(stateToInfo)
-  if (list.length === 0 && sorterStates.length) {
-    return {
-      ...stateToInfo(sorterStates[sorterStates.length - 1]!),
-      column: undefined,
-    }
-  }
-
-  if (list.length <= 1) {
-    return (list[0] || {}) as SorterResult<RecordType>
-  }
-
-  return list as SorterResult<RecordType>[]
+function generateSorters<RecordType>(sorterStates: SortState<RecordType>[]): Sorters {
+  // 按 multiplePriority 降序输出，使 onSortersChange / onChange / request 的 map 键顺序
+  // 与前端实际生效的排序优先级一致（数字越大越优先）。
+  return [...sorterStates]
+    .sort((a, b) => (b.multiplePriority as number) - (a.multiplePriority as number))
+    .reduce<Sorters>((acc, state) => {
+      if (state.sortOrder) {
+        acc[state.key] = state.sortOrder
+      }
+      return acc
+    }, {})
 }
 
 export default function useSorter<RecordType = DefaultRecordType>(
   props: ProTableProps,
   allData: Ref<any[]>,
   allColumns: Ref<FinallyColumnType[]>,
-  onSorterChange: (
-    sorterResult: SorterResult<RecordType> | SorterResult<RecordType>[],
+  onSortersChange: (
+    sorters: Sorters,
     sortStates: SortState<RecordType>[],
+    changed?: { columnKey: string; sortOrder: SortOrder },
   ) => void,
 ): {
   sortedData: ComputedRef<any[]>
   sorterStates: Ref<SortState<RecordType>[]>
-  sorter: ComputedRef<SorterResult<RecordType> | SorterResult<RecordType>[]>
-  getSorters: (
-    newSorterStates: SortState<RecordType>[],
-  ) => SorterResult<RecordType> | SorterResult<RecordType>[]
+  sorters: ComputedRef<Sorters>
   changeSorter: (sortState: SortState<RecordType>) => void
 } {
   const sortStates = shallowRef<SortState<RecordType>[]>(
     collectSortStates<RecordType>(
       (allColumns.value || []) as FinallyColumnType<RecordType>[],
       true,
-      props.defaultSortOrder,
-      props.sortOrder !== undefined,
+      props.defaultSorters,
+      props.sorters !== undefined,
     ),
   )
   const sorterStates = shallowRef<SortState<RecordType>[]>([])
   let sorterTouched = false
+  let lastSorters: Sorters = {}
+  let propsInitialized = false
 
   watchEffect(() => {
-    const tableSortOrder = props.sortOrder
-    const hasTableSort = tableSortOrder !== undefined
+    const tableSorters = props.sorters
+    // 初始化只记录基线，不算变化；之后任何来源导致的生效值变化都在这里 emit
+    const isInitial = !propsInitialized
+    propsInitialized = true
+    const hasTableSorters = tableSorters !== undefined
     // 始终读取内部排序状态：用户点击表头（changeSorter）后需要重新计算，
-    // 否则已应用 defaultSortOrder 时首次点击不会更新排序
+    // 否则已应用 defaultSorters 时首次点击不会更新排序
     const internalStates = sortStates.value
-    let validate = true
     const collectedStates = collectSortStates(
       allColumns.value,
-      !sorterTouched || hasTableSort,
-      props.defaultSortOrder,
-      hasTableSort,
+      !sorterTouched || hasTableSorters,
+      props.defaultSorters,
+      hasTableSorters,
     ) as SortState<RecordType>[]
+
+    // 受控时先把每列的排序方向用 props.sorters 覆盖，再统一走下面的 multiple 校验。
+    // 方案 2：配置了 sorter.multiple 才允许多列，否则只认第一个有排序的列。
+    const sourceStates: SortState<RecordType>[] = hasTableSorters
+      ? collectedStates.map((state) => {
+          const order = tableSorters?.[state.key]
+          return {
+            ...state,
+            sortOrder: order !== undefined ? normalizeSortOrder(order) : null,
+          }
+        })
+      : collectedStates
+
     let validateStates: SortState<RecordType>[] = []
-    const patchStates = (state: SortState<RecordType>) => {
-      if (validate) {
-        validateStates.push(state)
-      } else {
-        validateStates.push({
-          ...state,
-          sortOrder: null,
-        })
-      }
-    }
-    if (hasTableSort) {
-      collectedStates.forEach((state: SortState<RecordType>) => {
-        const order = tableSortOrder?.[state.key]
-        patchStates({
-          ...state,
-          sortOrder: order !== undefined ? normalizeSortOrder(order) : null,
-        })
-      })
-    } else if (collectedStates.length) {
+    if (sourceStates.length) {
+      let validate = true
       let multipleMode: boolean | null = null
-      collectedStates.forEach((state: SortState<RecordType>) => {
+      const patchStates = (state: SortState<RecordType>) => {
+        if (validate) {
+          validateStates.push(state)
+        } else {
+          validateStates.push({ ...state, sortOrder: null })
+        }
+      }
+      sourceStates.forEach((state) => {
         if (multipleMode === null) {
           patchStates(state)
           if (state.sortOrder) {
@@ -267,31 +270,37 @@ export default function useSorter<RecordType = DefaultRecordType>(
     if (!(sorterStates.value === validateStates || isEqual(sorterStates.value, validateStates))) {
       sorterStates.value = validateStates
     }
+
+    // 生效值变化（外部改值 / 列配置变化等）触发，changed 为 undefined（没有单一操作列）
+    const nextSorters = generateSorters(validateStates)
+    if (isInitial) {
+      lastSorters = nextSorters
+    } else if (!isEqual(lastSorters, nextSorters)) {
+      lastSorters = nextSorters
+      onSortersChange(nextSorters, validateStates, undefined)
+    }
   })
 
   const sortedData = computed(() => getSortData(allData.value, sorterStates.value, 'children'))
-  const sorter = computed<SorterResult<RecordType> | SorterResult<RecordType>[]>(() =>
-    generateSorterInfo(sorterStates.value),
-  )
+  const sorters = computed<Sorters>(() => generateSorters(sorterStates.value))
 
   return {
     sortedData,
     sorterStates,
-    sorter,
-    getSorters: (newSorterStates: SortState<RecordType>[]) => generateSorterInfo(newSorterStates),
+    sorters,
     changeSorter: function (sortState: SortState<RecordType>) {
       const normalizedState = {
         ...sortState,
         sortOrder: normalizeSortOrder(sortState.sortOrder),
       }
       let newSorterStates: SortState<RecordType>[]
-      if (
-        normalizedState.multiplePriority !== false &&
-        sorterStates.value.length &&
-        sorterStates.value[0]?.multiplePriority !== false
-      ) {
+      if (normalizedState.multiplePriority !== false) {
+        // 被点击列支持多列：保留其他支持多列的列，替换同 key 的列。
+        // 不再依赖 sorterStates[0]，避免受控重建后首列恰好是单列 sorter 时误降级。
         newSorterStates = [
-          ...sorterStates.value.filter(({ key }) => key !== normalizedState.key),
+          ...sorterStates.value.filter(
+            ({ key, multiplePriority }) => key !== normalizedState.key && multiplePriority !== false,
+          ),
           normalizedState,
         ]
       } else {
@@ -299,7 +308,12 @@ export default function useSorter<RecordType = DefaultRecordType>(
       }
       sorterTouched = true
       sortStates.value = newSorterStates!
-      onSorterChange(generateSorterInfo(newSorterStates), newSorterStates)
+      const nextSorters = generateSorters(newSorterStates)
+      lastSorters = nextSorters
+      onSortersChange(nextSorters, newSorterStates, {
+        columnKey: String(normalizedState.key),
+        sortOrder: normalizedState.sortOrder,
+      })
     },
   }
 }

@@ -6,7 +6,7 @@ export interface RequestKey {
   innerParams: unknown
   formSearch: unknown
   sorters: unknown
-  filter: unknown
+  filters: unknown
 }
 
 export function createRequestKey(
@@ -14,14 +14,14 @@ export function createRequestKey(
   innerParams: unknown,
   formSearch: unknown,
   sorters: unknown,
-  filter: unknown,
+  filters: unknown,
 ): RequestKey {
   return {
     params,
     innerParams,
     formSearch,
     sorters,
-    filter,
+    filters,
   }
 }
 

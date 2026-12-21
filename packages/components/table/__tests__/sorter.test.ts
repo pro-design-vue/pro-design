@@ -5,7 +5,7 @@ import { shallowRef, nextTick } from 'vue'
 import type { FinallyColumnType } from '../src/components/interface'
 import useSorter, { nextSortDirection, normalizeSortOrder } from '../src/hooks/useSorter'
 
-test('table-level defaultSortOrder is applied after columns become available', async () => {
+test('table-level defaultSorters is applied after columns become available', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([])
   const allData = shallowRef([
     { key: 2, age: 2 },
@@ -13,7 +13,7 @@ test('table-level defaultSortOrder is applied after columns become available', a
   ])
 
   const { sorterStates, sortedData } = useSorter(
-    { defaultSortOrder: { age: 'ascend' } } as any,
+    { defaultSorters: { age: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -36,7 +36,7 @@ test('table-level defaultSortOrder is applied after columns become available', a
   )
 })
 
-test('user interaction prevents table-level defaultSortOrder from being reapplied', async () => {
+test('user interaction prevents table-level defaultSorters from being reapplied', async () => {
   const createColumn = () =>
     ({
       columnKey: 'age',
@@ -50,7 +50,7 @@ test('user interaction prevents table-level defaultSortOrder from being reapplie
     { key: 1, age: 1 },
   ])
   const { sorterStates, changeSorter } = useSorter(
-    { defaultSortOrder: { age: 'asc' } } as any,
+    { defaultSorters: { age: 'asc' } } as any,
     allData,
     allColumns,
     () => {},
@@ -72,7 +72,7 @@ test('user interaction prevents table-level defaultSortOrder from being reapplie
   assert.equal(sorterStates.value[0]?.sortOrder, null)
 })
 
-test('table-level defaultSortOrder initializes sort state', async () => {
+test('table-level defaultSorters initializes sort state', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     {
       columnKey: 'age',
@@ -86,7 +86,7 @@ test('table-level defaultSortOrder initializes sort state', async () => {
   ])
 
   const { sorterStates, sortedData } = useSorter(
-    { defaultSortOrder: { age: 'ascend' } } as any,
+    { defaultSorters: { age: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -100,7 +100,7 @@ test('table-level defaultSortOrder initializes sort state', async () => {
   )
 })
 
-test('table-level controlled sortOrder overrides default sort state', async () => {
+test('table-level controlled sorters overrides default sort state', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     {
       columnKey: 'age',
@@ -114,7 +114,7 @@ test('table-level controlled sortOrder overrides default sort state', async () =
   ])
 
   const { sorterStates, sortedData } = useSorter(
-    { sortOrder: { age: 'descend' } } as any,
+    { sorters: { age: 'descend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -148,7 +148,7 @@ test('multiple sort applies columns by multiple priority', async () => {
   ])
 
   const { sortedData } = useSorter(
-    { defaultSortOrder: { age: 'ascend', name: 'ascend' } } as any,
+    { defaultSorters: { age: 'ascend', name: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -230,7 +230,7 @@ test('tree children are sorted recursively', async () => {
   ])
 
   const { sortedData } = useSorter(
-    { defaultSortOrder: { age: 'ascend' } } as any,
+    { defaultSorters: { age: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -260,8 +260,8 @@ test('sorter=true keeps local data order for remote backend sorting', async () =
     { key: 1, age: 1 },
   ])
 
-  const { sorterStates, sortedData, sorter } = useSorter(
-    { defaultSortOrder: { age: 'ascend' } } as any,
+  const { sorterStates, sortedData, sorters } = useSorter(
+    { defaultSorters: { age: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -273,11 +273,10 @@ test('sorter=true keeps local data order for remote backend sorting', async () =
     sortedData.value.map((item) => item.key),
     [2, 1],
   )
-  assert.equal((sorter.value as any).order, 'asc')
-  assert.equal((sorter.value as any).field, 'age')
+  assert.deepEqual(sorters.value, { age: 'asc' })
 })
 
-test('user sort click updates state after table-level defaultSortOrder was applied', async () => {
+test('user sort click updates state after table-level defaultSorters was applied', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     {
       columnKey: 'age',
@@ -296,7 +295,7 @@ test('user sort click updates state after table-level defaultSortOrder was appli
   ])
 
   const { sorterStates, sortedData, changeSorter } = useSorter(
-    { defaultSortOrder: { age: 'ascend' } } as any,
+    { defaultSorters: { age: 'ascend' } } as any,
     allData,
     allColumns,
     () => {},
@@ -330,8 +329,8 @@ test('nextSortDirection cycles through sortDirections', () => {
   assert.equal(nextSortDirection(directions, 'descend'), undefined)
 })
 
-test('sortOrder accepts ascend / descend aliases and normalizes to asc / desc', () => {
-  // 输入兼容 antd 写法，内部状态、sorter.order 与 update:sortOrder 统一输出 asc / desc
+test('sorters accepts ascend / descend aliases and normalizes to asc / desc', () => {
+  // 输入兼容 antd 写法，内部状态、sorter.order 与 update:sorters 统一输出 asc / desc
   assert.equal(normalizeSortOrder('ascend'), 'asc')
   assert.equal(normalizeSortOrder('descend'), 'desc')
   assert.equal(normalizeSortOrder('asc'), 'asc')

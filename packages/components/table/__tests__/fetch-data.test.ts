@@ -49,6 +49,7 @@ const loadModules = () => {
 async function setupFetchData(options: {
   props?: Record<string, any>
   respond: (call: RequestCall, callIndex: number) => any
+  initialChange?: (actions: any) => void
 }) {
   const { vue, useFetchData } = await loadModules()
   const { createApp, computed, reactive } = vue
@@ -72,6 +73,7 @@ async function setupFetchData(options: {
   const app = createApp({
     setup() {
       actions = useFetchData(getData, props)
+      options.initialChange?.(actions)
       return () => null
     },
   })
@@ -147,7 +149,7 @@ test('修改 pageSize 触发 request', async () => {
   unmount()
 })
 
-test('排序变化重置页码并按 multiple 优先级传递 sorters', async () => {
+test('排序变化重置页码并过滤空值后传递 sorters', async () => {
   const { actions, calls, unmount } = await setupFetchData({
     respond: () => ({ data: makeRows(10), total: 25, success: true }),
   })
@@ -158,21 +160,14 @@ test('排序变化重置页码并按 multiple 优先级传递 sorters', async ()
   actions.onTableChange(
     { current: 2, pageSize: 10 },
     {},
-    [
-      { field: 'age', order: 'desc', column: { sorter: { multiple: 1 } } },
-      { field: 'name', order: 'asc', column: { sorter: { multiple: 2 } } },
-      { field: 'other', order: undefined, column: {} },
-    ],
+    { age: 'desc', name: 'asc', other: null },
     { action: 'sort', currentDataSource: [] },
   )
   await flush()
 
   const last = calls[calls.length - 1]!
   assert.equal(last.params.current, 1)
-  assert.deepEqual(last.sorters, [
-    { field: 'name', order: 'asc' },
-    { field: 'age', order: 'desc' },
-  ])
+  assert.deepEqual(last.sorters, { age: 'desc', name: 'asc' })
   unmount()
 })
 
@@ -234,13 +229,13 @@ test('remoteFilterSort 强制把排序/过滤交给服务端处理', async () =>
   actions.onTableChange(
     { current: 1, pageSize: 10 },
     {},
-    [{ field: 'id', order: 'desc', column: {} }],
+    { id: 'desc' },
     { action: 'sort', currentDataSource: [] },
   )
   await flush()
 
   assert.equal(calls.length, 2)
-  assert.deepEqual(calls[1]!.sorters, [{ field: 'id', order: 'desc' }])
+  assert.deepEqual(calls[1]!.sorters, { id: 'desc' })
   unmount()
 })
 
@@ -352,5 +347,81 @@ test('manualRequest 首次不请求，reload 后正常加载', async () => {
   await actions.reload()
   await flush()
   assert.equal(calls.length, 1)
+  unmount()
+})
+
+test('defaults applied during setup make the first request carry filters/sorters', async () => {
+  const changes: any[] = []
+  const { calls, unmount } = await setupFetchData({
+    props: {
+      remoteFilterSort: true,
+      onChange: (...args: any[]) => changes.push(args),
+    },
+    respond: () => ({ data: makeRows(10), total: 25, success: true }),
+    initialChange: (actions) =>
+      actions.onTableChange(
+        {},
+        { status: 'active' },
+        { age: 'asc' },
+        { action: 'init', currentDataSource: [] },
+      ),
+  })
+  await flush()
+
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0]!.filter, { status: 'active' })
+  assert.deepEqual(calls[0]!.sorters, { age: 'asc' })
+  assert.equal(changes.length, 1)
+  assert.equal(changes[0]![3].action, 'init')
+  unmount()
+})
+
+test('init action keeps configured initial pagination', async () => {
+  const { actions, calls, unmount } = await setupFetchData({
+    props: { pagination: { current: 2, pageSize: 5 }, remoteFilterSort: true },
+    respond: () => ({ data: makeRows(5, 5), total: 25, success: true }),
+    initialChange: (actions) =>
+      actions.onTableChange(
+        {},
+        { status: 'active' },
+        {},
+        { action: 'init', currentDataSource: [] },
+      ),
+  })
+  await flush()
+
+  assert.equal(actions.pagination.value.current, 2)
+  assert.equal(calls[0]!.params.current, 2)
+  unmount()
+})
+
+test('init action seeds request with default filters/sorters and fires onChange', async () => {
+  const changes: any[] = []
+  const { actions, calls, unmount } = await setupFetchData({
+    props: {
+      remoteFilterSort: true,
+      onChange: (...args: any[]) => changes.push(args),
+    },
+    respond: () => ({ data: makeRows(10), total: 25, success: true }),
+  })
+  await flush()
+  assert.equal(calls[0]!.sorters, undefined)
+  assert.equal(calls[0]!.filter, undefined)
+
+  actions.onTableChange(
+    {},
+    { status: 'active' },
+    { age: 'asc' },
+    { action: 'init', currentDataSource: [] },
+  )
+  await flush()
+
+  assert.equal(changes.length, 1)
+  assert.deepEqual(changes[0]![1], { status: 'active' })
+  assert.deepEqual(changes[0]![2], { age: 'asc' })
+  assert.equal(changes[0]![3].action, 'init')
+  const last = calls[calls.length - 1]!
+  assert.deepEqual(last.sorters, { age: 'asc' })
+  assert.deepEqual(last.filter, { status: 'active' })
   unmount()
 })
