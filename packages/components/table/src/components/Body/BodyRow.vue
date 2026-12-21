@@ -22,6 +22,7 @@ import { useInjectBodyRows, useProvideBodyRow } from '../context/BodyRowsContext
 import { ExpandColumnKey } from '../../hooks/useColumns'
 import { RenderSlot } from '../../utils/renderVNode'
 import { useInjectHover } from '../../hooks/useHover'
+import { useInjectEditable } from '../../hooks/useEditable'
 import { addClass, removeClass } from '../../utils/class'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import ResizeObserver from 'resize-observer-polyfill'
@@ -71,6 +72,7 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const rowInstance = getCurrentInstance()
     const { table } = useProConfigInject()
+    const editableCtx = useInjectEditable()
     let isUnmount = false
     const bodyRow = ref()
 
@@ -180,6 +182,7 @@ export default defineComponent({
 
     const isDragging = eagerComputed(() => tableContext.draggingRowKey.value === props.rowKey)
     const isRowHover = eagerComputed(() => hoverRowKey.value === props.rowKey)
+    const isRowEditing = eagerComputed(() => editableCtx.isEditing(props.rowKey!))
 
     watch(
       [isRowHover, bodyRow],
@@ -285,6 +288,7 @@ export default defineComponent({
           [`${prefixCls}-row-even`]: isEven,
           [`${prefixCls}-no-height`]: !height.value,
           [`${prefixCls}-row-selected`]: isSelected.value,
+          [`${prefixCls}-row-editing`]: isRowEditing.value,
         },
         props.getRowClassName?.(record, rowIndex!, indent),
       )

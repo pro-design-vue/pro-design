@@ -329,6 +329,9 @@ export default defineComponent({
     const {
       openEditor,
       closeEditor,
+      editKeys,
+      editCellKeys,
+      savingRowKeys,
       startEdit,
       stopEdit,
       startEditRow,
@@ -868,6 +871,9 @@ export default defineComponent({
       stopEdit,
       saveEdit,
       isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
+      editingRowKeys: editKeys,
+      editingCellKeys: editCellKeys,
+      savingRowKeys,
     })
 
     watch(
@@ -886,6 +892,7 @@ export default defineComponent({
       stopEdit,
       saveEdit,
       isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
+      savingRowKeys,
       rootRef,
       rawData,
       getRowFlattenIndexByKey,

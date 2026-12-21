@@ -113,6 +113,7 @@ export const useProvideEditable = (
   const singleActive = computed(() => !isRowEdit.value && !!config.value?.singleActive)
 
   const editCellKeys = shallowRef<string[]>([])
+  const savingRowKeys = shallowRef<Key[]>([])
   const editKeys = shallowRef<Key[]>([
     ...(config.value?.editKeys ?? config.value?.defaultEditKeys ?? []),
   ])
@@ -256,7 +257,7 @@ export const useProvideEditable = (
     return first ? getCellKey(first.rowKey!, first.columnKey!) : undefined
   }
 
-  const getEditData = (rowKey?: Key): EditableChange[] => {
+  const getEditData = (rowKey?: Key, changedOnly = false): EditableChange[] => {
     const keys = getAffectedRowKeys(rowKey)
     const changes: EditableChange[] = []
     keys.forEach((key) => {
@@ -264,6 +265,7 @@ export const useProvideEditable = (
       if (!editRow) return
       const originRecord = getRecordByKey(key)
       Object.keys(editRow).forEach((dataIndex) => {
+        if (changedOnly && isEqual(editRow[dataIndex], originRecord?.[dataIndex])) return
         changes.push({
           rowKey: key,
           columnKey: dataIndex,
@@ -280,24 +282,27 @@ export const useProvideEditable = (
     const editRow = nextRow ?? editRowsMap.value[rowKey]
     if (!editRow) return
     const indexs = getIndexsByKey(rowKey)
+    // 必须替换数组引用：过滤/排序/分页链路依赖 computed，原地 splice 不会触发下游刷新。
+    const nextData = [...rawData.value]
     if (!indexs || !indexs.length) {
-      rawData.value.push(editRow)
-      triggerRef(rawData)
-      return
-    }
-    if (indexs.length === 1) {
-      rawData.value.splice(indexs[0]!, 1, editRow)
-    } else if (indexs.length > 1) {
-      let current = rawData.value
-      for (let i = 0; i < indexs.length - 1; i++) {
+      nextData.push(editRow)
+    } else if (indexs.length === 1) {
+      nextData[indexs[0]!] = editRow
+    } else {
+      let current = nextData
+      for (let i = 0; i < indexs.length - 1; i += 1) {
         const index = indexs[i]!
         if (i === indexs.length - 2) {
           current[index] = editRow
           break
         }
-        current = (current[index]?.children ?? []) as DefaultRecordType[]
+        const parent = { ...current[index]! }
+        parent.children = [...((parent.children ?? []) as DefaultRecordType[])]
+        current[index] = parent
+        current = parent.children as DefaultRecordType[]
       }
     }
+    rawData.value = nextData
     triggerRef(rawData)
   }
 
@@ -391,11 +396,11 @@ export const useProvideEditable = (
         collectOtherEditingCells(editingCells.value, cellKey, { excludePersistent: true }).forEach(
           (cell) => {
             if (cell.submitting?.value) return
-            void cell
-              .validateEdit()
-              .then((result) => {
+            const submit = cell.submitEdit ?? (async () => (await cell.validateEdit()) === true)
+            void submit()
+              .then((success) => {
                 if (token !== singleActiveToken.value) return
-                if (result !== true) return
+                if (!success) return
                 exitCellEdit(cell.rowKey, cell.columnKey)
               })
               .catch(() => {})
@@ -425,39 +430,57 @@ export const useProvideEditable = (
   ): Promise<[EditableSaveError | undefined, DefaultRecordType[]]> => {
     if (!enabled.value) return [undefined, rawData.value]
 
-    const scope = rowKey === undefined ? undefined : { rowKey }
-    const result = await validateEdit(scope)
-
-    if (result.errors.length) {
-      return [
-        {
-          type: 'validate',
-          errors: result.errors,
-          errorMap: result.errorMap,
-          firstErrorKey: getFirstErrorKey(result.errors),
-        },
-        rawData.value,
-      ]
-    }
-
     const keys = getAffectedRowKeys(rowKey)
-    if (!keys.length) return [undefined, rawData.value]
-
-    const changes = getEditData(rowKey)
-    const saveResult = await config.value?.onSave?.(changes)
-    if (
-      saveResult === false ||
-      (saveResult &&
-        typeof saveResult === 'object' &&
-        (saveResult as { success?: boolean }).success === false)
-    ) {
-      return [{ type: 'save', reason: saveResult }, rawData.value]
+    if (keys.length) {
+      savingRowKeys.value = [...new Set([...savingRowKeys.value, ...keys])]
     }
+    try {
+      const scope = rowKey === undefined ? undefined : { rowKey }
+      const result = await validateEdit(scope)
 
-    keys.forEach((key) => updateRowData(key))
-    keys.forEach((key) => finishEdit(key))
-    emitDataSourceChange(rawData.value)
-    return [undefined, rawData.value]
+      if (result.errors.length) {
+        return [
+          {
+            type: 'validate',
+            errors: result.errors,
+            errorMap: result.errorMap,
+            firstErrorKey: getFirstErrorKey(result.errors),
+          },
+          rawData.value,
+        ]
+      }
+
+      if (!keys.length) return [undefined, rawData.value]
+
+      const changes = getEditData(rowKey, true)
+      const changesByRow = new Map<Key, EditableChange[]>()
+      changes.forEach((item) => {
+        const rowChanges = changesByRow.get(item.rowKey) ?? []
+        rowChanges.push(item)
+        changesByRow.set(item.rowKey, rowChanges)
+      })
+      for (const rowChanges of changesByRow.values()) {
+        const first = rowChanges[0]!
+        const saveResult = await config.value?.onSave?.(first.record, rowChanges)
+        if (
+          saveResult === false ||
+          (saveResult &&
+            typeof saveResult === 'object' &&
+            (saveResult as { success?: boolean }).success === false)
+        ) {
+          return [{ type: 'save', reason: saveResult }, rawData.value]
+        }
+      }
+
+      keys.forEach((key) => updateRowData(key))
+      keys.forEach((key) => finishEdit(key))
+      emitDataSourceChange(rawData.value)
+      return [undefined, rawData.value]
+    } finally {
+      if (keys.length) {
+        savingRowKeys.value = savingRowKeys.value.filter((key) => !keys.includes(key))
+      }
+    }
   }
 
   const startEditRow = (rowKey: Key): boolean => {
@@ -485,6 +508,7 @@ export const useProvideEditable = (
   const clearEdit = () => {
     editCellKeys.value = []
     editKeys.value = []
+    savingRowKeys.value = []
     editRowsMap.value = reactive({})
     editingCells.value = {}
     syncEditKeySets()
@@ -612,6 +636,7 @@ export const useProvideEditable = (
     exitCellEdit,
     editCellKeys,
     editKeys,
+    savingRowKeys,
     editRowsMap,
     openEditor,
     closeEditor,

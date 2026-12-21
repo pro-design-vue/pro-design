@@ -86,6 +86,7 @@ async function setupEditable(options: {
       rowKey: any,
       columnKey: any,
       validateEdit: () => Promise<any> = async () => true,
+      submitEdit: () => Promise<boolean> = async () => true,
     ) {
       actions.setEditingCell({
         rowKey,
@@ -96,6 +97,7 @@ async function setupEditable(options: {
         originRecord: getRecordByKey(rowKey),
         persistent: false,
         validateEdit,
+        submitEdit,
         submitting: shallowRef(false),
       })
     },
@@ -159,12 +161,14 @@ test('cell mode stopEdit keeps the committed value in the edit row', async () =>
 })
 
 test('row mode saveEdit writes the edit row back without internal keys', async () => {
-  const changes: any[] = []
+  let savedRow: any
+  let savedChanges: any[] = []
   const ctx = await setupEditable({
     editable: {
       mode: 'row',
-      onSave: (list: any[]) => {
-        changes.push(...list)
+      onSave: (row: any, list: any[]) => {
+        savedRow = row
+        savedChanges = list
         return true
       },
     },
@@ -182,9 +186,10 @@ test('row mode saveEdit writes the edit row back without internal keys', async (
 
   const [err] = await actions.saveEdit()
   assert.equal(err, undefined)
+  assert.deepEqual(savedRow, { id: 1, name: 'new' })
   assert.deepEqual(
-    changes.map((item) => item.columnKey),
-    ['id', 'name'],
+    savedChanges.map((item) => item.columnKey),
+    ['name'],
   )
   assert.deepEqual(
     Object.keys(rawData.value[0]!).filter((key) => key !== 'id' && key !== 'name'),
@@ -194,12 +199,14 @@ test('row mode saveEdit writes the edit row back without internal keys', async (
 })
 
 test('cell mode saveEdit persists pending edit row changes', async () => {
-  const changes: any[] = []
+  let savedRow: any
+  let savedChanges: any[] = []
   const ctx = await setupEditable({
     editable: {
       mode: 'cell',
-      onSave: (list: any[]) => {
-        changes.push(...list)
+      onSave: (row: any, list: any[]) => {
+        savedRow = row
+        savedChanges = list
         return true
       },
     },
@@ -220,9 +227,54 @@ test('cell mode saveEdit persists pending edit row changes', async () => {
   const [err] = await actions.saveEdit()
   assert.equal(err, undefined)
   assert.equal(rawData.value[0]!.city, 'sz')
+  assert.deepEqual(savedRow, { id: 1, name: 'a', city: 'sz' })
   assert.deepEqual(
-    changes.map((item) => item.columnKey),
-    ['id', 'name', 'city'],
+    savedChanges.map((item) => item.columnKey),
+    ['city'],
+  )
+})
+
+test('batch saveEdit calls onSave once per row with a single row object', async () => {
+  const calls: any[] = []
+  const ctx = await setupEditable({
+    editable: {
+      mode: 'cell',
+      onSave: (row: any, list: any[]) => {
+        calls.push({ row, list })
+        return true
+      },
+    },
+    columns: [
+      { title: '名称', dataIndex: 'name', editable: true },
+      { title: '城市', dataIndex: 'city', editable: true },
+    ],
+    data: [
+      { id: 1, name: 'a', city: 'gz' },
+      { id: 2, name: 'b', city: 'sh' },
+    ],
+  })
+  const { actions } = ctx
+
+  actions.startEdit(1, 'name')
+  ctx.setEditingCell(1, 'name')
+  actions.startEdit(2, 'city')
+  ctx.setEditingCell(2, 'city')
+  actions.editRowsMap.value[1] = { id: 1, name: 'a2', city: 'gz' }
+  actions.editRowsMap.value[2] = { id: 2, name: 'b', city: 'sz' }
+
+  const [err] = await actions.saveEdit()
+
+  assert.equal(err, undefined)
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[0]!.row, { id: 1, name: 'a2', city: 'gz' })
+  assert.deepEqual(
+    calls[0]!.list.map((item) => item.columnKey),
+    ['name'],
+  )
+  assert.deepEqual(calls[1]!.row, { id: 2, name: 'b', city: 'sz' })
+  assert.deepEqual(
+    calls[1]!.list.map((item) => item.columnKey),
+    ['city'],
   )
 })
 
@@ -321,4 +373,89 @@ test('row mode onlyOne rejects starting another row', async () => {
   assert.equal(actions.startEdit(2), false)
   assert.deepEqual(rejected, [[1]])
   assert.deepEqual(actions.editKeys.value, [1])
+})
+
+test('saveEdit replaces the rawData array reference so rendered rows can update', async () => {
+  const ctx = await setupEditable({
+    editable: { mode: 'cell' },
+    columns: [{ title: '名称', dataIndex: 'name', editable: true }],
+    data: [{ id: 1, name: 'old' }],
+  })
+  const { actions, rawData } = ctx
+  const originalData = rawData.value
+
+  actions.startEdit(1, 'name')
+  ctx.setEditingCell(1, 'name')
+  actions.editRowsMap.value[1] = { id: 1, name: 'new' }
+  const [err] = await actions.saveEdit()
+
+  assert.equal(err, undefined)
+  assert.notEqual(rawData.value, originalData)
+  assert.equal(rawData.value[0]!.name, 'new')
+})
+
+test('saveEdit waits for async onSave before writing back', async () => {
+  let resolveSave!: (value?: boolean) => void
+  const saveGate = new Promise<boolean | undefined>((resolve) => {
+    resolveSave = resolve
+  })
+  const ctx = await setupEditable({
+    editable: { mode: 'row', onSave: () => saveGate },
+    columns: [{ title: '名称', dataIndex: 'name', editable: true }],
+    data: [{ id: 1, name: 'old' }],
+  })
+  const { actions, rawData } = ctx
+
+  actions.startEditRow(1)
+  const { writeEditRowValue } = await loadModules()
+  writeEditRowValue(actions.editRowsMap.value[1]!, 'name', 'new')
+
+  let settled = false
+  const savePromise = actions.saveEdit().then((result) => {
+    settled = true
+    return result
+  })
+  await Promise.resolve()
+  assert.equal(settled, false)
+  assert.equal(rawData.value[0]!.name, 'old')
+  assert.deepEqual(actions.savingRowKeys.value, [1])
+
+  resolveSave(true)
+  const [err] = await savePromise
+  assert.equal(settled, true)
+  assert.equal(err, undefined)
+  assert.equal(rawData.value[0]!.name, 'new')
+  assert.deepEqual(actions.savingRowKeys.value, [])
+})
+
+test('singleActive handoff submits the previous cell before exiting', async () => {
+  const ctx = await setupEditable({
+    editable: { mode: 'cell', singleActive: true },
+    columns: [
+      { title: '名称', dataIndex: 'name', editable: true },
+      { title: '年龄', dataIndex: 'age', editable: true },
+    ],
+    data: [{ id: 1, name: 'a', age: 1 }],
+  })
+  const { actions } = ctx
+  let submitted = false
+
+  assert.equal(actions.startEdit(1, 'name'), true)
+  ctx.setEditingCell(
+    1,
+    'name',
+    async () => true,
+    async () => {
+      submitted = true
+      return true
+    },
+  )
+  ctx.setEditingCell(1, 'age')
+
+  assert.equal(actions.startEdit(1, 'age'), true)
+  await ctx.nextTick()
+  await Promise.resolve()
+  await Promise.resolve()
+
+  assert.equal(submitted, true)
 })

@@ -1,12 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  Button as AButton,
-  Checkbox,
-  Input,
-  InputNumber,
-  Switch as ASwitch,
-} from 'ant-design-vue'
+import { Button as AButton, Checkbox, Input, InputNumber, Switch as ASwitch } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -198,6 +192,7 @@ const onDataSourceChange = (data: Record<string, any>[]) => {
       changes.push(`id=${row.id} [${changedKeys.join(', ')}]`)
     }
   })
+  // 回写表格抛出的同一个数组引用，既保持父级状态同步，也不会清空当前编辑态
   dataSource.value = data
   if (changes.length) {
     appendLog(`数据变化：${changes.join('; ')}`)

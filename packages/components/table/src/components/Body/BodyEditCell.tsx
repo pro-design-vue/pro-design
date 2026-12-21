@@ -42,11 +42,10 @@ import {
   getEditErrorDisplay,
   getEditorValueProps,
   getEditPlaceholderKind,
-  isFocusOutsideEditor,
   matchesValidateScope,
   resolveEditableEditor,
+  shouldExitOnFocusOut,
   shouldKeepEditing,
-  shouldSkipFocusOutExit,
   withDefaultEditProps,
   withFullWidthStyle,
   writeEditRowValue,
@@ -421,9 +420,10 @@ export default defineComponent({
 
     const handleFocusOut = async (event: FocusEvent) => {
       if (!editableCtx.singleActive.value) return
-      if (shouldSkipFocusOutExit(editor.value.Component)) return
       if (persistent.value) return
-      if (!isFocusOutsideEditor(event, editorContainerRef.value ?? null)) return
+      if (!shouldExitOnFocusOut(editor.value.Component, event, editorContainerRef.value ?? null)) {
+        return
+      }
       const version = ++validateVersion.value
       const success = await submitEdit(version)
       if (!success) return
@@ -447,6 +447,7 @@ export default defineComponent({
         columnKey: props.column.columnKey!,
         persistent: persistent.value,
         validateEdit,
+        submitEdit,
         submitting: isSubmitting,
       })
       if (config.value?.request && !(config.value.dependencies ?? []).length) {

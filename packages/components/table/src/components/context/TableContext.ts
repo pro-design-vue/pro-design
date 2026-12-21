@@ -117,6 +117,7 @@ export interface TableContextProps
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
   saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
+  savingRowKeys: Ref<Key[]>
   paginationInfo: ComputedRef<
     Omit<TablePaginationConfig, 'onChange' | 'onShowSizeChange' | 'position' | 'fieldNames'>
   >

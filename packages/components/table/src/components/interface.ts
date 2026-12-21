@@ -850,7 +850,8 @@ export type CellRenderArgs = {
   recordIndexs: number[]
   startEdit: () => void
   stopEdit: () => void
-  isEditing: () => boolean
+  isEditing: boolean
+  saving: boolean
 }
 export interface ContextmenuPopupArg<RecordT, ColumnT> extends Omit<
   Partial<CellRenderArgs>,
@@ -991,7 +992,8 @@ export interface ColumnType<RecordType = DefaultRecordType>
     startEdit: (recordKey: Key) => boolean
     stopEdit: (recordKey: Key) => boolean
     saveEdit: (recordKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
-    isEditing: (recordKey: Key) => boolean
+    isEditing: boolean
+    saving: boolean
   }) => any | RenderedCell
   /** 可编辑单元格配置，布尔值表示使用默认编辑器 */
   editable?: boolean | EditableColumnConfig<RecordType>
@@ -1271,6 +1273,7 @@ export type TableEditingCell<RecordType = DefaultRecordType> = {
   columnKey: Key
   persistent?: boolean
   validateEdit: () => Promise<true | AllValidateResult[]>
+  submitEdit?: () => Promise<boolean>
   submitting?: Ref<boolean>
 }
 export type AllValidateResult = CustomValidateObj | ValidateResultType

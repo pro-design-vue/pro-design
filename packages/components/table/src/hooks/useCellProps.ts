@@ -35,6 +35,9 @@ interface UseCellProps {
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
   saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
+  editingRowKeys?: Ref<Key[]>
+  editingCellKeys?: Ref<string[]>
+  savingRowKeys?: Ref<Key[]>
   getColumnPosition: (
     index: number,
     colSpan?: number,
@@ -81,6 +84,9 @@ const useCellProps = ({
   stopEdit,
   saveEdit,
   isEditing,
+  editingRowKeys,
+  editingCellKeys,
+  savingRowKeys,
   customCell: contextCustomCell,
 }: UseCellProps): UseCellPropsRes => {
   const allCellProps = shallowRef<Record<string, Record<string, RenderedCell>>>({})
@@ -109,6 +115,9 @@ const useCellProps = ({
     leftWidth: number
     centerWidth: number
     contextCustomCell: any
+    editingRowKeys: Key[] | undefined
+    editingCellKeys: string[] | undefined
+    savingRowKeys: Key[] | undefined
     cellProps: Record<string, RenderedCell>
     centerColumns: FinallyColumnType[]
     hasRowSpan: boolean
@@ -119,6 +128,7 @@ const useCellProps = ({
     offsetLeft: number,
     column: FinallyColumnType,
     rowIndex: number,
+    rowKey: Key,
     record: any,
     overflow: string,
   ) => {
@@ -134,6 +144,7 @@ const useCellProps = ({
 
     if (customRender) {
       const value = getPathValue(record, dataIndex!)
+      const editing = isEditing(rowKey) || isEditing(rowKey, column.columnKey)
       const customCellRender: any = customRender({
         text: value,
         value,
@@ -142,7 +153,8 @@ const useCellProps = ({
         startEdit,
         stopEdit,
         saveEdit,
-        isEditing,
+        isEditing: editing,
+        saving: savingRowKeys?.value.includes(rowKey) ?? false,
         column: originColumn as FinallyColumnType,
       })
       if (
@@ -182,6 +194,7 @@ const useCellProps = ({
     offsetLeft: number,
     finallyColumns: FinallyColumnType[],
     rowIndex: number,
+    rowKey: Key,
     record: any,
     overflow: string,
   ): {
@@ -196,7 +209,14 @@ const useCellProps = ({
     const collen = finallyColumns.length
     for (let i = 0; i < collen; i++) {
       const { columnIndex, columnKey } = finallyColumns[i]!
-      const cp = computedCellProps(offsetLeft, finallyColumns[i]!, rowIndex, record, overflow)
+      const cp = computedCellProps(
+        offsetLeft,
+        finallyColumns[i]!,
+        rowIndex,
+        rowKey,
+        record,
+        overflow,
+      )
       cellProps[columnKey] = cp
       if ((cp.props?.rowSpan || 0) > 1) {
         hasRowSpan = true
@@ -210,7 +230,7 @@ const useCellProps = ({
       for (let i = currentColumnIndex - 1; i > 0; i--) {
         const column = allColumns.value[i]!
         if (column.fixed) break
-        const cp = computedCellProps(offsetLeft, column, rowIndex, record, overflow)
+        const cp = computedCellProps(offsetLeft, column, rowIndex, rowKey, record, overflow)
         if (cp.props?.colSpan !== 0) {
           currentColumn = column
           cellProps[column.columnKey] = cp
@@ -238,6 +258,10 @@ const useCellProps = ({
     const leftWidthValue = leftWidth.value
     const centerWidthValue = centerWidth.value
     const contextCustomCellValue = contextCustomCell.value
+    // customRender 可能通过 isEditing 读取编辑态；编辑状态变化时必须让行缓存失效。
+    const editingRowKeysValue = editingRowKeys?.value
+    const editingCellKeysValue = editingCellKeys?.value
+    const savingRowKeysValue = savingRowKeys?.value
 
     const currentRowKeys = new Set<Key>()
     const len = data.value.length
@@ -277,7 +301,10 @@ const useCellProps = ({
         cached.bodyWidth === bodyWidthValue &&
         cached.leftWidth === leftWidthValue &&
         cached.centerWidth === centerWidthValue &&
-        cached.contextCustomCell === contextCustomCellValue
+        cached.contextCustomCell === contextCustomCellValue &&
+        cached.editingRowKeys === editingRowKeysValue &&
+        cached.editingCellKeys === editingCellKeysValue &&
+        cached.savingRowKeys === savingRowKeysValue
       ) {
         rawAllCellProps[rowKey] = cached.cellProps
         if (cached.hasRowSpan) {
@@ -287,11 +314,19 @@ const useCellProps = ({
         continue
       }
 
-      const leftResult = genSectionCellProps(0, leftColumnsValue, rowIndex, record, overflow)
+      const leftResult = genSectionCellProps(
+        0,
+        leftColumnsValue,
+        rowIndex,
+        rowKey,
+        record,
+        overflow,
+      )
       const centerResult = genSectionCellProps(
         leftWidthValue,
         visibleCenterColumnsValue,
         rowIndex,
+        rowKey,
         record,
         overflow,
       )
@@ -299,6 +334,7 @@ const useCellProps = ({
         leftWidthValue + centerWidthValue,
         rightColumnsValue,
         rowIndex,
+        rowKey,
         record,
         overflow,
       )
@@ -327,6 +363,9 @@ const useCellProps = ({
         leftWidth: leftWidthValue,
         centerWidth: centerWidthValue,
         contextCustomCell: contextCustomCellValue,
+        editingRowKeys: editingRowKeysValue,
+        editingCellKeys: editingCellKeysValue,
+        savingRowKeys: savingRowKeysValue,
         cellProps,
         centerColumns,
         hasRowSpan,

@@ -68,7 +68,7 @@ export default function useKVMap<RecordType = DefaultRecordType>(
       allDataRootRowKeysRef.value = allDataRootRowKeys
       kvKIndexRef.value = { kvMap, kIndexMap, indexsKeyMap }
     },
-    { immediate: true },
+    { immediate: true, flush: 'sync' },
   )
 
   return {

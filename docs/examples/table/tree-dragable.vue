@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  ProTable,
-  type ProTableProps,
-  type ProTableColumnType,
-} from 'pro-design-vue'
+import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-design-vue'
 import { Modal } from 'ant-design-vue'
 
 const columns: ProTableColumnType[] = [
@@ -50,9 +46,7 @@ const data: ProTableProps['dataSource'] = [
     name: '李四',
     age: 18,
     status: '禁用',
-    children: [
-      { id: '3-1', name: '李四-子1', age: 4, status: '禁用' },
-    ],
+    children: [{ id: '3-1', name: '李四-子1', age: 4, status: '禁用' }],
   },
 ]
 
