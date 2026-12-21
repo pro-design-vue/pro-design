@@ -156,7 +156,10 @@ test('formatWithValueType supports dateTime, dateTimeRange, fromNow and money', 
     formatWithValueType([start, end], 'dateTimeRange'),
     '2026-12-08 10:11:12 ~ 2026-12-09 11:12:13',
   )
-  assert.equal(formatWithValueType(start, 'dateTime', undefined, { dateFormatter: 'number' }), start.valueOf())
+  assert.equal(
+    formatWithValueType(start, 'dateTime', undefined, { dateFormatter: 'number' }),
+    start.valueOf(),
+  )
   assert.equal(formatWithValueType(dayjs().subtract(3, 'minute'), 'fromNow'), '3分钟前')
   assert.equal(formatWithValueType(dayjs().add(2, 'hour'), 'fromNow'), '2小时后')
   assert.equal(formatWithValueType(dayjs().subtract(10, 'second'), 'fromNow'), '刚刚')
@@ -177,10 +180,7 @@ test('formatWithValueType localizes Chinese display strings via intl context', (
     formatWithValueType(dayjs().subtract(3, 'minute'), 'fromNow', undefined, en),
     '3 minutes ago',
   )
-  assert.equal(
-    formatWithValueType(dayjs().add(2, 'hour'), 'fromNow', undefined, en),
-    'in 2 hours',
-  )
+  assert.equal(formatWithValueType(dayjs().add(2, 'hour'), 'fromNow', undefined, en), 'in 2 hours')
   assert.equal(
     formatWithValueType(dayjs().subtract(10, 'second'), 'fromNow', undefined, en),
     'just now',

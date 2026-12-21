@@ -127,7 +127,9 @@
 | `column.editable` | 单元格编辑配置 | `component`、`fieldType`、`fieldProps`、`onChange`、`trigger`、`defaultEdit`、`keepEdit`、`rules`、`request`、`dependencies` |
 | `editable`        | 表格编辑配置   | `mode: cell/row`、`trigger`、`editKeys`、`editErrorDisplay`、`singleActive`、`onChange`、`onSave`                            |
 
-常用实例方法：`startEdit()`、`stopEdit()`、`startEditRow()`、`stopEditRow()`、`saveEdit()`、`saveEditRow()`、`validateEdit()`、`validateAll()`、`clearValidate()`、`getEditData()`、`clearEdit()`、`addEditRow()`、`removeEditRow()`。
+常用实例方法：`startEdit()`、`stopEdit()`、`startEditRow()`、`stopEditRow()`、`saveEdit()`、`saveEditRow()`、`validateEdit()`、`validateAll()`、`clearValidate()`、`getEditData()`、`clearEdit()`、`addEditRow()`、`removeEditRow()`。`customRender` / `bodyCell` 参数中的 `isEditing`、`saving` 是布尔值，可分别用于按编辑态、保存中状态渲染按钮；`startEditRow` 仅适用于已有行，新增行用 `addEditRow`。cell 模式校验通过后立即写回内部数据，row 模式保存时写回；父级通过 `v-model:data-source` 回写同一个数组引用不会清空编辑态，传入新数组引用会清空。
+
+`saveEdit` / `saveEditRow` 返回 Promise，会等待 `editable.onSave` 的异步结果完成后再写回。`onSave(record, changes)` 的第一个参数始终是当前保存行对象，可直接提交后端；第二个参数是该行实际变更字段数组，每项含 `rowKey`、`columnKey`、`value`、`record`、`originRecord`。批量保存多行时，会按行依次调用 `onSave`，每次只传入当前行及其变更字段。保存期间每行会维护 `saving` 状态，可通过 `customRender` / `bodyCell` 的布尔参数 `saving` 给当前行按钮设置 loading，无需在表格外按行维护 loading。
 
 #### 列级 editable 配置
 
@@ -186,13 +188,13 @@ updateValue }) => { updateValue(Array.isArray(value) ? value.join(',') : value) 
 
 可编辑列支持 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
 
-大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格自行校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会主动校验并关闭其他合法单元格，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
+大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
 
-注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`，父组件回写 `dataSource` 会触发 `clearEdit()` 并立即卸载正在编辑的单元格。受控用法中不要回写 `dataSource`（示例只监听 `update:data-source` 记录变化即可）。完整演示见 `docs/examples/table/editable-single-active.vue`。
+注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`。父组件通过 `v-model:data-source` 或 `@update:data-source` 回写表格抛出的同一个数组引用时，编辑状态会保留；传入新数组引用（如重新请求数据、对数据做拷贝）才会触发 `clearEdit()` 并卸载正在编辑的单元格。完整演示见 `docs/examples/table/editable-single-active.vue`。
 
 `addEditRow(record)` 会同时写入内部 `rawData` 并 emit `update:dataSource`，调用方只需监听 `@update:data-source` 同步数据，不要手动先 push `dataSource`（会导致重复插入）。组件内部会在下一 tick 自动重新进入编辑态。
 
-表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 在 cell / row 两种模式下调用 `saveEdit` / `saveEditRow` 校验通过后都会触发，返回 `false` 或 `{ success: false }` 可中止保存，`changes` 为编辑行各字段当前的值（含 `record` / `originRecord`）。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`。
+表格内部维护独立 `rawData`。cell 模式校验通过后立即写回内部数据；row 模式调用 `saveEdit()` 成功后写回。`saveEdit()` 返回 `[err, dataSource]`，`onSave` 在 cell / row 两种模式下调用 `saveEdit` / `saveEditRow` 校验通过后都会触发，返回 `false` 或 `{ success: false }` 可中止保存；第一参数始终为当前保存行对象，批量保存时按行调用多次，第二参数为该行实际变更字段数组（含 `record` / `originRecord`）。`customRender`/`bodyCell` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、布尔值 `isEditing`。
 
 #### Form.Item 校验
 
@@ -206,31 +208,31 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 ### Events
 
-| 事件名                 | 说明                                                                                                 | 类型                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| load                   | 数据加载完成后触发                                                                                   | `(dataSource: T[]) => void`                                              |
-| request-error          | 数据加载失败时触发                                                                                   | `(error: Error) => void`                                                 |
-| reset                  | 重置查询表单时触发                                                                                   | `(params: Record<string, any>) => void`                                  |
-| submit                 | 查询表单提交                                                                                         | `(params: Record<string, any>) => void`                                  |
-| keydown                | 表格根节点键盘按下                                                                                   | `(event: KeyboardEvent) => void`                                         |
-| update:pagination      | 分页变化，支持 `v-model:pagination`                                                                  | `(pagination: TablePaginationConfig) => void`                            |
-| update:selectedRowKeys | 选中变化，支持 `v-model:selectedRowKeys`                                                             | `(keys: Key[], rows: T[]) => void`                                       |
-| update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys`                                                           | `(keys: Key[]) => void`                                                  |
-| update:columns         | 列宽/列序变化，支持 `v-model:columns`                                                                | `(columns, action: 'resize' \| 'drag') => void`                          |
-| update:showAlert       | 提示栏显隐变化                                                                                       | `(show: boolean) => void`                                                |
-| update:filters         | 过滤值变化，支持 `v-model:filters`                                                                   | `(filters: TableFilters) => void`                                        |
-| update:sortOrder       | 排序状态变化（`{ [columnKey]: 'asc' \| 'desc' }`，与 `sorter.order` 一致），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`                         |
-| onFiltersChange        | 过滤值变化（非受控别名）                                                                             | `(filters: TableFilters, filterStates) => void`                          |
-| onSorterChange         | 排序状态变化（非受控别名）                                                                           | `(sorter, sortStates) => void`                                           |
-| resize-column          | 列宽拖拽，返回 `false` 阻止内部写回                                                                  | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
-| column-drag-end        | 列拖拽排序结束                                                                                       | `(dragKey, targetKey, position) => void`                                 |
+| 事件名                 | 说明                                                                                                                                                 | 类型                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| load                   | 数据加载完成后触发                                                                                                                                   | `(dataSource: T[]) => void`                                              |
+| request-error          | 数据加载失败时触发                                                                                                                                   | `(error: Error) => void`                                                 |
+| reset                  | 重置查询表单时触发                                                                                                                                   | `(params: Record<string, any>) => void`                                  |
+| submit                 | 查询表单提交                                                                                                                                         | `(params: Record<string, any>) => void`                                  |
+| keydown                | 表格根节点键盘按下                                                                                                                                   | `(event: KeyboardEvent) => void`                                         |
+| update:pagination      | 分页变化，支持 `v-model:pagination`                                                                                                                  | `(pagination: TablePaginationConfig) => void`                            |
+| update:selectedRowKeys | 选中变化，支持 `v-model:selectedRowKeys`                                                                                                             | `(keys: Key[], rows: T[]) => void`                                       |
+| update:expandedRowKeys | 展开行变化，支持 `v-model:expandedRowKeys`                                                                                                           | `(keys: Key[]) => void`                                                  |
+| update:columns         | 列宽/列序变化，支持 `v-model:columns`                                                                                                                | `(columns, action: 'resize' \| 'drag') => void`                          |
+| update:showAlert       | 提示栏显隐变化                                                                                                                                       | `(show: boolean) => void`                                                |
+| update:filters         | 过滤值变化，支持 `v-model:filters`                                                                                                                   | `(filters: TableFilters) => void`                                        |
+| update:sortOrder       | 排序状态变化（`{ [columnKey]: 'asc' \| 'desc' }`，与 `sorter.order` 一致），支持 `v-model:sortOrder`                                                 | `(sortOrder: Record<string, SortOrder>) => void`                         |
+| onFiltersChange        | 过滤值变化（非受控别名）                                                                                                                             | `(filters: TableFilters, filterStates) => void`                          |
+| onSorterChange         | 排序状态变化（非受控别名）                                                                                                                           | `(sorter, sortStates) => void`                                           |
+| resize-column          | 列宽拖拽，返回 `false` 阻止内部写回                                                                                                                  | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void` |
+| column-drag-end        | 列拖拽排序结束                                                                                                                                       | `(dragKey, targetKey, position) => void`                                 |
 | row-drag-end           | 行拖拽排序结束（列上配 `rowDrag`），结束后组件内部会修改数据源并更新视图；如需同步外部数据，可配合 `v-model:dataSource` 或监听 `@update:data-source` | `(dragKey, targetKey, position) => void`                                 |
-| cell-click             | 单元格点击（行/单元格编辑模式下内部接管）                                                            | `(e, { rowKey, record, column, columnIndex, isEdit }) => void`           |
-| row-click              | 行点击                                                                                               | `(e, { rowKey, record, index }) => void`                                 |
-| expand                 | 展开/收起行                                                                                          | `(expanded, record) => void`                                             |
-| expanded-rows-change   | 展开行集合变化                                                                                       | `(expandedRows: T[]) => void`                                            |
-| scroll                 | 表格滚动                                                                                             | `(event: UIEvent) => void`                                               |
-| data-change            | 内部数据源变化                                                                                       | `(data: T[]) => void`                                                    |
+| cell-click             | 单元格点击（行/单元格编辑模式下内部接管）                                                                                                            | `(e, { rowKey, record, column, columnIndex, isEdit }) => void`           |
+| row-click              | 行点击                                                                                                                                               | `(e, { rowKey, record, index }) => void`                                 |
+| expand                 | 展开/收起行                                                                                                                                          | `(expanded, record) => void`                                             |
+| expanded-rows-change   | 展开行集合变化                                                                                                                                       | `(expandedRows: T[]) => void`                                            |
+| scroll                 | 表格滚动                                                                                                                                             | `(event: UIEvent) => void`                                               |
+| data-change            | 内部数据源变化                                                                                                                                       | `(data: T[]) => void`                                                    |
 
 ### Exposes (TableExposeType)
 
@@ -329,6 +331,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | rowDrag              | 该列作为行拖拽手柄列                                                                         | `boolean`                                                                                        | -                 |
 | resizable            | 该列是否可拖拽调整宽度                                                                       | `boolean`                                                                                        | -                 |
 | wrapText             | 该列文本换行                                                                                 | `boolean`                                                                                        | -                 |
+| autoHeight           | 该列启用自动行高，行高随内容自适应（如多行 JSON）                                            | `boolean`                                                                                        | `false`           |
 | showMenu             | 表头菜单图标，`'hover'` 悬浮才显示                                                           | `boolean \| 'hover'`                                                                             | -                 |
 | renderText           | 渲染前改写文本                                                                               | `(text, record, rowIndex, pageIndex) => string \| number`                                        | -                 |
 | valueStatus          | 单元格状态色                                                                                 | `ValueStatus \| ((value, row, valueEnum?) => ValueStatus)`                                       | -                 |
@@ -493,51 +496,57 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 
 `valueType` 只控制只读单元格展示，支持字符串或 `(record, type) => valueType`；不影响搜索和编辑。搜索使用 `fieldType` / `fieldProps`，编辑使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
 
-| 分类       | 支持的 valueType                                                                               | 展示                                                                                                                                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、行内/块级代码                                                                                                                                               |
-| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
-| 树与级联   | `treeSelect`、`cascader`                                                                       | `treeSelect` 递归反查 `valueEnum` / `editable.fieldProps.treeData` 中的树节点文本，`children` 支持嵌套；`cascader` 反查数组 valueEnum 的级联路径，例如 `广州 / 天河`                                        |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | 内置 `YYYY-MM-DD` / `HH:mm:ss` 格式，接受 dayjs、`string`、`Date`、`number` 输入                                                                                                                            |
-| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
+| 分类       | 支持的 valueType                                                                                        | 展示                                                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`money`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、¥ 金额、行内/块级代码                                                                                                                                       |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                                       | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
+| 树与级联   | `treeSelect`、`cascader`                                                                                | `treeSelect` 递归反查 `valueEnum` / `editable.fieldProps.treeData` 中的树节点文本，`children` 支持嵌套；`cascader` 反查数组 valueEnum 的级联路径，例如 `广州 / 天河`                                        |
+| 日期时间   | `date`、`dateRange`、`dateTime`、`dateTimeRange`、`time`、`timeRange`、`fromNow`                        | 内置 `YYYY-MM-DD` / `YYYY-MM-DD HH:mm:ss` / `HH:mm:ss` 格式及区间；`fromNow` 显示相对时间如 `3分钟前`；接受 dayjs、`string`、`Date`、`number` 输入                                                          |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`                        | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
 
 ### valueType 与编辑、搜索的映射
 
 `valueType` 只决定只读展示，但编辑态和搜索表单**默认**会从 `valueType` 推导出对应的编辑器。显式指定 `editable.fieldType` 或 `search.fieldType` 时，推导值会被覆盖。
 
-| valueType               | 只读展示                | 可编辑表格 editable.fieldType | 搜索表单 search.fieldType | 备注                                     |
-| ----------------------- | ----------------------- | ----------------------------- | ------------------------- | ---------------------------------------- |
-| `text`                  | 原样展示                | `text`                        | `text`                    | 默认值                                   |
-| `textarea`              | 原样展示                | `textarea`                    | `text`                    | 搜索无 textarea，回退 text               |
-| `password`              | 固定掩码                | `password`                    | `text`                    | 搜索无 password，回退 text               |
-| `digit`                 | 数字千分位              | `digit`                       | `digit`                   |                                          |
-| `digitRange`            | 数字区间                | `text`                        | `digitRange`              | 可编辑表格无区间编辑器，回退 text        |
-| `percent`               | 小数转百分比            | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
-| `second`                | 秒数转可读时长          | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
-| `code`                  | 行内代码样式            | `text`                        | `text`                    | 无对应编辑器                             |
-| `jsonCode`              | 块级代码样式            | `text`                        | `text`                    | 无对应编辑器                             |
-| `select`                | valueEnum 反查文本      | `select`                      | `select`                  | 需要 valueEnum                           |
-| `radioGroup`            | valueEnum 反查文本      | `radioGroup`                  | `select`                  | 搜索无 radioGroup，回退 select           |
-| `checkboxGroup`         | valueEnum 反查文本      | `checkboxGroup`               | `select`                  | 搜索无 checkboxGroup，回退 select        |
-| `switch`                | 是 / 否                 | `switch`                      | `switch`                  |                                          |
-| `treeSelect`            | 递归反查树节点文本      | `treeSelect`                  | `treeSelect`              | 数据源支持 children / options / treeData |
-| `cascader`              | 反查级联路径            | `cascader`                    | `cascader`                | 数据源支持 children / options            |
-| `date`                  | YYYY-MM-DD              | `date`                        | `date`                    |                                          |
-| `dateRange`             | YYYY-MM-DD ~ YYYY-MM-DD | `dateRange`                   | `dateRange`               |                                          |
-| `time`                  | HH:mm:ss                | `time`                        | `time`                    |                                          |
-| `timeRange`             | HH:mm:ss ~ HH:mm:ss     | `timeRange`                   | `timeRange`               |                                          |
-| `color`                 | 色块 + 色值             | `color`                       | `text`                    | 搜索无 color，回退 text                  |
-| `rate`                  | 只读星级                | `rate`                        | `rate`                    |                                          |
-| `slider`                | 只读进度条 + 数值       | `slider`                      | `slider`                  |                                          |
-| `index` / `indexBorder` | 行序号                  | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
-| `avatar` / `image`      | 头像 / 图片             | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
-| `progress`              | 进度条                  | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+| valueType               | 只读展示                                  | 可编辑表格 editable.fieldType | 搜索表单 search.fieldType | 备注                                     |
+| ----------------------- | ----------------------------------------- | ----------------------------- | ------------------------- | ---------------------------------------- |
+| `text`                  | 原样展示                                  | `text`                        | `text`                    | 默认值                                   |
+| `textarea`              | 原样展示                                  | `textarea`                    | `text`                    | 搜索无 textarea，回退 text               |
+| `password`              | 固定掩码                                  | `password`                    | `text`                    | 搜索无 password，回退 text               |
+| `digit`                 | 数字千分位                                | `digit`                       | `digit`                   |                                          |
+| `digitRange`            | 数字区间                                  | `text`                        | `digitRange`              | 可编辑表格无区间编辑器，回退 text        |
+| `percent`               | 小数转百分比                              | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
+| `second`                | 秒数转可读时长                            | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
+| `money`                 | ¥ 千分位金额                              | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
+| `code`                  | 行内代码样式                              | `text`                        | `text`                    | 无对应编辑器                             |
+| `jsonCode`              | 块级代码样式                              | `text`                        | `text`                    | 无对应编辑器                             |
+| `select`                | valueEnum 反查文本                        | `select`                      | `select`                  | 需要 valueEnum                           |
+| `radioGroup`            | valueEnum 反查文本                        | `radioGroup`                  | `select`                  | 搜索无 radioGroup，回退 select           |
+| `checkboxGroup`         | valueEnum 反查文本                        | `checkboxGroup`               | `select`                  | 搜索无 checkboxGroup，回退 select        |
+| `switch`                | 是 / 否                                   | `switch`                      | `switch`                  |                                          |
+| `treeSelect`            | 递归反查树节点文本                        | `treeSelect`                  | `treeSelect`              | 数据源支持 children / options / treeData |
+| `cascader`              | 反查级联路径                              | `cascader`                    | `cascader`                | 数据源支持 children / options            |
+| `date`                  | YYYY-MM-DD                                | `date`                        | `date`                    |                                          |
+| `dateRange`             | YYYY-MM-DD ~ YYYY-MM-DD                   | `dateRange`                   | `dateRange`               |                                          |
+| `dateTime`              | YYYY-MM-DD HH:mm:ss                       | `date`                        | `date`                    | 无独立日期时间编辑器，回退 date          |
+| `dateTimeRange`         | YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss | `dateRange`                   | `dateRange`               | 无独立区间编辑器，回退 dateRange         |
+| `fromNow`               | 相对时间                                  | `date`                        | `date`                    | 编辑/搜索回退 date                       |
+| `time`                  | HH:mm:ss                                  | `time`                        | `time`                    |                                          |
+| `timeRange`             | HH:mm:ss ~ HH:mm:ss                       | `timeRange`                   | `timeRange`               |                                          |
+| `color`                 | 色块 + 色值                               | `color`                       | `text`                    | 搜索无 color，回退 text                  |
+| `rate`                  | 只读星级                                  | `rate`                        | `rate`                    |                                          |
+| `slider`                | 只读进度条 + 数值                         | `slider`                      | `slider`                  |                                          |
+| `index` / `indexBorder` | 行序号                                    | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+| `avatar` / `image`      | 头像 / 图片                               | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
+| `progress`              | 进度条                                    | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
 
 说明：
 
 - 推导出的 fieldType 是默认值；`editable.fieldType` 或 `search.fieldType` 显式存在时**优先使用**。
 - 对于搜索表单，若 `valueType` 无对应表单组件，推导结果为 undefined，搜索表单会回退为 text 输入框；这类展示型列建议配合 `hideInSearch: true` 使用。
 - 可编辑表格中，若 `valueType` 无对应编辑器，编辑单元格会回退为 text 输入框。
+
+`fromNow` 相对时间、`money` 货币符号与千分位、`digit` / `digitRange` 数字格式，以及 `switch` 的“是/否”、`second` 的“秒/分/小时”均跟随 `ProConfigProvider` 的 `locale` / `intl`：相对时间用 `Intl.RelativeTimeFormat`，货币符号取 `intl.moneySymbol`，其余文案取 `valueType.*` 语言包；未配置时默认 `zh-CN`。
 
 ```vue
 // 最简写法：只写 valueType，编辑和搜索自动推导 { title: '状态', dataIndex: 'status', valueType:
@@ -562,7 +571,7 @@ fieldType: 'digit' }, // 搜索时按数字输入 }
 
 ### 日期格式化
 
-`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `time` / `timeRange` 的展示格式，不影响搜索表单提交和编辑态行为。
+`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的展示格式，`fromNow` 始终展示相对时间不受影响；不影响搜索表单提交和编辑态行为。
 
 支持三个层级配置，优先级从高到低为：
 
@@ -591,14 +600,14 @@ type ProTableDateFormatter =
 
 不同取值的行为：
 
-| `dateFormatter` | 展示结果                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `'string'`      | 默认字符串格式：`date` / `dateRange` 显示为 `YYYY-MM-DD`，`time` / `timeRange` 显示为 `HH:mm:ss` |
-| `'number'`      | 输出时间戳，等价于 `dayjs(value).valueOf()`                                                      |
-| `false`         | 不转换，原样返回原始值                                                                           |
-| `function`      | 对每个有效日期调用 `fn(dayjsValue, valueType, record, column)`，返回自定义字符串或数字           |
+| `dateFormatter` | 展示结果                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'string'`      | 默认字符串格式：`date` / `dateRange` 显示为 `YYYY-MM-DD`，`dateTime` / `dateTimeRange` 显示为 `YYYY-MM-DD HH:mm:ss`，`time` / `timeRange` 显示为 `HH:mm:ss` |
+| `'number'`      | 输出时间戳，等价于 `dayjs(value).valueOf()`                                                                                                                 |
+| `false`         | 不转换，原样返回原始值                                                                                                                                      |
+| `function`      | 对每个有效日期调用 `fn(dayjsValue, valueType, record, column)`，返回自定义字符串或数字                                                                      |
 
-对于 `dateRange` / `timeRange`，函数会逐元素应用，最终用 `~` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。`dateFormatter` 只作用于日期时间类 `valueType`；`customRender`、`bodyCell` 插槽和 `renderText` 优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
+对于 `dateRange` / `dateTimeRange` / `timeRange`，函数会逐元素应用，最终用 `~` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。`dateFormatter` 只作用于 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange`，`fromNow` 不受影响；`customRender`、`bodyCell` 插槽和 `renderText` 优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
 
 完整示例：`docs/examples/table/date-formatter.vue`。
 

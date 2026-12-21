@@ -240,6 +240,70 @@ const dataSource = ref(data)
 </template>
 ```
 
+### 合并单元格 + 虚拟滚动（大数据量）
+
+虚拟滚动下使用 `rowSpan` 纵向合并单元格时，必须保证**合并的起始行始终位于渲染窗口内**。因为虚拟滚动只渲染可视区域附近的行，一旦起始行被滚出视口，而它通过 `rowSpan` 覆盖的下方行仍在视口中，就会出现合并单元格缺失的问题。
+
+下面示例使用 5000 条数据，每 10 行分为一组，通过 `customRender` 返回 `rowSpan` 实现纵向合并，并开启 `virtual` 验证大数据量下的表现。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-design-vue'
+
+const GROUP_SIZE = 10
+const TOTAL = 5000
+
+const columns: ProTableColumnType[] = [
+  {
+    title: '类别',
+    dataIndex: 'category',
+    width: 120,
+    fixed: 'left',
+    customRender: ({ index }) => {
+      if (index % GROUP_SIZE === 0) {
+        return { props: { rowSpan: GROUP_SIZE } }
+      }
+      return { props: { rowSpan: 0 } }
+    },
+  },
+  { title: '序号', dataIndex: 'id', width: 80 },
+  { title: '姓名', dataIndex: 'name', width: 120 },
+  { title: '分数', dataIndex: 'score', width: 100 },
+  { title: '地址', dataIndex: 'address', ellipsis: true },
+]
+
+const data: ProTableProps['dataSource'] = []
+for (let i = 0; i < TOTAL; i++) {
+  data.push({
+    id: i + 1,
+    category: `Category ${Math.floor(i / GROUP_SIZE)}`,
+    name: `User ${i}`,
+    score: i % 100,
+    address: `Address no. ${i}`,
+  })
+}
+
+const dataSource = ref(data)
+</script>
+
+<template>
+  <ProTable
+    virtual
+    bordered
+    row-key="id"
+    :search="false"
+    :tool-bar="false"
+    :pagination="false"
+    :scroll="{ y: 400 }"
+    :dataSource
+    :columns
+  />
+</template>
+```
+
+**避免问题**：合并组的 `rowSpan` 不要超过虚拟滚动当前渲染窗口能容纳的行数，否则起始行滚出渲染窗口后，其覆盖的下方行会出现合并单元格缺失。若合并跨度很大，建议关闭 `virtual` 改用分页，或放弃纵向合并、改为每行显示分组标识并隐藏相邻边框。
+
 ## 树形表格
 
 ```vue
@@ -435,6 +499,8 @@ const showAlert = ref(true)
 
 ## 可编辑表格（联动写入）
 
+行编辑状态可在 `customRender` 的布尔参数 `isEditing` 读取：当前单元格或所在行处于编辑态时为 `true`，无需传 key。保存中状态可直接读取布尔参数 `saving`，用于给当前行保存按钮设置 loading。行编辑示例的 `onSave` 用 600ms 延迟模拟异步接口，`saveEdit` 会等待它完成后才写回并退出编辑。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；切回单行会清空已有编辑行。`startEditRow(rowKey)` 只让已有行进入编辑，新增行必须用 `addEditRow(record)`，后者会先插入数据再进入编辑。cell 模式校验通过后立即写回内部数据，row 模式在保存时写回。父级通过 `v-model:data-source` 或 `@update:data-source` 回写表格抛出的同一个数组引用时，编辑态会保留；传入新数组引用会清空编辑态。
+
 `fieldProps.onChange` 的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 
 ```vue
@@ -447,13 +513,15 @@ context.setFieldValue('district', value === 'gz' ? '天河' : undefined) }, }, }
 
 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；不影响搜索和编辑。完整示例见 `docs/examples/table/value-type.vue`。
 
-| 分类       | valueType                                                                                      | 展示                                                                                                                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、代码                                                                                                                                                              |
-| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                              | valueEnum 反查、`是/否`                                                                                                                                                                                   |
-| 树与级联   | `treeSelect`、`cascader`                                                                       | 树节点文本、级联路径                                                                                                                                                                                      |
-| 日期时间   | `date`、`dateRange`、`time`、`timeRange`                                                       | `YYYY-MM-DD` / `HH:mm:ss` 及区间                                                                                                                                                                          |
-| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`               | 18×18 色块 + 色值、序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
+| 分类       | valueType                                                                                               | 展示                                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`money`、`code`、`jsonCode` | 文本、掩码、千分位、区间、百分比、时长、¥ 金额、代码                                                                                                                                                      |
+| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                                       | valueEnum 反查、`是/否`                                                                                                                                                                                   |
+| 树与级联   | `treeSelect`、`cascader`                                                                                | 树节点文本、级联路径                                                                                                                                                                                      |
+| 日期时间   | `date`、`dateRange`、`dateTime`、`dateTimeRange`、`time`、`timeRange`、`fromNow`                        | `YYYY-MM-DD` / `YYYY-MM-DD HH:mm:ss` / `HH:mm:ss` 及区间，相对时间如 `3分钟前`                                                                                                                            |
+| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`                        | 18×18 色块 + 色值、序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
+
+`fromNow` 相对时间、`money` 货币符号与千分位、数字格式和 `switch` / `second` 文案均跟随 `ProConfigProvider` 的 `locale` / `intl`，未配置时默认 `zh-CN`。
 
 本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
@@ -465,7 +533,7 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 : 'text'), },
 ```
 
-列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式。
+列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；日期时间类始终使用内置格式，`dateFormatter` 支持 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange`，`fromNow` 不受影响。
 
 `index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
 
@@ -481,15 +549,15 @@ title: '动态类型', dataIndex: 'value', valueType: (record) => (record.kind =
 
 完整示例：`docs/examples/table/copy.vue`。
 
-图标复制可与 `ellipsis`、`wrapText`、`tooltip` 组合使用，复制图标始终紧跟文本：单行省略时显示在省略号右侧且不被省略隐藏，多行省略时显示在最后一行省略号右侧，自动换行时显示在最后一行右侧、不会被挤到单独一行，两者都与最后一行文字垂直居中对齐；与 `column.tooltip` 同用时，文本被截断后只弹出一个提示，完整内容下方显示“点击图标复制”，点击后原位显示“已复制到剪切板”；文本未被截断时，仍只在悬停复制图标时显示“点击复制”。整格点击复制不在单元格内插入额外元素，不影响省略和换行。组合示例：`docs/examples/table/copy-ellipsis.vue`。
+图标复制可与 `ellipsis`、`wrapText`、`tooltip` 组合使用，复制图标始终紧跟文本：单行省略时显示在省略号右侧且不被省略隐藏，多行省略时显示在最后一行省略号右侧，自动换行时显示在最后一行右侧、不会被挤到单独一行，两者都与最后一行文字垂直居中对齐；块级展示（`valueType: 'jsonCode'` 的 `<pre>`）时图标与内容同行并顶部对齐，不会被挤到下一行，多行 JSON 建议同时配置 `autoHeight: true` 让行高自适应；与 `column.tooltip` 同用时，文本被截断后只弹出一个提示，完整内容下方显示“点击图标复制”，点击后原位显示“已复制到剪切板”；文本未被截断时，仍只在悬停复制图标时显示“点击复制”。整格点击复制不在单元格内插入额外元素，不影响省略和换行。组合示例：`docs/examples/table/copy-ellipsis.vue`。
 
 ```vue
 { title: '邮箱', dataIndex: 'email', copy: true } { title: '链接', dataIndex: 'url', copy: { icon:
 true, text: (text) => text?.replace(/^https?:\/\//, '') } } { title: '创建时间', dataIndex:
 'createdAt', copy: { icon: true, text: (text) => (dayjs.isDayjs(text) ? text.format('YYYY-MM-DD
-HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', valueType: 'jsonCode', copy: { icon: true, text:
-(text) => JSON.stringify(text) } } { title: '简介', dataIndex: 'desc', width: 150, ellipsis: {
-showTitle: false }, tooltip: true, copy: { icon: true } }
+HH:mm:ss') : String(text)) } } { title: '配置', dataIndex: 'config', valueType: 'jsonCode',
+autoHeight: true, copy: { icon: true, text: (text) => JSON.stringify(text) } } { title: '简介',
+dataIndex: 'desc', width: 150, ellipsis: { showTitle: false }, tooltip: true, copy: { icon: true } }
 ```
 
 ## 日期格式化

@@ -102,7 +102,7 @@ table/tool-bar
 
 #### 整行编辑
 
-每行操作列提供「编辑 / 保存 / 取消」按钮；示例开启 `onlyOne`，已有行编辑时会阻止新增或切换并提示。校验失败会阻止保存，并在表格上方显示结果。
+每行操作列提供「编辑 / 保存 / 取消」按钮；操作列通过 `customRender` 的布尔参数 `isEditing` 判断当前行是否处于编辑态，通过布尔参数 `saving` 判断当前行是否正在保存，无需在外部维护 `editKeys` 或各行的 loading 状态。示例的 `onSave` 用 600ms 延迟模拟异步接口，保存期间按钮会显示 loading。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；开启单行时，已有行编辑会阻止新增或切换并提示，切换回单行会清空已有编辑行。校验失败会阻止保存，并在表格上方显示结果。`startEditRow(rowKey)` 只让已有行进入编辑；新增行请使用 `addEditRow(record)`，它会先插入数据再进入编辑。
 
 :::demo
 
@@ -132,7 +132,7 @@ form/editable-components
 
 #### 单单元格激活（大批量编辑）
 
-大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格自行校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会主动校验并关闭其他合法单元格，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。
+大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。
 
 下例可切换开关对比两种模式。试试：点击单元格后直接输入（自动聚焦）；清空「姓名」后失焦（保持编辑态并显示红色三角），再点击其他单元格（两者并存）；修正后失焦（自动退出）。上方日志会显示数据变化与校验结果。
 
@@ -167,7 +167,7 @@ table/editable-dependencies
 | onlyOne          | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示                            | `boolean`                                                                              | `false`     |
 | onOnlyOneReject  | `onlyOne` 阻止编辑时触发，未配置时使用默认提示                                           | `(keys: Key[]) => void`                                                                | -           |
 | onChange         | 编辑行变化时触发                                                                         | `(keys: Key[]) => void`                                                                | -           |
-| onSave           | 调用 `saveEdit` / `saveEditRow` 校验通过后触发（cell 模式同样触发），返回 `false` 或 `{ success: false }` 可中止写回；`changes` 为编辑行各字段当前的值（含 `record` / `originRecord`） | `(changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
+| onSave           | 调用 `saveEdit` / `saveEditRow` 校验通过后触发（cell 模式同样触发），返回 `false` 或 `{ success: false }` 可中止写回；`record` 始终为当前保存行（批量保存时按行调用多次），`changes` 为该行实际变更字段数组（含 `record` / `originRecord`） | `(record: DefaultRecordType, changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
 | onCancel         | 取消编辑时触发                                                                           | `(keys: Key[]) => void`                                                                | -           |
 | onValidate       | 校验完成后触发                                                                           | `(result: TablePromiseErrorData) => void`                                              | -           |
 
@@ -321,7 +321,9 @@ Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `v
 | addEditRow    | 新增一条记录并进入编辑态                             | `(record, position?: 'top' \| 'bottom') => boolean`                   |
 | removeEditRow | 从内部数据源删除行，并清除该行单元格的编辑与校验状态 | `(rowKey) => boolean`                                                 |
 
-`customRender` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`；`bodyCell` 插槽参数仅包含 `startEdit`、`stopEdit`、`isEditing`。
+`saveEdit` / `saveEditRow` 返回 Promise，会等待 `editable.onSave` 的异步结果完成后再写回。`onSave(record, changes)` 的第一个参数始终是当前保存行对象，可直接提交后端；第二个参数是该行实际变更字段数组，每项含 `rowKey`、`columnKey`、`value`、`record`、`originRecord`。批量保存多行时，会按行依次调用 `onSave`，每次只传入当前行及其变更字段。保存期间每行会维护 `saving` 状态，可通过 `customRender` / `bodyCell` 的布尔参数 `saving` 给当前行按钮设置 loading，无需在表格外按行维护 loading。
+
+`customRender` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、布尔值 `isEditing`、布尔值 `saving`；`bodyCell` 插槽参数包含 `startEdit`、`stopEdit`、布尔值 `isEditing`、布尔值 `saving`。当前单元格或所在行处于编辑态时，`isEditing` 为 `true`；当前行正在保存时，`saving` 为 `true`。
 
 ::: tip 注意
 表格内部维护独立的 `rawData`，`props.dataSource` 只在初始化和父级更新时覆盖内部数据。cell 模式校验通过后立即写回内部数据；row 模式编辑中的值保存在内部编辑缓存中，调用 `saveEdit()` 成功后才写回。内部数据变化会同时触发 `data-change` 和 `update:dataSource`，支持 `v-model:dataSource`。
@@ -393,6 +395,24 @@ table/group
 
 :::
 
+### 合并单元格 + 虚拟滚动（大数据量）
+
+在虚拟滚动场景下合并单元格时，需要保证**合并的起始行始终被渲染**。由于虚拟滚动只渲染可视区域内的行，如果起始行被滚出视口，而它的 `rowSpan` 又覆盖了下方仍在可视区域内的行，就会出现合并单元格缺失的情况。
+
+下面的示例展示了 5000 条数据、每 10 行一个分组的场景。通过 `customRender` 返回 `rowSpan` 来实现纵向合并；同时开启 `virtual` 虚拟滚动，用来验证大数据量下合并单元格的显示效果。
+
+:::demo
+
+table/virtual-merge
+
+:::
+
+**如何避免问题**：
+
+- 合并组的 `rowSpan` 不要超过虚拟滚动当前渲染窗口能容纳的行数（大致为 `scroll.y / 行高`），否则起始行滚出渲染窗口后，其覆盖的下方行会出现合并单元格缺失。
+- 如果合并跨度确实很大，建议关闭 `virtual`，改用分页加载。
+- 或者放弃纵向合并，改用每一行都显示分组标识，并使用样式隐藏相邻行的边框，达到视觉上的合并效果。
+
 ### 表头分组
 
 表头数据标签可采用分组呈现，表述信息层级包含关系。
@@ -437,7 +457,7 @@ table/tooltip
 
 ### 日期格式化
 
-`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `time` / `timeRange` 的展示格式，不影响搜索表单提交和编辑态行为。
+`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的展示格式，不影响搜索表单提交和编辑态行为。
 
 支持三个层级配置，优先级从高到低为：
 
@@ -468,15 +488,15 @@ type ProTableDateFormatter =
 
 | `dateFormatter` | 展示结果 |
 | --- | --- |
-| `'string'` | 默认字符串格式：`date` / `dateRange` 显示为 `YYYY-MM-DD`，`time` / `timeRange` 显示为 `HH:mm:ss` |
+| `'string'` | 默认字符串格式：`date` / `dateRange` 显示为 `YYYY-MM-DD`，`dateTime` / `dateTimeRange` 显示为 `YYYY-MM-DD HH:mm:ss`，`time` / `timeRange` 显示为 `HH:mm:ss` |
 | `'number'` | 输出时间戳，等价于 `dayjs(value).valueOf()` |
 | `false` | 不转换，原样返回原始值 |
 | `function` | 对每个有效日期调用 `fn(dayjsValue, valueType, record, column)`，返回自定义字符串或数字 |
 
-对于 `dateRange` / `timeRange`，函数会逐元素应用，最终用 ` ~ ` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。
+对于 `dateRange` / `dateTimeRange` / `timeRange`，函数会逐元素应用，最终用 ` ~ ` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。
 
 :::: tip 注意
-`dateFormatter` 只作用于 `valueType` 为 `date` / `dateRange` / `time` / `timeRange` 的只读单元格；`customRender`、`bodyCell` 插槽和 `renderText` 等优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
+`dateFormatter` 只作用于 `valueType` 为 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的只读单元格；`fromNow` 始终展示相对时间，不受影响。`customRender`、`bodyCell` 插槽和 `renderText` 等优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
 ::::
 
 ::::demo
@@ -507,6 +527,7 @@ table/copy
 - 单行省略：文本超出时显示省略号，复制图标紧跟在省略号右侧，不会被省略隐藏。
 - 多行省略（`ellipsis: { line: 2 }`）：复制图标显示在最后一行省略号右侧，与最后一行文字垂直居中对齐。
 - 自动换行（`wrapText: true`）：复制图标显示在最后一行右侧，与最后一行文字垂直居中对齐，不会被挤到单独一行。
+- 块级展示（`valueType: 'jsonCode'`）：复制图标与 `<pre>` 内容同行并顶部对齐，不会被挤到下一行；多行 JSON 内容建议同时设置 `autoHeight: true`，让行高随内容自适应。
 - 单元格提示：文本被截断时，单元格提示与复制提示合并为一个，完整内容下方显示“点击图标复制”，点击图标后原位显示“已复制到剪切板”；文本未被截断时，仍只在悬停复制图标时显示“点击复制”。
 
 整格点击复制不会在单元格内插入额外元素，不影响省略和换行。
@@ -535,7 +556,7 @@ table/ellipsis
 
 配置表格属性 `auto-header-height` 开启表头自动高度。拖动第一列查看效果吧。
 
-列设置 `autoHeight: true` 开启列自动行高。拖动邮箱列查看效果吧。
+列设置 `autoHeight: true` 开启列自动行高。拖动邮箱列查看效果吧。多行内容（例如 `valueType: 'jsonCode'` 的 JSON 字符串列）开启后，行高会随内容展开，不会被固定行高截断。
 
 ::: tip 注意
 当自动表头高度时，表头部分会降级到全量渲染，如果你有很多很多很多列，全量渲染对表格性能有一定的影响。
@@ -761,6 +782,7 @@ table/custom-style
 | 文本与数值 | `digitRange`    | 数字区间，例如 `1,000 ~ 2,000`                           |
 | 文本与数值 | `percent`       | 小数转百分比，例如 `0.256` 显示为 `25.6%`                |
 | 文本与数值 | `second`        | 秒数转可读时长，例如 `3661` 显示为 `1小时1分1秒`         |
+| 文本与数值 | `money`         | 人民币金额，例如 `12345.6` 显示为 `¥12,345.60`           |
 | 文本与数值 | `code`          | 行内代码样式                                             |
 | 文本与数值 | `jsonCode`      | `JSON.stringify(value, null, 2)` 的块级代码样式          |
 | 选择类     | `select`        | 从 `valueEnum` 反查单项文本                              |
@@ -771,8 +793,11 @@ table/custom-style
 | 树与级联   | `cascader`      | 从数组 `valueEnum` 反查级联路径，例如 `广州 / 天河`      |
 | 日期时间   | `date`          | dayjs 值按 `YYYY-MM-DD` 展示                             |
 | 日期时间   | `dateRange`     | dayjs 区间按 `YYYY-MM-DD ~ YYYY-MM-DD` 展示              |
+| 日期时间   | `dateTime`      | dayjs 值按 `YYYY-MM-DD HH:mm:ss` 展示                    |
+| 日期时间   | `dateTimeRange` | dayjs 区间按 `YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss` 展示 |
 | 日期时间   | `time`          | dayjs 值按 `HH:mm:ss` 展示                               |
 | 日期时间   | `timeRange`     | dayjs 区间按 `HH:mm:ss ~ HH:mm:ss` 展示                  |
+| 日期时间   | `fromNow`       | 相对时间，例如 `3分钟前` / `2小时后`                     |
 | 展示型     | `color`         | 18×18 色块 + 色值                                        |
 | 展示型     | `index`         | 当前行序号，跨页连续，不需要 `dataIndex`                 |
 | 展示型     | `indexBorder`   | 浅蓝 pill 样式的当前行序号，跨页连续，不需要 `dataIndex` |
@@ -795,6 +820,7 @@ table/custom-style
 | `digitRange` | 数字区间 | `text` | `digitRange` | 可编辑表格无区间编辑器，回退 text |
 | `percent` | 小数转百分比 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
 | `second` | 秒数转可读时长 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
+| `money` | ¥ 千分位金额 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
 | `code` | 行内代码样式 | `text` | `text` | 无对应编辑器 |
 | `jsonCode` | 块级代码样式 | `text` | `text` | 无对应编辑器 |
 | `select` | valueEnum 反查文本 | `select` | `select` | 需要 valueEnum |
@@ -805,6 +831,9 @@ table/custom-style
 | `cascader` | 反查级联路径 | `cascader` | `cascader` | 数据源支持 children / options |
 | `date` | YYYY-MM-DD | `date` | `date` | |
 | `dateRange` | YYYY-MM-DD ~ YYYY-MM-DD | `dateRange` | `dateRange` | |
+| `dateTime` | YYYY-MM-DD HH:mm:ss | `date` | `date` | 无独立日期时间编辑器，回退 date |
+| `dateTimeRange` | YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss | `dateRange` | `dateRange` | 无独立区间编辑器，回退 dateRange |
+| `fromNow` | 相对时间 | `date` | `date` | 只读展示为相对时间，编辑/搜索回退 date |
 | `time` | HH:mm:ss | `time` | `time` | |
 | `timeRange` | HH:mm:ss ~ HH:mm:ss | `timeRange` | `timeRange` | |
 | `color` | 色块 + 色值 | `color` | `text` | 搜索无 color，回退 text |
@@ -818,6 +847,8 @@ table/custom-style
 - 推导出的 fieldType 是默认值；`editable.fieldType` 或 `search.fieldType` 显式存在时**优先使用**。
 - 对于搜索表单，若 `valueType` 无对应表单组件，推导结果为 undefined，搜索表单会回退为 text 输入框；这类展示型列建议配合 `hideInSearch: true` 使用。
 - 可编辑表格中，若 `valueType` 无对应编辑器，编辑单元格会回退为 text 输入框。
+
+`fromNow` 的相对时间、`money` 的货币符号与千分位、`digit` / `digitRange` 的数字格式，以及 `switch` 的“是/否”、`second` 的“秒/分/小时”均跟随 `ProConfigProvider` 的 `locale` / `intl`：相对时间由 `Intl.RelativeTimeFormat` 按语言生成，货币符号取 `intl` 的 `moneySymbol`，其余文案取 `valueType.*` 语言包。未配置时默认 `zh-CN`。
 
 ```vue
 // 最简写法：只写 valueType，编辑和搜索自动推导
@@ -840,7 +871,7 @@ table/custom-style
 
 本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
 
-日期时间类 `valueType` 使用内置展示格式。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
+日期时间类 `valueType`（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange`）使用内置展示格式，`dateFormatter` 同样适用；`fromNow` 始终展示相对时间，不受 `dateFormatter` 影响。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
 
 `valueEnum` 中原有的 `status` / `color` 元数据仍然保留，命中时会继续渲染 `Badge` / `Tag`。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`；`renderText` 的返回值会继续交给 `valueType` 格式化。未列出的 `valueType` 退化为原有展示逻辑。
 
@@ -1672,7 +1703,8 @@ export type CellRenderArgs = {
   recordIndexs: number[] // 树形数据中的层级索引
   startEdit: () => void
   stopEdit: () => void
-  isEditing: () => boolean
+  isEditing: boolean
+  saving: boolean
 }
 ```
 

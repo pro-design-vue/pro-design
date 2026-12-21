@@ -148,7 +148,8 @@ function formatSeconds(value: any, context: FormatValueTypeContext): any {
   if (total < 60) return `${total}${second}`
   const minutes = Math.floor(total / 60)
   const seconds = total % 60
-  if (minutes < 60) return seconds ? `${minutes}${minute}${seconds}${second}` : `${minutes}${minute}`
+  if (minutes < 60)
+    return seconds ? `${minutes}${minute}${seconds}${second}` : `${minutes}${minute}`
   const hours = Math.floor(minutes / 60)
   const restMinutes = minutes % 60
   return restMinutes || seconds

@@ -59,6 +59,7 @@ const textColumns: ProTableColumnType[] = [
   { title: 'digitRange', dataIndex: 'digitRange', valueType: 'digitRange', width: 160 },
   { title: 'percent', dataIndex: 'percent', valueType: 'percent', width: 100 },
   { title: 'second', dataIndex: 'second', valueType: 'second', width: 140 },
+  { title: 'money', dataIndex: 'money', valueType: 'money', width: 140 },
   { title: 'code', dataIndex: 'code', valueType: 'code', width: 180 },
   { title: 'jsonCode', dataIndex: 'jsonCode', valueType: 'jsonCode', autoHeight: true, width: 220 },
 ]
@@ -73,6 +74,7 @@ const textData: ProTableProps['dataSource'] = [
     digitRange: [1000, 2000],
     percent: 0.256,
     second: 3661,
+    money: 12345.6,
     code: 'const value = 1',
     jsonCode: { name: 'ProTable', valueType: 'jsonCode' },
   },
@@ -156,6 +158,18 @@ const dateColumns: ProTableColumnType[] = [
     valueType: 'dateRange',
     width: 240,
   },
+  {
+    title: 'dateTime',
+    dataIndex: 'dateTime',
+    valueType: 'dateTime',
+    width: 180,
+  },
+  {
+    title: 'dateTimeRange',
+    dataIndex: 'dateTimeRange',
+    valueType: 'dateTimeRange',
+    width: 340,
+  },
   { title: 'time', dataIndex: 'time', valueType: 'time', width: 110 },
   {
     title: 'timeRange',
@@ -163,6 +177,7 @@ const dateColumns: ProTableColumnType[] = [
     valueType: 'timeRange',
     width: 200,
   },
+  { title: 'fromNow', dataIndex: 'fromNow', valueType: 'fromNow', width: 120 },
   {
     title: 'fieldProps.format 不参与展示',
     key: 'dateWithFieldProps',
@@ -178,8 +193,11 @@ const dateData: ProTableProps['dataSource'] = [
     id: 1,
     date: dayjs('2026-12-08 10:11:12'),
     dateRange: [dayjs('2026-12-01'), dayjs('2026-12-08')],
+    dateTime: dayjs('2026-12-08 10:11:12'),
+    dateTimeRange: [dayjs('2026-12-08 09:00:00'), dayjs('2026-12-08 18:30:00')],
     time: dayjs('2026-12-08 10:11:12'),
     timeRange: [dayjs('2026-12-08 09:00:00'), dayjs('2026-12-08 18:30:00')],
+    fromNow: dayjs().subtract(3, 'minute'),
   },
 ]
 
@@ -238,7 +256,7 @@ const dynamicData: ProTableProps['dataSource'] = [
         :search="false"
         :tool-bar="false"
         :pagination="false"
-        :scroll="{ x: 1400 }"
+        :scroll="{ x: 1540 }"
       />
     </div>
 
@@ -279,7 +297,7 @@ const dynamicData: ProTableProps['dataSource'] = [
         :search="false"
         :tool-bar="false"
         :pagination="false"
-        :scroll="{ x: 1100 }"
+        :scroll="{ x: 1550 }"
       />
     </div>
 
