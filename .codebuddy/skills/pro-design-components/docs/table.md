@@ -303,7 +303,7 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | dataIndex            | 列数据字段名，支持 `a.b.c` 嵌套                                                              | `string \| number \| readonly (string \| number)[]`                                              | -                 |
 | title                | 列标题                                                                                       | `string \| VNode \| ((column, type) => VNode)`                                                   | -                 |
 | key                  | 列唯一标识                                                                                   | `string`                                                                                         | -                 |
-| width                | 列宽度；显式设置后不会被容器宽度拉伸                                                         | `number`                                                                                         | -                 |
+| width                | 列宽度（像素）；显式设置后保持固定，不参与剩余宽度分配，详见「列宽分配规则」                 | `number`                                                                                         | -                 |
 | minWidth             | 最小列宽，拖拽列宽时生效                                                                     | `number`                                                                                         | `50`              |
 | maxWidth             | 最大列宽，拖拽列宽时生效                                                                     | `number`                                                                                         | -                 |
 | fixed                | 列是否固定                                                                                   | `'left' \| 'right' \| true`                                                                      | `false`           |
@@ -341,6 +341,21 @@ const rules = [{ validator: createProTableValidator(tableRef) }]
 | customFilterDropdown | 使用内置筛选容器 + 自定义内容                                                                | `boolean`                                                                                        | `false`           |
 | customCell           | 单元格属性                                                                                   | `(record, rowIndex, column) => Record<string, any>`                                              | -                 |
 | customHeaderCell     | 表头单元格属性                                                                               | `(column) => Record<string, any>`                                                                | -                 |
+
+#### 列宽分配规则
+
+- **未设置 `width` 的叶子列是自动列**：组件按容器宽度计算其宽度，吸收其余固定列之外的全部剩余空间；多个自动列时平均分配，最后一列拿取整余量。可用 `minWidth` / `maxWidth` 限制自动列的范围。
+- **显式设置 `width` 的列保持固定宽度**：不会被容器宽度拉伸，也不参与剩余宽度分配。
+- **所有列都设置固定 `width` 时**，若宽度之和小于表格容器宽度，表格右侧会留白，组件不会自动把剩余宽度分摊给固定列。此时至少让一列不设 `width`（推荐把名称、地址、备注这类内容列作为自动列），其余列按需固定。
+- 是否参与自动分配由列初始化时是否设置 `width` 决定，建议在定义 `columns` 时就确定，不要在运行时动态增删 `width`。
+
+```ts
+const columns = [
+  { title: 'ID', dataIndex: 'id', width: 80 },
+  { title: '名称', dataIndex: 'name', minWidth: 120 }, // 不设 width：自动吸收剩余宽度
+  { title: '状态', dataIndex: 'status', width: 100 },
+]
+```
 
 ### 表头过滤配置（filter）
 

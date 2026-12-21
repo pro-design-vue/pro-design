@@ -574,6 +574,21 @@ table/auto-height
 
 设置表格属性 `column-resizable` 后，所有配置了 `width` 的叶子列都可以拖拽调整宽度；也可以只在某一列上设置 `resizable`。配合列的 `minWidth` / `maxWidth` 可以限制拖拽范围，未设置 `width` 的列会参与剩余宽度分配。
 
+#### 列宽分配规则
+
+- **未设置 `width` 的叶子列是自动列**：组件按容器宽度计算其宽度，吸收其余固定列之外的全部剩余空间；多个自动列时平均分配，最后一列拿取整余量。可用 `minWidth` / `maxWidth` 限制自动列的范围。
+- **显式设置 `width` 的列保持固定宽度**：不会被容器宽度拉伸，也不参与剩余宽度分配。
+- **所有列都设置固定 `width` 时**，若宽度之和小于表格容器宽度，表格右侧会留白，组件不会自动把剩余宽度分摊给固定列。此时至少让一列不设 `width`（推荐把名称、地址、备注这类内容列作为自动列），其余列按需固定。
+- 是否参与自动分配由列初始化时是否设置 `width` 决定，建议在定义 `columns` 时就确定，不要在运行时动态增删 `width`。
+
+```ts
+const columns = [
+  { title: 'ID', dataIndex: 'id', width: 80 },
+  { title: '名称', dataIndex: 'name', minWidth: 120 }, // 不设 width：自动吸收剩余宽度
+  { title: '状态', dataIndex: 'status', width: 100 },
+]
+```
+
 拖拽结束会触发 `resize-column` 事件，返回 `false` 可以阻止内部自动写回宽度。列顺序、列宽的变化还会通过 `update:columns` 抛出，支持 `v-model:columns`。
 
 设置表格属性 `wrap-text` 让单元格文本换行显示（行高随内容撑开），列上的 `wrapText` 优先级更高；开启换行后该列的 `ellipsis` 省略不再生效。
@@ -1483,7 +1498,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | ellipsis                   | 超过宽度将自动省略。设置为 true 时，showTitle 默认为 true，支持多行省略                                                                                                                                                                      | `boolean` \| `{showTitle?: boolean,  line?: number}`                                                             | -                 |
 | align                      | 设置列的对齐方式                                                                                                                                                                                                                             | `left` \| `right` \| `center`                                                                                    | `'left'`          |
 | fixed                      | 列是否固定，可选 true(等效于 left)                                                                                                                                                                                                           | `left` \| `right` \| `true`                                                                                      | `false`           |
-| width                      | 列宽度，配合 `minWidth` / `maxWidth` 参与剩余列宽分配                                                                                                                                                                                        | `number`                                                                                                         | -                 |
+| width                      | 列宽度（像素）；显式设置后保持固定，不参与剩余宽度分配，详见「列宽分配规则」                                                                                                                                                                 | `number`                                                                                                         | -                 |
 | minWidth                   | 拖动列最小宽度，会受到表格自动调整分配宽度影响                                                                                                                                                                                               | `number`                                                                                                         | 50                |
 | maxWidth                   | 拖动列最大宽度，会受到表格自动调整分配宽度影响                                                                                                                                                                                               | `number`                                                                                                         | -                 |
 | resizable                  | 是否可拖动调整宽度，此时 width 必须是 number 类型, 仅支持叶子结点                                                                                                                                                                            | `boolean`                                                                                                        | `false`           |

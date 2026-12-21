@@ -386,6 +386,8 @@ const rowSelection = {
 
 `column-resizable` 开启后所有设置了 `width` 的叶子列可拖拽；`minWidth` / `maxWidth` 限制范围。拖拽触发 `resize-column(width, column, 'start' | 'move' | 'end')`，返回 `false` 可阻止内部写回；列宽/列序变化通过 `update:columns` 抛出。`wrap-text` 让单元格换行并撑开行高，开启后该列 `ellipsis` 不再生效。
 
+列宽分配：未设置 `width` 的叶子列是自动列，会吸收固定列之外的剩余宽度（多个自动列平均分配）；显式设置 `width` 的列保持固定，不会拉伸。若所有列都设了固定宽度且之和小于容器宽度，右侧会留白，建议至少让一列不设 `width`，并用 `minWidth` / `maxWidth` 限制范围。
+
 ```vue
 <template>
   <ProTable
