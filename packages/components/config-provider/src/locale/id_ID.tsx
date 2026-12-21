@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'RP',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   form: {
     search: 'Cari',
     reset: 'Atur ulang',

@@ -133,6 +133,9 @@ export function getEditableFieldTypeFromValueType(
     : (valueType as string)
   if (EDITABLE_FIELD_TYPE_SET.has(normalized)) return normalized as EditableFieldType
   if (['money', 'percent', 'second'].includes(normalized)) return 'digit'
+  if (['dateTime', 'dateTimeRange', 'fromNow'].includes(normalized)) {
+    return normalized === 'dateTimeRange' ? 'dateRange' : 'date'
+  }
   return undefined
 }
 
@@ -175,6 +178,7 @@ export interface TableEditableConfig<T = Record<string, any>> {
   onOnlyOneReject?: (keys: EditableKey[]) => void
   onChange?: (keys: EditableKey[]) => void
   onSave?: (
+    record: T,
     changes: EditableChange<T>[],
   ) => void | boolean | EditableSaveResult | Promise<void | boolean | EditableSaveResult>
   onCancel?: (keys: EditableKey[]) => void
@@ -817,6 +821,33 @@ export function isFocusOutsideEditor(event: FocusEvent, container: HTMLElement |
   if (!isNode) return true
   if (container && typeof container.contains === 'function' && container.contains(target))
     return false
+  // 点击 RadioGroup/CheckboxGroup 文本时，浏览器可能把焦点交给外层单元格。
+  // 外层节点包含编辑器，仍属于编辑器内部，不能当作外部失焦。
+  if (
+    container &&
+    target !== container &&
+    typeof target.contains === 'function' &&
+    target.contains(container)
+  ) {
+    return false
+  }
   if (typeof target.closest === 'function' && target.closest(POPUP_SELECTOR)) return false
   return true
+}
+
+/**
+ * 判断 singleActive 失焦时是否应提交并退出编辑。
+ *
+ * Switch / Checkbox / RadioGroup 等交互控件在点击时可能触发 relatedTarget 为空的
+ * 内部失焦，这种情况不能退出；只有当焦点移动到编辑器外的真实目标时才退出。
+ */
+export function shouldExitOnFocusOut(
+  component: any,
+  event: FocusEvent,
+  container: HTMLElement | null,
+): boolean {
+  const focusOutside = isFocusOutsideEditor(event, container)
+  if (!shouldSkipFocusOutExit(component)) return focusOutside
+  if (!event.relatedTarget) return false
+  return focusOutside
 }

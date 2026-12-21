@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'SEK',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   deleteThisLine: 'Radera denna rad',
   copyThisLine: 'Kopiera denna rad',
   form: {

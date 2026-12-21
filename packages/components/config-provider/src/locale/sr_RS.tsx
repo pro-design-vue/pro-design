@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'RSD',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   form: {
     search: 'Pronađi',
     reset: 'Resetuj',

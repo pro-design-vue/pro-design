@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'kn',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   form: {
     search: 'Pretraži',
     reset: 'Poništi',

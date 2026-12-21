@@ -7,6 +7,15 @@
  */
 export default {
   moneySymbol: '¥',
+  valueType: {
+    justNow: '刚刚',
+    soon: '即将',
+    yes: '是',
+    no: '否',
+    second: '秒',
+    minute: '分',
+    hour: '小时',
+  },
   deleteThisLine: '删除此项',
   copyThisLine: '复制此项',
   form: {

@@ -7,6 +7,15 @@
  */
 export default {
   moneySymbol: 'تومان',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   form: {
     search: 'جستجو',
     reset: 'بازنشانی',

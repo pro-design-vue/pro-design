@@ -2,6 +2,7 @@ import { createVNode } from 'vue'
 import { EyeOutlined } from '@ant-design/icons-vue'
 import { Avatar, Image, Progress, Rate } from 'ant-design-vue'
 import type { ProFieldType } from '@pro-design-vue/components/form'
+import type { IntlType } from '@pro-design-vue/components/config-provider'
 import { kebabToCamelCase } from '@pro-design-vue/utils'
 import dayjs from 'dayjs'
 
@@ -9,10 +10,41 @@ import type { ProTableDateFormatter } from '../components/interface'
 import { LRUCache } from './lruCache'
 import { extractOptionText, formatDisplayValue, getDefaultDateFormat } from './editable'
 
+export interface FormatValueTypeContext {
+  index?: number
+  valueEnum?: Record<string, any>
+  dateFormatter?: ProTableDateFormatter
+  record?: any
+  column?: any
+  /** BCP47 或下划线形式的语言标识，用于相对时间、数字与货币的本地化 */
+  locale?: string
+  /** 国际化文案读取函数，来自 ProConfigProvider 的 intl */
+  getMessage?: IntlType['getMessage']
+}
+
+function toIntlLocale(locale?: string): string {
+  if (!locale) return 'zh-CN'
+  const normalized = locale.replace(/_/g, '-').replace(/-$/, '')
+  try {
+    new Intl.NumberFormat(normalized)
+    return normalized
+  } catch {
+    return 'zh-CN'
+  }
+}
+
+function getMessage(context: FormatValueTypeContext, id: string, defaultMessage: string): string {
+  return context.getMessage?.(id, defaultMessage) ?? defaultMessage
+}
+
 export type ValueType =
   | `${ProFieldType}`
   | 'percent'
   | 'second'
+  | 'money'
+  | 'dateTime'
+  | 'dateTimeRange'
+  | 'fromNow'
   | 'code'
   | 'jsonCode'
   | 'index'
@@ -88,7 +120,9 @@ function formatDateValue(
   const defaultFormat =
     valueType === 'time' || valueType === 'timeRange'
       ? getDefaultDateFormat('time')
-      : getDefaultDateFormat('date')
+      : valueType === 'dateTime' || valueType === 'dateTimeRange'
+        ? 'YYYY-MM-DD HH:mm:ss'
+        : getDefaultDateFormat('date')
   return d.format(defaultFormat)
 }
 
@@ -105,18 +139,23 @@ function formatRangeValue(
     .join(' ~ ')
 }
 
-function formatSeconds(value: any): any {
+function formatSeconds(value: any, context: FormatValueTypeContext): any {
   const total = Number(value)
   if (!Number.isFinite(total)) return value
-  if (total < 60) return `${total}秒`
+  const second = getMessage(context, 'valueType.second', '秒')
+  const minute = getMessage(context, 'valueType.minute', '分')
+  const hour = getMessage(context, 'valueType.hour', '小时')
+  if (total < 60) return `${total}${second}`
   const minutes = Math.floor(total / 60)
   const seconds = total % 60
-  if (minutes < 60) return seconds ? `${minutes}分${seconds}秒` : `${minutes}分`
+  if (minutes < 60) return seconds ? `${minutes}${minute}${seconds}${second}` : `${minutes}${minute}`
   const hours = Math.floor(minutes / 60)
   const restMinutes = minutes % 60
   return restMinutes || seconds
-    ? `${hours}小时${restMinutes ? `${restMinutes}分` : ''}${seconds ? `${seconds}秒` : ''}`
-    : `${hours}小时`
+    ? `${hours}${hour}${restMinutes ? `${restMinutes}${minute}` : ''}${
+        seconds ? `${seconds}${second}` : ''
+      }`
+    : `${hours}${hour}`
 }
 
 function toFiniteNumber(value: any): number | undefined {
@@ -124,14 +163,55 @@ function toFiniteNumber(value: any): number | undefined {
   return Number.isFinite(number) ? number : undefined
 }
 
-function formatNumber(value: any): any {
+function formatNumber(value: any, context: FormatValueTypeContext): any {
   const number = toFiniteNumber(value)
-  return number === undefined ? value : number.toLocaleString('zh-CN')
+  return number === undefined ? value : number.toLocaleString(toIntlLocale(context.locale))
 }
 
-function formatNumberRange(value: any): any {
-  if (!Array.isArray(value)) return formatNumber(value)
-  return value.map(formatNumber).join(' ~ ')
+function formatNumberRange(value: any, context: FormatValueTypeContext): any {
+  if (!Array.isArray(value)) return formatNumber(value, context)
+  return value.map((item) => formatNumber(item, context)).join(' ~ ')
+}
+
+function formatMoney(value: any, context: FormatValueTypeContext): any {
+  const number = toFiniteNumber(value)
+  if (number === undefined) return value
+  const symbol = getMessage(context, 'moneySymbol', '¥')
+  return `${symbol}${number.toLocaleString(toIntlLocale(context.locale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+}
+
+const FROM_NOW_UNITS: Array<[number, Intl.RelativeTimeFormatUnit]> = [
+  [60, 'minute'],
+  [3600, 'hour'],
+  [86400, 'day'],
+  [2592000, 'month'],
+  [31536000, 'year'],
+]
+
+function formatFromNow(value: any, context: FormatValueTypeContext): any {
+  const d = toDayjs(value)
+  if (!d) return value
+  const diff = d.valueOf() - Date.now()
+  const future = diff > 0
+  const seconds = Math.abs(diff) / 1000
+  if (seconds < 60) {
+    return getMessage(
+      context,
+      future ? 'valueType.soon' : 'valueType.justNow',
+      future ? '即将' : '刚刚',
+    )
+  }
+  let unit = FROM_NOW_UNITS[0]!
+  for (const item of FROM_NOW_UNITS) {
+    if (Math.round(seconds / item[0]) >= 1) unit = item
+  }
+  const amount = Math.round(seconds / unit[0])
+  return new Intl.RelativeTimeFormat(toIntlLocale(context.locale), {
+    numeric: 'auto',
+  }).format(future ? amount : -amount, unit[1])
 }
 
 function stringifyJson(value: any): string {
@@ -171,6 +251,7 @@ const UNCACHEABLE_VALUE_TYPES = new Set([
   'avatar',
   'image',
   'progress',
+  'fromNow',
 ])
 
 const OPTION_VALUE_TYPES = new Set([
@@ -181,7 +262,14 @@ const OPTION_VALUE_TYPES = new Set([
   'cascader',
 ])
 
-const DATE_VALUE_TYPES = new Set(['date', 'dateRange', 'time', 'timeRange'])
+const DATE_VALUE_TYPES = new Set([
+  'date',
+  'dateRange',
+  'time',
+  'timeRange',
+  'dateTime',
+  'dateTimeRange',
+])
 
 const optionsKeyMap = new WeakMap<object, string>()
 
@@ -215,11 +303,7 @@ function getFormatCacheKey(
   value: any,
   valueType: string,
   options?: any,
-  context: {
-    index?: number
-    valueEnum?: Record<string, any>
-    dateFormatter?: ProTableDateFormatter
-  } = {},
+  context: FormatValueTypeContext = {},
 ): string | undefined {
   if (UNCACHEABLE_VALUE_TYPES.has(valueType)) return undefined
   // context.valueEnum is only a fallback for missing options, so options alone cannot identify the result.
@@ -227,6 +311,7 @@ function getFormatCacheKey(
   const optionsKey = getOptionsCacheKey(options)
   if (optionsKey === undefined) return undefined
   let suffix = `:${valueType}:${optionsKey}`
+  if (context.locale) suffix += `:${context.locale}`
   if (typeof context.dateFormatter === 'function') return undefined
   if (DATE_VALUE_TYPES.has(valueType) && context.dateFormatter !== undefined) {
     suffix += `:${context.dateFormatter}`
@@ -249,13 +334,7 @@ function formatWithValueTypeInternal(
   value: any,
   valueType: string,
   options?: any,
-  context: {
-    index?: number
-    valueEnum?: Record<string, any>
-    dateFormatter?: ProTableDateFormatter
-    record?: any
-    column?: any
-  } = {},
+  context: FormatValueTypeContext = {},
 ): any {
   const normalized = normalizeValueType(valueType)
 
@@ -308,16 +387,32 @@ function formatWithValueTypeInternal(
       context.record,
       context.column,
     )
+  if (normalized === 'dateTime')
+    return formatDateValue(value, 'dateTime', context.dateFormatter, context.record, context.column)
+  if (normalized === 'dateTimeRange')
+    return formatRangeValue(
+      value,
+      'dateTimeRange',
+      context.dateFormatter,
+      context.record,
+      context.column,
+    )
+  if (normalized === 'fromNow') return formatFromNow(value, context)
 
   if (normalized === 'password') return '••••••'
-  if (normalized === 'switch') return value ? '是' : '否'
-  if (normalized === 'digit') return formatNumber(value)
-  if (normalized === 'digitRange') return formatNumberRange(value)
+  if (normalized === 'switch') {
+    return value
+      ? getMessage(context, 'valueType.yes', '是')
+      : getMessage(context, 'valueType.no', '否')
+  }
+  if (normalized === 'digit') return formatNumber(value, context)
+  if (normalized === 'digitRange') return formatNumberRange(value, context)
+  if (normalized === 'money') return formatMoney(value, context)
   if (normalized === 'percent') {
     const number = Number(value)
     return Number.isFinite(number) ? `${Math.round(number * 10000) / 100}%` : value
   }
-  if (normalized === 'second') return formatSeconds(value)
+  if (normalized === 'second') return formatSeconds(value, context)
 
   if ((normalized === 'cascader' || normalized === 'treeSelect') && Array.isArray(options)) {
     return extractOptionText(value, options, normalized) ?? value
@@ -442,13 +537,7 @@ export function formatWithValueType(
   value: any,
   valueType: string,
   options?: any,
-  context: {
-    index?: number
-    valueEnum?: Record<string, any>
-    dateFormatter?: ProTableDateFormatter
-    record?: any
-    column?: any
-  } = {},
+  context: FormatValueTypeContext = {},
 ): any {
   const normalized = normalizeValueType(valueType)
   const normalizedContext = {

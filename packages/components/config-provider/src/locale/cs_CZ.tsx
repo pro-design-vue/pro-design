@@ -7,6 +7,15 @@
  */
 export default {
   moneySymbol: 'Kč',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   deleteThisLine: 'Smazat tento řádek',
   copyThisLine: 'Kopírovat tento řádek',
   form: {

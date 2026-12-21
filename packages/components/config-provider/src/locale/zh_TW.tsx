@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'NT$',
+  valueType: {
+    justNow: '剛剛',
+    soon: '即將',
+    yes: '是',
+    no: '否',
+    second: '秒',
+    minute: '分',
+    hour: '小時',
+  },
   deleteThisLine: '刪除此项',
   copyThisLine: '複製此项',
   form: {

@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'RON',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   deleteThisLine: 'Șterge acest rând',
   copyThisLine: 'Copiază acest rând',
   form: {

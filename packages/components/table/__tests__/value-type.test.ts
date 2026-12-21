@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EyeOutlined } from '@ant-design/icons-vue'
 import { Image, Rate } from 'ant-design-vue'
+import { enUSIntl } from '../../config-provider/src/intl'
 import dayjs from 'dayjs'
 
 import type { ProTableDateFormatter } from '../src/components/interface'
@@ -144,6 +145,45 @@ test('formatWithValueType accepts string, Date and number as date/time input', (
   assert.equal(
     formatWithValueType(['2026-12-08', '2026-12-09'], 'dateRange'),
     '2026-12-08 ~ 2026-12-09',
+  )
+})
+
+test('formatWithValueType supports dateTime, dateTimeRange, fromNow and money', () => {
+  const start = dayjs('2026-12-08T10:11:12')
+  const end = dayjs('2026-12-09T11:12:13')
+  assert.equal(formatWithValueType(start, 'dateTime'), '2026-12-08 10:11:12')
+  assert.equal(
+    formatWithValueType([start, end], 'dateTimeRange'),
+    '2026-12-08 10:11:12 ~ 2026-12-09 11:12:13',
+  )
+  assert.equal(formatWithValueType(start, 'dateTime', undefined, { dateFormatter: 'number' }), start.valueOf())
+  assert.equal(formatWithValueType(dayjs().subtract(3, 'minute'), 'fromNow'), '3分钟前')
+  assert.equal(formatWithValueType(dayjs().add(2, 'hour'), 'fromNow'), '2小时后')
+  assert.equal(formatWithValueType(dayjs().subtract(10, 'second'), 'fromNow'), '刚刚')
+  assert.equal(formatWithValueType(dayjs().subtract(3599, 'second'), 'fromNow'), '1小时前')
+  assert.equal(formatWithValueType('invalid', 'fromNow'), 'invalid')
+  assert.equal(formatWithValueType(12345.6, 'money'), '¥12,345.60')
+  assert.equal(formatWithValueType('abc', 'money'), 'abc')
+})
+
+test('formatWithValueType localizes Chinese display strings via intl context', () => {
+  const en = { locale: enUSIntl.locale, getMessage: enUSIntl.getMessage }
+  assert.equal(formatWithValueType(true, 'switch', undefined, en), 'Yes')
+  assert.equal(formatWithValueType(0, 'switch', undefined, en), 'No')
+  assert.equal(formatWithValueType(3661, 'second', undefined, en), '1h1min1s')
+  assert.equal(formatWithValueType(12345.6, 'money', undefined, en), '$12,345.60')
+  assert.equal(formatWithValueType(12345.6, 'digit', undefined, en), '12,345.6')
+  assert.equal(
+    formatWithValueType(dayjs().subtract(3, 'minute'), 'fromNow', undefined, en),
+    '3 minutes ago',
+  )
+  assert.equal(
+    formatWithValueType(dayjs().add(2, 'hour'), 'fromNow', undefined, en),
+    'in 2 hours',
+  )
+  assert.equal(
+    formatWithValueType(dayjs().subtract(10, 'second'), 'fromNow', undefined, en),
+    'just now',
   )
 })
 

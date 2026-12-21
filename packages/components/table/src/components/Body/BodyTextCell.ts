@@ -26,7 +26,7 @@ import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
 import { getColumnEditable } from '../../utils/editable'
 import { cellResize } from '@pro-design-vue/directives'
-import { useProConfigInject } from '@pro-design-vue/components/config-provider'
+import { useIntl, useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { ProClipboard } from '@pro-design-vue/components/clipboard'
 import { resolveColumnCopy } from '../../utils/resolveColumnCopy'
 import RowHandler from '../Drag/RowHandler.vue'
@@ -72,6 +72,8 @@ const ValueStatusEnum = {
 
 const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   const { table } = useProConfigInject()
+  const intl = useIntl()
+  const intlFormatContext = { locale: intl.locale, getMessage: intl.getMessage }
   const tableSlotsContext = useInjectSlots()
   const tableContext = useInjectTable()
   const { onBodyCellContextmenu } = useInjectBody()
@@ -187,7 +189,8 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     startEdit: tableContext.startEdit,
     stopEdit: tableContext.stopEdit,
     saveEdit: tableContext.saveEdit,
-    isEditing: tableContext.isEditing,
+    isEditing: tableContext.isEditing(rowKey!, columnKey) || tableContext.isEditing(rowKey!),
+    saving: tableContext.savingRowKeys?.value.includes(rowKey!) ?? false,
   }
 
   let bodyCell: VNode[] = (recordIndexs && tableSlotsContext.bodyCell?.(cellRenderArgs)) || []
@@ -207,6 +210,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
         cellValue = cellRender.children
       } else if (isIndexValueType) {
         const display = formatWithValueType(undefined, valueType, undefined, {
+          ...intlFormatContext,
           index: pageIndex - 1,
         })
         cellValue = display
@@ -233,6 +237,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
           }
         } else {
           const display = formatWithValueType(value, valueType, rawDisplayOptions, {
+            ...intlFormatContext,
             index: pageIndex - 1,
             valueEnum,
             dateFormatter: effectiveDateFormatter,
@@ -245,6 +250,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
         }
       } else {
         const display = formatWithValueType(value, valueType, undefined, {
+          ...intlFormatContext,
           index: pageIndex - 1,
           dateFormatter: effectiveDateFormatter,
           record: item,
@@ -287,6 +293,11 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
   // 图标复制 + 省略/换行：文本单独作为容器，图标不参与省略，也不会被挤到单独一行，始终紧跟文本
   const copyWithEllipsis = shouldCopy && copyIcon && !!column!.ellipsis
   const copyWithWrap = shouldCopy && copyIcon && !column!.ellipsis && isWrapText
+  // jsonCode 等块级展示节点会把图标挤到下一行，同样用弹性容器让图标紧跟内容
+  const copyWithBlockContent =
+    shouldCopy &&
+    copyIcon &&
+    bodyCell.some((node) => isValidElement(node) && (node as VNode).type === 'pre')
   if (multiLineEllipsisStyle) {
     // 外层保持块级以保留对齐与展开图标环绕；有复制图标时，行数裁切下移到文本节点
     cellContentStyle['padding'] = '0 16px'
@@ -314,7 +325,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
 
     if (shouldCopy && copyIcon) {
       const copyIconVNode = createCopyIcon(scope)
-      if (copyWithEllipsis || copyWithWrap) {
+      if (copyWithEllipsis || copyWithWrap || copyWithBlockContent) {
         cellContentChildren = [
           hasAppendNode ? slots.appendNode?.() : null,
           createVNode(
@@ -333,12 +344,16 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
                     : column!.align === 'right'
                       ? 'flex-end'
                       : undefined,
+                alignItems: copyWithBlockContent ? 'flex-start' : undefined,
               },
             },
             [
               createVNode(
                 'span',
-                { class: `${prefixCls}-cell-text`, style: multiLineEllipsisStyle },
+                {
+                  class: copyWithBlockContent ? undefined : `${prefixCls}-cell-text`,
+                  style: multiLineEllipsisStyle,
+                },
                 bodyCell,
               ),
               copyIconVNode,

@@ -1,5 +1,14 @@
 export default {
   moneySymbol: 'R$',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   form: {
     search: 'Filtrar',
     reset: 'Limpar',

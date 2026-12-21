@@ -1,5 +1,14 @@
 export default {
   moneySymbol: '฿',
+  valueType: {
+    justNow: 'just now',
+    soon: 'soon',
+    yes: 'Yes',
+    no: 'No',
+    second: 's',
+    minute: 'min',
+    hour: 'h',
+  },
   deleteThisLine: 'ลบบรรทัดนี้',
   copyThisLine: 'คัดลอกบรรทัดนี้',
   form: {
