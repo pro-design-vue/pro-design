@@ -66,10 +66,10 @@ const columns: ProTableColumnType[] = [
   { title: '创建时间', dataIndex: 'createTime', fieldType: ProFieldType.DATE },
 ]
 
-const request = async (params: any, sorters: any, filter: any) => {
+const request = async (params: any, sorters: any, filters: any) => {
   // params: { current, pageSize, keyword, ... }
-  // sorters: [{ field, order }]
-  // filter: { fieldName: [values] }
+  // sorters: { [columnKey]: 'asc' | 'desc' }（多列按键顺序即优先级）
+  // filters: { [columnKey]: value }（单值 / 数组 / null）
   const response = await fetch('/api/users', { method: 'POST', body: JSON.stringify(params) })
   const result = await response.json()
   return {

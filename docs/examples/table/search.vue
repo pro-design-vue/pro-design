@@ -90,10 +90,9 @@ const fetchData: ProTableRequest = async (params, sorters, filter) => {
     return true
   })
 
-  if (sorters?.length) {
-    const sorter = sorters[0]
+  if (sorters?.age) {
     filterData.sort((a, b) => {
-      if (sorter.order === 'asc') {
+      if (sorters.age === 'asc') {
         return a.age - b.age
       }
       return b.age - a.age

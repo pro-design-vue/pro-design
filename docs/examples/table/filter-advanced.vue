@@ -69,7 +69,7 @@ const dataSource = [
 // 新版 filter 配置的过滤值为控件原始值：单值为基本类型，区间 / 多选为数组
 const filters = ref<Record<string, any>>({
   age: 25,
-  status: 'active',
+  status: ['active'],
 })
 
 function clearAllFilters() {

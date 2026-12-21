@@ -42,7 +42,7 @@ const dataSource = [
 ]
 
 const filters = ref<Record<string, any>>({})
-const sortOrder = ref({ age: 'asc' } as Record<string, any>)
+const sorters = ref({ age: 'asc' } as Record<string, any>)
 
 watch(
   () => filters.value,
@@ -56,8 +56,8 @@ function setFilters() {
   filters.value = { status: 'active' }
 }
 
-function setSortOrder() {
-  sortOrder.value = { name: 'asc' }
+function setSorters() {
+  sorters.value = { name: 'asc' }
 }
 </script>
 
@@ -65,9 +65,9 @@ function setSortOrder() {
   <div style="padding: 24px">
     <h2>Table 级受控过滤与排序</h2>
     <p>当前 filters: {{ filters }}</p>
-    <p>当前 sortOrder: {{ sortOrder }}</p>
+    <p>当前 sorters: {{ sorters }}</p>
     <button @click="setFilters">设置 filters: status=active</button>
-    <button @click="setSortOrder" style="margin-left: 8px">设置 sortOrder: name</button>
+    <button @click="setSorters" style="margin-left: 8px">设置 sorters: name</button>
     <div style="margin-top: 16px">
       <ProTable
         :columns="columns"
@@ -76,10 +76,8 @@ function setSortOrder() {
         :search="false"
         :tool-bar="false"
         :pagination="false"
-        :filters="filters"
-        :sort-order="sortOrder"
-        @update:filters="filters = $event"
-        @update:sort-order="sortOrder = $event"
+        v-model:filters="filters"
+        v-model:sorters="sorters"
       />
     </div>
   </div>

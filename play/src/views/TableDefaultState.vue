@@ -42,7 +42,7 @@ const dataSource = [
   <div style="padding: 24px">
     <h2>Table 级默认过滤与排序</h2>
     <p>默认 filters: { status: ['active'] }</p>
-    <p>默认 sortOrder: { name: 'ascend' }</p>
+    <p>默认 sorters: { name: 'ascend' }</p>
     <div style="margin-top: 16px">
       <ProTable
         :columns="columns"
@@ -50,7 +50,7 @@ const dataSource = [
         row-key="key"
         :pagination="false"
         :default-filters="{ status: ['active'] }"
-        :default-sort-order="{ name: 'ascend' }"
+        :default-sorters="{ name: 'ascend' }"
       />
     </div>
   </div>

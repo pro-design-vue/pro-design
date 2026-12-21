@@ -457,7 +457,7 @@ table/tooltip
 
 ### 日期格式化
 
-`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的展示格式，不影响搜索表单提交和编辑态行为。
+`dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的展示格式，同时决定日期类过滤值对外输出的格式；不影响搜索表单提交和编辑态行为。具体过滤值规则见「受控过滤与排序」。
 
 支持三个层级配置，优先级从高到低为：
 
@@ -496,7 +496,7 @@ type ProTableDateFormatter =
 对于 `dateRange` / `dateTimeRange` / `timeRange`，函数会逐元素应用，最终用 ` ~ ` 拼接；`'string'` / `'number'` / `false` 同样会对每个元素生效。
 
 :::: tip 注意
-`dateFormatter` 只作用于 `valueType` 为 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的只读单元格；`fromNow` 始终展示相对时间，不受影响。`customRender`、`bodyCell` 插槽和 `renderText` 等优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
+`dateFormatter` 作用于 `valueType` 为 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的只读单元格，以及日期类过滤值的对外输出；`fromNow` 始终展示相对时间，不受影响。`customRender`、`bodyCell` 插槽和 `renderText` 等优先级高于 `valueType`，因此不会受 `dateFormatter` 影响。`copy` 行为仍按原始值序列化，不受 `dateFormatter` 影响。
 ::::
 
 ::::demo
@@ -1009,7 +1009,7 @@ table/tree-dragable
 
 对某一列数据进行筛选，使用列的 `filters` 属性来指定需要筛选菜单的列，`onFilter` 用于筛选当前数据，`filterMultiple` 用于指定多选和单选。
 
-除了旧的平铺写法，ProTable 还支持 `filter` 对象配置。配置 `filter` 后，旧的 `filters` / `filterMultiple` / `filterIcon` / `filterDropdown` / `onFilter` 等属性全部失效。
+除了旧的平铺写法，ProTable 还支持 `filter` 对象配置，也支持函数简写 `filter: (value, record) => boolean`（等价于 `{ onFilter: fn }`，其余属性取默认值）。配置新版 `filter` 后，旧的 `filters` / `filterMultiple` / `onFilter` 不再用于过滤；`filterIcon` / `filterDropdown` 仍可作为自定义表头图标和下拉内容的扩展点，但过滤控件与值以新版 `filter` 配置为准。
 
 ```ts
 {
@@ -1030,7 +1030,21 @@ table/tree-dragable
 | `fieldProps`| 透传给对应 antd 组件的 props                       | `Record<string, any>`                                                                                                                                                                        |
 | `valueEnum` | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader`                                                                                                            | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`                                                                                              |
 | `defaultValue` | 默认值                                         | `any`                                                                                                                                                                                        |
-| `onFilter`  | 旧版 `filters` 列表的自定义前端过滤函数，按选中的每个 key 逐个调用                                | `(value, record) => boolean`                                                                                                                                                                 |
+| `onFilter`  | 新版 `filter` 配置中的自定义前端过滤函数，每条记录调用一次                                          | `(value, record) => boolean`                                                                                                                                                                 |
+
+#### `filter` 函数简写
+
+只需要自定义匹配逻辑时，直接把函数传给 `filter`，与 `sorter: (a, b) => number` 的写法一致：
+
+```ts
+{
+  dataIndex: 'name',
+  title: '姓名',
+  filter: (value, record) => record.name.startsWith(value),
+}
+```
+
+该写法等价于 `filter: { onFilter: ... }`。`fieldType` 仍从列 `valueType` 推导（推导不出默认 `text`），`fieldProps` / `valueEnum` / `defaultValue` 等属性均取默认值；需要配置这些属性时，请使用对象形式并把函数放在 `onFilter` 字段。
 
 #### `filter` 简写与选项来源
 
@@ -1122,7 +1136,7 @@ table/tree-dragable
 ```
 
 - `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，`mode: 'multiple'` 开启多选。
-- `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` / `defaultFilters` 设置初始值。
+- `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` 设置初始值，不要与 `defaultFilters` 混用。
 - `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；`value` 为该列当前的过滤值（单值控件为基础类型，区间为 `[start, end]`，多选为数组），每条记录调用一次。未提供时按默认规则匹配。
 
 ##### 清除过滤
@@ -1147,10 +1161,10 @@ table/filter
 ::::
 
 对某一列数据进行排序，通过指定列的 `sorter` 属性来指定需要排序的列。`sorter: function(rowA, rowB) { ... }`，rowA、rowB 为比较的两个行数据。
-`sorter` 支持 `multiple` 字段以配置多列排序优先级。通过 `sorter.compare` 配置排序逻辑。
+`sorter` 支持对象形式 `{ compare?, multiple?, directions?, showTooltip? }`：`compare` 配置本地排序逻辑，`multiple` 配置多列排序优先级（数字，越大优先级越高），`directions` 配置排序切换顺序（默认 `['asc', 'desc']`），`showTooltip` 配置表头下一次排序的 tooltip 提示（`boolean | TooltipProps`，未设置时回退到表格级 `showSorterTooltip`）。只有对象形式的 `sorter` 才能配置 `directions` 与 `showTooltip`，`sorter: true` 和 `sorter: function` 写法不支持。
 
 ::: tip
-表格使用 `request` 获取数据时，`sorter` 和 `filter` 值会传递给 `request` 函数，需要配合远程服务使用。`filter` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（新版 `filter` 列为控件原始值，旧版 `filters` 列表为选中 key 数组，未过滤为 `null`）。
+表格使用 `request` 获取数据时，`sorters` 和 `filters` 值会传递给 `request` 函数，需要配合远程服务使用。`request` 的第 2 个参数 `sorters` 是 `Sorters` map（`{ [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`）；第 3 个参数 `filters` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（新版 `filter` 列为对外格式化后的控件值，旧版 `filters` 列表为选中 key 数组，未过滤为 `null`）。
 :::
 
 :::demo
@@ -1161,11 +1175,16 @@ table/sorter-filter
 
 ### 受控过滤与排序
 
-通过表格属性 `filters` / `sortOrder` 在表格级别统一控制过滤和排序状态。
+通过表格属性 `filters` / `sorters` 在表格级别统一控制过滤和排序状态。
 
-- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `{ [columnKey]: value }`。新版 `filter` 配置列的 `value` 为控件原始值：单值控件为基础类型（日期类为 Dayjs，可在 `fieldProps` 中配置 `valueFormat` 转为字符串），区间为 `[start, end]`，多选为数组；旧版 `filters` 列表列为选中 key 组成的数组（与 antd 一致）；清除后为 `null`。兼容旧的 `[value]` / `[[start, end]]` 包裹写法，会自动解包。
-- `sortOrder` / `defaultSortOrder`：表格级受控 / 默认排序状态，格式为 `{ [columnKey]: 'asc' | 'desc' | null }`，输入兼容 `'ascend' | 'descend'` 写法；与 `sorter.order`、`update:sortOrder` 的输出格式一致。
-- 通过 `v-model:filters` / `v-model:sortOrder` 或 `@update:filters` / `@update:sort-order` 监听变化。
+- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `TableFilters = Record<string, ColumnFilterValue>`。新版 `filter` 配置列的 `value` 为控件值：单值控件为基础类型，区间为 `[start, end]`，多选为数组；清除后为 `null`。旧版 `filters` 列表列为选中 key 组成的数组（与 antd 一致），清除后为 `[]`。兼容旧的 `[value]` / `[[start, end]]` 包裹写法，会自动解包。受控值优先：只要传入 `filters`，`defaultFilters` 与列级 `filter.defaultValue` 就全部失效，也不会回写到外部 ref；需要初始值时请初始化 `filters` 本身。
+- `sorters` / `defaultSorters`：表格级受控 / 默认排序状态，格式为 `Sorters = { [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`，输入兼容 `'ascend' | 'descend'` 写法；通过 `v-model:sorters` 双向绑定，输出格式与 `update:sorters` 一致。
+- 通过 `v-model:filters` / `v-model:sorters` 或 `@update:filters` / `@update:sorters` 监听变化。
+- 过滤/排序状态存在初始值时（受控 `filters` / `sorters`，或非受控默认值）视为数据变化：会触发一次 `onChange`（`extra.action === 'init'`），后端模式下的首次 `request` 也会携带归一化后的过滤/排序值；`onFiltersChange` / `onSortersChange` 不因初始化触发。
+
+日期时间类过滤值（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 等）对外统一按 `dateFormatter` 格式化，不再输出 dayjs 对象：默认 `'string'` 按列 `valueType` 选格式（`time` → `HH:mm:ss`，`dateTime` → `YYYY-MM-DD HH:mm:ss`，其余 → `YYYY-MM-DD`）；`'number'` 输出时间戳；`false` 保持原始值（显式不格式化）；函数形式由 `fn(dayjsValue, valueType, record, column)` 自定义。区间值 `[start, end]` 的每个元素分别转换。该规则作用于 `v-model:filters` / `update:filters`、`onFiltersChange`、`change` 第 2 参与 `request` 第 3 参 `filters`；内部过滤匹配仍使用原始 dayjs 值，不受影响。旧版 `filters` 列表（key 数组）不受影响。
+
+**多列排序（方案 2）**：只有给列配置了 `sorter.multiple`（数字优先级）才允许多列排序。未配置 `sorter.multiple` 的列，即使在受控 `sorters` 中填入多个列，也**只生效第一个有排序的列**，其余被忽略。该规则同时适用于受控（`sorters`）与非受控（`defaultSorters`），用户点击与外部设置均遵循。
 
 示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
 
@@ -1282,7 +1301,9 @@ table/context-menu
 | select-row-by-click       | 是否允许点击整行切换选中状态                                                                                                                      | `boolean`                                                                                 | `false`                                                         |
 | scroll                    | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)                                                                                     | `object `                                                                                 | -                                                               |
 | show-header               | 是否显示表头                                                                                                                                      | `boolean`                                                                                 | `true`                                                          |
-| show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性                                                              | `boolean` \| [TooltipProps](#tooltip)                                                     | `true`                                                          |
+| show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性；列未设置 `sorter.showTooltip` 时以此为准                    | `boolean` \| [TooltipProps](#tooltip)                                                     | `true`                                                          |
+| sorters                   | 表格级受控排序状态，格式为 `Sorters = { [columnKey]: 'asc' \| 'desc' }`，支持 `v-model:sorters`                                                   | `Sorters`                                                                                 | -                                                               |
+| default-sorters           | 表格级默认排序状态，格式为 `Sorters`                                                                                                             | `Sorters`                                                                                 | -                                                               |
 | size                      | 表格大小                                                                                                                                          | `large` \| `middle` \| `small`                                                            | `'middle'`                                                      |
 | stripe                    | 是否显示斑马纹                                                                                                                                    | `boolean`                                                                                 | `false`                                                         |
 | sticky                    | 设置页面级吸附。`offsetTop`/`offsetHeader` 为吸顶偏移，`offsetBottom` 为吸底偏移；`topSummary`/`bottomSummary` 控制总结栏是否随表头/视口吸底。固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| StickyConfig`                                                                | `true`                                                          |
@@ -1304,7 +1325,7 @@ table/context-menu
 | virtual-max-count         | 虚拟滚动时单次最多渲染的行数，默认与原有上限一致                                                                                                  | `number`                                                                                  | `2000`                                                          |
 | ignore-cell-key           | 忽略单元格唯一 key，进一步提升自定义组件复用，bodyCell 插槽新增 key 参数，可根据组件情况自行选用。                                                | `boolean`                                                                                 | `false`                                                         |
 | row-height                | 配置行高，组件内部默认会根据 size 自动调整高度，如果需要自定义高度可使用该属性                                                                    | `number \| ((record, isExpandRow: boolean, baseHeight: number) => number \| undefined)`   | `undefined`                                                     |
-| request                   | 获取 `dataSource` 的方法                                                                                                                          | `(params?, sorters, filter, abort: AbortController) => Promise<{data, success?, total?}>` | -                                                               |
+| request                   | 获取 `dataSource` 的方法，第 2 参 `sorters` 为 `Sorters` map（键为 columnKey），第 3 参 `filters` 为过滤值 map                                    | `(params?, sorters, filters, abort: AbortController) => Promise<{data, success?, total?}>` | -                                                               |
 | params                    | 用于 `request` 查询的额外参数，一旦变化会触发重新加载                                                                                             | `object`                                                                                  | -                                                               |
 | remote-filter-sort        | `request` 模式下强制把过滤和排序交给服务端处理；分页仍按响应是否返回 `total` 自动判断前后端模式                                                   | `boolean`                                                                                 | `false`                                                         |
 | manual-request            | 用于 `request` 是否需要手动触发首次请求                                                                                                           | `boolean`                                                                                 | -                                                               |
@@ -1359,7 +1380,7 @@ table/context-menu
 | 事件名                 | 说明                                                         | 类型                                                                                  |
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | expandedRowsChange     | 展开的行变化时触发                                           | `(expandedRows) => void`                                                              |
-| change                 | 分页、排序、筛选变化时触发                                   | `(pagination, filters, sorter, { action: 'paginate' \| 'sort' \| 'filter' }) => void` |
+| change                 | 分页、排序、筛选变化或初始值生效时触发，第 3 参为排序状态 map | `(pagination, filters, sorters: Sorters, { action: 'paginate' \| 'sort' \| 'filter' \| 'init' }) => void` |
 | data-change            | 内部 dataSource 发生变化时触发                               | `(dataSource: RecordType[]) => void`                                                  |
 | update:dataSource      | 内部 dataSource 发生变化时触发，支持 `v-model:dataSource`    | `(dataSource: RecordType[]) => void`                                                  |
 | expand                 | 点击展开图标时触发                                           | `(expanded, record) => void`                                                          |
@@ -1381,9 +1402,9 @@ table/context-menu
 | update:columns         | 列宽拖拽、列顺序拖拽导致列变化时触发，支持 `v-model:columns` | `(columns: ProTableColumnType[], action: 'resize' \| 'drag') => void`                 |
 | update:showAlert       | 选择提示栏显隐变化时触发，支持 `v-model:showAlert`           | `(show: boolean) => void`                                                             |
 | update:filters         | 过滤值变化时触发，支持 `v-model:filters`                     | `(filters: TableFilters) => void`                              |
-| update:sortOrder       | 排序状态变化时触发，值为 `{ [columnKey]: 'asc' \| 'desc' }`（与 `sorter.order` 一致），支持 `v-model:sortOrder` | `(sortOrder: Record<string, SortOrder>) => void`        |
-| onFiltersChange        | 过滤值变化（非受控写法）                                     | `(filters: TableFilters, filterStates) => void`                |
-| onSorterChange         | 排序状态变化（非受控写法）                                   | `(sorter: SorterResult, sortStates) => void`                                           |
+| update:sorters         | 排序状态变化时触发，值为 `Sorters`（`{ [columnKey]: 'asc' \| 'desc' }`），支持 `v-model:sorters` | `(sorters: Sorters) => void`                                                        |
+| onFiltersChange        | 过滤值变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发）；第 2 参为内部状态，第 3 参仅用户操作时为本次操作的列（`value` 为对外格式化后的值） | `(filters: TableFilters, filterStates: FilterState[], changed?: { columnKey: string; value: ColumnFilterValue }) => void` |
+| onSortersChange        | 排序状态变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发）；第 1 参为全部列的排序状态 map，第 3 参仅用户操作时为本次操作的列 | `(sorters: Sorters, sortStates: SortState[], changed?: { columnKey: string; sortOrder: SortOrder }) => void` |
 
 ### Exposes
 
@@ -1504,8 +1525,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | resizable                  | 是否可拖动调整宽度，此时 width 必须是 number 类型, 仅支持叶子结点                                                                                                                                                                            | `boolean`                                                                                                        | `false`           |
 | autoHeight                 | 是否启用自动行高                                                                                                                                                                                                                             | `boolean`                                                                                                        | `false`           |
 | hidden                     | 隐藏列，一般不会使用                                                                                                                                                                                                                         | `boolean`                                                                                                        | `false`           |
-| sorter                     | 排序函数，本地排序使用一个函数(参考 [Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) 的 compareFunction)。需要服务端排序可设为 true（单列排序） 或 { multiple: number }（多列排序） | `boolean \| CompareFn \| { compare?: CompareFn, multiple?: number }`                                             | -                 |
-| showSorterTooltip          | 表头显示下一次排序的 tooltip 提示，覆盖 table 中 `showSorterTooltip` \| [Ant Design Vue Tooltip](https://www.antdv.com/components/tooltip-cn#api)                                                                                           | `boolean \| TooltipProps`                                                                                        | `true`            |
+| sorter                     | 排序配置。`true` 开启单列排序；`CompareFn` 为本地排序函数（参考 [Array.sort](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) 的 compareFunction）；对象形式 `{ compare?, multiple?, directions?, showTooltip? }`：`compare` 为本地排序函数，`multiple` 为多列排序优先级（数字，只有配置了 `multiple` 的列才参与多列排序），`directions` 为排序切换顺序（默认 `['asc', 'desc']`），`showTooltip` 为表头 tooltip 提示（`boolean \| TooltipProps`，未设置时回退到表格级 `showSorterTooltip`）。`directions` / `showTooltip` 仅在对象形式下生效 | `boolean \| CompareFn \| { compare?: CompareFn, multiple?: number, directions?: SortOrder[], showTooltip?: boolean \| TooltipProps }` | -                 |
 | valueEnum                  | 值的枚举，会自动转化把值当成 key 来取出要显示的内容，有color会生成 `Tag`                                                                                                                                                                      | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row: RecordType) => Record<string, ValueEnumType>)`       | -                 |
 | valueStatus                | 单元格状态，设置颜色，内置`'success' \| 'processing' \| 'error' \| 'warning'` 状态，还可以返回自定义颜色值                                                                                                                                    | `ValueStatus \| ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus)`                       | -                 |
 | renderText                 | 类似 table 的 render，但是必须返回 string，如果只是希望转化枚举，可以使用 valueEnum                                                                                                                                                          | `(text: any, record: RecordType, rowIndex: number, pageIndex: number) => string \| number`                       | -                 |
@@ -1516,7 +1536,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | filters                    | 表头的筛选菜单项（旧写法，与 `filter` 互斥）`                                                                                                                                                                                                | `ColumnFilterItem[]`（支持 `children` 级联）                                                                     | -                 |
 | filterMultiple             | 是否多选 `                                                                                                                                                                                                                                   | `boolean`                                                                                                        | `true`            |
 | onFilter                   | 筛选表单处理                                                                                                                                                                                                                                 | `(value: string \| number \| boolean, record: RecordType) => boolean`                                            | -                 |
-| filter                     | 表头过滤配置对象，配置后 `filters` / `filterMultiple` 等旧属性失效                                                                                                                                                                           | `FilterConfig`                                                                                                   | -                 |
+| filter                     | 表头过滤配置，支持函数简写（等价于 `{ onFilter: fn }`），配置后 `filters` / `filterMultiple` 等旧属性失效                                                                                                                                      | `boolean \| ((value, record) => boolean) \| FilterConfig`                                                        | -                 |
 | disable                    | 列设置中`disabled` 的状态                                                                                                                                                                                                                     | `boolean` \| `{ checkbox: boolean; }`                                                                            | -                 |
 | headerTooltip              | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示，值为`true` 时使用title作为提示，查询表单项中的 `tooltp`                                                                                                                                      | `string` \| `true`                                                                                               | -                 |
 | showCellPopover            | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示气泡卡片。                                                                                                                                                                                   | `boolean` \| [PopoverProps](https://www.antdv.com/components/popover-cn#api)                                     | -                 |
@@ -1541,7 +1561,6 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | filterDropdownOpen         | 筛选菜单手动控制展开                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
 | onFilterDropdownOpenChange | 筛选菜单展开/关闭回调                                                                                                                                                                                                                        | `(open: boolean) => void`                                                                                        | -                 |
 | customFilterDropdown       | 自定义整列筛选，菜单需要自行控制关闭                                                                                                                                                                                                         | `boolean`                                                                                                        | `false`           |
-| sortDirections             | 支持的排序方式，如 `['asc', 'desc']`                                                                                                                                                                                                         | `SortOrder[]`                                                                                                    | `['asc', 'desc']` |
 | search                     | 搜索表单中为此列单独配置，可覆盖全局 search 的列配置                                                                                                                                                                                         | `ProFormItemType`                                                                                                | -                 |
 | fieldType                  | 查询表单组件类型，参考 [表单 fieldType](/component/form#fieldtype-列表)                                                                                                                                                                      | `ProFieldType`                                                                                                   | -                 |
 | valueType                  | 列值的只读展示类型，支持字符串或 `(record, type) => valueType`；只影响展示，不影响搜索和编辑                                                                                                                                                 | `string \| ((record, type) => string)`                                                                           | -                 |
@@ -1813,16 +1832,33 @@ interface FilterConfirmProps {
 
 ## 其它类型 {#other-types}
 
-### SortOrder / ValueStatus {#sortorder}
+### SortOrder / Sorters / ValueStatus {#sortorder}
 
 ```ts
-// 排序方向：'asc' | 'desc' 为原生格式（sorter.order、update:sortOrder 均按此输出），'ascend' | 'descend' 为兼容 antd 的输入写法
+// 排序方向：'asc' | 'desc' 为原生格式（sorters、update:sorters 均按此输出），'ascend' | 'descend' 为兼容 antd 的输入写法
 type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
+// 表格级排序状态：键为列 columnKey，值为该列排序方向
+type Sorters = Record<string, SortOrder>
 type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 
 // 单元格状态色
 type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | string | undefined
 ```
+
+`SorterResult`（含 `order` 字段）、`SortState.sortOrder`、`normalizeSortOrder` 为内部实现，不对外暴露为参数结构；对外排序状态统一使用 `Sorters`。
+
+### ColumnFilterValue / TableFilters / ProTableFilters {#tablefilters}
+
+```ts
+// 单列过滤值：旧版 filters 列表为选中 key 数组（FilterKey = any[] | null），新版 filter 列为控件值
+type ColumnFilterValue = FilterKey | string | number | boolean | object
+// 表格级过滤值 map：键为列 columnKey，与 Sorters 对称
+type TableFilters = Record<string, ColumnFilterValue>
+// 对外导出别名，与 ProTableSorters 对称
+type ProTableFilters = TableFilters
+```
+
+`ColumnFilterValue` 的形态：旧版 `filters` 列表为选中 key 数组（未过滤为 `null`）；新版 `filter` 列为单值基础类型（字符串 / 数字 / 布尔）、区间 `[start, end]` 或多选数组，日期类对外按 `dateFormatter` 转为字符串或数字，未过滤为 `null`。
 
 ### TableLocale
 

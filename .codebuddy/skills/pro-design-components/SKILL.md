@@ -45,6 +45,8 @@ The following files contain the API reference for each component:
 | Slot             | ProSlot             | `docs/slot.md`            |
 | Spinner          | ProSpinner          | `docs/spinner.md`         |
 | Table            | ProTable            | `docs/table.md`           |
+| Table sort       | ProTable sorting    | `docs/table-sort.md`      |
+| Table filter     | ProTable filtering  | `docs/table-filter.md`    |
 | TableColumn      | ProTableColumn      | `docs/table.md`           |
 | TableColumnGroup | ProTableColumnGroup | `docs/table.md`           |
 | TableSummary     | ProTableSummary     | `docs/table.md`           |
@@ -100,6 +102,9 @@ import {
   type ProFormActionType,
   type ProFormItemType,
   type ProTableRowSelection,
+  type ProTableSorters,
+  type ProTableFilters,
+  type ProTableDateFormatter,
   type ProStepsFormInstance,
   ProFieldType,
   dayjs,
