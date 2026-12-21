@@ -299,7 +299,8 @@ export default function useSorter<RecordType = DefaultRecordType>(
         // 不再依赖 sorterStates[0]，避免受控重建后首列恰好是单列 sorter 时误降级。
         newSorterStates = [
           ...sorterStates.value.filter(
-            ({ key, multiplePriority }) => key !== normalizedState.key && multiplePriority !== false,
+            ({ key, multiplePriority }) =>
+              key !== normalizedState.key && multiplePriority !== false,
           ),
           normalizedState,
         ]

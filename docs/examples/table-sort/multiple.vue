@@ -21,7 +21,11 @@ const dataSource: RecordType[] = [
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name', sorter: true },
   { title: '年龄', dataIndex: 'age', sorter: { compare: (a, b) => a.age - b.age, multiple: 2 } },
-  { title: '分数', dataIndex: 'score', sorter: { compare: (a, b) => a.score - b.score, multiple: 1 } },
+  {
+    title: '分数',
+    dataIndex: 'score',
+    sorter: { compare: (a, b) => a.score - b.score, multiple: 1 },
+  },
 ]
 
 const sorters = ref<ProTableSorters>({ age: 'asc', score: 'desc' })
@@ -30,7 +34,9 @@ const sorters = ref<ProTableSorters>({ age: 'asc', score: 'desc' })
 <template>
   <div>
     <p>当前排序：{{ sorters }}</p>
-    <p>说明：年龄与分数都配置了 multiple，可同时排序（年龄优先）；姓名列未配置，点击它只会单列排序。</p>
+    <p>
+      说明：年龄与分数都配置了 multiple，可同时排序（年龄优先）；姓名列未配置，点击它只会单列排序。
+    </p>
     <ProTable
       row-key="key"
       :columns="columns"

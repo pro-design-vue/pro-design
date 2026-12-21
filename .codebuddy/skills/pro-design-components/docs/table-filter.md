@@ -6,27 +6,27 @@
 
 ```ts
 type ColumnFilterValue = any[] | null | string | number | boolean | object
-type TableFilters = Record<string, ColumnFilterValue>   // { [columnKey]: value }
+type TableFilters = Record<string, ColumnFilterValue> // { [columnKey]: value }
 ```
 
 包入口导出为 `ProTableFilters`。键为列 `columnKey`（未指定时等于 `dataIndex`）；值为单值、数组（多选/区间）或 `null`（清除）。
 
 ### 表格属性
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| filters | 表格级受控过滤状态；存在时 `defaultFilters` 与 `filter.defaultValue` 失效 | `TableFilters` | - |
-| defaultFilters | 表格级非受控默认过滤状态；仅在无 `filters` 时生效 | `TableFilters` | - |
-| dateFormatter | 日期展示与日期过滤值对外格式 | `ProTableDateFormatter` | `'string'` |
-| remoteFilterSort | 强制把过滤、排序交给服务端 | `boolean` | `false` |
+| 参数             | 说明                                                                      | 类型                    | 默认值     |
+| ---------------- | ------------------------------------------------------------------------- | ----------------------- | ---------- |
+| filters          | 表格级受控过滤状态；存在时 `defaultFilters` 与 `filter.defaultValue` 失效 | `TableFilters`          | -          |
+| defaultFilters   | 表格级非受控默认过滤状态；仅在无 `filters` 时生效                         | `TableFilters`          | -          |
+| dateFormatter    | 日期展示与日期过滤值对外格式                                              | `ProTableDateFormatter` | `'string'` |
+| remoteFilterSort | 强制把过滤、排序交给服务端                                                | `boolean`               | `false`    |
 
 ### 表格事件
 
-| 事件 | 说明 | 参数 |
-| --- | --- | --- |
-| update:filters | 受控过滤状态变化（v-model） | `(filters: TableFilters)` |
-| filtersChange | 过滤状态变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发） | `(filters: TableFilters, filterStates: FilterState[], changed?: { columnKey: string; value: ColumnFilterValue })` |
-| change | 分页 / 过滤 / 排序变化，或初始值生效（`extra.action === 'init'`） | `(pagination, filters, sorters, extra)` |
+| 事件           | 说明                                                               | 参数                                                                                                              |
+| -------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| update:filters | 受控过滤状态变化（v-model）                                        | `(filters: TableFilters)`                                                                                         |
+| filtersChange  | 过滤状态变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发） | `(filters: TableFilters, filterStates: FilterState[], changed?: { columnKey: string; value: ColumnFilterValue })` |
+| change         | 分页 / 过滤 / 排序变化，或初始值生效（`extra.action === 'init'`）  | `(pagination, filters, sorters, extra)`                                                                           |
 
 `filtersChange` 第 1 参是变化后**全部列**的 map，可直接回写。第 3 参仅在用户操作表头筛选控件时为 `{ columnKey, value }`；外部通过 v-model / prop 改值或列配置变化时触发，`changed` 为 `undefined`。规则与 `sortersChange` 完全一致。
 
@@ -56,7 +56,12 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 ### request 第 3 参
 
 ```ts
-type Request = (params, sorters?: Sorters, filters?: TableFilters, abort?: AbortController) => Promise<RequestData>
+type Request = (
+  params,
+  sorters?: Sorters,
+  filters?: TableFilters,
+  abort?: AbortController,
+) => Promise<RequestData>
 ```
 
 第 3 参 `filters` 与 `v-model:filters` 同结构，可直接透传给后端。仅 `remoteFilterSort: true` 或响应返回 `total`（后端分页）时传入；响应无 `total` 走前端分页，在本地过滤，第 3 参为 `undefined`。首次请求时分页模式未知，会按后端模式携带；后续请求才按首次响应判定。初始过滤值（受控 `filters` 或非受控默认值）在首次请求中传入。

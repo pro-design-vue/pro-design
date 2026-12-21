@@ -14,9 +14,7 @@ const col = (columnKey: string, multiple?: number) =>
   ({
     columnKey,
     dataIndex: columnKey,
-    sorter: multiple
-      ? { compare: compareValue(columnKey), multiple }
-      : compareValue(columnKey),
+    sorter: multiple ? { compare: compareValue(columnKey), multiple } : compareValue(columnKey),
   }) as FinallyColumnType
 
 const keysOf = (data: any[]) => data.map((item) => item.key)
@@ -44,11 +42,8 @@ test('onSortersChange emits when column config adds a default-sorted column', as
     { key: 2, age: 1, name: 'a' },
   ])
   const calls: any[] = []
-  useSorter(
-    { defaultSorters: { name: 'asc' } } as any,
-    allData,
-    allColumns,
-    (...args) => calls.push(args),
+  useSorter({ defaultSorters: { name: 'asc' } } as any, allData, allColumns, (...args) =>
+    calls.push(args),
   )
   await nextTick()
   assert.equal(calls.length, 0)
@@ -86,7 +81,12 @@ test('onSortersChange emits full sorters map, sortStates and changed column', as
   })
   await nextTick()
 
-  changeSorter({ column: allColumns.value[0]!, key: 'age', multiplePriority: false, sortOrder: 'asc' })
+  changeSorter({
+    column: allColumns.value[0]!,
+    key: 'age',
+    multiplePriority: false,
+    sortOrder: 'asc',
+  })
   assert.equal(calls.length, 1)
   assert.deepEqual(calls[0][0], { age: 'asc' })
   assert.equal(Array.isArray(calls[0][1]), true)

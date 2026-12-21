@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ProTable, type ProTableColumnType, type ProTableSorters, type ProTableRequest } from 'pro-design-vue'
+import {
+  ProTable,
+  type ProTableColumnType,
+  type ProTableSorters,
+  type ProTableRequest,
+} from 'pro-design-vue'
 
 interface RecordType {
   key: number

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Radio, RadioGroup, Space } from 'ant-design-vue'
-import { ProTable, type ProTableColumnType, type ProTableFilters, type ProTableDateFormatter } from 'pro-design-vue'
+import {
+  ProTable,
+  type ProTableColumnType,
+  type ProTableFilters,
+  type ProTableDateFormatter,
+} from 'pro-design-vue'
 
 interface RecordType {
   key: number
@@ -19,7 +24,12 @@ const dataSource: RecordType[] = [
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
   { title: '日期', dataIndex: 'date', valueType: 'date', filter: { fieldType: 'date' } },
-  { title: '日期时间', dataIndex: 'dateTime', valueType: 'dateTime', filter: { fieldType: 'date' } },
+  {
+    title: '日期时间',
+    dataIndex: 'dateTime',
+    valueType: 'dateTime',
+    filter: { fieldType: 'date' },
+  },
 ]
 
 const dateFormatter = ref<ProTableDateFormatter>('string')

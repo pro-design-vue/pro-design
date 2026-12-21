@@ -6,27 +6,27 @@
 
 ```ts
 type SortOrder = 'asc' | 'desc' | 'descend' | 'ascend' | null
-type Sorters = Record<string, SortOrder>   // { [columnKey]: 'asc' | 'desc' }
+type Sorters = Record<string, SortOrder> // { [columnKey]: 'asc' | 'desc' }
 ```
 
 包入口导出为 `ProTableSorters`。键为列 `columnKey`（未指定时等于 `dataIndex`）；值 `'asc'`/`'desc'`，输入兼容 `'ascend'`/`'descend'` 并归一化。`SortState.sortOrder`、`SorterResult.order`、`normalizeSortOrder` 为内部实现，不对外暴露。
 
 ### 表格属性
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| sorters | 表格级受控排序状态；存在时覆盖 `defaultSorters` | `Sorters` | - |
-| defaultSorters | 表格级非受控默认排序状态；仅在无 `sorters` 时生效 | `Sorters` | - |
-| showSorterTooltip | 全局表头排序提示，列未设置 `sorter.showTooltip` 时生效 | `boolean \| TooltipProps` | `true` |
-| remoteFilterSort | 强制把排序、过滤交给服务端 | `boolean` | `false` |
+| 参数              | 说明                                                   | 类型                      | 默认值  |
+| ----------------- | ------------------------------------------------------ | ------------------------- | ------- |
+| sorters           | 表格级受控排序状态；存在时覆盖 `defaultSorters`        | `Sorters`                 | -       |
+| defaultSorters    | 表格级非受控默认排序状态；仅在无 `sorters` 时生效      | `Sorters`                 | -       |
+| showSorterTooltip | 全局表头排序提示，列未设置 `sorter.showTooltip` 时生效 | `boolean \| TooltipProps` | `true`  |
+| remoteFilterSort  | 强制把排序、过滤交给服务端                             | `boolean`                 | `false` |
 
 ### 表格事件
 
-| 事件 | 说明 | 参数 |
-| --- | --- | --- |
-| update:sorters | 受控排序状态变化（v-model） | `(sorters: Sorters)` |
-| sortersChange | 排序状态变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发） | `(sorters: Sorters, sortStates: SortState[], changed?: { columnKey: string; sortOrder: SortOrder })` |
-| change | 分页 / 过滤 / 排序变化，或初始值生效（`extra.action === 'init'`） | `(pagination, filters, sorters: Sorters, extra)` |
+| 事件           | 说明                                                               | 参数                                                                                                 |
+| -------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| update:sorters | 受控排序状态变化（v-model）                                        | `(sorters: Sorters)`                                                                                 |
+| sortersChange  | 排序状态变化（用户操作 / 外部改值 / 列变化均触发，初始渲染不触发） | `(sorters: Sorters, sortStates: SortState[], changed?: { columnKey: string; sortOrder: SortOrder })` |
+| change         | 分页 / 过滤 / 排序变化，或初始值生效（`extra.action === 'init'`）  | `(pagination, filters, sorters: Sorters, extra)`                                                     |
 
 `sortersChange` 第 1 参是变化后**全部列**的 map，可直接回写。第 3 参仅在用户点击表头时为 `{ columnKey, sortOrder }`；外部通过 v-model / prop 改值或列配置变化时触发，`changed` 为 `undefined`。
 
@@ -40,11 +40,11 @@ sorter: (a, b) => number                       // 本地比较函数
 sorter: { compare?, multiple?, directions?, showTooltip? }  // 对象形式
 ```
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| compare | `(a, b) => number` | 本地比较函数 |
-| multiple | `number` | 多列排序优先级，**数字越大越优先**；不配则只支持单列 |
-| directions | `SortOrder[]` | 方向循环顺序，默认 `['asc','desc']` |
+| 字段        | 类型                      | 说明                                                 |
+| ----------- | ------------------------- | ---------------------------------------------------- |
+| compare     | `(a, b) => number`        | 本地比较函数                                         |
+| multiple    | `number`                  | 多列排序优先级，**数字越大越优先**；不配则只支持单列 |
+| directions  | `SortOrder[]`             | 方向循环顺序，默认 `['asc','desc']`                  |
 | showTooltip | `boolean \| TooltipProps` | 表头排序提示，未设置时回退表格级 `showSorterTooltip` |
 
 `directions` / `showTooltip` 仅对象形式支持；`sorter: true` 与函数写法不支持。列级顶层 `sortDirections` / `showSorterTooltip` 已移除。排序列没有 `defaultValue` 配置，初始排序只能用表格级 `defaultSorters`；多列优先级用 `sorter.multiple`。
@@ -58,7 +58,12 @@ sorter: { compare?, multiple?, directions?, showTooltip? }  // 对象形式
 ### request 第 2 参
 
 ```ts
-type Request = (params, sorters?: Sorters, filters?: TableFilters, abort?: AbortController) => Promise<RequestData>
+type Request = (
+  params,
+  sorters?: Sorters,
+  filters?: TableFilters,
+  abort?: AbortController,
+) => Promise<RequestData>
 ```
 
 第 2 参 `sorters` 与 `v-model:sorters` 同结构，键顺序按 `multiple` 优先级降序。仅 `remoteFilterSort: true` 或响应返回 `total`（后端分页）时传入；响应无 `total` 走前端分页，在本地排序，第 2 参为 `undefined`。首次请求时分页模式未知，会按后端模式携带；后续请求才按首次响应判定。初始排序值（受控 `sorters` 或非受控 `defaultSorters`）在首次请求中传入。

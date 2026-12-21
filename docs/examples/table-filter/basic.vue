@@ -23,7 +23,11 @@ const statusEnum = {
 
 // 新版 filter 配置：函数简写 / 单值 / 多选 / 区间 / 日期等控件
 const columns: ProTableColumnType[] = [
-  { title: '姓名', dataIndex: 'name', filter: (value, record) => String(record.name).startsWith(String(value)) },
+  {
+    title: '姓名',
+    dataIndex: 'name',
+    filter: (value, record) => String(record.name).startsWith(String(value)),
+  },
   { title: '年龄', dataIndex: 'age', filter: { fieldType: 'digit' } },
   { title: '状态', dataIndex: 'status', valueEnum: statusEnum, filter: { fieldType: 'select' } },
   { title: '日期', dataIndex: 'date', valueType: 'date', filter: { fieldType: 'date' } },

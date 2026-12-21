@@ -54,7 +54,10 @@ const resetSorters = () => {
       :data-source="dataSource"
       :pagination="false"
       v-model:sorters="sorters"
-      @sorters-change="(s, states, changed) => (lastChanged = changed ? `${changed.columnKey}: ${changed.sortOrder}` : '外部改值')"
+      @sorters-change="
+        (s, states, changed) =>
+          (lastChanged = changed ? `${changed.columnKey}: ${changed.sortOrder}` : '外部改值')
+      "
     />
   </div>
 </template>

@@ -50,7 +50,10 @@ const reset = () => {
       :data-source="dataSource"
       :pagination="false"
       v-model:filters="filters"
-      @filters-change="(f, states, changed) => (lastChanged = changed ? `${changed.columnKey}: ${changed.value}` : '外部改值')"
+      @filters-change="
+        (f, states, changed) =>
+          (lastChanged = changed ? `${changed.columnKey}: ${changed.value}` : '外部改值')
+      "
     />
   </div>
 </template>
