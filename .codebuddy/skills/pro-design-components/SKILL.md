@@ -47,6 +47,7 @@ The following files contain the API reference for each component:
 | Table            | ProTable            | `docs/table.md`           |
 | Table sort       | ProTable sorting    | `docs/table-sort.md`      |
 | Table filter     | ProTable filtering  | `docs/table-filter.md`    |
+| Table editable   | ProTable editing    | `docs/table-editable.md`  |
 | TableColumn      | ProTableColumn      | `docs/table.md`           |
 | TableColumnGroup | ProTableColumnGroup | `docs/table.md`           |
 | TableSummary     | ProTableSummary     | `docs/table.md`           |
