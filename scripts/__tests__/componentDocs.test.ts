@@ -24,15 +24,15 @@ test('public component docs import only from pro-design-vue', () => {
 })
 
 test('table docs document createProTableValidator from the public package', () => {
-  const doc = read('docs/component/table.md')
+  const doc = read('docs/component/table-editable.md')
 
   assert.match(doc, /import \{ createProTableValidator \} from 'pro-design-vue'/)
 })
 
 test('both skill copies document createProTableValidator from the public package', () => {
   for (const file of [
-    '.codebuddy/skills/pro-design-components/docs/table.md',
-    '.agents/skills/pro-design-components/docs/table.md',
+    '.codebuddy/skills/pro-design-components/docs/table-editable.md',
+    '.agents/skills/pro-design-components/docs/table-editable.md',
   ]) {
     const doc = read(file)
 
