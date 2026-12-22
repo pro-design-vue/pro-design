@@ -67,7 +67,7 @@ const columns: ProTableColumnType[] = [
   {
     title: '分数区间',
     dataIndex: 'score',
-    // 区间过滤额外输出 { score: [s, e], minScore: s, maxScore: e }
+    // 原列 key score 保留，另增量输出 minScore: s / maxScore: e
     filter: { fieldType: 'digitRange', field: 'minScore|maxScore' },
   },
 ]
@@ -75,7 +75,7 @@ const columns: ProTableColumnType[] = [
 const request = async (params: any, sorters: any, filters: any) => {
   // params: { current, pageSize, keyword, ... }
   // sorters: { [columnKey]: 'asc' | 'desc' }（多列按键顺序即优先级）
-  // filters: { [columnKey]: value }（单值 / 数组 / null）；配置 filter.field 时额外输出别名，如 { score: [60, 90], minScore: 60, maxScore: 90 }
+  // filters: { [columnKey]: value }（单值 / 数组 / null）；配置 filter.field 时原列 key 保留，另增量输出别名，如 { score: [60, 90], minScore: 60, maxScore: 90 }
   const response = await fetch('/api/users', { method: 'POST', body: JSON.stringify(params) })
   const result = await response.json()
   return {

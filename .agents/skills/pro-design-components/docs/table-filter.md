@@ -59,8 +59,9 @@ filter: { fieldType: 'text', field: 'userName' }
 filter: { fieldType: 'dateRange', field: 'startTime|endTime' }
 ```
 
-- 单值（含多选）用一个字段名，别名值等于原列过滤值；区间按第一个 `|` 拆成两个，别名取数组前两项，非二元数组不产出区间别名。
-- 别名复用 `dateFormatter` 格式化后的值，不二次格式化；与已有 key 冲突时先写入者为准。
+- 单值（含多选）用一个字段名，别名值等于原列过滤值；区间用 `'start|end'`（按第一个 `|` 拆分），别名值取数组前两项；数组长度不足两项或非数组时不产出，超过两项时仅取前两项。
+- 别名复用 `dateFormatter` 格式化后的值，不二次格式化。
+- 真实列 key 始终优先：主值无条件写入；别名仅在名称未被占用时写入，别名之间冲突时先写入者保留。
 - `v-model:filters`、`onFiltersChange`、`onChange`、`request` 第 3 参均包含别名；内部过滤与受控回写仍用原列 key。
 
 #### 列属性

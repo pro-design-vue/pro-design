@@ -36,7 +36,7 @@ const columns: ProTableColumnType[] = [
   {
     title: '分数区间',
     dataIndex: 'score',
-    // 区间过滤对外额外输出 { score: [s, e], minScore: s, maxScore: e }
+    // 原列 key score 保留，另增量输出 minScore: s / maxScore: e
     filter: { fieldType: 'digitRange', field: 'minScore|maxScore' },
   },
 ]
