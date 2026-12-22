@@ -54,6 +54,12 @@ function getCharacterLength(str: string, maxCharacter?: number) {
   return len
 }
 
+/** 复选组等数组值按项数比较长度，其余值按字符长度比较 */
+function getValueLength(val: any): number {
+  if (Array.isArray(val)) return val.length
+  return getCharacterLength(typeof val === 'string' ? val : String(val))
+}
+
 // `{} / [] / '' / undefined / null` 等内容被认为是空； 0 和 false 被认为是正常数据，部分数据的值就是 0 或者 false
 export function isValueEmpty(val: any): boolean {
   const type: string = Object.prototype.toString.call(val)
@@ -74,10 +80,10 @@ const VALIDATE_MAP = {
   whitespace: (val: any): boolean => !(/^\s+$/.test(val) || val === ''),
   boolean: (val: any): boolean => isBoolean(val),
   max: (val: any, num: number): boolean =>
-    isNumber(val) ? val <= num : getCharacterLength(val) <= num,
+    isNumber(val) ? val <= num : getValueLength(val) <= num,
   min: (val: any, num: number): boolean =>
-    isNumber(val) ? val >= num : getCharacterLength(val) >= num,
-  len: (val: any, num: number): boolean => getCharacterLength(String(val)) === num,
+    isNumber(val) ? val >= num : getValueLength(val) >= num,
+  len: (val: any, num: number): boolean => getValueLength(val) === num,
   number: (val: any): boolean => isNumber(val),
   enum: (val: any, strs: Array<string>): boolean => strs.includes(val),
   idcard: (val: any): boolean => /^(\d{18,18}|\d{15,15}|\d{17,17}x)$/i.test(val),

@@ -22,3 +22,19 @@ test('min rule fails for empty arrays used by checkbox groups', async () => {
 
   assert.equal(result[0]?.result, false)
 })
+
+test('min rule compares array length without throwing for selected checkbox groups', async () => {
+  const tooFew = await validate(['a'], [{ type: 'array', min: 2, message: '请至少选择两项' }])
+  assert.equal(tooFew[0]?.result, false)
+
+  const enough = await validate(['a', 'b'], [{ type: 'array', min: 2, message: '请至少选择两项' }])
+  assert.equal(enough[0]?.result, true)
+})
+
+test('max rule compares array length without throwing for selected checkbox groups', async () => {
+  const tooMany = await validate(['a', 'b', 'c'], [{ type: 'array', max: 2 }])
+  assert.equal(tooMany[0]?.result, false)
+
+  const enough = await validate(['a', 'b'], [{ type: 'array', max: 2 }])
+  assert.equal(enough[0]?.result, true)
+})
