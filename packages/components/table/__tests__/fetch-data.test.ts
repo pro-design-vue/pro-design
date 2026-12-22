@@ -239,6 +239,43 @@ test('remoteFilterSort 强制把排序/过滤交给服务端处理', async () =>
   unmount()
 })
 
+test('后端分页切到前端分页后，request 不再携带 sorters/filters', async () => {
+  const { actions, calls, unmount } = await setupFetchData({
+    // 首次响应带 total（后端分页），后续响应不带 total（切到前端分页）
+    respond: (call, index) =>
+      index === 0
+        ? { data: makeRows(10), total: 25, success: true }
+        : { data: makeRows(25), success: true },
+  })
+  await flush()
+  assert.equal(calls.length, 1)
+
+  // 后端模式下设置排序（action='sort' 才会写入 sorters）
+  actions.onTableChange(
+    { current: 1, pageSize: 10 },
+    {},
+    { age: 'asc' },
+    { action: 'sort', currentDataSource: [] },
+  )
+  await flush()
+  const backendCall = calls[1]!
+  assert.deepEqual(backendCall.sorters, { age: 'asc' }, '后端模式下应携带 sorters')
+
+  // 该次响应无 total，已切到前端分页。前端模式下排序/过滤不触发 request，
+  // 用 reload 主动触发一次，验证 request 不再携带排序/过滤状态。
+  assert.deepEqual(
+    actions.searchParams.value.sorters,
+    { age: 'asc' },
+    'searchParams 仍保留状态供读取',
+  )
+  await actions.reload()
+  await flush()
+  const frontendCall = calls[calls.length - 1]!
+  assert.equal(frontendCall.sorters, undefined, '前端分页模式下不应传 sorters')
+  assert.equal(frontendCall.filter, undefined, '前端分页模式下不应传 filters')
+  unmount()
+})
+
 test('fieldNames 自定义分页参数名', async () => {
   const { calls, unmount } = await setupFetchData({
     props: { pagination: { fieldNames: { current: 'pageNo', pageSize: 'size' } } },
