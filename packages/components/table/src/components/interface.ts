@@ -796,6 +796,8 @@ export interface FilterConfig<RecordType = DefaultRecordType> {
   defaultValue?: any
   /** 自定义前端过滤函数 */
   onFilter?: FilterFn<RecordType>
+  /** 自定义对外输出字段名：单值为单个字段名；区间用 'start|end' 形式拆成两个字段 */
+  field?: string
 }
 
 export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null

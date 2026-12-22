@@ -42,6 +42,24 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 列上的 `filters` 列表（`{ text, value }[]`）配合 `onFilter` 是 antd 风格的旧版写法，仍然支持，过滤值为选中的 key 数组。新代码推荐用 `filter` 配置。
 :::
 
+### 自定义输出字段：filter.field
+
+默认情况下过滤值对外以列 `columnKey` 为键输出。配置 `filter.field` 可改用自定义字段名，便于与后端查询参数对齐；原列 key 保留，别名作为增量字段一并输出。
+
+```ts
+// 单值：输出 { name: 'Alice', userName: 'Alice' }
+filter: { fieldType: 'text', field: 'userName' }
+
+// 区间：'start|end' 拆成两个字段，输出 { createdAt: [s, e], startTime: s, endTime: e }
+filter: { fieldType: 'dateRange', field: 'startTime|endTime' }
+```
+
+- 单值（含多选）用一个字段名，别名值等于原列过滤值。
+- 区间用 `'start|end'`（按第一个 `|` 拆分），别名值取数组前两项；数组长度不足两项或非数组时不产出，超过两项时仅取前两项。
+- 别名字段复用 `dateFormatter` 格式化后的值，不二次格式化。
+- 真实列 key 始终优先：主值无条件写入；别名仅在名称未被占用时写入，别名之间冲突时先写入者保留。
+- 全部对外过滤出口（`v-model:filters`、`onFiltersChange`、`onChange`、`request` 第 3 参）均包含别名；内部过滤与受控回写仍用原列 key。
+
 ### 基本使用
 
 单值、多选、区间与日期过滤。
@@ -175,6 +193,7 @@ type Request = (
 | 参数 | 说明 | 类型 |
 | --- | --- | --- |
 | filter | 新版过滤配置，函数写法等价于 `{ onFilter: fn }` | `boolean \| ((value, record) => boolean) \| FilterConfig` |
+| filter.field | 自定义对外输出字段名：单值为单个字段名，区间为 `'start\|end'` | `string` |
 | filters | 旧版过滤选项列表 | `ColumnFilterItem[]` |
 | filterMultiple | 旧版是否多选 | `boolean` |
 | onFilter | 旧版过滤匹配函数 | `(value, record) => boolean` |

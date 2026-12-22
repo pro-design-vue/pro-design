@@ -90,21 +90,37 @@ export function generateFilterInfo<RecordType>(
     const hasFilterDropdown =
       column.filterDropdown || column?.slots?.filterDropdown || column.customFilterDropdown
     const { filters } = column
+    let outputValue: ColumnFilterValue = null
     if (column.filter || hasFilterDropdown) {
       // `0` / `false` 也是合法的过滤值，不能用 `||` 判断
       const value = isEmptyFilterValue(filteredKeys) ? null : (filteredKeys ?? null)
       // 日期类过滤值对外统一转字符串/数字；内部过滤仍使用原始 dayjs 值
       const effectiveFormatter =
         (column as { dateFormatter?: ProTableDateFormatter }).dateFormatter ?? dateFormatter
-      currentFilters[key] =
+      outputValue =
         value !== null && DATE_FILTER_FIELD_TYPES.includes(resolveFilterFieldType(column))
           ? formatFilterValueForOutput(value, column, effectiveFormatter)
           : value
     } else if (Array.isArray(filteredKeys)) {
       const keys = flattenKeys(filters)
-      currentFilters[key] = keys.filter((originKey) => filteredKeys.includes(String(originKey)))
+      outputValue = keys.filter((originKey) => filteredKeys.includes(String(originKey)))
     } else {
-      currentFilters[key] = null
+      outputValue = null
+    }
+    currentFilters[key] = outputValue
+
+    // 自定义输出字段：单值用单个名字；区间用 'start|end' 按位拆分。
+    const field = typeof column.filter === 'object' ? column.filter?.field : undefined
+    if (!field) return
+    const splitAt = field.indexOf('|')
+    const addField = (name: string, value: ColumnFilterValue) => {
+      if (name && !(name in currentFilters)) currentFilters[name] = value
+    }
+    if (splitAt === -1) {
+      addField(field, outputValue)
+    } else if (Array.isArray(outputValue) && outputValue.length >= 2) {
+      addField(field.slice(0, splitAt), outputValue[0])
+      addField(field.slice(splitAt + 1), outputValue[1])
     }
   })
 

@@ -64,12 +64,18 @@ const columns: ProTableColumnType[] = [
   { title: '年龄', dataIndex: 'age', sorter: true },
   { title: '邮箱', dataIndex: 'email' },
   { title: '创建时间', dataIndex: 'createTime', fieldType: ProFieldType.DATE },
+  {
+    title: '分数区间',
+    dataIndex: 'score',
+    // 原列 key score 保留，另增量输出 minScore: s / maxScore: e
+    filter: { fieldType: 'digitRange', field: 'minScore|maxScore' },
+  },
 ]
 
 const request = async (params: any, sorters: any, filters: any) => {
   // params: { current, pageSize, keyword, ... }
   // sorters: { [columnKey]: 'asc' | 'desc' }（多列按键顺序即优先级）
-  // filters: { [columnKey]: value }（单值 / 数组 / null）
+  // filters: { [columnKey]: value }（单值 / 数组 / null）；配置 filter.field 时原列 key 保留，另增量输出别名，如 { score: [60, 90], minScore: 60, maxScore: 90 }
   const response = await fetch('/api/users', { method: 'POST', body: JSON.stringify(params) })
   const result = await response.json()
   return {

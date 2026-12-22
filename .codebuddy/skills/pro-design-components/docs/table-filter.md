@@ -47,6 +47,29 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 
 常用 `fieldType`：`text` / `digit` / `select` / `date` / `dateRange` / `time` / `timeRange` / `digitRange` 等；未指定时按列 `valueType` 推导。旧版 `filters` 选项列表（key 数组）配合 `onFilter` 仍支持。
 
+#### 自定义输出字段：filter.field
+
+默认以列 `columnKey` 为键对外输出过滤值。配置 `filter.field` 可改用自定义字段名，便于与后端查询参数对齐；原列 key 保留，别名作为增量字段一并输出。
+
+```ts
+// 单值：输出 { name: 'Alice', userName: 'Alice' }
+filter: { fieldType: 'text', field: 'userName' }
+
+// 区间：'start|end' 拆成两个字段，输出 { createdAt: [s, e], startTime: s, endTime: e }
+filter: { fieldType: 'dateRange', field: 'startTime|endTime' }
+```
+
+- 单值（含多选）用一个字段名，别名值等于原列过滤值；区间用 `'start|end'`（按第一个 `|` 拆分），别名值取数组前两项；数组长度不足两项或非数组时不产出，超过两项时仅取前两项。
+- 别名复用 `dateFormatter` 格式化后的值，不二次格式化。
+- 真实列 key 始终优先：主值无条件写入；别名仅在名称未被占用时写入，别名之间冲突时先写入者保留。
+- `v-model:filters`、`onFiltersChange`、`onChange`、`request` 第 3 参均包含别名；内部过滤与受控回写仍用原列 key。
+
+#### 列属性
+
+| 参数         | 说明                                                          | 类型     |
+| ------------ | ------------------------------------------------------------- | -------- |
+| filter.field | 自定义对外输出字段名：单值为单个字段名，区间为 `'start\|end'` | `string` |
+
 ### 日期过滤值的对外格式
 
 日期类过滤值（`date` / `dateRange` / `time` / `timeRange`）通过 `update:filters`、`filtersChange`、`change` 第 2 参、`request` 第 3 参对外输出时，**统一转为字符串或数字，不再返回 dayjs 对象**。
