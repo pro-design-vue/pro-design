@@ -322,6 +322,10 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         stopEdit: FALSE,
         saveEdit: SAVE_EDIT,
         isEditing: FALSE,
+        // 与生产 TableContext 保持一致：savingRowKeys 为 Ref<Key[]>，.value 恒为数组。
+        // 缺失时 wrapContext 会回落到 ref(undefined)，令 BodyTextCell 的
+        // `savingRowKeys?.value.includes(...)` 在 undefined 上调用 includes 而抛错。
+        savingRowKeys: shallowRef([]),
         sorterStates: computed(() => []),
         filterStates: computed(() => ({})),
         paginationInfo: computed(() => ({})),
