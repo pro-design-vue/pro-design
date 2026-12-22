@@ -100,7 +100,6 @@ export default defineComponent({
     } = useInjectForm()
     const { isList, listKey, listName, rowData } = useInjectFormList()
     const formSlotsContext = useInjectSlots()
-    const formItemContext = Form.useInjectFormItemContext()
     const intl = useIntl()
     const fieldLinkageKey = computed(() => String(props.item.key ?? ''))
     useProvideFormFieldKey(fieldLinkageKey)
@@ -112,6 +111,7 @@ export default defineComponent({
       transform: props.item.transform,
     })
     const fieldRef = ref()
+    const formItemRef = ref()
     const mergeGrid = computed(() => props.grid ?? grid?.value)
     const fieldType = computed(() => {
       const rawType = props.item.fieldType ?? 'text'
@@ -231,7 +231,7 @@ export default defineComponent({
         onChange: (value: any, ...args) => {
           clearOnChange(value)
           onValueChange(value)
-          formItemContext.onFieldChange()
+          formItemRef.value?.onFieldChange?.()
           props.item.onChange?.(value, ...args, action)
         },
         ...(fieldPropsMap[fieldType.value]
@@ -423,7 +423,7 @@ export default defineComponent({
       }
 
       const formItemDom = (
-        <Form.Item {...restItemProps.value} v-slots={slotsGetter.value}>
+        <Form.Item ref={formItemRef} {...restItemProps.value} v-slots={slotsGetter.value}>
           {defaultDom}
         </Form.Item>
       )
