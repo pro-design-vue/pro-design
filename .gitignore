@@ -19,6 +19,9 @@ docs/public/skills/*.zip
 .eslintcache
 docs/.vitepress/cache
 
+# Local worktrees
+.worktrees/
+
 # Temporary brainstorming artifacts
 .superpowers/
 
