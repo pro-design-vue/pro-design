@@ -9,7 +9,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Mentions,
   RadioGroup,
   Rate,
   Select,
@@ -44,7 +43,6 @@ interface RecordItem {
   dateRange: string[]
   time: string
   timeRange: string[]
-  mentions: string
 }
 
 const props = defineProps<{
@@ -114,7 +112,6 @@ function createInitialData(): RecordItem[] {
       dateRange: ['2026-01-01', '2026-01-02'],
       time: '10:00:00',
       timeRange: ['09:00:00', '18:00:00'],
-      mentions: '@张三',
     },
   ]
 }
@@ -140,7 +137,6 @@ function emptyRecord(id: number): RecordItem {
     dateRange: [],
     time: '',
     timeRange: [],
-    mentions: '',
   }
 }
 
@@ -368,17 +364,6 @@ const columns: ProTableColumnType[] = [
       component: TimeRangePicker,
       defaultEdit: true,
       rules: requiredRule('请选择时间区间'),
-    },
-  },
-  {
-    title: '提及',
-    dataIndex: 'mentions',
-    width: 160,
-    editable: {
-      component: Mentions,
-      defaultEdit: true,
-      fieldProps: { options: selectOptions },
-      rules: requiredRule('请输入提及'),
     },
   },
   {

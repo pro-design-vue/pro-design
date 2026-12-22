@@ -560,11 +560,11 @@ const handleFinish = (values: Record<string, any>) => {
 
 ### 可编辑表格支持的表单控件
 
-`editable.component` 可直接使用 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker、Mentions。
+`editable.component` 可直接使用 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker。
 
 - 日期/时间类字段值需用 `dayjs` 对象，不能用字符串。
 - Switch/Checkbox 由表格自动适配 `checked` 绑定，无需特殊处理。
-- Input/TextArea/InputPassword/InputNumber/Mentions/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。
+- Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。
 - 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。
 - `editable.fieldProps` 支持函数形式 `({ record, value, column, recordIndexs, updateValue }) => object`，可按行数据动态设置组件属性，例如 `fieldProps: ({ record }) => ({ disabled: !!record.locked })`。
 - `editable.component` 也支持函数形式 `({ record }) => Component`，可按行数据渲染不同表单项，例如 `component: ({ record }) => record.valueType === 'number' ? InputNumber : Input`。

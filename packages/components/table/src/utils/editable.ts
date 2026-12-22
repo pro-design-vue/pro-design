@@ -515,9 +515,6 @@ const NON_FILL_COMPONENTS = [
   'ARate',
   'Rate',
   'rate',
-  'AMentions',
-  'Mentions',
-  'mentions',
 ]
 
 const INTERACTIVE_NON_FILL_COMPONENTS = [
@@ -613,9 +610,6 @@ const CLEARABLE_COMPONENTS = [
   'AInputNumber',
   'InputNumber',
   'inputNumber',
-  'AMentions',
-  'Mentions',
-  'mentions',
 ]
 
 export type EditPlaceholderKind = 'input' | 'select' | 'range'
@@ -633,9 +627,6 @@ const INPUT_PLACEHOLDER_COMPONENTS = [
   'AInputNumber',
   'InputNumber',
   'inputNumber',
-  'AMentions',
-  'Mentions',
-  'mentions',
 ]
 
 const SELECT_PLACEHOLDER_COMPONENTS = [

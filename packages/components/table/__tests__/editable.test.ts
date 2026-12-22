@@ -91,8 +91,6 @@ test('withFullWidthStyle skips fill styles for compact controls', () => {
     'RadioGroup',
     'ARate',
     'Rate',
-    'AMentions',
-    'Mentions',
   ]
   compactNames.forEach((name) => {
     assert.deepEqual(withFullWidthStyle({}, { name }), {}, `should skip fill for ${name}`)
@@ -118,7 +116,6 @@ test('withDefaultEditProps enables allowClear by default for clearable component
     'ATextarea',
     'AInputPassword',
     'AInputNumber',
-    'AMentions',
   ]
 
   clearableNames.forEach((name) => {
@@ -145,7 +142,6 @@ test('getEditPlaceholderKind classifies antd components', () => {
   assert.equal(getEditPlaceholderKind({ name: 'AInput' }), 'input')
   assert.equal(getEditPlaceholderKind({ name: 'ATextarea' }), 'input')
   assert.equal(getEditPlaceholderKind({ name: 'AInputNumber' }), 'input')
-  assert.equal(getEditPlaceholderKind({ name: 'AMentions' }), 'input')
   assert.equal(getEditPlaceholderKind({ name: 'ASelect' }), 'select')
   assert.equal(getEditPlaceholderKind({ name: 'ACascader' }), 'select')
   assert.equal(getEditPlaceholderKind({ name: 'ADatePicker' }), 'select')
