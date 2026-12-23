@@ -2,6 +2,11 @@
 
 .@{table-prefix-cls}-bordered {
   border: @table-border;
+  // 带边框时，最后一行（数据行或总结栏）的下边框会和表格底部外边框重叠成 2px。
+  // 用内阴影代替底部边框，阴影绘在内容之上可与最后一行边框合为一条；
+  // 数据行较少、内容未填满时也不会改变内容区高度而产生多余滚动条。
+  border-bottom-color: transparent;
+  box-shadow: inset 0 -@table-border-width-base 0 @table-border-color;
   // border-right: 0;
   .@{table-prefix-cls}-cell-box {
     &::before {
@@ -68,7 +73,6 @@
   .@{table-prefix-cls}-summary-fixed-top {
     border-right: none;
   }
-  // 带边框时，最后一行总结栏的下边框会和表格底部外边框重叠成 2px
   .@{table-prefix-cls}-summary-row:last-child {
     border-bottom: none;
   }
