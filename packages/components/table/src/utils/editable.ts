@@ -764,13 +764,19 @@ export function insertRecord<T>(
   return [...source, record]
 }
 
-export function withFullWidthStyle(props: Record<string, any> = {}, component?: any) {
+export function withFullWidthStyle(
+  props: Record<string, any> = {},
+  component?: any,
+  isCustom = false,
+) {
   const { style, ...rest } = props
   const objectStyle = style && typeof style === 'object' && !Array.isArray(style) ? style : {}
   if (isNonFillComponent(component)) {
     return Object.keys(objectStyle).length ? { ...rest, style: objectStyle } : rest
   }
-  if (isWidthOnlyFillComponent(component)) {
+  // 自定义编辑器根节点结构未知，只撑满宽度，由单元格容器负责垂直居中；
+  // 注入固定高度会让根节点撑满单元格，导致其内部内容贴顶。
+  if (isCustom || isWidthOnlyFillComponent(component)) {
     return {
       ...rest,
       style: { ...objectStyle, ...WIDTH_ONLY_FILL_STYLE },

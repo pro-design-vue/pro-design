@@ -233,6 +233,7 @@ export default defineComponent({
       return withFullWidthStyle(
         withDefaultEditProps(editor.value.Component, tmpProps, defaultPlaceholder),
         editor.value.Component,
+        editor.value.isCustom,
       )
     })
 

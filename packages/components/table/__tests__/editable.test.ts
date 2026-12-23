@@ -103,6 +103,23 @@ test('withFullWidthStyle only fills width for slider', () => {
   })
 })
 
+test('withFullWidthStyle only fills width for custom editors so the cell can center them', () => {
+  assert.deepEqual(withFullWidthStyle({}, { name: 'ScoreEditor' }, true), {
+    style: { width: 'calc(100% - 2px)', margin: '1px' },
+  })
+  assert.deepEqual(
+    withFullWidthStyle(
+      { placeholder: 'x', style: { color: 'red' } },
+      { name: 'ScoreEditor' },
+      true,
+    ),
+    {
+      placeholder: 'x',
+      style: { color: 'red', width: 'calc(100% - 2px)', margin: '1px' },
+    },
+  )
+})
+
 test('withDefaultEditProps enables allowClear by default for clearable components', () => {
   const clearableNames = [
     'ASelect',
