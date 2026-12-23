@@ -30,7 +30,7 @@ import PdFormEditableFormValidator from '../examples/form/editable-form-validato
 
 ## 整行编辑
 
-每行操作列提供「编辑 / 保存 / 取消」按钮；操作列通过 `customRender` 的布尔参数 `isEditing` 判断当前行是否处于编辑态，通过布尔参数 `saving` 判断当前行是否正在保存，无需在外部维护 `editKeys` 或各行的 loading 状态。示例的 `onSave` 用 600ms 延迟模拟异步接口，保存期间按钮会显示 loading。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；开启单行时，已有行编辑会阻止新增或切换并提示，切换回单行会清空已有编辑行。校验失败会阻止保存，并在表格上方显示结果。`startEditRow(rowKey)` 只让已有行进入编辑；新增行请使用 `addEditRow(record)`，它会先插入数据再进入编辑。
+行编辑模式下点击单元格不会进入编辑态，只通过操作列的「编辑」按钮（或实例方法 `startEditRow(rowKey)` / `startEdit(rowKey)`）激活；每行操作列提供「编辑 / 保存 / 取消」按钮；操作列通过 `customRender` 的布尔参数 `isEditing` 判断当前行是否处于编辑态，通过布尔参数 `saving` 判断当前行是否正在保存，无需在外部维护 `editKeys` 或各行的 loading 状态。示例的 `onSave` 用 600ms 延迟模拟异步接口，保存期间按钮会显示 loading。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；开启单行时，已有行编辑会阻止新增或切换并提示，切换回单行会清空已有编辑行。校验失败会阻止保存，并在表格上方显示结果。`startEditRow(rowKey)` 只让已有行进入编辑；新增行请使用 `addEditRow(record)`，它会先插入数据再进入编辑。
 
 ```ts
 const tableRef = ref<ProTableInstance>()
@@ -69,7 +69,7 @@ table/editable
 
 ## 单元格编辑
 
-所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用 `defaultEdit` 让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。cell 模式下单元格校验通过后立即写回内部数据；调用 `saveEdit()` 可批量校验并写回，并触发 `onSave`。
+所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用列级 `keepEdit` 函数让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。cell 模式下单元格校验通过后立即写回内部数据；调用 `saveEdit()` 可批量校验并写回，并触发 `onSave`。
 
 ::::demo
 
@@ -105,7 +105,7 @@ table/cell-editable
 
 `fieldType` 也接受 kebab-case 写法（如 `tree-select`、`date-range`），内部会自动转驼峰；不支持的值会回退到 `text` 并给出一次警告。上表以内的编辑器**优先用 `fieldType`**；只有自定义 Vue 组件、或需要按行数据动态选择编辑器时，才用 `editable.component`（组件或 `(context) => Component` 函数）。`component` 优先级最高，存在时忽略 `fieldType`。
 
-日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。日期时间值必须与编辑器 `format` 匹配：例如 `valueType: 'dateTime'` 会推断为 `fieldType: 'date'`（默认 `YYYY-MM-DD`），若数据是 `'2026-03-01 12:00:00'` 这类带时间的字符串，需显式传 `editable.fieldProps.format: 'YYYY-MM-DD HH:mm:ss'`，否则严格解析失败后原始字符串传给 antd DatePicker 会触发 `date.locale is not a function` 错误。
+日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。所有编辑器（含 Switch/CheckboxGroup/RadioGroup/Rate）在 `editMode: 'active'` 下点击编辑容器与弹层之外的区域都会提交并退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。日期时间值必须与编辑器 `format` 匹配：例如 `valueType: 'dateTime'` 会推断为 `fieldType: 'date'`（默认 `YYYY-MM-DD`），若数据是 `'2026-03-01 12:00:00'` 这类带时间的字符串，需显式传 `editable.fieldProps.format: 'YYYY-MM-DD HH:mm:ss'`，否则严格解析失败后原始字符串传给 antd DatePicker 会触发 `date.locale is not a function` 错误。
 
 ::::demo
 
@@ -121,13 +121,18 @@ table/editable-field-types
 
 ::::
 
-## 单单元格激活（大批量编辑）
+## 编辑模式（大批量编辑）
 
-大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
+cell 模式下通过表格级 `editable.editMode` 选择编辑态呈现方式，默认 `'active'`：
+
+- `'active'`（默认）：所有可编辑单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；点击编辑容器及弹出层之外的任意区域（含页面空白、非聚焦单元格）时先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。这样 Switch / CheckboxGroup / RadioGroup 等无法可靠聚焦的控件也能正常失活。
+- `'always'`：所有可编辑单元格常驻编辑态，适合整表直接填写的场景。
+
+列级 `keepEdit` 支持布尔值或 `(context) => boolean`，可覆盖表格级 `editMode`：在 `'active'` 下设 `keepEdit: true` 可让某列常驻编辑且不参与失焦退出；在 `'always'` 下设 `keepEdit: false` 可让某列按需激活。`validateAll` 仍覆盖常驻编辑单元格。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
 
 下例可切换开关对比两种模式。试试：点击单元格后直接输入（自动聚焦）；清空「姓名」后失焦（保持编辑态并显示红色三角），再点击其他单元格（两者并存）；修正后失焦（自动退出）。上方日志会显示数据变化与校验结果。
 
-注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`。父组件通过 `v-model:data-source`（或 `update:data-source`）把表格抛出的同一个数组回写时，编辑状态会保留，可以边编辑边回写；只有传入新的数组引用（如重新请求数据、对数据做拷贝）才会触发 `clearEdit()` 并卸载正在编辑的单元格。
+注意：`editMode: 'active'` 下 `isEditing` 完全依赖 `editCellKeys`。父组件通过 `v-model:data-source`（或 `update:data-source`）把表格抛出的同一个数组回写时，编辑状态会保留，可以边编辑边回写；只有传入新的数组引用（如重新请求数据、对数据做拷贝）才会触发 `clearEdit()` 并卸载正在编辑的单元格。
 
 ::::demo
 
@@ -162,14 +167,14 @@ table/editable-dependencies
 
 ## 表格级 editable 配置
 
-表格级 `editable` 类型为 `boolean | TableEditableConfig`；`true` 表示使用默认配置（cell 模式、点击触发）。
+表格级 `editable` 类型为 `boolean | TableEditableConfig`；`true` 表示使用默认配置（cell 模式、`editMode: 'active'`、点击触发）。
 
 | 属性             | 说明                                                                                     | 类型                                                                                   | 默认值      |
 | ---------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------- |
 | mode             | 编辑模式                                                                                 | `'cell' \| 'row'`                                                                      | `'cell'`    |
+| editMode         | cell 模式下编辑态呈现方式：`'active'` 点击激活、失焦退出；`'always'` 全部常驻编辑；列级 `keepEdit` 可覆盖 | `'active' \| 'always'`                                                           | `'active'`  |
 | trigger          | 单元格编辑触发事件                                                                       | `'click' \| 'dblclick'`                                                                | `'click'`   |
 | editErrorDisplay | 校验错误展示方式                                                                         | `'inline' \| 'tooltip'`                                                                | `'tooltip'` |
-| singleActive     | cell 模式下同时只激活一个单元格，校验失败保持编辑态；覆盖 defaultEdit，keepEdit 列仍常驻 | `boolean`                                                                              | `false`     |
 | editKeys         | 行编辑模式下处于编辑态的行 key                                                           | `Key[]`                                                                                | `[]`        |
 | defaultEditKeys  | 非受控模式下的初始编辑行                                                                 | `Key[]`                                                                                | `[]`        |
 | onlyOne          | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示                            | `boolean`                                                                              | `false`     |
@@ -205,9 +210,9 @@ table/editable-lifecycle
 | component        | 自定义编辑器，优先级最高；存在时忽略 fieldType                          | `Component \| (context) => Component`       | -       |
 | fieldType        | 编辑器类型，取 ProFieldType 可编辑子集                                  | `EditableFieldType \| 'autoComplete'`       | `text`  |
 | trigger          | 进入编辑态的触发事件，覆盖表格级配置                                    | `'click' \| 'dblclick'` 或数组              | -       |
-| defaultEdit      | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断              | `boolean \| (context) => boolean`           | `false` |
-| keepEdit         | 始终保持编辑态                                                          | `boolean`                                   | `false` |
-| editable         | 按单元格判断是否可编辑                                                  | `(context) => boolean`                      | -       |
+| keepEdit         | 覆盖表格级 `editMode`，控制单元格是否常驻编辑态（`'always'` 下设 `false` 可按需激活） | `boolean \| (context) => boolean`  | -       |
+| editable         | 是否允许编辑，支持布尔值与按行数据判断                                  | `boolean \| (context) => boolean`           | -       |
+| popupSelector    | 自定义编辑器弹出层选择器，弹层内点击不失活（无法修改组件源码时使用）    | `string`                                    | -       |
 | fieldProps       | 透传给编辑组件的属性，支持函数形式                                      | `object \| (context) => object`             | -       |
 | onChange         | 编辑值变化回调，`rest` 最后一项为 `context`；`fieldProps.onChange` 优先 | `(value, ...rest) => void`                  | -       |
 | rules            | 校验规则                                                                | `EditRule[] \| (context) => EditRule[]`     | -       |
@@ -216,13 +221,14 @@ table/editable-lifecycle
 | dependencies     | 选项联动依赖字段，自动注入 `request` 参数                               | `DataIndex[]`                               | -       |
 | inlineError      | 已废弃且不生效，请改用 `editErrorDisplay`                               | `boolean`                                   | `false` |
 | required         | 表头是否显示必填星号，`false` 优先于 rules                              | `boolean`                                   | -       |
+| disabled         | 是否禁用编辑器，支持按行数据判断，优先于 `fieldProps.disabled`          | `boolean \| (context) => boolean`           | -       |
 | editErrorDisplay | 校验错误展示方式，覆盖表格级配置                                        | `'inline' \| 'tooltip'`                     | -       |
 | valueGetter      | 自定义读取单元格值                                                      | `(context) => any`                          | -       |
 | valueSetter      | 自定义写回单元格值                                                      | `(context) => boolean \| Promise<any>`      | -       |
 
 ### 编辑上下文 context
 
-`fieldProps`、`rules`、`defaultEdit`、`editable` 的函数形式接收同一个 context；`onChange` 的 `rest` 最后一项、 `onEdited`、`valueGetter`、`valueSetter` 的参数也是该 context。
+`fieldProps`、`rules`、`keepEdit`、`editable`、`disabled` 的函数形式接收同一个 context；`onChange` 的 `rest` 最后一项、 `onEdited`、`valueGetter`、`valueSetter` 的参数也是该 context。
 
 | 字段           | 类型                                              | 说明                                                        |
 | -------------- | ------------------------------------------------- | ----------------------------------------------------------- |
@@ -241,13 +247,15 @@ table/editable-lifecycle
   title: '备注',
   dataIndex: 'remark',
   editable: {
+    disabled: ({ record }) => !!record.locked,
     fieldProps: ({ record }) => ({
       placeholder: record.locked ? '该行已锁定' : '请输入备注',
-      disabled: !!record.locked,
     }),
   },
 }
 ```
+
+`disabled` 为 `true` 时编辑器禁用；传函数可按行数据判断。未配置 `disabled` 时仍兼容在 `fieldProps` 里直接传 `disabled`，同时配置时以 `disabled` 为准。
 
 ### 自定义编辑器组件（component）
 
@@ -256,6 +264,7 @@ table/editable-lifecycle
 | 需求 | 示例 | 看点 |
 | ---- | ---- | ---- |
 | 自定义一个编辑器组件（遵循契约） | `table/editable-custom-component` 的 `ScoreEditor` | `value` / `update:value` / `change` 契约、`expose focus()`，见下方示例与代码 |
+| 自定义编辑器带多个弹出层 | `table/editable-custom-component` 的 `PopupSelectEditor` | `expose getPopupElement()` / `isPopupOpen()` 识别弹层内点击，不失活 |
 | 按行数据选择不同编辑器 | `table/editable-custom-component` 的 `dynamicEditor`、`table/editable-column-advanced` 的 `value` 列 | `component: ({ record }) => Component` 函数形式 |
 | 列级高级配置（component/fieldProps/rules 函数形式、值转换、联动） | `table/editable-column-advanced` | 见该示例说明 |
 
@@ -274,17 +283,26 @@ table/editable-lifecycle
 
 `editable.component` 是自定义编辑器入口，优先级高于 `fieldType`。自定义组件需要遵循以下契约：
 
-| 类别   | 名称           | 说明                                                     |
-| ------ | -------------- | -------------------------------------------------------- |
-| prop   | `value`        | 当前编辑值                                               |
-| prop   | `options`      | 由 request / fieldProps.options / valueEnum 解析出的选项 |
-| prop   | `loading`      | request 加载状态                                         |
-| prop   | `status`       | 校验错误时为 `error`                                     |
-| event  | `update:value` | 同步编辑值                                               |
-| event  | `change`       | 触发表格校验与提交，仅 `update:value` 不会提交           |
-| expose | `focus()`      | 可选，供单元格自动聚焦                                   |
+| 类别   | 名称                       | 说明                                                     |
+| ------ | -------------------------- | -------------------------------------------------------- |
+| prop   | `value`                    | 当前编辑值                                               |
+| prop   | `options`                  | 由 request / fieldProps.options / valueEnum 解析出的选项 |
+| prop   | `loading`                  | request 加载状态                                         |
+| prop   | `status`                   | 校验错误时为 `error`                                     |
+| prop   | `disabled`                 | 列级 `editable.disabled` 或 `fieldProps.disabled`，列级优先 |
+| prop   | `...fieldProps`            | 列级 `fieldProps` 对象（或函数返回值）中的其余字段原样透传 |
+| prop   | `style`                    | 自动撑满单元格宽度，并与 `fieldProps.style` 合并          |
+| event  | `update:value`             | 同步编辑值                                               |
+| event  | `change`                   | 触发表格校验与提交，仅 `update:value` 不会提交           |
+| expose | `focus()`                  | 可选，供单元格自动聚焦                                   |
+| expose | `getPopupElement()`        | 可选，返回当前打开的弹层 DOM（单个或数组），命中时不失活 |
+| expose | `isPopupOpen()`            | 可选，弹层打开状态，无法提供 DOM 时的兜底                |
 
-自定义组件的最小实现（完整可运行版本见下一示例 `table/editable-custom-component` 的 `ScoreEditor`）：
+`fieldProps` 中 `value`、`options`、`onChange` 由表格接管：`value` 用编辑态值覆盖，`options` 与 `valueEnum`/`request` 合并后传入，`onChange` 由表格触发校验与提交（原 `fieldProps.onChange` 仍会在提交时调用，并收到 `context`）。其余字段（含 `disabled`、自定义属性）会透传给自定义组件；`loading` 与 `status` 由表格状态覆盖，`disabled` 若同时在列级配置则以列级为准。
+
+内置 antd 弹出类编辑器（Select / TreeSelect / Cascader / AutoComplete / DatePicker / RangePicker / TimePicker / TimeRangePicker）的弹层默认挂在 body，表格已内置识别。自定义组件若有弹层（挂在 body 或 Teleport），建议通过 `expose` 暴露 `getPopupElement()`（可返回多个弹层 DOM，支持级联/并列弹层）或 `isPopupOpen()`；无法修改第三方组件源码时可用列级 `popupSelector` 指定弹层选择器。弹层内选值不会失活，点击编辑容器与所有弹层之外才提交并退出。
+
+自定义组件的最小实现（完整可运行版本见下一示例 `table/editable-custom-component` 的 `ScoreEditor` 与 `PopupSelectEditor`）：
 
 ```ts
 import { defineComponent, h, ref } from 'vue'
@@ -354,7 +372,7 @@ const ScoreEditor = defineComponent({
 
 Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > fieldProps.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。`request` 带 200ms 防抖，相同参数（含 `rowKey`）的结果会缓存复用，缓存条目上限 100，请求失败的结果会被移除。
 
-下例演示 `component` 的正确使用场景：自定义评分组件（遵循 `value` / `update:value` / `change` 契约并 `expose focus()`），以及按行数据动态选择 InputNumber / Input 编辑器。
+下例演示 `component` 的正确使用场景：自定义评分组件（遵循 `value` / `update:value` / `change` 契约并 `expose focus()`）、带多个 Teleport 弹层的优先级选择器（`expose getPopupElement()` / `isPopupOpen()`），以及按行数据动态选择 InputNumber / Input 编辑器。
 
 ::::demo
 
@@ -362,7 +380,7 @@ table/editable-custom-component
 
 ::::
 
-下例集中演示列级高级配置：`component` / `fieldProps` / `rules` 的函数形式、按单元格的 `editable` 函数、`onEdited`、`valueGetter` / `valueSetter` 的值转换、`fieldProps.onChange` 中用 `context.setFieldValue` 联动同行字段、`required: false` 优先于 `rules.required`，以及列级 `editErrorDisplay: 'inline'` 覆盖表格级配置。
+下例集中演示列级高级配置：`component` / `fieldProps` / `rules` 的函数形式、按单元格的 `editable` 布尔与函数、`onEdited`、`valueGetter` / `valueSetter` 的值转换、`fieldProps.onChange` 中用 `context.setFieldValue` 联动同行字段、`required: false` 优先于 `rules.required`，以及列级 `editErrorDisplay: 'inline'` 覆盖表格级配置。
 
 ::::demo
 

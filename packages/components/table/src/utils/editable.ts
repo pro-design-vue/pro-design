@@ -35,6 +35,7 @@ dayjs.extend(customParseFormat)
 export type EditableKey = string | number
 export type EditableMode = 'cell' | 'row'
 export type EditableTrigger = 'click' | 'dblclick'
+export type EditableEditMode = 'active' | 'always'
 export type EditErrorDisplay = 'inline' | 'tooltip'
 
 export type EditableValidateScope = {
@@ -145,12 +146,13 @@ export interface EditableColumnConfig<T = Record<string, any>> {
   fieldProps?: Record<string, any> | ((context: EditableContext<T>) => Record<string, any>)
   onChange?: (value: any, ...args: [...any[], context: EditableContext<T>]) => void
   trigger?: EditableTrigger | EditableTrigger[]
-  defaultEdit?: boolean | ((context: EditableContext<T>) => boolean)
-  keepEdit?: boolean
+  keepEdit?: boolean | ((context: EditableContext<T>) => boolean)
   inlineError?: boolean
   required?: boolean
+  disabled?: boolean | ((context: EditableContext<T>) => boolean)
   editErrorDisplay?: EditErrorDisplay
-  editable?: (context: EditableContext<T>) => boolean
+  editable?: boolean | ((context: EditableContext<T>) => boolean)
+  popupSelector?: string
   rules?: any[] | ((context: EditableContext<T>) => any[])
   onEdited?: (context: EditableContext<T>) => void
   valueGetter?: (context: EditableContext<T>) => any
@@ -169,12 +171,12 @@ export interface EditableChange<T = Record<string, any>> {
 
 export interface TableEditableConfig<T = Record<string, any>> {
   mode?: EditableMode
+  editMode?: EditableEditMode
   trigger?: EditableTrigger
   editErrorDisplay?: EditErrorDisplay
   editKeys?: EditableKey[]
   defaultEditKeys?: EditableKey[]
   onlyOne?: boolean
-  singleActive?: boolean
   onOnlyOneReject?: (keys: EditableKey[]) => void
   onChange?: (keys: EditableKey[]) => void
   onSave?: (
@@ -249,33 +251,53 @@ export function isColumnRequired(column?: {
   return false
 }
 
-export function getColumnDefaultEdit<T extends Record<string, any>>(
+/** 列配置对象内 editable 解析；未配置返回 undefined，表示允许编辑 */
+export function getColumnEditableFlag<T extends Record<string, any>>(
   config: EditableColumnConfig<T> | Record<string, never> | undefined,
   context: EditableContext<T>,
-): boolean {
-  const value = (config as EditableColumnConfig<T> | undefined)?.defaultEdit
-  return typeof value === 'function' ? value(context) : !!value
+): boolean | undefined {
+  const value = (config as EditableColumnConfig<T> | undefined)?.editable
+  if (typeof value === 'function') return !!value(context)
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/** 列级 keepEdit 解析；未配置返回 undefined，表示跟随表格级 editMode */
+export function getColumnKeepEdit<T extends Record<string, any>>(
+  config: EditableColumnConfig<T> | Record<string, never> | undefined,
+  context: EditableContext<T>,
+): boolean | undefined {
+  const value = (config as EditableColumnConfig<T> | undefined)?.keepEdit
+  if (typeof value === 'function') return !!value(context)
+  return typeof value === 'boolean' ? value : undefined
+}
+
+/** 列级 disabled 解析；未配置时返回 undefined，保留 fieldProps.disabled 的行为 */
+export function getColumnDisabled<T extends Record<string, any>>(
+  config: EditableColumnConfig<T> | Record<string, never> | undefined,
+  context: EditableContext<T>,
+): boolean | undefined {
+  const value = (config as EditableColumnConfig<T> | undefined)?.disabled
+  if (typeof value === 'function') return !!value(context)
+  return typeof value === 'boolean' ? value : undefined
 }
 
 /**
  * Whether a cell should stay in edit mode because of its static configuration.
  *
- * Under `singleActive` only an explicit `keepEdit` keeps the editor open:
- * `defaultEdit` merely decides the initial render and must not make the cell
- * persistent, otherwise it would block the single-active hand-off. Without
- * `singleActive`, either `keepEdit` or `defaultEdit` keeps the editor open.
+ * Global `editMode: 'always'` keeps every editable cell open; column-level
+ * `keepEdit` overrides that per column (so `'always'` + `keepEdit: false` makes
+ * a single column activate on demand). Under `editMode: 'active'` only an
+ * explicit `keepEdit: true` keeps the editor open.
  */
 export function shouldKeepEditing({
-  singleActive,
+  editMode,
   keepEdit,
-  defaultEdit,
 }: {
-  singleActive: boolean
+  editMode: EditableEditMode
   keepEdit?: boolean
-  defaultEdit: boolean
 }): boolean {
-  if (singleActive) return !!keepEdit
-  return !!keepEdit || !!defaultEdit
+  if (keepEdit !== undefined) return keepEdit
+  return editMode === 'always'
 }
 
 export function getTableEditable<T>(
@@ -286,9 +308,9 @@ export function getTableEditable<T>(
   const editKeys = config.editKeys ?? config.defaultEditKeys ?? []
   return {
     mode: 'cell',
+    editMode: 'active',
     trigger: 'click',
     onlyOne: false,
-    singleActive: false,
     ...config,
     editKeys: config.onlyOne ? editKeys.slice(0, 1) : editKeys,
   }
@@ -516,29 +538,6 @@ const NON_FILL_COMPONENTS = [
   'Rate',
   'rate',
 ]
-
-const INTERACTIVE_NON_FILL_COMPONENTS = [
-  'ASwitch',
-  'Switch',
-  'switch',
-  'ACheckbox',
-  'Checkbox',
-  'checkbox',
-  'ACheckboxGroup',
-  'CheckboxGroup',
-  'checkboxGroup',
-  'ARadioGroup',
-  'RadioGroup',
-  'radioGroup',
-  'ARate',
-  'Rate',
-  'rate',
-]
-
-export function shouldSkipFocusOutExit(component?: any): boolean {
-  const name = getComponentName(component)
-  return !!name && INTERACTIVE_NON_FILL_COMPONENTS.includes(name)
-}
 
 export function extractChangeValue(component: any, value: any): any {
   const name = getComponentName(component)
@@ -788,13 +787,108 @@ export function withFullWidthStyle(
   }
 }
 
-const POPUP_SELECTOR = [
-  '[class*="-dropdown"]',
-  '[class*="-popup"]',
-  '[class*="-popover"]',
-  '[class*="-tooltip"]',
+/** antd 弹出层选择器：弹出层挂在 body，与编辑容器无 DOM 父子关系 */
+export const POPUP_SELECTOR = [
+  '.ant-select-dropdown',
+  '.ant-cascader-dropdown',
   '.ant-cascader-menu',
+  '.ant-picker-dropdown',
+  '.ant-dropdown',
+  '.ant-popover',
+  '.ant-modal',
+  '.ant-drawer',
+  '.ant-mentions-dropdown',
+  '.ant-auto-complete-dropdown',
 ].join(',')
+
+export interface EditablePopupOptions {
+  /** 自定义编辑器 expose 的弹层 DOM，支持单个或多个 */
+  popupElements?: HTMLElement | HTMLElement[] | null
+  /** 自定义编辑器 expose 的弹层打开状态，弹层无法提供 DOM 时的兜底 */
+  isPopupOpen?: boolean
+  /** 列级 popupSelector，用于无法修改第三方组件源码的场景 */
+  popupSelector?: string
+}
+
+function toElementArray(elements?: HTMLElement | HTMLElement[] | null): HTMLElement[] {
+  if (!elements) return []
+  return Array.isArray(elements) ? elements : [elements]
+}
+
+function isNodeTarget(target: any): boolean {
+  if (!target || typeof target !== 'object') return false
+  return typeof Node !== 'undefined' ? target instanceof Node : typeof target?.nodeType === 'number'
+}
+
+function matchesPopupSelector(node: any, selector: string): boolean {
+  if (!selector || typeof node?.matches !== 'function') return false
+  try {
+    return node.matches(selector)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 判断点击落点（或其所属弹出层）是否属于编辑器内部，命中则不应失活。
+ * allowAncestorTarget 仅用于 focusout 的 relatedTarget：点击 RadioGroup/CheckboxGroup
+ * 文本时焦点可能交给包含编辑容器的外层单元格；鼠标点击的 event.target 不应走此兜底，
+ * 否则点击 body 等包含表格的页面祖先会被误判为编辑器内部而失活失败。
+ */
+export function isEventInsideEditorPopup(
+  event: Event,
+  container: HTMLElement | null,
+  options: EditablePopupOptions = {},
+  allowAncestorTarget = false,
+): boolean {
+  const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+  const target = event.target as any
+  const containsTarget = (node: HTMLElement | null | undefined) =>
+    !!node &&
+    (path.includes(node) ||
+      (isNodeTarget(target) && typeof node.contains === 'function' && node.contains(target)))
+  // 表格本身可能位于 Modal / Drawer 中，这类祖先节点不是编辑器的弹出层
+  const isEditorAncestor = (node: any) =>
+    !!container &&
+    node !== container &&
+    typeof node?.contains === 'function' &&
+    node.contains(container)
+
+  // 点击落在编辑容器内部
+  if (containsTarget(container)) return true
+
+  // 自定义组件 expose 的弹层 DOM
+  if (toElementArray(options.popupElements).some((el) => containsTarget(el))) return true
+  // 弹层无法提供 DOM 时，由组件声明打开状态
+  if (options.isPopupOpen) return true
+
+  const selector = options.popupSelector
+    ? `${POPUP_SELECTOR},${options.popupSelector}`
+    : POPUP_SELECTOR
+  if (path.some((node) => !isEditorAncestor(node) && matchesPopupSelector(node, selector))) {
+    return true
+  }
+  // focusout 的 relatedTarget 没有 composedPath，沿祖先链查找弹出层（排除编辑器祖先）
+  if (isNodeTarget(target)) {
+    let node: any = target
+    while (node && typeof node.matches === 'function') {
+      if (!isEditorAncestor(node) && matchesPopupSelector(node, selector)) return true
+      node = node.parentElement
+    }
+  }
+  // 仅 focusout 的 relatedTarget 可能落到包含编辑容器的外层单元格
+  if (
+    allowAncestorTarget &&
+    container &&
+    isNodeTarget(target) &&
+    target !== container &&
+    typeof target.contains === 'function' &&
+    target.contains(container)
+  ) {
+    return true
+  }
+  return false
+}
 
 export function collectOtherEditingCells<T extends object>(
   editingCells: Record<string, T>,
@@ -810,41 +904,33 @@ export function collectOtherEditingCells<T extends object>(
     .map(([, cell]) => cell)
 }
 
-export function isFocusOutsideEditor(event: FocusEvent, container: HTMLElement | null): boolean {
-  const target = event.relatedTarget as any
-  if (!target || typeof target !== 'object') return true
-  const isNode =
-    typeof Node !== 'undefined' ? target instanceof Node : typeof target?.nodeType === 'number'
-  if (!isNode) return true
-  if (container && typeof container.contains === 'function' && container.contains(target))
-    return false
-  // 点击 RadioGroup/CheckboxGroup 文本时，浏览器可能把焦点交给外层单元格。
-  // 外层节点包含编辑器，仍属于编辑器内部，不能当作外部失焦。
-  if (
-    container &&
-    target !== container &&
-    typeof target.contains === 'function' &&
-    target.contains(container)
-  ) {
-    return false
-  }
-  if (typeof target.closest === 'function' && target.closest(POPUP_SELECTOR)) return false
-  return true
-}
-
 /**
- * 判断 singleActive 失焦时是否应提交并退出编辑。
- *
- * Switch / Checkbox / RadioGroup 等交互控件在点击时可能触发 relatedTarget 为空的
- * 内部失焦，这种情况不能退出；只有当焦点移动到编辑器外的真实目标时才退出。
+ * 判断 focusout 的焦点是否移到了编辑器及弹出层之外的真实节点。
+ * relatedTarget 为空时不视为外部失焦，交由文档级外部点击判定真实落点。
  */
-export function shouldExitOnFocusOut(
-  component: any,
+export function isFocusOutsideEditor(
   event: FocusEvent,
   container: HTMLElement | null,
+  options: EditablePopupOptions = {},
 ): boolean {
-  const focusOutside = isFocusOutsideEditor(event, container)
-  if (!shouldSkipFocusOutExit(component)) return focusOutside
-  if (!event.relatedTarget) return false
-  return focusOutside
+  const target = event.relatedTarget as any
+  if (!target) return false
+  if (!isNodeTarget(target)) return true
+  if (container && typeof container.contains === 'function' && container.contains(target)) {
+    return false
+  }
+  return !isEventInsideEditorPopup(
+    { target, composedPath: () => [] } as unknown as Event,
+    container,
+    options,
+    true,
+  )
+}
+
+export function shouldExitOnFocusOut(
+  event: FocusEvent,
+  container: HTMLElement | null,
+  options: EditablePopupOptions = {},
+): boolean {
+  return isFocusOutsideEditor(event, container, options)
 }

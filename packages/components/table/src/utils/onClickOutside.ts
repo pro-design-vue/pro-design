@@ -15,7 +15,7 @@ interface ConfigurableWindow {
   window?: Window
 }
 interface OnClickOutsideOptions extends ConfigurableWindow {
-  ignore?: MaybeElementRef[]
+  ignore?: MaybeElementRef[] | ((event: PointerEvent) => boolean)
   capture?: boolean
   detectIframe?: boolean
 }
@@ -66,13 +66,12 @@ export default function onClickOutside<T extends OnClickOutsideOptions>(
   }
 
   const shouldIgnore = (event: PointerEvent) => {
-    return (
-      ignore &&
-      ignore.some((target) => {
-        const el = unrefElement(target)
-        return el && (event.target === el || event.composedPath().includes(el as any))
-      })
-    )
+    if (!ignore) return false
+    if (typeof ignore === 'function') return ignore(event)
+    return ignore.some((target) => {
+      const el = unrefElement(target)
+      return el && (event.target === el || event.composedPath().includes(el as any))
+    })
   }
 
   const pointerdownListener = (e: PointerEvent) => {

@@ -1,7 +1,7 @@
-<script setup lang="ts">
-import { Button as AButton, Form, Space, message } from 'ant-design-vue'
-import { ProTable, type ProTableColumnType, type ProTableInstance } from 'pro-design-vue'
-import { h, ref } from 'vue'
+<script setup lang="tsx">
+import { Form, Space, message } from 'ant-design-vue'
+import { ProButton, ProTable, type ProTableColumnType, type ProTableInstance } from 'pro-design-vue'
+import { ref } from 'vue'
 
 interface RecordItem {
   id: number
@@ -174,7 +174,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'text',
-      defaultEdit: true,
+      keepEdit: true,
       required: true,
       rules: requiredRule('请输入文本'),
     },
@@ -185,7 +185,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'password',
-      defaultEdit: true,
+      keepEdit: true,
       rules: requiredRule('请输入密码'),
     },
   },
@@ -195,7 +195,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'textarea',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { autoSize: false },
       rules: requiredRule('请输入备注'),
     },
@@ -206,7 +206,7 @@ const columns: ProTableColumnType[] = [
     width: 140,
     editable: {
       fieldType: 'digit',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { min: 0, max: 100 },
       rules: [{ type: 'number', min: 0, max: 100, message: '数字需在 0-100 之间' }],
     },
@@ -217,7 +217,7 @@ const columns: ProTableColumnType[] = [
     width: 150,
     editable: {
       fieldType: 'select',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请选择下拉框'),
     },
@@ -228,7 +228,7 @@ const columns: ProTableColumnType[] = [
     width: 150,
     editable: {
       fieldType: 'treeSelect',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { treeData },
       rules: requiredRule('请选择树节点'),
     },
@@ -239,7 +239,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'cascader',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { options: cascaderOptions },
       rules: requiredRule('请选择级联项'),
     },
@@ -250,7 +250,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'autoComplete',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请输入自动完成'),
     },
@@ -259,7 +259,7 @@ const columns: ProTableColumnType[] = [
     title: '复选框',
     dataIndex: 'checkbox',
     width: 90,
-    editable: { fieldType: 'checkbox', defaultEdit: true },
+    editable: { fieldType: 'checkbox', keepEdit: true },
   },
   {
     title: '复选组',
@@ -268,7 +268,7 @@ const columns: ProTableColumnType[] = [
     editable: {
       required: true,
       fieldType: 'checkboxGroup',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { options: selectOptions },
       rules: [{ type: 'array', min: 1, message: '请至少选择一项' }],
     },
@@ -279,7 +279,7 @@ const columns: ProTableColumnType[] = [
     width: 180,
     editable: {
       fieldType: 'radioGroup',
-      defaultEdit: true,
+      keepEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请选择单选组'),
     },
@@ -288,13 +288,13 @@ const columns: ProTableColumnType[] = [
     title: '开关',
     dataIndex: 'switch',
     width: 80,
-    editable: { fieldType: 'switch', defaultEdit: true },
+    editable: { fieldType: 'switch', keepEdit: true },
   },
   {
     title: '滑块',
     dataIndex: 'slider',
     width: 180,
-    editable: { fieldType: 'slider', defaultEdit: true },
+    editable: { fieldType: 'slider', keepEdit: true },
   },
   {
     title: '评分',
@@ -302,7 +302,7 @@ const columns: ProTableColumnType[] = [
     width: 130,
     editable: {
       fieldType: 'rate',
-      defaultEdit: true,
+      keepEdit: true,
       rules: [{ type: 'number', min: 1, message: '请至少评一星' }],
     },
   },
@@ -312,7 +312,7 @@ const columns: ProTableColumnType[] = [
     width: 160,
     editable: {
       fieldType: 'date',
-      defaultEdit: true,
+      keepEdit: true,
       rules: requiredRule('请选择日期'),
     },
   },
@@ -322,7 +322,7 @@ const columns: ProTableColumnType[] = [
     width: 220,
     editable: {
       fieldType: 'dateRange',
-      defaultEdit: true,
+      keepEdit: true,
       rules: requiredRule('请选择日期区间'),
     },
   },
@@ -332,7 +332,7 @@ const columns: ProTableColumnType[] = [
     width: 150,
     editable: {
       fieldType: 'time',
-      defaultEdit: true,
+      keepEdit: true,
       rules: requiredRule('请选择时间'),
     },
   },
@@ -342,7 +342,7 @@ const columns: ProTableColumnType[] = [
     width: 200,
     editable: {
       fieldType: 'timeRange',
-      defaultEdit: true,
+      keepEdit: true,
       rules: requiredRule('请选择时间区间'),
     },
   },
@@ -351,38 +351,33 @@ const columns: ProTableColumnType[] = [
     key: 'action',
     width: 80,
     fixed: 'right',
-    customRender: ({ record }) =>
-      h(
-        AButton,
-        {
-          type: 'link',
-          size: 'small',
-          danger: true,
-          onClick: () => removeRow(record.id as number),
-        },
-        { default: () => '删除' },
-      ),
+    customRender: ({ record }) => (
+      <ProButton type="link" size="small" danger onClick={() => removeRow(record.id as number)}>
+        删除
+      </ProButton>
+    ),
   },
 ]
 </script>
 
 <template>
-  <div>
-    <Space style="margin-bottom: 8px">
-      <AButton type="dashed" @click="addRow">新增一行</AButton>
-      <AButton @click="handleValidate">校验</AButton>
-      <AButton type="primary" @click="handleSubmit">提交</AButton>
-    </Space>
-    <ProTable
-      ref="tableRef"
-      row-key="id"
-      :columns="columns"
-      :data-source="innerData"
-      :editable="{ mode: 'cell', trigger: 'click', editErrorDisplay: 'tooltip' }"
-      :search="false"
-      :pagination="{ pageSize: 10, showSizeChanger: false }"
-      :scroll="{ x: 'max-content' }"
-      @update:data-source="onDataSourceChange"
-    />
-  </div>
+  <ProTable
+    ref="tableRef"
+    row-key="id"
+    :columns="columns"
+    :data-source="innerData"
+    :editable="{ mode: 'cell', trigger: 'click', editErrorDisplay: 'tooltip' }"
+    :search="false"
+    :pagination="{ pageSize: 10, showSizeChanger: false }"
+    :scroll="{ x: 'max-content' }"
+    @update:data-source="onDataSourceChange"
+  >
+    <template #toolbarActions>
+      <Space>
+        <ProButton type="dashed" @click="addRow">新增一行</ProButton>
+        <ProButton @click="handleValidate">校验</ProButton>
+        <ProButton type="primary" @click="handleSubmit">提交</ProButton>
+      </Space>
+    </template>
+  </ProTable>
 </template>

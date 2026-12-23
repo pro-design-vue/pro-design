@@ -15,8 +15,9 @@ import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
 import { getCellKey } from '../../utils/util'
 import {
-  getColumnDefaultEdit,
   getColumnEditable,
+  getColumnEditableFlag,
+  getColumnKeepEdit,
   shouldKeepEditing,
 } from '../../utils/editable'
 import BodyTextCell from './BodyTextCell'
@@ -67,8 +68,7 @@ export default defineComponent({
 
     const editable = computed(() => {
       if (!editableCtx.enabled.value || !config.value) return false
-      if (config.value.editable) return !!config.value.editable(cellParams.value)
-      return true
+      return getColumnEditableFlag(config.value, cellParams.value) ?? true
     })
 
     const triggers = computed<EditableTrigger[]>(() => {
@@ -76,16 +76,15 @@ export default defineComponent({
       return Array.isArray(trigger) ? trigger : [trigger]
     })
 
-    const defaultEdit = computed(() => getColumnDefaultEdit(config.value, cellParams.value))
+    const keepEdit = computed(() => getColumnKeepEdit(config.value, cellParams.value))
 
     const isEditing = computed(() => {
       if (!editable.value) return false
       if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
       if (
         shouldKeepEditing({
-          singleActive: editableCtx.singleActive.value,
-          keepEdit: config.value?.keepEdit,
-          defaultEdit: defaultEdit.value,
+          editMode: editableCtx.editMode.value,
+          keepEdit: keepEdit.value,
         })
       ) {
         return true
@@ -94,14 +93,10 @@ export default defineComponent({
     })
 
     const onCellEvent = (e: MouseEvent, trigger: EditableTrigger) => {
+      // 行编辑只通过操作列的编辑按钮（startEditRow / startEdit(rowKey)）激活，点击单元格不进入编辑态
+      if (isRowEdit.value) return
       if (!editable.value || !triggers.value.includes(trigger)) return
-      if (isRowEdit.value) {
-        if (!editableCtx.editKeys.value.includes(props.rowKey!)) {
-          editableCtx.startEdit(props.rowKey!)
-        }
-      } else {
-        editableCtx.startEdit(props.rowKey!, props.column.columnKey)
-      }
+      editableCtx.startEdit(props.rowKey!, props.column.columnKey)
       e.stopPropagation()
       e.preventDefault()
     }
@@ -134,7 +129,7 @@ export default defineComponent({
   <template v-else>
     <BodyTextCell
       v-bind="props"
-      :style="{ cursor: editable ? 'pointer' : '' }"
+      :style="{ cursor: editable && !isRowEdit ? 'pointer' : '' }"
       @click="onCellEvent($event, 'click')"
       @dblClick="onCellEvent($event, 'dblclick')"
     >

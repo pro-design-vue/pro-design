@@ -17,7 +17,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'name',
     editable: {
       fieldType: 'text',
-      defaultEdit: ({ record }) => record.id === 1,
+      keepEdit: ({ record }) => record.id === 1,
       rules: [{ required: true, message: '请输入姓名' }],
     },
   },

@@ -87,7 +87,7 @@ function withDisabledFieldProps(
 /**
  * 规范化可编辑列配置
  *
- * 表单项默认让所有可编辑列常驻编辑态（`defaultEdit`），
+ * 表单项默认让所有可编辑列常驻编辑态（`keepEdit`），
  * 以保证提交时能够对全部单元格进行校验；显式配置的值不会被覆盖
  */
 export function normalizeEditableColumns<T extends Record<string, any>>(
@@ -105,7 +105,7 @@ export function normalizeEditableColumns<T extends Record<string, any>>(
     return {
       ...column,
       editable: {
-        defaultEdit: true,
+        keepEdit: true,
         ...config,
         fieldProps: withDisabledFieldProps(config.fieldProps, options.disabled),
       },

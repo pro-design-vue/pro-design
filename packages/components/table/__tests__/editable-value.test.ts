@@ -11,7 +11,6 @@ import {
   getDateValueKind,
   getDefaultDateFormat,
   normalizeDateFormat,
-  shouldSkipFocusOutExit,
   toEditorDateValue,
 } from '../src/utils/editable'
 import { formatWithValueType } from '../src/utils/valueType'
@@ -208,14 +207,6 @@ test('extractOptionText resolves cascader paths and tree labels', () => {
 test('formatDisplayValue falls back to valueEnum value field', () => {
   assert.equal(formatDisplayValue('a', { a: null as any }), 'a')
   assert.equal(formatDisplayValue('a', { first: { value: 'a', text: '甲' } }), '甲')
-})
-
-test('shouldSkipFocusOutExit for interactive non-fill components', () => {
-  assert.equal(shouldSkipFocusOutExit({ name: 'ASwitch' }), true)
-  assert.equal(shouldSkipFocusOutExit({ name: 'Checkbox' }), true)
-  assert.equal(shouldSkipFocusOutExit({ name: 'RadioGroup' }), true)
-  assert.equal(shouldSkipFocusOutExit({ name: 'ARate' }), true)
-  assert.equal(shouldSkipFocusOutExit({ name: 'AInput' }), false)
 })
 
 test('extractChangeValue unwraps checkbox/radio events', () => {

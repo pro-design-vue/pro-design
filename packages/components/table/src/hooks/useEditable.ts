@@ -12,6 +12,7 @@ import type {
 import type {
   EditErrorDisplay,
   EditableChange,
+  EditableEditMode,
   EditableMode,
   EditableSaveError,
   EditableTrigger,
@@ -47,6 +48,7 @@ function deleteEditValue(
 export interface EditableContextProps {
   enabled: ComputedRef<boolean>
   mode: ComputedRef<EditableMode>
+  editMode: ComputedRef<EditableEditMode>
   trigger: ComputedRef<EditableTrigger>
   editCellKeys: Ref<string[]>
   editKeys: Ref<Key[]>
@@ -67,7 +69,7 @@ export interface EditableContextProps {
   updateCellPersistent: (rowKey: Key, columnKey: Key, persistent: boolean) => void
   isEditing: (rowKey: Key, columnKey?: Key) => boolean
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
-  singleActive: ComputedRef<boolean>
+  activeCellMode: ComputedRef<boolean>
   exitCellEdit: (rowKey: Key, columnKey: Key) => void
 }
 
@@ -108,9 +110,13 @@ export const useProvideEditable = (
     () => !!props.editable || allColumns.value.some((column) => hasEditableColumn(column)),
   )
   const mode = computed<EditableMode>(() => config.value?.mode ?? 'cell')
+  const editMode = computed<EditableEditMode>(() => config.value?.editMode ?? 'active')
   const trigger = computed<EditableTrigger>(() => config.value?.trigger ?? 'click')
   const isRowEdit = computed(() => mode.value === 'row')
-  const singleActive = computed(() => !isRowEdit.value && !!config.value?.singleActive)
+  // editMode:'active'（默认）即单单元格激活模式；'always' 为全表常驻编辑
+  const activeCellMode = computed(
+    () => !isRowEdit.value && (config.value?.editMode ?? 'active') === 'active',
+  )
 
   const editCellKeys = shallowRef<string[]>([])
   const savingRowKeys = shallowRef<Key[]>([])
@@ -119,7 +125,7 @@ export const useProvideEditable = (
   ])
   const editRowsMap = shallowRef<Record<Key, Record<string, any>>>(reactive({}))
   const editingCells = shallowRef<Record<string, TableEditingCell>>({})
-  const singleActiveToken = shallowRef(0)
+  const activeCellToken = shallowRef(0)
 
   const editCellKeySet = shallowRef(new Set<string>())
   const editKeySet = shallowRef(new Set<Key>(editKeys.value))
@@ -391,15 +397,15 @@ export const useProvideEditable = (
     if (!enabled.value) return false
     if (columnKey !== undefined) {
       const cellKey = getCellKey(rowKey, columnKey)
-      if (singleActive.value) {
-        const token = ++singleActiveToken.value
+      if (activeCellMode.value) {
+        const token = ++activeCellToken.value
         collectOtherEditingCells(editingCells.value, cellKey, { excludePersistent: true }).forEach(
           (cell) => {
             if (cell.submitting?.value) return
             const submit = cell.submitEdit ?? (async () => (await cell.validateEdit()) === true)
             void submit()
               .then((success) => {
-                if (token !== singleActiveToken.value) return
+                if (token !== activeCellToken.value) return
                 if (!success) return
                 exitCellEdit(cell.rowKey, cell.columnKey)
               })
@@ -540,25 +546,32 @@ export const useProvideEditable = (
     const indexs = getIndexsByKey(rowKey)
     if (!indexs || !indexs.length) return false
 
+    // 必须替换数组引用：过滤/排序/分页链路依赖 computed，原地 splice 不会触发下游刷新
+    const nextData = [...rawData.value]
     if (indexs.length === 1) {
-      rawData.value.splice(indexs[0]!, 1)
+      nextData.splice(indexs[0]!, 1)
     } else {
-      let current = rawData.value
+      let current = nextData
       for (let i = 0; i < indexs.length - 1; i += 1) {
         const index = indexs[i]!
+        const parent = { ...current[index]! }
+        parent.children = [...((parent.children ?? []) as DefaultRecordType[])]
         if (i === indexs.length - 2) {
-          current[index]?.children?.splice(indexs[indexs.length - 1]!, 1)
+          parent.children.splice(indexs[indexs.length - 1]!, 1)
+          current[index] = parent
           break
         }
-        current = (current[index]?.children ?? []) as DefaultRecordType[]
+        current[index] = parent
+        current = parent.children as DefaultRecordType[]
       }
     }
 
     delete editRowsMap.value[rowKey]
     finishEdit(rowKey)
-    // 常驻编辑的单元格（defaultEdit / keepEdit）不会随行关闭，需要随行一并注销，
+    // 常驻编辑的单元格（editMode:'always' / keepEdit）不会随行关闭，需要随行一并注销，
     // 否则已删除的行仍会参与校验
     disposeRowEditors(rowKey)
+    rawData.value = nextData
     triggerRef(rawData)
     emitDataSourceChange(rawData.value)
     return true
@@ -608,6 +621,7 @@ export const useProvideEditable = (
   provide(EditableKey, {
     enabled,
     mode,
+    editMode,
     trigger,
     editCellKeys,
     editKeys,
@@ -624,15 +638,16 @@ export const useProvideEditable = (
     updateCellPersistent,
     isEditing,
     startEdit,
-    singleActive,
+    activeCellMode,
     exitCellEdit,
   })
 
   return {
     enabled,
     mode,
+    editMode,
     isRowEdit,
-    singleActive,
+    activeCellMode,
     exitCellEdit,
     editCellKeys,
     editKeys,
@@ -662,6 +677,7 @@ function createDefaultEditableContext(): EditableContextProps {
   return {
     enabled: computed(() => false),
     mode: computed<EditableMode>(() => 'cell'),
+    editMode: computed<EditableEditMode>(() => 'active'),
     trigger: computed<EditableTrigger>(() => 'click'),
     editCellKeys: shallowRef<string[]>([]),
     editKeys: shallowRef<Key[]>([]),
@@ -678,7 +694,7 @@ function createDefaultEditableContext(): EditableContextProps {
     updateCellPersistent: () => {},
     isEditing: () => false,
     startEdit: () => false,
-    singleActive: computed(() => false),
+    activeCellMode: computed(() => false),
     exitCellEdit: () => {},
   }
 }

@@ -457,7 +457,7 @@ const items: ProFormItemType[] = [
 `fieldType: 'editableTable'`（`ProFieldType.EDITABLE_TABLE`）把可编辑表格直接作为表单项，实现“主表单 + 明细表格”的填写场景。表单项的值就是行数据数组，单元格编辑、增删行都会实时同步给表单，提交、重置、只读、禁用都由 `ProForm` 统一管理，不需要自己封装组件，也不需要再调用 `saveEdit()`。
 
 - 列配置与 `ProTable` 一致，通过 `fieldProps.columns` 传入；`editable.fieldType` 可选 `text`、`digit`、`select`、`date` 等内置编辑器，也可以用 `editable.component` 自定义编辑器。
-- 单元格校验写在列的 `editable.rules` 上。可编辑列默认常驻编辑态，不用再配置 `defaultEdit`。
+- 单元格校验写在列的 `editable.rules` 上。可编辑列默认常驻编辑态，不用额外配置。
 - 表单项自带汇总校验：提交时只要存在未通过的单元格，就在表单项下提示「表格中有 N 项未通过校验」并阻止提交，错误只标记在对应的单元格上，不会让整张表格变红；修正后提示会实时更新或消失。表单项自身的 `rules`（如 `required`）照常可用。
 - 数据行缺少 `rowKey` 时，组件会自动生成临时行标识，不会写入表单值。
 - `fieldProps` 还支持 `creatorRecord`（新增行的默认数据，可以是函数）、`creatorButtonProps`（新增按钮配置，`false` 不渲染）、`deleteButtonProps`（删除按钮配置，`false` 不渲染操作列）、`max` / `min`（行数上下限）。
@@ -568,8 +568,8 @@ const handleFinish = (values: Record<string, any>) => {
 - 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。
 - `editable.fieldProps` 支持函数形式 `({ record, value, column, recordIndexs, updateValue }) => object`，可按行数据动态设置组件属性，例如 `fieldProps: ({ record }) => ({ disabled: !!record.locked })`。
 - `editable.component` 也支持函数形式 `({ record }) => Component`，可按行数据渲染不同表单项，例如 `component: ({ record }) => record.valueType === 'number' ? InputNumber : Input`。
-- 这些控件均可通过 `defaultEdit: true` 常驻编辑态，并使用相同的 `rules` 校验和 tooltip 错误展示。编辑态下 InputNumber 数字居中、TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
-- 大批量可编辑单元格用 `editable.singleActive: true`：默认普通渲染，点击激活并自动聚焦，失焦自检通过退出、失败保持；仅 cell 模式生效，开启后 `defaultEdit`/`keepEdit` 不再常驻。
+- 这些控件均可通过 `keepEdit: true` 常驻编辑态，并使用相同的 `rules` 校验和 tooltip 错误展示。编辑态下 InputNumber 数字居中、TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
+- 大批量可编辑单元格用表格级 `editable.editMode: 'active'`（默认）：普通渲染，点击激活并自动聚焦，点击编辑容器及弹出层之外的任意区域提交并退出（校验失败保持）；`'always'` 则全部常驻编辑；列级 `keepEdit` 可覆盖表格级模式。
 
 完整示例见 `docs/examples/form/editable-components.vue`。
 

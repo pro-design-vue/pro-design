@@ -13,7 +13,7 @@ import type {
   Key,
   ValueEnumType,
 } from '../interface'
-import type { EditableValidateScope } from '../../utils/editable'
+import type { EditablePopupOptions, EditableValidateScope } from '../../utils/editable'
 
 import { defineComponent, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import {
@@ -32,16 +32,20 @@ import { useInjectEditable } from '../../hooks/useEditable'
 import { isValueEmpty, validate } from '../../utils/form-model'
 import { getEditableRequestOptions } from '../../utils/editable-request'
 import { getCellKey } from '../../utils/util'
+import { stableComputed } from '../../utils/stableComputed'
+import onClickOutside from '../../utils/onClickOutside'
 import {
   extractChangeValue,
   fromEditorDateValue,
-  getColumnDefaultEdit,
+  getColumnKeepEdit,
+  getColumnDisabled,
   getColumnEditable,
   getComponentName,
   getDateValueKind,
   getEditErrorDisplay,
   getEditorValueProps,
   getEditPlaceholderKind,
+  isEventInsideEditorPopup,
   matchesValidateScope,
   resolveEditableEditor,
   shouldExitOnFocusOut,
@@ -128,7 +132,8 @@ export default defineComponent({
     )
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
     const columnKey = computed(() => props.column!.columnKey)
-    const recordIndexs = computed(() => tableContext.getIndexsByKey(props.rowKey!))
+    // 行索引数组内容不随 rawData 引用替换而变，稳定引用避免无关单元格重算
+    const recordIndexs = stableComputed(() => tableContext.getIndexsByKey(props.rowKey!))
     const editRow = computed(() => editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
     const originValue = get(props.item, props.column!.dataIndex!)
     const fetchOptions = ref<any>()
@@ -176,7 +181,7 @@ export default defineComponent({
       set(ensureEditRow(), dataIndex as string | string[], value)
     }
 
-    const cellParams = computed(() => ({
+    const cellParams = stableComputed(() => ({
       column: props.column,
       record: editRow.value,
       recordIndexs: recordIndexs.value,
@@ -196,13 +201,12 @@ export default defineComponent({
     )
     const persistent = computed(() =>
       shouldKeepEditing({
-        singleActive: editableCtx.singleActive.value,
-        keepEdit: config.value?.keepEdit,
-        defaultEdit: getColumnDefaultEdit(config.value, cellParams.value),
+        editMode: editableCtx.editMode.value,
+        keepEdit: getColumnKeepEdit(config.value, cellParams.value),
       }),
     )
     // `setEditingCell` snapshots `persistent` on mount. Keep the registered
-    // cell in sync when `singleActive` (or the config) changes at runtime.
+    // cell in sync when `editMode` (or the column config) changes at runtime.
     watch(persistent, (value) => {
       editableCtx.updateCellPersistent(props.rowKey!, props.column.columnKey!, value)
     })
@@ -212,6 +216,7 @@ export default defineComponent({
       const propsConfig = config.value?.fieldProps
       return isFunction(propsConfig) ? propsConfig(cellParams.value) : { ...(propsConfig ?? {}) }
     })
+    const disabled = computed(() => getColumnDisabled(config.value, cellParams.value))
     const options = computed(() => fetchOptions.value ?? editProps.value.options ?? valueEnum.value)
     const componentProps = computed(() => {
       const tmpProps = { ...editProps.value }
@@ -230,11 +235,14 @@ export default defineComponent({
         defaultPlaceholder = [selectPlaceholder, selectPlaceholder]
       }
 
-      return withFullWidthStyle(
+      const mergedProps = withFullWidthStyle(
         withDefaultEditProps(editor.value.Component, tmpProps, defaultPlaceholder),
         editor.value.Component,
         editor.value.isCustom,
       )
+      // 列级 editable.disabled 优先于 fieldProps.disabled；未配置时保留 fieldProps 的行为
+      if (disabled.value !== undefined) mergedProps.disabled = disabled.value
+      return mergedProps
     })
 
     // 编辑器自身写入编辑缓存的值：watch 监听到相同值时不再经过 valueGetter 反向推导，
@@ -416,21 +424,40 @@ export default defineComponent({
     }
 
     const handleFocusIn = () => {
-      if (editableCtx.singleActive.value) validateVersion.value += 1
+      if (editableCtx.activeCellMode.value) validateVersion.value += 1
     }
 
-    const handleFocusOut = async (event: FocusEvent) => {
-      if (!editableCtx.singleActive.value) return
-      if (persistent.value) return
-      if (!shouldExitOnFocusOut(editor.value.Component, event, editorContainerRef.value ?? null)) {
-        return
+    // 自定义编辑器可通过 expose 声明弹层 DOM 或打开状态；列级 popupSelector 兜底
+    const getPopupOptions = (): EditablePopupOptions => {
+      const instance = editorRef.value as any
+      const popupElements =
+        typeof instance?.getPopupElement === 'function' ? instance.getPopupElement() : undefined
+      const isPopupOpen =
+        typeof instance?.isPopupOpen === 'function' ? !!instance.isPopupOpen() : undefined
+      return {
+        popupElements,
+        isPopupOpen,
+        popupSelector: config.value?.popupSelector,
       }
+    }
+
+    const submitAndExit = async () => {
+      if (!editableCtx.activeCellMode.value) return
+      if (persistent.value) return
       const version = ++validateVersion.value
       const success = await submitEdit(version)
       if (!success) return
       if (version !== validateVersion.value) return
+      if (editorDisposed) return
       editableCtx.exitCellEdit(props.rowKey!, props.column.columnKey!)
     }
+
+    const handleFocusOut = (event: FocusEvent) => {
+      if (!shouldExitOnFocusOut(event, editorContainerRef.value ?? null, getPopupOptions())) return
+      void submitAndExit()
+    }
+
+    let stopOutsideClick: (() => void) | undefined
 
     onMounted(() => {
       // 行模式通过 defaultEditKeys / 受控 editKeys 初始进入编辑态时，编辑缓存尚未创建
@@ -455,18 +482,27 @@ export default defineComponent({
         requestOptions(editRow.value)
       }
       // 仅用户激活（startEdit 写入 editCellKeys）的单元格才自动聚焦；
-      // keepEdit/defaultEdit 常驻单元格随页面挂载时不抢占焦点，
+      // keepEdit / editMode: 'always' 常驻单元格随页面挂载时不抢占焦点，
       // 否则浏览器会把视口外的输入框滚动进视口，导致页面加载即跳位
       if (
-        editableCtx.singleActive.value &&
+        editableCtx.activeCellMode.value &&
         editableCtx.isEditing(props.rowKey!, props.column.columnKey!)
       ) {
         focusEditor()
       }
+      // 点击编辑容器及弹出层之外的任意区域都提交并退出，覆盖 Switch / CheckboxGroup /
+      // RadioGroup 等无法可靠聚焦的控件，以及 relatedTarget 为空的页面空白点击
+      stopOutsideClick = onClickOutside(editorContainerRef, () => void submitAndExit(), {
+        ignore: (event) =>
+          !editableCtx.activeCellMode.value ||
+          persistent.value ||
+          isEventInsideEditorPopup(event, editorContainerRef.value ?? null, getPopupOptions()),
+      })
     })
 
     onUnmounted(() => {
       editorDisposed = true
+      stopOutsideClick?.()
       config.value?.onEdited?.(cellParams.value)
     })
 

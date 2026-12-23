@@ -280,7 +280,7 @@ form/submitter
 `fieldType: 'editableTable'`（`ProFieldType.EDITABLE_TABLE`）可以把可编辑表格直接作为表单项，实现“主表单 + 明细表格”的填写场景。表单项的值就是行数据数组，单元格编辑、增删行都会实时同步给表单，提交、重置、只读、禁用均由 `ProForm` 统一管理，无需再调用 `saveEdit()`，也不需要自己封装组件。
 
 - 列配置与 `ProTable` 一致，通过 `fieldProps.columns` 传入。`editable.fieldType` 可选 `text`、`digit`、`select`、`date` 等内置编辑器，也可以用 `editable.component` 自定义编辑器。
-- 单元格校验配置在列的 `editable.rules` 上。可编辑列默认常驻编辑态，无需再设置 `defaultEdit`；校验失败的单元格会红框并显示红色三角。
+- 单元格校验配置在列的 `editable.rules` 上。可编辑列默认常驻编辑态（内部通过 `keepEdit: true` 实现），无需额外配置；校验失败的单元格会红框并显示红色三角。
 - 表单项自带汇总校验：提交时只要存在未通过的单元格，就在表单项下提示「表格中有 N 项未通过校验」并阻止提交，错误只标记在对应的单元格上，不会让整张表格变红。修正单元格后提示会实时更新或消失；表单项自身的 `rules`（如 `required`）可以正常使用。
 - 数据行缺少 `rowKey` 时，组件会自动生成临时行标识用于内部定位，不会写入表单值。
 - 只读时表格仅展示数据，不显示新增和操作列；禁用时不能编辑、新增和删除行。

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { Button as AButton } from 'ant-design-vue'
 import { ProTable, type ProTableColumnType, type ProTableProps } from 'pro-design-vue'
 
-const alwaysEdit = { defaultEdit: true }
+const alwaysEdit = { keepEdit: true }
 
 const selectOptions = [
   { label: '选项一', value: '1' },

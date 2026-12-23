@@ -46,7 +46,7 @@ const columns: ProTableColumnType[] = [
     valueEnum: provinceValueEnum,
     editable: {
       fieldType: 'select',
-      defaultEdit: true,
+      keepEdit: true,
     },
   },
   {
@@ -55,7 +55,7 @@ const columns: ProTableColumnType[] = [
     valueEnum: cityValueEnum,
     editable: {
       fieldType: 'select',
-      defaultEdit: true,
+      keepEdit: true,
       dependencies: ['province'],
       request: async (params) => {
         requestCount.value += 1

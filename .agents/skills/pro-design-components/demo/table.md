@@ -51,7 +51,10 @@ const dataSource = ref(
 
 ## JSX/TSX 渲染列配置
 
-`title` 和 `customRender` 的返回值都是 VNode，除了 `h()` 渲染函数，也可以用 JSX/TSX 编写，写法更贴近模板。`<script setup lang="tsx">` 即可在列配置中直接使用 JSX；文档项目已内置 `@vitejs/plugin-vue-jsx`，无需额外配置。JSX 与 `h()` 完全等价，按需任选其一。完整示例：`docs/examples/table/custom-render-jsx.vue`。
+`title` 和 `customRender` 的返回值都是 VNode，除了 `h()` 渲染函数，也可以用 JSX/TSX 编写，写法更贴近模板。需安装并在 Vite 中注册 `@vitejs/plugin-vue-jsx`（文档项目已在 `docs/.vitepress/config/vite.ts` 启用 `vueJsx()`）。TS 项目用 `<script setup lang="tsx">`，纯 JS 项目用 `<script setup lang="jsx">`；JSX 与 `h()` 完全等价，按需任选其一。
+
+- 完整指南：`docs/guide/advanced/tsx-jsx.md`（Vite 插件、`lang` 取值、模板语法对照、独立 `.tsx` 文件）
+- 示例目录：`docs/examples/tsx/`（`basic.vue`、`jsx.vue`、`h-vs-tsx.vue`），另见 `docs/examples/table/custom-render-jsx.vue`
 
 ```vue
 <script setup lang="tsx">

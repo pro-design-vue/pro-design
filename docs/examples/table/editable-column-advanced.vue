@@ -19,7 +19,6 @@ const columns: ProTableColumnType[] = [
       // fieldProps 支持函数形式，按行数据控制属性
       fieldProps: ({ record }) => ({
         placeholder: record.locked ? '该行已锁定' : '请输入',
-        disabled: !!record.locked,
       }),
       // rules 支持函数形式
       rules: ({ record }) => [{ required: true, message: `请输入${record.name}的值` }],
@@ -34,6 +33,8 @@ const columns: ProTableColumnType[] = [
     width: 180,
     editable: {
       fieldType: 'digit',
+      // 列级 disabled 支持布尔/函数，按行数据禁用编辑器（锁定行可进入编辑态但输入框禁用）
+      disabled: ({ record }) => !!record.locked,
       // 编辑器里按「元」显示，提交时写回「分」
       valueGetter: ({ value }) => (typeof value === 'number' ? value / 100 : value),
       valueSetter: ({ value, updateValue }) => {
@@ -52,6 +53,8 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'province',
     width: 150,
     editable: {
+      // editable 支持布尔与函数，false 可整列禁止编辑
+      editable: true,
       fieldType: 'select',
       fieldProps: {
         options: [
@@ -72,7 +75,7 @@ const columns: ProTableColumnType[] = [
     title: '城市（联动写入）',
     dataIndex: 'city',
     width: 180,
-    editable: { fieldType: 'text', defaultEdit: true },
+    editable: { fieldType: 'text', keepEdit: true },
   },
 ]
 
@@ -114,7 +117,8 @@ const dataSource = ref<ProTableProps['dataSource']>([
   <div>
     <p style="margin: 0 0 12px">
       第一行/第二行演示 component、fieldProps、rules 的函数形式与 valueGetter/valueSetter；第三行
-      locked=true，editable 函数使其不可编辑。修改省份会通过 context.setFieldValue
+      locked=true，第一列 editable 函数使其不可编辑，金额列 disabled
+      函数使其进入编辑态但输入框禁用。 修改省份会通过 context.setFieldValue
       联动写入城市。金额列使用列级 inline 错误展示。
     </p>
     <ProTable

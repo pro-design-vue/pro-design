@@ -50,14 +50,14 @@ test('toFormValue strips generated keys and decouples row objects', () => {
 test('normalizeEditableColumns keeps editable cells open by default', () => {
   const columns: any[] = [
     { dataIndex: 'name', editable: true },
-    { dataIndex: 'age', editable: { defaultEdit: false, fieldProps: { min: 0 } } },
+    { dataIndex: 'age', editable: { keepEdit: false, fieldProps: { min: 0 } } },
     { dataIndex: 'remark' },
   ]
   const result = normalizeEditableColumns(columns)
 
-  assert.deepEqual(result[0]!.editable, { defaultEdit: true, fieldProps: undefined })
+  assert.deepEqual(result[0]!.editable, { keepEdit: true, fieldProps: undefined })
   const ageEditable = result[1]!.editable as EditableColumnConfig
-  assert.equal(ageEditable.defaultEdit, false)
+  assert.equal(ageEditable.keepEdit, false)
   assert.deepEqual(ageEditable.fieldProps, { min: 0 })
   assert.equal(result[2], columns[2])
 })

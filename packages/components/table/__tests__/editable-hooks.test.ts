@@ -128,7 +128,7 @@ test('editable is disabled when neither table nor columns enable editing', async
 test('cell mode stopEdit keeps the committed value in the edit row', async () => {
   const onSave = () => true
   const ctx = await setupEditable({
-    editable: { mode: 'cell', onSave },
+    editable: { mode: 'cell', editMode: 'always', onSave },
     columns: [
       { title: '名称', dataIndex: 'name', editable: true },
       { title: '年龄', dataIndex: 'age', editable: true },
@@ -239,6 +239,7 @@ test('batch saveEdit calls onSave once per row with a single row object', async 
   const ctx = await setupEditable({
     editable: {
       mode: 'cell',
+      editMode: 'always',
       onSave: (row: any, list: any[]) => {
         calls.push({ row, list })
         return true
@@ -306,6 +307,30 @@ test('removeEditRow unregisters persistent cells of the removed row', async () =
   assert.equal(actions.removeEditRow(1), true)
   const { errors: restErrors } = await actions.validateAll()
   assert.equal(restErrors?.length ?? 0, 0)
+})
+
+test('removeEditRow replaces the rawData array reference so downstream computed refreshes', async () => {
+  const ctx = await setupEditable({
+    editable: { mode: 'cell' },
+    columns: [{ title: '名称', dataIndex: 'name', editable: true }],
+    data: [
+      { id: 1, name: 'a' },
+      { id: 2, name: 'b' },
+    ],
+  })
+  const { vue } = await loadModules()
+  const before = ctx.rawData.value
+  const derived = vue.computed(() => ctx.rawData.value.map((row: any) => row.id))
+
+  assert.equal(ctx.actions.removeEditRow(1), true)
+  assert.notEqual(
+    ctx.rawData.value,
+    before,
+    'rawData 必须替换引用，原地 splice 不会触发下游 computed',
+  )
+  assert.deepEqual(derived.value, [2])
+  assert.equal(ctx.emitted[ctx.emitted.length - 1], ctx.rawData.value)
+  assert.equal(ctx.actions.getRecordByKey?.(1), undefined)
 })
 
 test('writeEditRowValue only writes the field itself', async () => {
@@ -428,9 +453,9 @@ test('saveEdit waits for async onSave before writing back', async () => {
   assert.deepEqual(actions.savingRowKeys.value, [])
 })
 
-test('singleActive handoff submits the previous cell before exiting', async () => {
+test('active editMode handoff submits the previous cell before exiting', async () => {
   const ctx = await setupEditable({
-    editable: { mode: 'cell', singleActive: true },
+    editable: { mode: 'cell', editMode: 'active' },
     columns: [
       { title: '名称', dataIndex: 'name', editable: true },
       { title: '年龄', dataIndex: 'age', editable: true },

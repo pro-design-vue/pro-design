@@ -3,10 +3,12 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 
 import {
-  getColumnDefaultEdit,
   getColumnEditable,
+  getColumnEditableFlag,
+  getColumnKeepEdit,
   getEditPlaceholderKind,
   getTableEditable,
+  isEventInsideEditorPopup,
   isFocusOutsideEditor,
   matchesValidateScope,
   resolveEditComponent,
@@ -29,16 +31,16 @@ test('getColumnEditable keeps an object config', () => {
 test('getTableEditable applies defaults to the boolean shorthand', () => {
   assert.deepEqual(getTableEditable(true), {
     mode: 'cell',
+    editMode: 'active',
     trigger: 'click',
     onlyOne: false,
-    singleActive: false,
     editKeys: [],
   })
   assert.equal(getTableEditable(false), undefined)
 })
 
-test('getTableEditable allows singleActive override', () => {
-  assert.equal(getTableEditable({ singleActive: true })?.singleActive, true)
+test('getTableEditable allows editMode override', () => {
+  assert.equal(getTableEditable({ editMode: 'always' })?.editMode, 'always')
 })
 
 test('getTableEditable keeps defaultEditKeys when editKeys is absent', () => {
@@ -207,7 +209,7 @@ test('resolveEditComponent supports component by row data', () => {
   )
 })
 
-test('getColumnDefaultEdit supports boolean and function forms', () => {
+test('getColumnKeepEdit supports boolean, function, and unset forms', () => {
   const context = {
     value: '',
     record: { id: 1 },
@@ -218,39 +220,43 @@ test('getColumnDefaultEdit supports boolean and function forms', () => {
     setFieldValue: () => {},
   }
 
-  assert.equal(getColumnDefaultEdit({ defaultEdit: true }, context), true)
-  assert.equal(getColumnDefaultEdit({ defaultEdit: false }, context), false)
-  assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 1 }, context), true)
-  assert.equal(getColumnDefaultEdit({ defaultEdit: (ctx) => ctx.record.id === 2 }, context), false)
+  assert.equal(getColumnKeepEdit(undefined, context), undefined)
+  assert.equal(getColumnKeepEdit({}, context), undefined)
+  assert.equal(getColumnKeepEdit({ keepEdit: true }, context), true)
+  assert.equal(getColumnKeepEdit({ keepEdit: false }, context), false)
+  assert.equal(getColumnKeepEdit({ keepEdit: (ctx) => ctx.record.id === 1 }, context), true)
+  assert.equal(getColumnKeepEdit({ keepEdit: (ctx) => ctx.record.id === 2 }, context), false)
 })
 
-test('shouldKeepEditing honors keepEdit under singleActive', () => {
-  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: true, defaultEdit: false }), true)
-  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: true, defaultEdit: true }), true)
+test('getColumnEditableFlag supports boolean, function, and unset forms', () => {
+  const context = {
+    value: '',
+    record: { id: 1 },
+    recordIndexs: [0],
+    column: { dataIndex: 'name' },
+    updateValue: () => {},
+    updateRecord: () => {},
+    setFieldValue: () => {},
+  }
+
+  assert.equal(getColumnEditableFlag(undefined, context), undefined)
+  assert.equal(getColumnEditableFlag({}, context), undefined)
+  assert.equal(getColumnEditableFlag({ editable: true }, context), true)
+  assert.equal(getColumnEditableFlag({ editable: false }, context), false)
+  assert.equal(getColumnEditableFlag({ editable: (ctx) => ctx.record.id === 1 }, context), true)
+  assert.equal(getColumnEditableFlag({ editable: (ctx) => ctx.record.id === 2 }, context), false)
 })
 
-test('shouldKeepEditing ignores defaultEdit under singleActive', () => {
-  assert.equal(shouldKeepEditing({ singleActive: true, keepEdit: false, defaultEdit: true }), false)
-  assert.equal(shouldKeepEditing({ singleActive: true, defaultEdit: true }), false)
+test('shouldKeepEditing follows editMode when keepEdit is unset', () => {
+  assert.equal(shouldKeepEditing({ editMode: 'active' }), false)
+  assert.equal(shouldKeepEditing({ editMode: 'always' }), true)
 })
 
-test('shouldKeepEditing honors keepEdit when singleActive is off', () => {
-  assert.equal(shouldKeepEditing({ singleActive: false, keepEdit: true, defaultEdit: false }), true)
-})
-
-test('shouldKeepEditing honors defaultEdit when singleActive is off', () => {
-  assert.equal(shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: true }), true)
-})
-
-test('shouldKeepEditing returns false when neither flag keeps the editor', () => {
-  assert.equal(
-    shouldKeepEditing({ singleActive: true, keepEdit: false, defaultEdit: false }),
-    false,
-  )
-  assert.equal(
-    shouldKeepEditing({ singleActive: false, keepEdit: false, defaultEdit: false }),
-    false,
-  )
+test('shouldKeepEditing lets column keepEdit override editMode', () => {
+  assert.equal(shouldKeepEditing({ editMode: 'active', keepEdit: true }), true)
+  assert.equal(shouldKeepEditing({ editMode: 'always', keepEdit: false }), false)
+  assert.equal(shouldKeepEditing({ editMode: 'active', keepEdit: false }), false)
+  assert.equal(shouldKeepEditing({ editMode: 'always', keepEdit: true }), true)
 })
 
 test('getTableEditable trims initial edit keys when onlyOne is enabled', () => {
@@ -294,7 +300,80 @@ test('isFocusOutsideEditor detects focus outside editor container', () => {
   document.body.appendChild(outside)
   assert.equal(isFocusOutsideEditor(evt(outside), container), true)
 
-  assert.equal(isFocusOutsideEditor(evt(null), container), true)
+  assert.equal(isFocusOutsideEditor(evt(null), container), false)
   assert.equal(isFocusOutsideEditor(evt(outside), null), true)
   assert.equal(isFocusOutsideEditor(evt(dom.window as unknown as EventTarget), container), true)
+})
+
+test('isEventInsideEditorPopup recognizes built-in popups, custom elements, and popupSelector', () => {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const editorInput = document.createElement('input')
+  container.appendChild(editorInput)
+
+  const outside = document.createElement('button')
+  document.body.appendChild(outside)
+  const evt = (target: EventTarget) =>
+    ({ target, composedPath: () => [target] }) as unknown as Event
+
+  assert.equal(isEventInsideEditorPopup(evt(editorInput), container), true)
+  assert.equal(isEventInsideEditorPopup(evt(outside), container), false)
+
+  const dropdown = document.createElement('div')
+  dropdown.className = 'ant-select-dropdown'
+  const option = document.createElement('div')
+  dropdown.appendChild(option)
+  document.body.appendChild(dropdown)
+  assert.equal(isEventInsideEditorPopup(evt(option), container), true)
+
+  const customPopup = document.createElement('div')
+  customPopup.className = 'my-custom-popover'
+  const customOption = document.createElement('div')
+  customPopup.appendChild(customOption)
+  document.body.appendChild(customPopup)
+  assert.equal(isEventInsideEditorPopup(evt(customOption), container), false)
+  assert.equal(
+    isEventInsideEditorPopup(evt(customOption), container, { popupSelector: '.my-custom-popover' }),
+    true,
+  )
+  assert.equal(
+    isEventInsideEditorPopup(evt(customOption), container, { popupElements: [customPopup] }),
+    true,
+  )
+  assert.equal(
+    isEventInsideEditorPopup(evt(outside), container, {
+      popupElements: [dropdown, customPopup],
+    }),
+    false,
+  )
+  assert.equal(isEventInsideEditorPopup(evt(outside), container, { isPopupOpen: true }), true)
+
+  // 表格位于 Modal 内时，Modal 是编辑器祖先，不能当作弹出层
+  const modal = document.createElement('div')
+  modal.className = 'ant-modal'
+  modal.appendChild(container)
+  document.body.appendChild(modal)
+  const modalBlank = document.createElement('div')
+  modal.appendChild(modalBlank)
+  assert.equal(isEventInsideEditorPopup(evt(modalBlank), container), false)
+})
+
+test('isEventInsideEditorPopup treats ancestor clicks as outside for mouse events', () => {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const editorInput = document.createElement('input')
+  container.appendChild(editorInput)
+
+  const evt = (target: EventTarget) =>
+    ({
+      target,
+      composedPath: () => [target, document.body, document.documentElement, document],
+    }) as unknown as Event
+
+  // 点击 body / 包含编辑容器的页面祖先应视为外部，首次点击即失活
+  assert.equal(isEventInsideEditorPopup(evt(document.body), container), false)
+  assert.equal(isEventInsideEditorPopup(evt(document.documentElement), container), false)
+  assert.equal(isEventInsideEditorPopup(evt(container.parentElement!), container), false)
+  // 仅 focusout 的 relatedTarget 落到外层单元格时才按内部处理
+  assert.equal(isEventInsideEditorPopup(evt(document.body), container, {}, true), true)
 })

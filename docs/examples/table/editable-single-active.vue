@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { Button as AButton, Switch as ASwitch } from 'ant-design-vue'
 import {
   ProTable,
@@ -9,7 +9,8 @@ import {
 } from 'pro-design-vue'
 
 const tableRef = ref<ProTableInstance>()
-const singleActive = ref(true)
+const alwaysEdit = ref(false)
+const editMode = computed<'active' | 'always'>(() => (alwaysEdit.value ? 'always' : 'active'))
 const log = ref('点击任意单元格激活；失焦后校验通过自动退出、失败保持编辑态。')
 
 const requiredRule = (message: string) => [{ required: true, message }]
@@ -42,7 +43,6 @@ const columns: ProTableColumnType[] = [
     width: 150,
     editable: {
       fieldType: 'text',
-      defaultEdit: true,
       rules: requiredRule('请输入姓名'),
     },
   },
@@ -53,7 +53,6 @@ const columns: ProTableColumnType[] = [
     valueType: 'digit',
     editable: {
       fieldType: 'digit',
-      defaultEdit: true,
       rules: [
         { required: true, message: '请输入年龄' },
         { type: 'number', min: 0, max: 120, message: '年龄需在 0-120 之间' },
@@ -71,7 +70,6 @@ const columns: ProTableColumnType[] = [
       '3': { text: '选项三', status: 'default' },
     },
     editable: {
-      defaultEdit: true,
       rules: requiredRule('请选择选项'),
     },
   },
@@ -81,7 +79,6 @@ const columns: ProTableColumnType[] = [
     width: 140,
     valueType: 'treeSelect',
     editable: {
-      defaultEdit: true,
       fieldProps: { treeData, treeCheckable: false },
     },
   },
@@ -94,36 +91,28 @@ const columns: ProTableColumnType[] = [
       male: '男',
       female: '女',
     },
-    editable: {
-      defaultEdit: true,
-    },
+    editable: {},
   },
   {
     title: '启用',
     dataIndex: 'enabled',
     width: 90,
     valueType: 'switch',
-    editable: {
-      defaultEdit: true,
-    },
+    editable: {},
   },
   {
     title: '评分',
     dataIndex: 'score',
     width: 130,
     valueType: 'rate',
-    editable: {
-      defaultEdit: true,
-    },
+    editable: {},
   },
   {
     title: '生日',
     dataIndex: 'birthday',
     width: 160,
     valueType: 'date',
-    editable: {
-      defaultEdit: true,
-    },
+    editable: {},
   },
   {
     title: '已确认',
@@ -132,7 +121,6 @@ const columns: ProTableColumnType[] = [
     valueType: 'switch',
     editable: {
       fieldType: 'checkbox',
-      defaultEdit: true,
     },
   },
   {
@@ -141,7 +129,6 @@ const columns: ProTableColumnType[] = [
     width: 180,
     editable: {
       fieldType: 'textarea',
-      defaultEdit: true,
       fieldProps: { autoSize: false },
     },
   },
@@ -217,9 +204,11 @@ const reset = () => {
 <template>
   <div class="single-active-demo">
     <div class="single-active-toolbar">
-      <ASwitch v-model:checked="singleActive" />
+      <ASwitch v-model:checked="alwaysEdit" />
       <span
-        >singleActive：{{ singleActive ? '开启（单单元格激活）' : '关闭（全部常驻编辑）' }}</span
+        >editMode：{{
+          alwaysEdit ? "'always'（全部常驻编辑）" : "'active'（点击激活、失焦退出）"
+        }}</span
       >
       <AButton size="small" @click="handleValidate">校验全部</AButton>
       <AButton size="small" @click="reset">重置数据</AButton>
@@ -227,9 +216,11 @@ const reset = () => {
 
     <div class="single-active-hint">
       覆盖组件：Input / InputNumber / Select(valueEnum) / TreeSelect / RadioGroup / Switch / Rate /
-      DatePicker / Checkbox / TextArea。试试：点击单元格自动聚焦；清空「姓名」后失焦（保持编辑态），
-      再点击其他单元格（失败单元格与新单元格并存）；修正后失焦（自动退出）。「常驻编辑(keepEdit)」
-      列始终处于编辑态，即使 singleActive 开启也不参与失焦退出（validateAll 仍会校验它）。
+      DatePicker / Checkbox / TextArea。默认 <code>editMode: 'active'</code>：点击单元格自动聚焦；
+      清空「姓名」后失焦（保持编辑态），再点击其他单元格（失败单元格与新单元格并存）；修正后失焦（自动退出）。
+      切换到 <code>'always'</code> 时所有可编辑单元格常驻编辑态。「常驻编辑(keepEdit)」列通过列级
+      <code>keepEdit: true</code> 覆盖表格级模式，始终处于编辑态且不参与失焦退出（validateAll
+      仍会校验它）。
     </div>
 
     <pre class="single-active-log">{{ log }}</pre>
@@ -242,7 +233,7 @@ const reset = () => {
         mode: 'cell',
         trigger: 'click',
         editErrorDisplay: 'tooltip',
-        singleActive,
+        editMode,
       }"
       :search="false"
       :pagination="{ pageSize: 10, showSizeChanger: false }"

@@ -105,29 +105,26 @@ test('useCellProps recomputes customRender when row saving state changes', async
   assert.equal(allCellProps.value[1]!.action!.children, '保存中')
 })
 
-test('interactive non-fill editors exit only when focus moves to a real outside target', () => {
-  const innerTarget = { nodeType: 1, closest: () => null }
-  const outsideTarget = { nodeType: 1, closest: () => null }
+test('focusout exits only when focus moves to a real outside target', () => {
+  const innerTarget = { nodeType: 1, matches: () => false, parentElement: null }
+  const outsideTarget = { nodeType: 1, matches: () => false, parentElement: null }
   const container: any = { contains: (target: any) => target === innerTarget }
   const ancestorTarget = {
     nodeType: 1,
-    closest: () => null,
+    matches: () => false,
+    parentElement: null,
     contains: (node: any) => node === container,
   }
   const withTarget = (relatedTarget: any) => ({ relatedTarget }) as FocusEvent
 
-  assert.equal(shouldExitOnFocusOut({ name: 'AInput' }, withTarget(null), container as any), true)
-  assert.equal(shouldExitOnFocusOut({ name: 'ASwitch' }, withTarget(null), container as any), false)
+  // relatedTarget 为空时交由文档级外部点击判定，避免控件内部失焦误退出
+  assert.equal(shouldExitOnFocusOut(withTarget(null), container as any), false)
+  assert.equal(shouldExitOnFocusOut(withTarget(innerTarget), container as any), false)
+  assert.equal(shouldExitOnFocusOut(withTarget(ancestorTarget), container as any), false)
+  assert.equal(shouldExitOnFocusOut(withTarget(outsideTarget), container as any), true)
+  // 弹层打开期间不退出
   assert.equal(
-    shouldExitOnFocusOut({ name: 'ARadioGroup' }, withTarget(innerTarget), container as any),
-    false,
-  )
-  assert.equal(
-    shouldExitOnFocusOut({ name: 'ASwitch' }, withTarget(outsideTarget), container as any),
-    true,
-  )
-  assert.equal(
-    shouldExitOnFocusOut({ name: 'ARadioGroup' }, withTarget(ancestorTarget), container as any),
+    shouldExitOnFocusOut(withTarget(outsideTarget), container as any, { isPopupOpen: true }),
     false,
   )
 })
