@@ -306,7 +306,7 @@ form/editable-table
 
 :::
 
-可编辑表格支持将 antd 的表单控件直接作为 `editable.component` 使用，包括 Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker 等。日期时间类组件的值需要使用 `dayjs` 对象；Switch/Checkbox 由组件自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 一致，走国际化），可通过 `editable.fieldProps.placeholder` 覆盖。
+可编辑表格的内置编辑器优先通过 `editable.fieldType` 使用，包括 `text`/`password`/`textarea`、`digit`、`select`、`treeSelect`、`cascader`、`autoComplete`、`checkbox`/`checkboxGroup`、`radioGroup`、`switch`、`slider`、`rate`、`date`/`dateRange`、`time`/`timeRange` 等；只有自定义组件或按行动态选择编辑器时才用 `editable.component`。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由组件自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 一致，走国际化），可通过 `editable.fieldProps.placeholder` 覆盖。
 
 :::demo
 

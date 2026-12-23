@@ -560,7 +560,7 @@ const handleFinish = (values: Record<string, any>) => {
 
 ### 可编辑表格支持的表单控件
 
-`editable.component` 可直接使用 antd 表单控件：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker。
+可编辑表格的内置编辑器优先用 `editable.fieldType`：`text`/`password`/`textarea`、`digit`、`select`、`treeSelect`、`cascader`、`autoComplete`、`checkbox`/`checkboxGroup`、`radioGroup`、`switch`、`slider`、`rate`、`date`/`dateRange`、`time`/`timeRange`。只有自定义组件或按行动态选择组件时才用 `editable.component`。
 
 - 日期/时间类字段值需用 `dayjs` 对象，不能用字符串。
 - Switch/Checkbox 由表格自动适配 `checked` 绑定，无需特殊处理。

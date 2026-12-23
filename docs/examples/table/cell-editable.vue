@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button as AButton, Input, InputNumber, Select, Space } from 'ant-design-vue'
+import { Button as AButton, Space } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -16,7 +16,7 @@ const columns: ProTableColumnType[] = [
     title: '姓名',
     dataIndex: 'name',
     editable: {
-      component: Input,
+      fieldType: 'text',
       defaultEdit: ({ record }) => record.id === 1,
       rules: [{ required: true, message: '请输入姓名' }],
     },
@@ -26,7 +26,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'age',
     width: 120,
     editable: {
-      component: InputNumber,
+      fieldType: 'digit',
       fieldProps: { min: 0, max: 120 },
     },
   },
@@ -34,7 +34,7 @@ const columns: ProTableColumnType[] = [
     title: '邮箱',
     dataIndex: 'email',
     editable: {
-      component: Input,
+      fieldType: 'text',
       rules: [{ pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: '邮箱格式不正确' }],
     },
   },
@@ -47,7 +47,7 @@ const columns: ProTableColumnType[] = [
       '0': { text: '禁用', status: 'error' },
     },
     editable: {
-      component: Select,
+      fieldType: 'select',
     },
   },
 ]

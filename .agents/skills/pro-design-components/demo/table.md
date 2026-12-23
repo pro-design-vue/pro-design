@@ -49,6 +49,70 @@ const dataSource = ref(
 </template>
 ```
 
+## JSX/TSX 渲染列配置
+
+`title` 和 `customRender` 的返回值都是 VNode，除了 `h()` 渲染函数，也可以用 JSX/TSX 编写，写法更贴近模板。`<script setup lang="tsx">` 即可在列配置中直接使用 JSX；文档项目已内置 `@vitejs/plugin-vue-jsx`，无需额外配置。JSX 与 `h()` 完全等价，按需任选其一。完整示例：`docs/examples/table/custom-render-jsx.vue`。
+
+```vue
+<script setup lang="tsx">
+import { ref } from 'vue'
+import { Avatar, Button, Space, Tag } from 'ant-design-vue'
+import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-design-vue'
+
+const dataSource = ref<ProTableProps['dataSource']>([
+  { id: 1, name: '张三', age: 28, email: 'zhangsan@example.com', status: 'online' },
+  { id: 2, name: '李四', age: 32, email: 'lisi@example.com', status: 'offline' },
+])
+
+const columns: ProTableColumnType[] = [
+  {
+    title: () => (
+      <span>
+        姓名 <span style={{ color: '#999' }}>（JSX 表头）</span>
+      </span>
+    ),
+    dataIndex: 'name',
+    customRender: ({ text, record }) => (
+      <Space>
+        <Avatar size="small">{String(text).slice(0, 1)}</Avatar>
+        <span style={{ color: Number(record.age) > 30 ? '#f00' : 'inherit' }}>{text}</span>
+      </Space>
+    ),
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    customRender: ({ text }) =>
+      text === 'online' ? <Tag color="success">在线</Tag> : <Tag color="default">离线</Tag>,
+  },
+  {
+    title: '操作',
+    key: 'action',
+    customRender: ({ record }) => (
+      <Space>
+        <Button type="link" size="small" onClick={() => console.log('查看', record.id)}>
+          查看
+        </Button>
+        <Button type="link" size="small" onClick={() => console.log('编辑', record.id)}>
+          编辑
+        </Button>
+      </Space>
+    ),
+  },
+]
+</script>
+
+<template>
+  <ProTable
+    :columns="columns"
+    :data-source="dataSource"
+    :search="false"
+    :tool-bar="false"
+    :pagination="false"
+  />
+</template>
+```
+
 ## 远程加载数据
 
 ```vue
@@ -508,6 +572,8 @@ const showAlert = ref(true)
 ## 可编辑表格（联动写入）
 
 行编辑状态可在 `customRender` 的布尔参数 `isEditing` 读取：当前单元格或所在行处于编辑态时为 `true`，无需传 key。保存中状态可直接读取布尔参数 `saving`，用于给当前行保存按钮设置 loading。行编辑示例的 `onSave` 用 600ms 延迟模拟异步接口，`saveEdit` 会等待它完成后才写回并退出编辑。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；切回单行会清空已有编辑行。`startEditRow(rowKey)` 只让已有行进入编辑，新增行必须用 `addEditRow(record)`，后者会先插入数据再进入编辑。cell 模式校验通过后立即写回内部数据，row 模式在保存时写回。父级通过 `v-model:data-source` 或 `@update:data-source` 回写表格抛出的同一个数组引用时，编辑态会保留；传入新数组引用会清空编辑态。
+
+编辑器选择：内置编辑器（Input/InputNumber/Select 等 19 种）优先用 `editable.fieldType`，示例统一采用该写法；只有自定义 Vue 组件或按行动态选择编辑器时才用 `editable.component`（组件或 `(context) => Component`），自定义组件需遵循 `value` / `update:value` / `change` 契约并可 `expose focus()`。完整示例：`docs/examples/table/editable-custom-component.vue`、`docs/examples/table/editable-column-advanced.vue`。
 
 `fieldProps.onChange` 的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button as AButton, Checkbox, Input, InputNumber, Switch as ASwitch } from 'ant-design-vue'
+import { Button as AButton, Switch as ASwitch } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -41,7 +41,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'name',
     width: 150,
     editable: {
-      component: Input,
+      fieldType: 'text',
       defaultEdit: true,
       rules: requiredRule('请输入姓名'),
     },
@@ -52,7 +52,7 @@ const columns: ProTableColumnType[] = [
     width: 130,
     valueType: 'digit',
     editable: {
-      component: InputNumber,
+      fieldType: 'digit',
       defaultEdit: true,
       rules: [
         { required: true, message: '请输入年龄' },
@@ -131,7 +131,7 @@ const columns: ProTableColumnType[] = [
     width: 100,
     valueType: 'switch',
     editable: {
-      component: Checkbox,
+      fieldType: 'checkbox',
       defaultEdit: true,
     },
   },
@@ -140,7 +140,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'remark',
     width: 180,
     editable: {
-      component: Input.TextArea,
+      fieldType: 'textarea',
       defaultEdit: true,
       fieldProps: { autoSize: false },
     },
@@ -150,7 +150,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'locked',
     width: 150,
     editable: {
-      component: Input,
+      fieldType: 'text',
       keepEdit: true,
     },
   },

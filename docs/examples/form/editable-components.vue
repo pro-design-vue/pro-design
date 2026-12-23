@@ -1,25 +1,5 @@
 <script setup lang="ts">
-import {
-  AutoComplete,
-  Button as AButton,
-  Cascader,
-  Checkbox,
-  CheckboxGroup,
-  DatePicker,
-  Form,
-  Input,
-  InputNumber,
-  RadioGroup,
-  Rate,
-  Select,
-  Slider,
-  Space,
-  Switch,
-  TimePicker,
-  TimeRangePicker,
-  TreeSelect,
-  message,
-} from 'ant-design-vue'
+import { Button as AButton, Form, Space, message } from 'ant-design-vue'
 import { ProTable, type ProTableColumnType, type ProTableInstance } from 'pro-design-vue'
 import { h, ref } from 'vue'
 
@@ -193,7 +173,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'text',
     width: 160,
     editable: {
-      component: Input,
+      fieldType: 'text',
       defaultEdit: true,
       required: true,
       rules: requiredRule('请输入文本'),
@@ -204,7 +184,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'password',
     width: 160,
     editable: {
-      component: Input.Password,
+      fieldType: 'password',
       defaultEdit: true,
       rules: requiredRule('请输入密码'),
     },
@@ -214,7 +194,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'textarea',
     width: 160,
     editable: {
-      component: Input.TextArea,
+      fieldType: 'textarea',
       defaultEdit: true,
       fieldProps: { autoSize: false },
       rules: requiredRule('请输入备注'),
@@ -225,7 +205,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'digit',
     width: 140,
     editable: {
-      component: InputNumber,
+      fieldType: 'digit',
       defaultEdit: true,
       fieldProps: { min: 0, max: 100 },
       rules: [{ type: 'number', min: 0, max: 100, message: '数字需在 0-100 之间' }],
@@ -236,7 +216,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'select',
     width: 150,
     editable: {
-      component: Select,
+      fieldType: 'select',
       defaultEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请选择下拉框'),
@@ -247,7 +227,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'treeSelect',
     width: 150,
     editable: {
-      component: TreeSelect,
+      fieldType: 'treeSelect',
       defaultEdit: true,
       fieldProps: { treeData },
       rules: requiredRule('请选择树节点'),
@@ -258,7 +238,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'cascader',
     width: 160,
     editable: {
-      component: Cascader,
+      fieldType: 'cascader',
       defaultEdit: true,
       fieldProps: { options: cascaderOptions },
       rules: requiredRule('请选择级联项'),
@@ -269,7 +249,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'autoComplete',
     width: 160,
     editable: {
-      component: AutoComplete,
+      fieldType: 'autoComplete',
       defaultEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请输入自动完成'),
@@ -279,7 +259,7 @@ const columns: ProTableColumnType[] = [
     title: '复选框',
     dataIndex: 'checkbox',
     width: 90,
-    editable: { component: Checkbox, defaultEdit: true },
+    editable: { fieldType: 'checkbox', defaultEdit: true },
   },
   {
     title: '复选组',
@@ -287,7 +267,7 @@ const columns: ProTableColumnType[] = [
     width: 180,
     editable: {
       required: true,
-      component: CheckboxGroup,
+      fieldType: 'checkboxGroup',
       defaultEdit: true,
       fieldProps: { options: selectOptions },
       rules: [{ type: 'array', min: 1, message: '请至少选择一项' }],
@@ -298,7 +278,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'radioGroup',
     width: 180,
     editable: {
-      component: RadioGroup,
+      fieldType: 'radioGroup',
       defaultEdit: true,
       fieldProps: { options: selectOptions },
       rules: requiredRule('请选择单选组'),
@@ -308,20 +288,20 @@ const columns: ProTableColumnType[] = [
     title: '开关',
     dataIndex: 'switch',
     width: 80,
-    editable: { component: Switch, defaultEdit: true },
+    editable: { fieldType: 'switch', defaultEdit: true },
   },
   {
     title: '滑块',
     dataIndex: 'slider',
     width: 180,
-    editable: { component: Slider, defaultEdit: true },
+    editable: { fieldType: 'slider', defaultEdit: true },
   },
   {
     title: '评分',
     dataIndex: 'rate',
     width: 130,
     editable: {
-      component: Rate,
+      fieldType: 'rate',
       defaultEdit: true,
       rules: [{ type: 'number', min: 1, message: '请至少评一星' }],
     },
@@ -331,7 +311,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'date',
     width: 160,
     editable: {
-      component: DatePicker,
+      fieldType: 'date',
       defaultEdit: true,
       rules: requiredRule('请选择日期'),
     },
@@ -341,7 +321,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'dateRange',
     width: 220,
     editable: {
-      component: DatePicker.RangePicker,
+      fieldType: 'dateRange',
       defaultEdit: true,
       rules: requiredRule('请选择日期区间'),
     },
@@ -351,7 +331,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'time',
     width: 150,
     editable: {
-      component: TimePicker,
+      fieldType: 'time',
       defaultEdit: true,
       rules: requiredRule('请选择时间'),
     },
@@ -361,7 +341,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'timeRange',
     width: 200,
     editable: {
-      component: TimeRangePicker,
+      fieldType: 'timeRange',
       defaultEdit: true,
       rules: requiredRule('请选择时间区间'),
     },

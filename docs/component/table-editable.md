@@ -9,15 +9,22 @@ import PdTableCellEditable from '../examples/table/cell-editable.vue'
 import PdFormEditableComponents from '../examples/form/editable-components.vue'
 import PdTableEditableSingleActive from '../examples/table/editable-single-active.vue'
 import PdTableEditableDependencies from '../examples/table/editable-dependencies.vue'
+import PdTableEditableLifecycle from '../examples/table/editable-lifecycle.vue'
+import PdTableEditableInstanceApi from '../examples/table/editable-instance-api.vue'
+import PdTableEditableColumnAdvanced from '../examples/table/editable-column-advanced.vue'
+import PdTableEditableCustomComponent from '../examples/table/editable-custom-component.vue'
+import PdTableEditableFieldTypes from '../examples/table/editable-field-types.vue'
+import PdTableEditableValidation from '../examples/table/editable-validation.vue'
+import PdFormEditableFormValidator from '../examples/form/editable-form-validator.vue'
 </vp-script>
 
 # ProTable - 可编辑表格
 
 `ProTable` 内置可编辑能力，支持**单元格编辑**和**整行编辑**。两种方式可以单独使用，也可以组合使用。
 
-所有编辑配置统一使用 `editable`：**列级 `editable`** 描述单元格如何编辑，**表格级 `editable`** 描述编辑模式、编辑行和保存行为。
+所有编辑配置统一使用 `editable`：**列级 `editable`** 描述单元格如何编辑，**表格级 `editable`** 描述编辑模式、编辑行和保存行为。表格级 `editable` 支持 `boolean` 简写（`true` 等价于默认配置），列级 `editable` 支持 `boolean` 简写（`true` 使用默认编辑器）。
 
-表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 支持 `boolean` 简写，`true` 使用默认输入组件；也可用 `fieldType` 选择内置编辑器。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `change`（触发表格校验与提交），完整契约见下文。
+表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 可用 `fieldType` 选择内置编辑器，也可用 `component` 指定任意自定义组件；`component` 优先级最高。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `change`（触发表格校验与提交），完整契约见下文。
 
 当列配置了 `valueType` 且未指定 `editable.component` / `editable.fieldType` 时，表格会自动按 `valueType` 选择对应的内置编辑器，例如 `valueType: 'select'` 使用 Select、`valueType: 'date'` 使用 DatePicker、`valueType: 'switch'` 使用 Switch。这样可以把“显示格式化”和“编辑组件”统一在列配置里描述，不必重复声明。
 
@@ -25,57 +32,137 @@ import PdTableEditableDependencies from '../examples/table/editable-dependencies
 
 每行操作列提供「编辑 / 保存 / 取消」按钮；操作列通过 `customRender` 的布尔参数 `isEditing` 判断当前行是否处于编辑态，通过布尔参数 `saving` 判断当前行是否正在保存，无需在外部维护 `editKeys` 或各行的 loading 状态。示例的 `onSave` 用 600ms 延迟模拟异步接口，保存期间按钮会显示 loading。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；开启单行时，已有行编辑会阻止新增或切换并提示，切换回单行会清空已有编辑行。校验失败会阻止保存，并在表格上方显示结果。`startEditRow(rowKey)` 只让已有行进入编辑；新增行请使用 `addEditRow(record)`，它会先插入数据再进入编辑。
 
-:::demo
+```ts
+const tableRef = ref<ProTableInstance>()
+
+const editable = {
+  mode: 'row' as const,
+  onlyOne: true,
+  onSave: async (row, changes) => {
+    await api.update(row, changes)
+  },
+}
+
+const columns = [
+  { title: '姓名', dataIndex: 'name', editable: { rules: [{ required: true }] } },
+  {
+    title: '操作',
+    key: 'action',
+    customRender: ({ record, isEditing, saving, startEdit, stopEdit, saveEdit }) =>
+      isEditing
+        ? h(Space, null, {
+            default: () => [
+              h(AButton, { type: 'link', loading: saving, onClick: () => saveEdit(record.id) }, () => '保存'),
+              h(AButton, { type: 'link', onClick: () => stopEdit(record.id) }, () => '取消'),
+            ],
+          })
+        : h(AButton, { type: 'link', onClick: () => startEdit(record.id) }, () => '编辑'),
+  },
+]
+```
+
+::::demo
 
 table/editable
 
-:::
+::::
 
 ## 单元格编辑
 
-所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用 `defaultEdit` 让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。
+所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用 `defaultEdit` 让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。cell 模式下单元格校验通过后立即写回内部数据；调用 `saveEdit()` 可批量校验并写回，并触发 `onSave`。
 
-:::demo
+::::demo
 
 table/cell-editable
 
-:::
+::::
 
 ## 编辑组件
 
-可编辑列支持直接使用 antd 表单控件作为 `editable.component`：Input/Password/TextArea、InputNumber、Select、TreeSelect、Cascader、AutoComplete、Checkbox/CheckboxGroup、RadioGroup、Switch、Slider、Rate、DatePicker/RangePicker、TimePicker/TimeRangePicker。日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。
+可编辑列支持直接使用 antd 表单控件或 `fieldType` 作为编辑器：
 
-:::demo
+| `fieldType`    | 编辑器         | 说明                                   |
+| -------------- | -------------- | -------------------------------------- |
+| `text`         | Input          | 默认值                                 |
+| `digit`        | InputNumber    | 数字输入                               |
+| `textarea`     | Input.TextArea | 多行文本                               |
+| `password`     | Input.Password | 密码输入                               |
+| `select`       | Select         | 下拉选择，支持 `valueEnum` / `options` |
+| `treeSelect`   | TreeSelect     | 树形选择                               |
+| `cascader`     | Cascader       | 级联选择                               |
+| `autoComplete` | AutoComplete   | 自动补全                               |
+| `checkbox`     | Checkbox       | 单项勾选                               |
+| `checkboxGroup`| CheckboxGroup  | 多选组                                 |
+| `radioGroup`   | RadioGroup     | 单选组                                 |
+| `switch`       | Switch         | 开关                                   |
+| `slider`       | Slider         | 滑动输入                               |
+| `rate`         | Rate           | 评分                                   |
+| `color`        | EditableColor  | 颜色选择                               |
+| `date`         | DatePicker     | 日期                                   |
+| `dateRange`    | RangePicker    | 日期区间                               |
+| `time`         | TimePicker     | 时间                                   |
+| `timeRange`    | TimeRangePicker| 时间区间                               |
+
+`fieldType` 也接受 kebab-case 写法（如 `tree-select`、`date-range`），内部会自动转驼峰；不支持的值会回退到 `text` 并给出一次警告。上表以内的编辑器**优先用 `fieldType`**；只有自定义 Vue 组件、或需要按行数据动态选择编辑器时，才用 `editable.component`（组件或 `(context) => Component` 函数）。`component` 优先级最高，存在时忽略 `fieldType`。
+
+日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。Switch/Checkbox/CheckboxGroup/RadioGroup/Rate 点击后保持编辑态，只在切换其他单元格时退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。日期时间值必须与编辑器 `format` 匹配：例如 `valueType: 'dateTime'` 会推断为 `fieldType: 'date'`（默认 `YYYY-MM-DD`），若数据是 `'2026-03-01 12:00:00'` 这类带时间的字符串，需显式传 `editable.fieldProps.format: 'YYYY-MM-DD HH:mm:ss'`，否则严格解析失败后原始字符串传给 antd DatePicker 会触发 `date.locale is not a function` 错误。
+
+::::demo
 
 form/editable-components
 
-:::
+::::
+
+下例用 `fieldType` 逐一演示全部 19 种内置编辑器（含 `color`）、kebab-case 写法（如 `date-range`）、非法值回退 `text` 并告警，以及 `valueType` 自动推断（`money` → `digit`、`dateTime` → `date`）、`allowClear: false` 与 `format` 覆盖。
+
+::::demo
+
+table/editable-field-types
+
+::::
 
 ## 单单元格激活（大批量编辑）
 
-大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。
+大批量可编辑单元格建议设置 `editable.singleActive: true`：所有单元格默认普通渲染，点击/双击才挂载表单项并自动聚焦；失焦时单元格先提交并校验，通过则退出、失败则保持编辑态，期间可继续激活其他单元格（失败单元格与新单元格并存）。激活新单元格时会先提交并校验其他单元格，通过后关闭，只保留校验失败者与新激活者，不依赖失焦事件是否触发。该开关仅对 cell 模式生效，`singleActive` 覆盖列级 `defaultEdit`，但 `keepEdit: true` 的列仍常驻编辑、不参与失焦退出；`validateAll` 仍覆盖它。自动聚焦仅发生在点击/双击激活（`startEdit`）时，常驻编辑单元格随页面挂载不会抢占焦点，避免浏览器把视口外的输入框滚动进视口导致页面加载即跳位。
 
 下例可切换开关对比两种模式。试试：点击单元格后直接输入（自动聚焦）；清空「姓名」后失焦（保持编辑态并显示红色三角），再点击其他单元格（两者并存）；修正后失焦（自动退出）。上方日志会显示数据变化与校验结果。
 
 注意：`singleActive` 下 `isEditing` 完全依赖 `editCellKeys`。父组件通过 `v-model:data-source`（或 `update:data-source`）把表格抛出的同一个数组回写时，编辑状态会保留，可以边编辑边回写；只有传入新的数组引用（如重新请求数据、对数据做拷贝）才会触发 `clearEdit()` 并卸载正在编辑的单元格。
 
-:::demo
+::::demo
 
 table/editable-single-active
 
-:::
+::::
 
 ## 联动选项
 
 `dependencies` 中声明依赖字段后，对应列的 `request` 会在依赖值变化时触发，`params` 会包含当前 `rowKey` 和所有依赖字段值。依赖变化时当前单元格值会自动清空；相同 `request` 且参数完全一致（含 `rowKey`）时会复用请求结果，避免同一单元格重复远程调用。下例中修改省份后，城市值会被清空并重新请求，表格上方展示调用次数和收到的参数。
 
-:::demo
+```ts
+{
+  title: '城市',
+  dataIndex: 'city',
+  editable: {
+    fieldType: 'select',
+    dependencies: ['province'],
+    request: async ({ rowKey, province }) => {
+      const data = await api.getCities(province)
+      return data.map((item) => ({ label: item.name, value: item.id }))
+    },
+  },
+}
+```
+
+::::demo
 
 table/editable-dependencies
 
-:::
+::::
 
 ## 表格级 editable 配置
+
+表格级 `editable` 类型为 `boolean | TableEditableConfig`；`true` 表示使用默认配置（cell 模式、点击触发）。
 
 | 属性             | 说明                                                                                     | 类型                                                                                   | 默认值      |
 | ---------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------- |
@@ -88,16 +175,35 @@ table/editable-dependencies
 | onlyOne          | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示                            | `boolean`                                                                              | `false`     |
 | onOnlyOneReject  | `onlyOne` 阻止编辑时触发，未配置时使用默认提示                                           | `(keys: Key[]) => void`                                                                | -           |
 | onChange         | 编辑行变化时触发                                                                         | `(keys: Key[]) => void`                                                                | -           |
-| onSave           | 调用 `saveEdit` / `saveEditRow` 校验通过后触发（cell 模式同样触发），返回 `false` 或 `{ success: false }` 可中止写回；`record` 始终为当前保存行（批量保存时按行调用多次），`changes` 为该行实际变更字段数组（含 `record` / `originRecord`） | `(record: DefaultRecordType, changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
+| onSave           | 调用 `saveEdit` / `saveEditRow` 校验通过后触发（cell 模式同样触发），返回 `false` 或 `{ success: false }` 可中止写回；`record` 始终为当前保存行（批量保存时按行调用多次），`changes` 为该行实际变更字段数组（含 `record` / `originRecord`） | `(record, changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -           |
 | onCancel         | 取消编辑时触发                                                                           | `(keys: Key[]) => void`                                                                | -           |
 | onValidate       | 校验完成后触发                                                                           | `(result: TablePromiseErrorData) => void`                                              | -           |
 
+`editKeys` 为受控编辑行时，请配合 `onChange` 自行更新；未传 `editKeys` 时由表格内部维护编辑行，`defaultEditKeys` 只作为初始值（传了 `editKeys` 时以 `editKeys` 为准）。`onSave` 返回 `false` 或 `{ success: false }`（包括 Promise resolve 为该值）时，表格不会把编辑缓存写回数据源，也不会退出编辑态；返回其他值视为成功。
+
+补充几个回调的触发时机：
+
+- `onChange(keys)` 在行进入/退出编辑、保存完成写回、`clearEdit()` 时都会触发，参数为变化后的编辑行 key 数组；外部受控修改 `editKeys` 不会触发。
+- `onCancel(keys)` 只在 row 模式下调用 `stopEdit(rowKey)` 且该行确实处于编辑态时触发；cell 模式退出单元格、调用 `clearEdit()` 不会触发。
+- `onOnlyOneReject(keys)` 在 `onlyOne: true` 且已有编辑行时阻止新增/切换触发，未配置时显示默认提示「同一时间只能编辑一行」。
+- `onlyOne: true` 会截断初始编辑行，只保留第一个 key。
+
+下例可切换受控 `editKeys` / 非受控 `defaultEditKeys`、`onlyOne` 与 `onSave` 失败开关，观察各回调日志，以及 `data-change` / `update:dataSource` 的触发。操作列直接使用 `customRender` 注入的 `startEdit` / `stopEdit` / `saveEdit` 参数。
+
+::::demo
+
+table/editable-lifecycle
+
+::::
+
 ## 列级 editable 配置
+
+列级 `editable` 类型为 `boolean | EditableColumnConfig`；`true` 表示使用默认编辑器（结合 `valueType` 自动推断）。
 
 | 属性             | 说明                                                                    | 类型                                        | 默认值  |
 | ---------------- | ----------------------------------------------------------------------- | ------------------------------------------- | ------- |
 | component        | 自定义编辑器，优先级最高；存在时忽略 fieldType                          | `Component \| (context) => Component`       | -       |
-| fieldType        | 编辑器类型，取 ProFieldType 可编辑子集                                  | `ProFieldType 可编辑子集 \| 'autoComplete'` | `text`  |
+| fieldType        | 编辑器类型，取 ProFieldType 可编辑子集                                  | `EditableFieldType \| 'autoComplete'`       | `text`  |
 | trigger          | 进入编辑态的触发事件，覆盖表格级配置                                    | `'click' \| 'dblclick'` 或数组              | -       |
 | defaultEdit      | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断              | `boolean \| (context) => boolean`           | `false` |
 | keepEdit         | 始终保持编辑态                                                          | `boolean`                                   | `false` |
@@ -108,13 +214,27 @@ table/editable-dependencies
 | onEdited         | 编辑器卸载时触发                                                        | `(context) => void`                         | -       |
 | request          | 异步加载编辑组件选项                                                    | `(params) => Promise<Option[]>`             | -       |
 | dependencies     | 选项联动依赖字段，自动注入 `request` 参数                               | `DataIndex[]`                               | -       |
-| inlineError      | 校验错误内联显示                                                        | `boolean`                                   | `false` |
+| inlineError      | 已废弃且不生效，请改用 `editErrorDisplay`                               | `boolean`                                   | `false` |
 | required         | 表头是否显示必填星号，`false` 优先于 rules                              | `boolean`                                   | -       |
 | editErrorDisplay | 校验错误展示方式，覆盖表格级配置                                        | `'inline' \| 'tooltip'`                     | -       |
 | valueGetter      | 自定义读取单元格值                                                      | `(context) => any`                          | -       |
 | valueSetter      | 自定义写回单元格值                                                      | `(context) => boolean \| Promise<any>`      | -       |
 
-`fieldProps`、`rules`、`defaultEdit`、`editable` 的函数形式接收同一个 context：`{ value, record, recordIndexs, column, updateValue, updateRecord, setFieldValue }`，其中 `record` 是当前行数据；`onChange` 的 `rest` 最后一项也是该 context。`updateRecord(patch)` 与 `setFieldValue(dataIndex, value)` 只修改编辑态行，不递归触发 `onChange`。例如按行数据动态设置输入框是否禁用：
+### 编辑上下文 context
+
+`fieldProps`、`rules`、`defaultEdit`、`editable` 的函数形式接收同一个 context；`onChange` 的 `rest` 最后一项、 `onEdited`、`valueGetter`、`valueSetter` 的参数也是该 context。
+
+| 字段           | 类型                                              | 说明                                                        |
+| -------------- | ------------------------------------------------- | ----------------------------------------------------------- |
+| value          | `any`                                             | 当前单元格值                                                |
+| record         | `T`                                               | 当前行数据                                                  |
+| recordIndexs   | `number[]`                                        | 当前行的索引路径（层级表格为多级索引）                      |
+| column         | `{ key?: Key; dataIndex?: DataIndex }`            | 当前列信息                                                  |
+| updateValue    | `(value: any) => void`                            | 更新当前单元格的编辑值                                      |
+| updateRecord   | `(patch: Partial<T>) => void`                     | 更新当前行的多个字段（仅编辑态）                            |
+| setFieldValue  | `(dataIndex: DataIndex, value: any) => void`      | 更新同行指定字段（仅编辑态）                                |
+
+`updateRecord(patch)` 与 `setFieldValue(dataIndex, value)` 只修改编辑态行，不递归触发 `onChange`。例如按行数据动态设置输入框是否禁用：
 
 ```ts
 {
@@ -128,6 +248,16 @@ table/editable-dependencies
   },
 }
 ```
+
+### 自定义编辑器组件（component）
+
+内置编辑器用 `fieldType` 即可；只有**自定义 Vue 组件**或**按行动态选择编辑器**时才用 `editable.component`。想知道怎么写、看哪个示例，按需求对照下表：
+
+| 需求 | 示例 | 看点 |
+| ---- | ---- | ---- |
+| 自定义一个编辑器组件（遵循契约） | `table/editable-custom-component` 的 `ScoreEditor` | `value` / `update:value` / `change` 契约、`expose focus()`，见下方示例与代码 |
+| 按行数据选择不同编辑器 | `table/editable-custom-component` 的 `dynamicEditor`、`table/editable-column-advanced` 的 `value` 列 | `component: ({ record }) => Component` 函数形式 |
+| 列级高级配置（component/fieldProps/rules 函数形式、值转换、联动） | `table/editable-column-advanced` | 见该示例说明 |
 
 `component` 也可以按行数据渲染不同的表单项组件：
 
@@ -154,9 +284,36 @@ table/editable-dependencies
 | event  | `change`       | 触发表格校验与提交，仅 `update:value` 不会提交           |
 | expose | `focus()`      | 可选，供单元格自动聚焦                                   |
 
+自定义组件的最小实现（完整可运行版本见下一示例 `table/editable-custom-component` 的 `ScoreEditor`）：
+
+```ts
+import { defineComponent, h, ref } from 'vue'
+import { Rate } from 'ant-design-vue'
+
+const ScoreEditor = defineComponent({
+  props: { value: { type: Number, default: 0 }, disabled: Boolean },
+  emits: ['update:value', 'change'],
+  setup(props, { emit, expose }) {
+    const rootRef = ref()
+    expose({ focus: () => rootRef.value?.querySelector('[tabindex]')?.focus() })
+    return () =>
+      h('div', { ref: rootRef, style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, [
+        h(Rate, {
+          value: props.value,
+          disabled: props.disabled,
+          'onUpdate:value': (next: number) => {
+            emit('update:value', next) // 同步值
+            emit('change', next) // 触发表格校验与提交
+          },
+        }),
+      ])
+  },
+})
+```
+
 `fieldProps.onChange`（或 `editable.onChange`）的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 
-```vue
+```ts
 {
   title: '城市',
   dataIndex: 'city',
@@ -175,7 +332,7 @@ table/editable-dependencies
 
 日期等需要转换的值可用 `valueGetter` / `valueSetter` 在读值和提交时互转：
 
-```vue
+```ts
 {
   title: '标签',
   dataIndex: 'tags',
@@ -193,18 +350,63 @@ table/editable-dependencies
 }
 ```
 
-说明：`valueSetter` 的返回值不会自动写回，必须通过 `updateValue` / `setFieldValue` / `updateRecord` 显式写回。
+说明：`valueSetter` 会被等待执行，但其返回值仍会被忽略，必须通过 `updateValue` / `setFieldValue` / `updateRecord` 显式写回；内部随后会统一把编辑值同步到编辑缓存。`valueGetter` 返回 `undefined` 时会回退到原始单元格值。
 
-Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > fieldProps.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
+Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > fieldProps.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。`request` 带 200ms 防抖，相同参数（含 `rowKey`）的结果会缓存复用，缓存条目上限 100，请求失败的结果会被移除。
+
+下例演示 `component` 的正确使用场景：自定义评分组件（遵循 `value` / `update:value` / `change` 契约并 `expose focus()`），以及按行数据动态选择 InputNumber / Input 编辑器。
+
+::::demo
+
+table/editable-custom-component
+
+::::
+
+下例集中演示列级高级配置：`component` / `fieldProps` / `rules` 的函数形式、按单元格的 `editable` 函数、`onEdited`、`valueGetter` / `valueSetter` 的值转换、`fieldProps.onChange` 中用 `context.setFieldValue` 联动同行字段、`required: false` 优先于 `rules.required`，以及列级 `editErrorDisplay: 'inline'` 覆盖表格级配置。
+
+::::demo
+
+table/editable-column-advanced
+
+::::
+
+## 校验规则 EditRule
+
+`editable.rules` 支持静态数组或 `(context) => EditRule[]`，规则会在编辑值变化时执行。常用字段：
+
+| 字段       | 类型                       | 说明                                                       |
+| ---------- | -------------------------- | ---------------------------------------------------------- |
+| required   | `boolean`                  | 是否必填                                                   |
+| message    | `string`                   | 校验失败提示                                               |
+| type       | `'error' \| 'warning'`     | 提示类型，默认 `error`                                     |
+| number     | `boolean`                  | 校验是否为数字                                             |
+| boolean    | `boolean`                  | 校验是否为布尔值                                           |
+| enum       | `string[]`                 | 校验值是否属于枚举                                         |
+| len / min / max | `number \| boolean`   | 长度/数值范围校验（number 类型时按数值比较）               |
+| pattern    | `RegExp`                   | 正则校验                                                   |
+| whitespace | `boolean`                  | 是否不允许空白字符                                         |
+| idcard     | `boolean`                  | 身份证号校验                                               |
+| telnumber  | `boolean`                  | 手机号校验                                                 |
+| validator  | `(value, rule) => boolean \| Promise<boolean>` | 自定义校验函数                    |
+
+校验结果 `TablePromiseErrorData` 结构为 `{ errors: ErrorListObjectType[], errorMap: TableErrorListMap, data?: DefaultRecordType[] }`，其中 `errors` 为失败单元格列表，`errorMap` 以单元格 key 为键存放错误列表。以下情况会跳过校验：值与原值相同且原值非空；非必填的空值（空数组且 `min > 0` 仍会校验）。中文按 2 个字符计算长度。
+
+下例演示 `whitespace` / `enum` / `len` / `telnumber` / `idcard` / `validator` 异步校验 / `type: 'warning'` 等规则，并输出 `errors` 与 `errorMap`。
+
+::::demo
+
+table/editable-validation
+
+::::
 
 ## 可编辑校验错误展示
 
 `editable.editErrorDisplay` 支持 `inline` 和 `tooltip`，默认 `tooltip`。列级 `editable.editErrorDisplay` 可覆盖表格级配置，表格级配置可覆盖 ConfigProvider 的 `table.editErrorDisplay`。
 
 - `inline`：错误文本显示在单元格右侧并垂直居中，不撑高行高，超长时省略，hover 显示完整内容。
-- `tooltip`：每个校验失败的单元格显示红色三角（紧贴单元格左上角），鼠标移到三角上时显示红底白字的错误提示。可编辑态的组件会撑满单元格并保留 1px 间距，`Switch` 等紧凑组件保持原尺寸，`Slider` 只撑满宽度。
+- `tooltip`：每个校验失败的单元格显示红色三角（紧贴单元格左上角），鼠标移到三角上时显示红底白字的错误提示。可编辑态的内置编辑器会撑满单元格并保留 1px 间距，`Switch` 等紧凑组件保持原尺寸，`Slider` 只撑满宽度；自定义编辑器（`component`）只撑满宽度、由单元格容器垂直居中，根节点结构不受固定高度约束。
 
-旧的 `inlineError` 仅为兼容保留，当前实际由 `editErrorDisplay` 控制校验错误展示方式。
+旧的 `inlineError` 已废弃且完全不生效，请统一使用 `editErrorDisplay`。
 
 列级 `editable.required` 控制表头必填星号；未设置时兼容静态 `rules` 中的 `required: true`，`required: false` 优先于 `rules.required`。
 
@@ -224,7 +426,36 @@ Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `v
 />
 ```
 
+## 事件与插槽
+
+可编辑状态主要通过表格级 `editable` 的回调获取；同时表格提供以下事件与插槽参数：
+
+### 事件
+
+| 事件                | 参数                                | 说明                                                                 |
+| ------------------- | ----------------------------------- | -------------------------------------------------------------------- |
+| `data-change`       | `(dataSource: DefaultRecordType[])` | 内部数据源（含编辑写回、新增、删除）变化后触发                       |
+| `update:dataSource` | `(dataSource: DefaultRecordType[])` | 同上，支持 `v-model:dataSource`；父组件回写同一数组引用不会清空编辑态 |
+
+校验行、保存、取消等生命周期事件请使用表格级 `editable.onChange` / `onValidate` / `onSave` / `onCancel`。
+
+### 插槽与 customRender 参数
+
+`bodyCell` 插槽参数与 `customRender` 参数均包含以下编辑相关字段：
+
+| 参数        | 类型                                            | 说明                                                     |
+| ----------- | ----------------------------------------------- | -------------------------------------------------------- |
+| isEditing   | `boolean`                                       | 当前单元格或所在行是否处于编辑态                         |
+| saving      | `boolean`                                       | 当前行是否正在保存（等待 onSave 异步结果）               |
+| startEdit   | `(rowKey: Key, columnKey?: Key) => boolean`     | 进入编辑态                                               |
+| stopEdit    | `(rowKey: Key, columnKey?: Key) => boolean`     | 退出编辑态                                               |
+| saveEdit    | `(rowKey?: Key) => Promise<[err, dataSource]>`  | 校验并保存；row 模式需传 rowKey                          |
+
+`customRender` 还包含 ant-design-vue 原有的 `text`、`record`、`index` 等参数。
+
 ## 编辑实例方法
+
+通过 `ref` 获取 `ProTableInstance`（即 `TableExposeType`）后调用以下方法：
 
 | 方法          | 说明                                                 | 类型                                                                  |
 | ------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
@@ -237,18 +468,30 @@ Select 编辑器未传 `editable.fieldProps.options` 时会自动使用列的 `v
 | validateEdit  | 按 scope 校验全部/行/单元格                          | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
 | validateAll   | 校验全部编辑单元格                                   | `() => Promise<TablePromiseErrorData>`                                |
 | clearValidate | 清空全部/行/单元格校验错误                           | `(scope?: { rowKey?, columnKey? }) => void`                           |
-| getEditData   | 获取编辑变更                                         | `(rowKey?) => EditableChange[]`                                       |
+| getEditData   | 获取指定行的编辑缓存字段（默认全部字段）             | `(rowKey?) => EditableChange[]`                                       |
 | clearEdit     | 清空所有编辑态                                       | `() => void`                                                          |
 | addEditRow    | 新增一条记录并进入编辑态                             | `(record, position?: 'top' \| 'bottom') => boolean`                   |
 | removeEditRow | 从内部数据源删除行，并清除该行单元格的编辑与校验状态 | `(rowKey) => boolean`                                                 |
 
-`saveEdit` / `saveEditRow` 返回 Promise，会等待 `editable.onSave` 的异步结果完成后再写回。`onSave(record, changes)` 的第一个参数始终是当前保存行对象，可直接提交后端；第二个参数是该行实际变更字段数组，每项含 `rowKey`、`columnKey`、`value`、`record`、`originRecord`。批量保存多行时，会按行依次调用 `onSave`，每次只传入当前行及其变更字段。保存期间每行会维护 `saving` 状态，可通过 `customRender` / `bodyCell` 的布尔参数 `saving` 给当前行按钮设置 loading，无需在表格外按行维护 loading。
+`saveEdit` / `saveEditRow` 返回 Promise，会等待 `editable.onSave` 的异步结果完成后再写回。`onSave(record, changes)` 的第一个参数始终是当前保存行对象，可直接提交后端；第二个参数是该行实际变更字段数组，每项含 `rowKey`、`columnKey`、`value`、`record`、`originRecord`（`EditableChange`）。批量保存多行时，会按行依次调用 `onSave`，每次只传入当前行及其变更字段。保存期间每行会维护 `saving` 状态，可通过 `customRender` / `bodyCell` 的布尔参数 `saving` 给当前行按钮设置 loading，无需在表格外按行维护 loading。
 
-`customRender` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、布尔值 `isEditing`、布尔值 `saving`；`bodyCell` 插槽参数包含 `startEdit`、`stopEdit`、布尔值 `isEditing`、布尔值 `saving`。当前单元格或所在行处于编辑态时，`isEditing` 为 `true`；当前行正在保存时，`saving` 为 `true`。
+`saveEdit` 的错误对象 `EditableSaveError` 有三种：`validate`（校验失败，含 `errors` / `errorMap`）、`save`（`onSave` 返回失败，原因在 `reason`）、`row`（`rowKey` 未找到）。`startEdit` / `stopEdit` / `startEditRow` / `stopEditRow` / `addEditRow` / `removeEditRow` 返回 `boolean`，表示操作是否成功（例如 `onlyOne` 阻止或行不存在时返回 `false`）。
 
-::: tip 注意
-表格内部维护独立的 `rawData`，`props.dataSource` 只在初始化和父级更新时覆盖内部数据。cell 模式校验通过后立即写回内部数据；row 模式编辑中的值保存在内部编辑缓存中，调用 `saveEdit()` 成功后才写回。内部数据变化会同时触发 `data-change` 和 `update:dataSource`，支持 `v-model:dataSource`。
-:::
+`validateEdit(scope)` 的 `columnKey` 必须和 `rowKey` 一起传，只传 `columnKey` 匹配不到任何单元格。`saveEditRow(rowKey)` 仅在 row 模式下校验并调用 `onSave`；非 row 模式直接返回当前行，不校验也不调用 `onSave`。`getEditData(rowKey?)` 返回编辑缓存中的字段（默认全部字段），不传 `rowKey` 时返回所有编辑行；只有 `saveEdit` 内部取的是「仅变更字段」。
+
+下例逐个演示全部实例方法、返回结构与三类 `EditableSaveError`。
+
+::::demo
+
+table/editable-instance-api
+
+::::
+
+`addEditRow(record)` 会同时写入内部 `rawData` 并 emit `update:dataSource`，调用方只需监听 `@update:data-source` 同步数据，不要手动先 push `dataSource`（会导致重复插入）。组件内部会在下一 tick 自动重新进入编辑态。
+
+:::: tip 注意
+表格内部维护独立的 `rawData`，`props.dataSource` 只在初始化和父级更新时覆盖内部数据。cell 模式校验通过后立即写回内部数据；row 模式编辑中的值保存在内部编辑缓存中，调用 `saveEdit()` 成功后才写回。内部数据变化会同时触发 `data-change` 和 `update:dataSource`，支持 `v-model:dataSource`。传入新的数组引用（重新请求、拷贝数据）会清空编辑态。
+::::
 
 ## Form.Item 校验
 
@@ -267,3 +510,13 @@ const onFinish = async () => {
   // 提交 data
 }
 ```
+
+`createProTableValidator` 在校验失败时抛出一个 `Error`，除 `message` 外还带有 `errors` 与 `errorMap`（类型 `ProTableValidationError`），可在 `Form` 的 `finishFailed` 中读取以定位失败单元格。
+
+::::demo
+
+form/editable-form-validator
+
+::::
+
+如果希望可编辑表格直接作为表单项（主表单 + 明细表格），使用 `ProForm` 的 [`fieldType: 'editableTable'`](./form.md#可编辑表格)（`ProFieldType.EDITABLE_TABLE`）。表单项的值就是行数据数组，单元格编辑、增删行实时同步给表单，提交、重置、只读、禁用均由 `ProForm` 统一管理，无需再调用 `saveEdit()`。支持 `columns`、`rowKey`、`creatorRecord`、`creatorButtonProps`、`deleteButtonProps`、`max`、`min` 等 `fieldProps`，详见 [ProForm 可编辑表格文档](./form.md#可编辑表格)。

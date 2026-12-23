@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Select } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableColumnType,
@@ -46,7 +45,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'province',
     valueEnum: provinceValueEnum,
     editable: {
-      component: Select,
+      fieldType: 'select',
       defaultEdit: true,
     },
   },
@@ -55,7 +54,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'city',
     valueEnum: cityValueEnum,
     editable: {
-      component: Select,
+      fieldType: 'select',
       defaultEdit: true,
       dependencies: ['province'],
       request: async (params) => {
