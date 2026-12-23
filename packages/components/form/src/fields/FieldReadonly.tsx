@@ -85,7 +85,7 @@ export default defineComponent({
         </div>
       )
       if (props.copy && props.text) {
-        return <ProClipboard text={props.text as any}>{dom}</ProClipboard>
+        return <ProClipboard text={String(props.text)}>{dom}</ProClipboard>
       }
 
       if (props.tooltip) {
