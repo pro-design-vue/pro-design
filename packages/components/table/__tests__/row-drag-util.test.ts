@@ -87,7 +87,7 @@ test('nested row drag DOWN: moving a child after a target that is after it keeps
 
   const fromIndexs = [0, 0]
   const preTargetInfo = { indexs: [0, 2] } as { indexs: number[] }
-  const rawRecord = rawData[0].children[0]
+  const rawRecord = rawData[0]!.children![0]!
   const childrenColumnName = 'children'
 
   const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
@@ -98,7 +98,7 @@ test('nested row drag DOWN: moving a child after a target that is after it keeps
   deleteNestItemData(rawData, fromIndexs, childrenColumnName)
   addNestItemData(rawData, insertIndexs, childrenColumnName, rawRecord)
 
-  const ids = rawData[0].children.map((item) => item.id)
+  const ids = rawData[0]!.children!.map((item) => item.id)
   assert.deepEqual(ids, [2, 3, 1, 4])
 })
 
@@ -112,7 +112,7 @@ test('nested row drag UP: moving an earlier child before a target adjusts insert
 
   const fromIndexs = [0, 0]
   const preTargetInfo = { indexs: [0, 1] } as { indexs: number[] }
-  const rawRecord = rawData[0].children[0]
+  const rawRecord = rawData[0]!.children![0]!
   const childrenColumnName = 'children'
 
   const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
@@ -123,6 +123,6 @@ test('nested row drag UP: moving an earlier child before a target adjusts insert
   deleteNestItemData(rawData, fromIndexs, childrenColumnName)
   addNestItemData(rawData, insertIndexs, childrenColumnName, rawRecord)
 
-  const ids = rawData[0].children.map((item) => item.id)
+  const ids = rawData[0]!.children!.map((item) => item.id)
   assert.deepEqual(ids, [2, 1, 3, 4])
 })

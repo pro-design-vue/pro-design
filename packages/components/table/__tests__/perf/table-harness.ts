@@ -49,7 +49,7 @@ export interface TableHarness {
   ctx: any
   renderer: NullRenderer
   /** 滚动到指定像素位置并推进所有异步批次，返回渲染耗时(ms) */
-  scrollTo: (top: number) => number
+  scrollTo: (top: number) => Promise<number>
   /** 手动推帧 + 等待微任务 */
   settle: () => Promise<void>
   unmount: () => void
@@ -191,7 +191,7 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
       const rawColumns = shallowRef(columns)
       const pageData = shallowRef(data)
       const childrenColumnName = computed(() => props.childrenColumnName)
-      const expandedRowKeys = shallowRef<Set<any>>(new Set())
+      const expandedRowKeys = shallowRef(new Set<any>())
       const getRowKey = computed(() => (record: any) => record[props.rowKey ?? 'id'])
       const mergedRowSelection = computed(() => ({}) as any)
       const expandable = computed(() => false)

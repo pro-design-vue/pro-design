@@ -79,7 +79,21 @@ export function createNullRenderer() {
     }
   }
 
-  const nodeOps: RendererOptions<NullNode, NullNode> = {
+  const cloneNullNode = (node: NullNode): NullNode => {
+    const clone = makeNode(node.type, {
+      tag: node.tag,
+      text: node.text,
+      props: { ...node.props },
+    })
+    clone.children = node.children.map((child) => {
+      const copied = cloneNullNode(child)
+      copied.parent = clone
+      return copied
+    })
+    return clone
+  }
+
+  const nodeOps: Omit<RendererOptions<NullNode, NullNode>, 'patchProp'> = {
     createElement: (tag) => {
       stats.elementsCreated++
       const node = makeNode('element', { tag })
@@ -125,19 +139,7 @@ export function createNullRenderer() {
     setScopeId: (node, id) => {
       node.props[id] = ''
     },
-    cloneNode: (node) => {
-      const clone = makeNode(node.type, {
-        tag: node.tag,
-        text: node.text,
-        props: { ...node.props },
-      })
-      clone.children = node.children.map((child) => {
-        const copied = nodeOps.cloneNode(child)
-        copied.parent = clone
-        return copied
-      })
-      return clone
-    },
+    cloneNode: cloneNullNode,
     insertStaticContent: (content, parent, anchor) => {
       const start = makeNode('element', { tag: 'static-start' })
       const end = makeNode('element', { tag: 'static-end' })

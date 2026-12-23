@@ -295,7 +295,7 @@ describe('ProTable 单元格渲染性能', () => {
     // 关键回归护栏：行级缓存生效后，滚 1 行只应重新计算约 1 行（12 列）的 cellProps，
     // 而不是整个窗口的 324 格。若远大于单行单元格数，说明行缓存失效。
     assert.ok(
-      oneRow.perFrame.customCell <= 24,
+      oneRow.perFrame.customCell! <= 24,
       `滚 1 行时 customCell 调用次数 ${oneRow.perFrame.customCell} 远大于单行单元格数，说明行缓存失效`,
     )
     // 「滚 1 行」理应只重建 1 行；若成本接近 1/N（N=窗口行数），说明行没有被复用，

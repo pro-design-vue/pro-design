@@ -114,7 +114,7 @@ test('dateFormatter=false 时对外保持 dayjs 原值', async () => {
   )
   await nextTick()
   assert.equal(dayjs.isDayjs(filters.value.date), true, 'dateFormatter=false 应保持 dayjs 类型')
-  assert.equal(filters.value.date.isSame(input), true, 'dayjs 值内容应不变')
+  assert.equal((filters.value.date as dayjs.Dayjs).isSame(input), true, 'dayjs 值内容应不变')
 })
 
 test('defaultFilters 优先于列级 filter.defaultValue', async () => {
