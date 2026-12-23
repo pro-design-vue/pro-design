@@ -26,6 +26,7 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
         { text: '主题', link: '/advanced/theming' },
         { text: '暗黑模式', link: '/advanced/dark-mode' },
         { text: '自定义命名空间', link: '/advanced/namespace' },
+        { text: 'TSX / JSX 使用指南', link: '/advanced/tsx-jsx' },
       ],
     },
     {

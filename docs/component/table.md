@@ -676,7 +676,7 @@ table/value-type
 - 使用 `bodyCell` 插槽，插槽参数为：`#bodyCell="{ record, column, text, value, index, recordIndexs }"`，根据 `column.key` 判断自定义渲染那一列。
 - 使用 `renderText` 渲染函数，函数参数为：`({text, record, rowIndex}) => string | number`，只支持返回 ` 字符串`，适合 ` 拼接｜计算` 等操作。
 
-`title` 和 `customRender` 的返回值都是 VNode，因此也可以用 JSX/TSX 编写，写法更贴近模板。`<script setup lang="tsx">` 即可在列配置中直接使用 JSX；文档项目已内置 `@vitejs/plugin-vue-jsx`，无需额外配置。JSX 写法与 `h()` 写法完全等价，按需任选其一。
+`title` 和 `customRender` 的返回值都是 VNode，因此也可以用 JSX/TSX 编写，写法更贴近模板。`<script setup lang="tsx">` 即可在列配置中直接使用 JSX；文档项目已内置 `@vitejs/plugin-vue-jsx`，无需额外配置。JSX 写法与 `h()` 写法完全等价，按需任选其一。关于 Vite 插件配置、`lang="tsx"` / `lang="jsx"` 取值与完整写法，详见 [TSX / JSX 使用指南](/guide/advanced/tsx-jsx)。
 
 :::demo
 
