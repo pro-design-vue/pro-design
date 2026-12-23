@@ -116,17 +116,38 @@ const jsxCache = new Map<string, string>()
 function compileTsLikeFile(filename: string): string {
   const cached = jsxCache.get(filename)
   if (cached) return cached
+  const isJsx = /\.(tsx|jsx)$/.test(filename)
   const loader = filename.endsWith('.tsx') ? 'tsx' : filename.endsWith('.jsx') ? 'jsx' : 'ts'
-  const code = resolveEsbuild().transformSync(readFileSync(filename, 'utf-8'), {
+  // @vue/babel-plugin-jsx 的 `v-slots` 语法需转成 VNode children，esbuild 不会自动处理
+  const source = isJsx
+    ? readFileSync(filename, 'utf-8').replace(/\bv-slots=/g, '__proSlots=')
+    : readFileSync(filename, 'utf-8')
+  let code = resolveEsbuild().transformSync(source, {
     loader,
-    // .tsx 在生产构建里由 @vitejs/plugin-vue-jsx 处理，这里对齐到 vue 的 jsx-runtime
-    jsx: 'automatic',
-    jsxImportSource: 'vue',
+    // 生产构建由 @vitejs/plugin-vue-jsx（@vue/babel-plugin-jsx）处理，走经典 h 工厂；
+    // automatic 模式在本仓库会被解析出 `import { createElement } from 'vue'`（Vue 3 无此导出）。
+    jsx: 'transform',
+    jsxFactory: '__proJsxH',
+    jsxFragment: '__proJsxFragment',
     format: 'esm',
     platform: 'node',
     target: 'node18',
     sourcefile: filename,
   }).code
+  if (isJsx && code.includes('__proJsx')) {
+    code =
+      `import { h as __proH, Fragment as __proFragment } from 'vue';\n` +
+      `const __proJsxFragment = () => null;\n` +
+      `const __proJsxH = (type, props, ...children) => {\n` +
+      `  if (type === __proJsxFragment) return __proH(__proFragment, props, ...children);\n` +
+      `  if (props && '__proSlots' in props) {\n` +
+      `    const { __proSlots, ...rest } = props;\n` +
+      `    return __proH(type, rest, __proSlots);\n` +
+      `  }\n` +
+      `  return __proH(type, props, ...children);\n` +
+      `};\n` +
+      code
+  }
   jsxCache.set(filename, code)
   return code
 }
@@ -373,7 +394,9 @@ export function installPerfEnv(): void {
 
   registerSfcHooks()
 
-  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>')
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
+    url: 'http://localhost/',
+  })
   const win: any = dom.window
   // 手动帧队列，替换 jsdom 的实现（jsdom 默认不提供 rAF）
   win.requestAnimationFrame = requestAnimationFrame
@@ -386,7 +409,26 @@ export function installPerfEnv(): void {
   g.SVGElement = win.SVGElement
   g.Node = win.Node
   g.HTMLElement = win.HTMLElement
+  g.Event = win.Event
+  g.CustomEvent = win.CustomEvent
+  g.MouseEvent = win.MouseEvent
+  g.KeyboardEvent = win.KeyboardEvent
+  g.FocusEvent = win.FocusEvent
+  g.ShadowRoot = win.ShadowRoot
   g.navigator = win.navigator
+  win.matchMedia =
+    win.matchMedia ??
+    ((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }))
+  g.matchMedia = win.matchMedia
   g.getComputedStyle = win.getComputedStyle.bind(win)
   g.requestAnimationFrame = requestAnimationFrame
   g.cancelAnimationFrame = cancelAnimationFrame
