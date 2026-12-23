@@ -74,20 +74,26 @@ export function resolveValueType(
   return normalizeValueType(valueType)
 }
 
+const normalizedOptionsCache = new WeakMap<any[], Record<string, any>>()
+
 export function normalizeDisplayOptions(options: any): Record<string, any> | undefined {
   if (!options) return undefined
   if (Array.isArray(options)) {
-    const result: Record<string, any> = {}
-    options.forEach((option) => {
-      if (option === null || option === undefined) return
-      if (typeof option !== 'object') {
-        result[String(option)] = String(option)
-        return
-      }
-      const value = option.value ?? option.key
-      if (value === null || value === undefined) return
-      result[String(value)] = option.label ?? option.text ?? option.title ?? option
-    })
+    let result = normalizedOptionsCache.get(options)
+    if (!result) {
+      result = {}
+      options.forEach((option) => {
+        if (option === null || option === undefined) return
+        if (typeof option !== 'object') {
+          result![String(option)] = String(option)
+          return
+        }
+        const value = option.value ?? option.key
+        if (value === null || value === undefined) return
+        result![String(value)] = option.label ?? option.text ?? option.title ?? option
+      })
+      normalizedOptionsCache.set(options, result)
+    }
     return result
   }
   return options

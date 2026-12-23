@@ -28,6 +28,7 @@ const COLS = 12
 const WINDOW_ROWS = 24
 const ROW_HEIGHT = 55
 const ROWS = 20_000
+const FRAME_BUDGET_MS = 16.7
 
 /** 构造一组「可计数」的列：把列级配置写成函数，就能数出每帧被调用几次 */
 function makeInstrumentedColumns(counter: ReturnType<typeof createCounter>) {
@@ -191,13 +192,10 @@ describe('ProTable 单元格渲染性能', () => {
       )}（单元格数 ${cells}）`,
     )
 
-    // 现状（26 行窗口 × 12 列 = 324 格）：中位数 ~60ms/帧，是 16.7ms 帧预算的 3~4 倍，
-    // 也就是说真实浏览器里虚拟滚动只能跑到 ~16fps。
-    // 这里不做「必须 < 16ms」的硬断言（现状达不到，常红等于没断言），
-    // 而是设一条**回归护栏**：优化后应显著低于该值，劣化超过护栏则失败。
-    // 用中位数而不是均值：单帧偶发的 GC/调度毛刺不应让基准变红。
-    const FRAME_BUDGET_MS = 16.7
-    const REGRESSION_GUARD_MS = 150
+    // 整屏跳跃（一帧跨 24 行）意味着窗口内 324 格全部是新记录，必须完整重建，
+    // 中位数 ~50ms；真实逐行滚动由「稳定槽位行回收」保证只重建 1 行（见下方拆解用例，~2.8ms）。
+    // 这里对整屏重建设回归护栏，用中位数以忽略偶发 GC/调度毛刺。
+    const REGRESSION_GUARD_MS = 90
     const sorted = [...samples].sort((a, b) => a - b)
     const median = sorted[Math.floor(sorted.length / 2)]!
     console.log(
@@ -287,16 +285,17 @@ describe('ProTable 单元格渲染性能', () => {
         `单行重建 ${(oneRow.median * 1000).toFixed(0)}µs ≈ 整屏的 ` +
         `${((oneRow.median / Math.max(rebuild.median, 0.001)) * rowsInWindow).toFixed(1)}/${rowsInWindow}`,
     )
-    // 关键证据：滚 1 行时 customCell 若仍被调用「整窗格数」次，
-    // 说明 useCellProps 的 watchEffect 把整个窗口的 cellProps 全量重建，
-    // 导致所有单元格 props 身份变化 → 未进/出窗口的行也被强制重渲染。
     console.log(`[cell-render] 每帧回调次数(滚1行): ${JSON.stringify(oneRow.perFrame)}`)
     console.log(`[cell-render] 每帧回调次数(整屏): ${JSON.stringify(rebuild.perFrame)}`)
-    // 关键回归护栏：行级缓存生效后，滚 1 行只应重新计算约 1 行（12 列）的 cellProps，
-    // 而不是整个窗口的 324 格。若远大于单行单元格数，说明行缓存失效。
+    // 关键回归护栏：稳定槽位行回收 + 行级缓存生效后，滚 1 行只应重新计算约 1 行（12 列）的 cellProps，
+    // 且耗时落在 16.7ms 帧预算内。若退化，说明行缓存/槽位复用失效。
     assert.ok(
       oneRow.perFrame.customCell! <= 24,
       `滚 1 行时 customCell 调用次数 ${oneRow.perFrame.customCell} 远大于单行单元格数，说明行缓存失效`,
+    )
+    assert.ok(
+      oneRow.median < FRAME_BUDGET_MS,
+      `滚 1 行渲染中位数 ${fmtMs(oneRow.median)} 超出 ${FRAME_BUDGET_MS}ms 帧预算`,
     )
     // 「滚 1 行」理应只重建 1 行；若成本接近 1/N（N=窗口行数），说明行没有被复用，
     // 每行都要走完整的组件卸载+重建 —— 这正是 surely-vue 行回收要解决的问题。

@@ -9,7 +9,6 @@ import type { FlatRecord, Key, ProTableProps } from '../components/interface'
 import type { Ref } from 'vue'
 
 import { shallowRef, watch } from 'vue'
-import { findIndex } from '@pro-design-vue/utils'
 import { getTableSliceEndIndex } from '../utils/virtual'
 
 export default function useData(
@@ -38,10 +37,6 @@ export default function useData(
       }
       const lastIndex = getTableSliceEndIndex(_props, startIndex.value, endIndex.value)
       const sliceData = flattenData.value?.slice(startIndex.value, lastIndex) || []
-      const newData: any[] = []
-      const newPos: number[] = []
-      const recordPositionArr: [FlatRecord, number][] = []
-      const newRowKeyIndexMap: Record<Key, number> = {}
       const sliceRowPosition = rowPosition.value.slice(startIndex.value, lastIndex) || []
       const flattenIndex = getRowFlattenIndexByKey(draggingRowKey.value as Key) as number
 
@@ -53,45 +48,54 @@ export default function useData(
         sliceRowPosition.push(rowPosition.value[flattenIndex]!)
       }
 
-      const currentRowKeys = sliceData.map((record) => record.rowKey)
-      const isOrderChanged = currentRowKeys.some((key, i) => rowKeyIndexMap[key] !== i)
-      if (isOrderChanged) {
-        rowKeyIndexMap = {}
+      // 稳定槽位行回收：窗口平移时留存行保持原下标，只让新进入的行复用离开窗口的槽位。
+      // 旧实现只要有一个 key 的槽位变化就清空整张映射，导致滚 1 行也把全窗口行组件全部重建；
+      // BodyRows.vue 用下标作 key、BodyRow 以绝对 pos 定位，槽位稳定即可跳过未变化行的 patch。
+      const slotCount = Math.max(data.value.length, sliceData.length)
+      const newData: any[] = new Array(slotCount)
+      const newPos: number[] = new Array(slotCount)
+      const newRowKeyIndexMap: Record<Key, number> = {}
+      const occupied = new Set<number>()
+
+      for (let i = 0; i < sliceData.length; i++) {
+        const record = sliceData[i]!
+        const oldIndex = rowKeyIndexMap[record.rowKey]
+        if (oldIndex !== undefined && oldIndex < slotCount && !occupied.has(oldIndex)) {
+          newData[oldIndex] = record
+          newPos[oldIndex] = sliceRowPosition[i]!
+          newRowKeyIndexMap[record.rowKey] = oldIndex
+          occupied.add(oldIndex)
+        }
       }
 
-      sliceData.forEach((record, index) => {
-        const rowKeyIndex = rowKeyIndexMap[record.rowKey]
-        if (rowKeyIndex !== undefined) {
-          newData[rowKeyIndex] = record
-          newPos[rowKeyIndex] = sliceRowPosition[index]!
-          newRowKeyIndexMap[record.rowKey] = rowKeyIndex
-        } else {
-          recordPositionArr.push([record, sliceRowPosition[index]!])
+      const freeSlots: number[] = []
+      for (let slot = 0; slot < slotCount; slot++) {
+        if (!occupied.has(slot)) freeSlots.push(slot)
+      }
+      const pending: [FlatRecord, number][] = []
+      for (let i = 0; i < sliceData.length; i++) {
+        const record = sliceData[i]!
+        if (!(record.rowKey in newRowKeyIndexMap)) {
+          pending.push([record, sliceRowPosition[i]!])
         }
-      })
-
-      const firstRecord = recordPositionArr[0]
-      if (draggingRowKey.value !== undefined && useAnimate.value && firstRecord) {
+      }
+      if (draggingRowKey.value !== undefined && useAnimate.value && pending.length) {
         if (exchange) {
-          recordPositionArr.shift()
-          recordPositionArr.push(firstRecord)
+          pending.push(pending.shift()!)
         }
         exchange = !exchange
       }
-      let formIndex = 0
-      recordPositionArr.forEach(([record, rowPos]) => {
-        const index = findIndex(newData, (value) => !value, formIndex)
-        if (index !== -1) {
-          formIndex = index
-          newData[index] = record
-          newPos[index] = rowPos
-          newRowKeyIndexMap[record.rowKey] = index
-        } else {
-          newRowKeyIndexMap[record.rowKey] = newData.length
-          newData.push(record)
-          newPos.push(rowPos)
-        }
+      pending.forEach(([record, rowPos], i) => {
+        const slot = freeSlots[i]!
+        newData[slot] = record
+        newPos[slot] = rowPos
+        newRowKeyIndexMap[record.rowKey] = slot
       })
+
+      while (newData.length && newData[newData.length - 1] === undefined) {
+        newData.pop()
+        newPos.pop()
+      }
       rowKeyIndexMap = newRowKeyIndexMap
       data.value = newData
       pos.value = newPos

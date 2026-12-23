@@ -6,6 +6,7 @@
  * @Description:
  */
 import type { IntlType } from './intl'
+import type { ProConfigProviderContext } from './constants'
 
 import { useProConfigInject } from './context'
 import { findIntlKeyByAntdLocaleKey, intlMap, zhCNIntl } from './intl'
@@ -17,8 +18,8 @@ import { findIntlKeyByAntdLocaleKey, intlMap, zhCNIntl } from './intl'
  * the current locale
  * @returns The return value of the function is the intl object.
  */
-export function useIntl(): IntlType {
-  const { intl, locale } = useProConfigInject()
+export function useIntl(context?: ProConfigProviderContext): IntlType {
+  const { intl, locale } = context ?? useProConfigInject()
 
   if (intl && intl.value?.locale !== 'default') {
     return intl.value || zhCNIntl

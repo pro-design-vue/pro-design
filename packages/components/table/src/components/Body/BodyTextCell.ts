@@ -71,8 +71,9 @@ const ValueStatusEnum = {
 }
 
 const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
-  const { table } = useProConfigInject()
-  const intl = useIntl()
+  const configContext = useProConfigInject()
+  const { table } = configContext
+  const intl = useIntl(configContext)
   const intlFormatContext = { locale: intl.locale, getMessage: intl.getMessage }
   const tableSlotsContext = useInjectSlots()
   const tableContext = useInjectTable()
@@ -183,7 +184,7 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     text: value,
     value,
     index: rowIndex!,
-    recordIndexs: tableContext.getIndexsByKey(rowKey!),
+    recordIndexs,
     key,
     valueStatus,
     startEdit: tableContext.startEdit,
