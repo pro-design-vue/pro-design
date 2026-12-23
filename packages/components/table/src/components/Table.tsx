@@ -65,6 +65,7 @@ import { OPERATION_COLUMN_KEY, SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/
 
 const INTERNAL_TABLE_OMIT_KEYS = [
   'onChange',
+  'onDataChange',
   'onUpdate:pagination',
   'onUpdate:selectedRowKeys',
   'onUpdate:columns',
