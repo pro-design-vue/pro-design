@@ -12,16 +12,28 @@ import {
 // 列级总结（日常首选，仅支持单行）：位置由列自身决定，无需插槽
 // colSpan: 2 表示把“姓名”和“年龄”两列在总结栏合并成一个单元格
 const summaryColumns: ProTableColumnType[] = [
-  { title: '姓名', dataIndex: 'name', summary: { text: '合计', colSpan: 2 } },
-  { title: '年龄', dataIndex: 'age' },
-  { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
+  {
+    title: '姓名',
+    dataIndex: 'name',
+    width: 160,
+    minWidth: 100,
+    summary: { text: '合计', colSpan: 2 },
+  },
+  { title: '年龄', dataIndex: 'age', width: 120, minWidth: 80 },
+  {
+    title: '分数',
+    dataIndex: 'score',
+    width: 140,
+    minWidth: 100,
+    summary: { method: 'avg', precision: 1 },
+  },
 ]
 
 // 普通列：供表格级 summary prop 与 #summary 插槽演示
 const columns: ProTableColumnType[] = [
-  { title: '姓名', dataIndex: 'name' },
-  { title: '年龄', dataIndex: 'age' },
-  { title: '分数', dataIndex: 'score' },
+  { title: '姓名', dataIndex: 'name', width: 160, minWidth: 100 },
+  { title: '年龄', dataIndex: 'age', width: 120, minWidth: 80 },
+  { title: '分数', dataIndex: 'score', width: 140, minWidth: 100 },
 ]
 
 // 表格级总结（多行 / 跨列合并）
@@ -61,6 +73,7 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    column-resizable
     bordered
     :dataSource
     :columns="summaryColumns"
@@ -74,6 +87,7 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    column-resizable
     bordered
     :dataSource
     :columns
@@ -88,6 +102,7 @@ const dataSource = ref(data)
     :tool-bar="false"
     :scroll="{ y: 240 }"
     :pagination="false"
+    column-resizable
     bordered
     :dataSource
     :columns
@@ -119,6 +134,7 @@ const dataSource = ref(data)
     :dataSource
     :columns
     :pagination="false"
+    column-resizable
     summary-position="top"
     :summary
     style="margin: 16px 0"
@@ -135,6 +151,7 @@ const dataSource = ref(data)
     :dataSource
     :columns
     :pagination="false"
+    column-resizable
     summary-position="bottom"
     :summary
     style="margin: 16px 0"

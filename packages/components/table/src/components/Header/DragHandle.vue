@@ -47,6 +47,9 @@ export default defineComponent({
     let baseWidth = 0
     let finalWidth = 0
     let moved = false
+    let pendingWidth = 0
+    let pendingAction: ResizeActionType = 'move'
+    let rafScheduled = false
     let moveEvent = { remove: () => {} }
     let stopEvent = { remove: () => {} }
     let rafFrame: RafFrame
@@ -54,6 +57,7 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const dragging = ref(false)
     const ghostVisible = ref(false)
+    const ghostRef = ref<HTMLDivElement>()
     const ghostLeft = ref(0)
     const ghostTop = ref(0)
     const ghostHeight = ref(0)
@@ -65,15 +69,16 @@ export default defineComponent({
       typeof props.maxWidth != 'number' || isNaN(props.maxWidth) ? Infinity : props.maxWidth,
     )
     const ghostStyle = computed<CSSProperties>(() => ({
-      left: `${ghostLeft.value}px`,
       top: `${ghostTop.value}px`,
       height: `${ghostHeight.value}px`,
+      transform: `translateX(${ghostLeft.value}px)`,
     }))
 
     const removeEvents = () => {
       moveEvent.remove()
       stopEvent.remove()
       raf.cancel(rafFrame)
+      rafScheduled = false
     }
 
     onUnmounted(() => {
@@ -91,15 +96,29 @@ export default defineComponent({
       return clampColumnResizeWidth(baseWidth + delta, minWidth.value, maxWidth.value)
     }
 
+    const updateGhostPosition = (width: number) => {
+      const x = cellLeft + width
+      ghostLeft.value = x
+      ghostRef.value?.style.setProperty('transform', `translateX(${x}px)`)
+    }
+
+    const flushResize = () => {
+      rafScheduled = false
+      tableContext.onResizeColumn?.(pendingWidth, props.column!.originColumn!, pendingAction)
+    }
+
     const updateGhost = (e: HandleEvent, action: ResizeActionType) => {
       const width = getWidth(e)
       if (action === 'move' && width !== baseWidth) moved = true
       finalWidth = width
-      raf.cancel(rafFrame)
-      rafFrame = raf(() => {
-        ghostLeft.value = cellLeft + width
-        tableContext.onResizeColumn?.(width, props.column!.originColumn!, action)
-      })
+      pendingWidth = width
+      pendingAction = action
+      // 指示线同步跟随鼠标，避免 rAF 排队与 Vue 响应式调度造成视觉滞后
+      updateGhostPosition(width)
+      if (!rafScheduled) {
+        rafScheduled = true
+        rafFrame = raf(flushResize)
+      }
     }
 
     const handleMove = (e: HandleEvent) => {
@@ -152,6 +171,7 @@ export default defineComponent({
       handleTouchDown,
       dragging,
       ghostVisible,
+      ghostRef,
       ghostStyle,
     }
   },
@@ -168,6 +188,11 @@ export default defineComponent({
     <slot> <div :class="`${prefixCls}-resize-handle-line`"></div> </slot>
   </div>
   <Teleport to="body">
-    <div v-if="ghostVisible" :class="`${prefixCls}-resize-ghost`" :style="ghostStyle"></div>
+    <div
+      v-if="ghostVisible"
+      ref="ghostRef"
+      :class="`${prefixCls}-resize-ghost`"
+      :style="ghostStyle"
+    ></div>
   </Teleport>
 </template>

@@ -524,6 +524,8 @@ const rowSelection = {
 - 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动，`'top'` / `'bottom'` 自动常驻表体上/下边缘。
 - `sticky.topSummary` / `sticky.bottomSummary` 默认开启。
 
+开启 `column-resizable` 后拖拽列宽，总结栏单元格（含跨列合并）会同步跟随表头/表体列宽变化，吸顶/吸底场景一致。
+
 ## 查询参数预处理
 
 `before-search-submit` 在查询表单提交后、发起 `request` 前改写参数，返回值经 `omitUndefined` 后作为 `request` 入参：
