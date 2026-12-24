@@ -24,35 +24,36 @@ Use this skill when the user asks to:
 
 The following files contain the API reference for each component:
 
-| Component        | Import name         | Reference                 |
-| ---------------- | ------------------- | ------------------------- |
-| Button           | ProButton           | `docs/button.md`          |
-| Clipboard        | ProClipboard        | `docs/clipboard.md`       |
-| ConfigProvider   | ProConfigProvider   | `docs/config-provider.md` |
-| Counter          | ProCounter          | `docs/counter.md`         |
-| Cropper          | ProCropper          | `docs/cropper.md`         |
-| Drawer           | ProDrawer           | `docs/drawer.md`          |
-| Form             | ProForm             | `docs/form.md`            |
-| DrawerForm       | ProDrawerForm       | `docs/modal-form.md`      |
-| ModalForm        | ProModalForm        | `docs/modal-form.md`      |
-| QueryFilter      | ProQueryFilter      | `docs/query-filter.md`    |
-| StepsForm        | ProStepsForm        | `docs/steps-form.md`      |
-| Icon             | ProIcon             | `docs/icon.md`            |
-| Layout           | ProLayout           | `docs/layout.md`          |
-| Loading          | ProLoading          | `docs/loading.md`         |
-| Modal            | ProModal            | `docs/modal.md`           |
-| Page             | ProPage             | `docs/page.md`            |
-| Slot             | ProSlot             | `docs/slot.md`            |
-| Spinner          | ProSpinner          | `docs/spinner.md`         |
-| Table            | ProTable            | `docs/table.md`           |
-| Table sort       | ProTable sorting    | `docs/table-sort.md`      |
-| Table filter     | ProTable filtering  | `docs/table-filter.md`    |
-| Table editable   | ProTable editing    | `docs/table-editable.md`  |
-| TableColumn      | ProTableColumn      | `docs/table.md`           |
-| TableColumnGroup | ProTableColumnGroup | `docs/table.md`           |
-| TableSummary     | ProTableSummary     | `docs/table.md`           |
-| TableSummaryRow  | ProTableSummaryRow  | `docs/table.md`           |
-| TableSummaryCell | ProTableSummaryCell | `docs/table.md`           |
+| Component        | Import name          | Reference                  |
+| ---------------- | -------------------- | -------------------------- |
+| Button           | ProButton            | `docs/button.md`           |
+| Clipboard        | ProClipboard         | `docs/clipboard.md`        |
+| ConfigProvider   | ProConfigProvider    | `docs/config-provider.md`  |
+| Counter          | ProCounter           | `docs/counter.md`          |
+| Cropper          | ProCropper           | `docs/cropper.md`          |
+| Drawer           | ProDrawer            | `docs/drawer.md`           |
+| Form             | ProForm              | `docs/form.md`             |
+| DrawerForm       | ProDrawerForm        | `docs/modal-form.md`       |
+| ModalForm        | ProModalForm         | `docs/modal-form.md`       |
+| QueryFilter      | ProQueryFilter       | `docs/query-filter.md`     |
+| StepsForm        | ProStepsForm         | `docs/steps-form.md`       |
+| Icon             | ProIcon              | `docs/icon.md`             |
+| Layout           | ProLayout            | `docs/layout.md`           |
+| Loading          | ProLoading           | `docs/loading.md`          |
+| Modal            | ProModal             | `docs/modal.md`            |
+| Page             | ProPage              | `docs/page.md`             |
+| Slot             | ProSlot              | `docs/slot.md`             |
+| Spinner          | ProSpinner           | `docs/spinner.md`          |
+| Table            | ProTable             | `docs/table.md`            |
+| Table sort       | ProTable sorting     | `docs/table-sort.md`       |
+| Table filter     | ProTable filtering   | `docs/table-filter.md`     |
+| Table editable   | ProTable editing     | `docs/table-editable.md`   |
+| Table valueType  | ProTable value types | `docs/table-value-type.md` |
+| TableColumn      | ProTableColumn       | `docs/table.md`            |
+| TableColumnGroup | ProTableColumnGroup  | `docs/table.md`            |
+| TableSummary     | ProTableSummary      | `docs/table.md`            |
+| TableSummaryRow  | ProTableSummaryRow   | `docs/table.md`            |
+| TableSummaryCell | ProTableSummaryCell  | `docs/table.md`            |
 
 The authoritative website docs live in `docs/component/` at the workspace root. The `docs/` directory in this skill is a condensed API copy; update both when an API changes.
 

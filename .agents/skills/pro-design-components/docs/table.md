@@ -445,80 +445,11 @@ const columns = [
 
 ### 只读展示类型（valueType）
 
-`valueType` 只控制只读单元格展示，支持字符串或 `(record, type) => valueType`；不影响搜索和编辑。搜索使用 `fieldType` / `fieldProps`，编辑使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
+`valueType` 决定只读单元格展示方式，支持字符串或 `(record, type) => valueType`；编辑态、搜索表单、列头筛选还会各自从 `valueType` 推导默认控件，可分别显式覆盖。
 
-| 分类       | 支持的 valueType                                                                                        | 展示                                                                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文本与数值 | `text`、`textarea`、`password`、`digit`、`digitRange`、`percent`、`second`、`money`、`code`、`jsonCode` | 文本、掩码、千分位数字、区间、百分比、可读时长、¥ 金额、行内/块级代码                                                                                                                                       |
-| 选择类     | `select`、`radioGroup`、`checkboxGroup`、`switch`                                                       | valueEnum 文本反查、`是/否`                                                                                                                                                                                 |
-| 树与级联   | `treeSelect`、`cascader`                                                                                | `treeSelect` 递归反查 `valueEnum` / `editable.fieldProps.treeData` 中的树节点文本，`children` 支持嵌套；`cascader` 反查数组 valueEnum 的级联路径，例如 `广州 / 天河`                                        |
-| 日期时间   | `date`、`dateRange`、`dateTime`、`dateTimeRange`、`time`、`timeRange`、`fromNow`                        | 内置 `YYYY-MM-DD` / `YYYY-MM-DD HH:mm:ss` / `HH:mm:ss` 格式及区间；`fromNow` 显示相对时间如 `3分钟前`；接受 dayjs、`string`、`Date`、`number` 输入                                                          |
-| 展示型     | `color`、`index`、`indexBorder`、`avatar`、`image`、`progress`、`rate`、`slider`                        | 18×18 色块 + 色值、行序号（跨页连续，不需要 `dataIndex`）、浅蓝 pill 序号（跨页连续，不需要 `dataIndex`）、头像、antdv `Image`（hover 只显示眼睛图标）、进度条、紧凑只读星级（支持半星）、只读进度条 + 数值 |
-
-### valueType 与编辑、搜索的映射
-
-`valueType` 只决定只读展示，但编辑态和搜索表单**默认**会从 `valueType` 推导出对应的编辑器。显式指定 `editable.fieldType` 或 `search.fieldType` 时，推导值会被覆盖。
-
-| valueType               | 只读展示                                  | 可编辑表格 editable.fieldType | 搜索表单 search.fieldType | 备注                                     |
-| ----------------------- | ----------------------------------------- | ----------------------------- | ------------------------- | ---------------------------------------- |
-| `text`                  | 原样展示                                  | `text`                        | `text`                    | 默认值                                   |
-| `textarea`              | 原样展示                                  | `textarea`                    | `text`                    | 搜索无 textarea，回退 text               |
-| `password`              | 固定掩码                                  | `password`                    | `text`                    | 搜索无 password，回退 text               |
-| `digit`                 | 数字千分位                                | `digit`                       | `digit`                   |                                          |
-| `digitRange`            | 数字区间                                  | `text`                        | `digitRange`              | 可编辑表格无区间编辑器，回退 text        |
-| `percent`               | 小数转百分比                              | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
-| `second`                | 秒数转可读时长                            | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
-| `money`                 | ¥ 千分位金额                              | `digit`                       | `digit`                   | 编辑和搜索按 digit 处理                  |
-| `code`                  | 行内代码样式                              | `text`                        | `text`                    | 无对应编辑器                             |
-| `jsonCode`              | 块级代码样式                              | `text`                        | `text`                    | 无对应编辑器                             |
-| `select`                | valueEnum 反查文本                        | `select`                      | `select`                  | 需要 valueEnum                           |
-| `radioGroup`            | valueEnum 反查文本                        | `radioGroup`                  | `select`                  | 搜索无 radioGroup，回退 select           |
-| `checkboxGroup`         | valueEnum 反查文本                        | `checkboxGroup`               | `select`                  | 搜索无 checkboxGroup，回退 select        |
-| `switch`                | 是 / 否                                   | `switch`                      | `switch`                  |                                          |
-| `treeSelect`            | 递归反查树节点文本                        | `treeSelect`                  | `treeSelect`              | 数据源支持 children / options / treeData |
-| `cascader`              | 反查级联路径                              | `cascader`                    | `cascader`                | 数据源支持 children / options            |
-| `date`                  | YYYY-MM-DD                                | `date`                        | `date`                    |                                          |
-| `dateRange`             | YYYY-MM-DD ~ YYYY-MM-DD                   | `dateRange`                   | `dateRange`               |                                          |
-| `dateTime`              | YYYY-MM-DD HH:mm:ss                       | `date`                        | `date`                    | 无独立日期时间编辑器，回退 date          |
-| `dateTimeRange`         | YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss | `dateRange`                   | `dateRange`               | 无独立区间编辑器，回退 dateRange         |
-| `fromNow`               | 相对时间                                  | `date`                        | `date`                    | 编辑/搜索回退 date                       |
-| `time`                  | HH:mm:ss                                  | `time`                        | `time`                    |                                          |
-| `timeRange`             | HH:mm:ss ~ HH:mm:ss                       | `timeRange`                   | `timeRange`               |                                          |
-| `color`                 | 色块 + 色值                               | `color`                       | `text`                    | 搜索无 color，回退 text                  |
-| `rate`                  | 只读星级                                  | `rate`                        | `rate`                    |                                          |
-| `slider`                | 只读进度条 + 数值                         | `slider`                      | `slider`                  |                                          |
-| `index` / `indexBorder` | 行序号                                    | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
-| `avatar` / `image`      | 头像 / 图片                               | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
-| `progress`              | 进度条                                    | `text`                        | `text`                    | 展示型，通常不参与编辑/搜索              |
-
-说明：
-
-- 推导出的 fieldType 是默认值；`editable.fieldType` 或 `search.fieldType` 显式存在时**优先使用**。
-- 对于搜索表单，若 `valueType` 无对应表单组件，推导结果为 undefined，搜索表单会回退为 text 输入框；这类展示型列建议配合 `hideInSearch: true` 使用。
-- 可编辑表格中，若 `valueType` 无对应编辑器，编辑单元格会回退为 text 输入框。
-
-`fromNow` 相对时间、`money` 货币符号与千分位、`digit` / `digitRange` 数字格式，以及 `switch` 的“是/否”、`second` 的“秒/分/小时”均跟随 `ProConfigProvider` 的 `locale` / `intl`：相对时间用 `Intl.RelativeTimeFormat`，货币符号取 `intl.moneySymbol`，其余文案取 `valueType.*` 语言包；未配置时默认 `zh-CN`。
-
-```vue
-// 最简写法：只写 valueType，编辑和搜索自动推导 { title: '状态', dataIndex: 'status', valueType:
-'select', valueEnum: StatusValueEnum, } // 覆盖编辑/搜索组件 { title: '完成率', dataIndex:
-'percent', valueType: 'percent', editable: { fieldType: 'digit' }, // 编辑时按数字输入 search: {
-fieldType: 'digit' }, // 搜索时按数字输入 }
-```
-
-本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
-
-列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。`valueEnum` 的 `status` / `color` 仍用于 Badge/Tag。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`，`renderText` 返回值会继续交给 `valueType` 格式化。
-
-`index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
+完整的 31 个 `valueType` 四链路映射关系、分类说明、选项来源、日期与国际化见 `docs/table-value-type.md`。
 
 无显式 `key` 且 `dataIndex` 重复的列会自动生成唯一列标识（`dataIndex` + 列索引），无需强制指定 `key`。若需要稳定的持久化配置（列宽、显隐、排序），仍推荐显式指定 `key`。`index` / `indexBorder` 不需要 `dataIndex`。
-
-```vue
-{ title: '创建时间', dataIndex: 'createdAt', valueType: 'date', }, { title: '完成率', dataIndex:
-'percent', valueType: 'percent', }, { title: '动态类型', dataIndex: 'value', valueType: (record) =>
-(record.kind === 'percent' ? 'percent' : 'text'), },
-```
 
 ### 日期格式化
 

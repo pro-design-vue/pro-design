@@ -85,6 +85,7 @@ function getComponentSidebar(): DefaultTheme.SidebarItem[] {
         { text: 'ProTable - 排序表格', link: '/table-sort' },
         { text: 'ProTable - 过滤表格', link: '/table-filter' },
         { text: 'ProTable - 可编辑表格', link: '/table-editable' },
+        { text: 'ProTable - valueType 展示类型', link: '/table-value-type' },
         { text: 'ProForm - 高级表单', link: '/form' },
         { text: 'ProModalForm - 浮层表单', link: '/modal-form' },
         { text: 'ProQueryFilter - 筛选表单', link: '/query-filter' },
