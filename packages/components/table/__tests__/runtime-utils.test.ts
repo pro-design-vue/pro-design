@@ -116,7 +116,7 @@ describe('二分、缓存与引用稳定化', () => {
   })
 
   it('LRUCache 容量淘汰与最近使用刷新', () => {
-    const cache = new mods.LRUCache<string, number>(2)
+    const cache = new mods.LRUCache(2)
     cache.set('a', 1)
     cache.set('b', 2)
     assert.equal(cache.get('a'), 1, '访问 a 应刷新其最近使用顺序')
@@ -159,7 +159,7 @@ describe('列宽裁剪与 Tooltip 延迟', () => {
   })
 
   it('useTooltip 延迟打开、移出立即关闭', async () => {
-    const hoverColumnKey = vue.ref<string | undefined>(undefined)
+    const hoverColumnKey = vue.ref(undefined)
     let exposed: any
     const root = document.createElement('div')
     const app = vue.createApp(

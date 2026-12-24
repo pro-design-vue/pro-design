@@ -20,7 +20,7 @@
     "allowSyntheticDefaultImports": true,
     "removeComments": true,
     "allowJs": false,
-    "lib": ["ES2020", "DOM", "DOM.Iterable", "ES2021.String"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "paths": {
       "@pro-design-vue/components": ["packages/components"],
       "@pro-design-vue/components/*": ["packages/components/*"],

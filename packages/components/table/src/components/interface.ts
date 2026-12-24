@@ -1008,9 +1008,9 @@ export interface ColumnType<RecordType = DefaultRecordType>
     record: RecordType
     index: number
     column: ColumnType<RecordType>
-    startEdit: (recordKey: Key) => boolean
-    stopEdit: (recordKey: Key) => boolean
-    saveEdit: (recordKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
+    startEdit: (rowKey: Key, columnKey?: Key) => boolean
+    stopEdit: (rowKey: Key, columnKey?: Key) => boolean
+    saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
     isEditing: boolean
     saving: boolean
   }) => any | RenderedCell
