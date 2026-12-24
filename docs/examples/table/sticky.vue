@@ -70,21 +70,7 @@ const pagination = {
 </script>
 
 <template>
-  <!-- 旧写法（仍可用，已废弃）：offsetHeader + paginationSticky 分开配置 -->
-  <ProTable
-    :tool-bar="false"
-    :search="false"
-    :dataSource
-    :columns
-    :pagination
-    :scroll="{ x: 1200 }"
-    :sticky="{
-      offsetHeader: 64,
-    }"
-    paginationSticky
-  />
-
-  <!-- 新写法（推荐）：统一到单个 sticky 对象，offsetTop 替代 offsetHeader -->
+  <!-- 统一到单个 sticky 对象，offsetTop 为吸顶偏移 -->
   <ProTable
     :tool-bar="false"
     :search="false"

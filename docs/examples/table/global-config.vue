@@ -20,7 +20,7 @@ const tableConfig = computed(() => ({
   editErrorDisplay: 'inline' as const,
   expandIconType: 'arrow' as const,
   rowHover: true,
-  summaryFixed: true,
+  summaryPosition: 'bottom',
   columnEmptyText: '-',
   highlightSelectRow: true,
   options: {

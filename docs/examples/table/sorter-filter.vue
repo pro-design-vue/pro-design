@@ -27,7 +27,7 @@ const columns: ProTableColumnType[] = [
     width: 150,
     fixed: 'left',
     customFilterDropdown: true,
-    onFilter: (value, record) => record.name.includes(value),
+    filter: (value, record) => record.name.includes(value),
   },
   {
     title: '年龄',
@@ -44,13 +44,9 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'sex',
     width: 100,
     valueEnum: SexValueEnum,
-    filters: [
-      { value: '0', text: '未知' },
-      { value: '1', text: '男' },
-      { value: '2', text: '女' },
-    ],
-    onFilter: (value: string | number | boolean, record) => {
-      return record.sex === value
+    filter: {
+      fieldType: 'select',
+      fieldProps: { mode: 'multiple' },
     },
   },
   {
@@ -72,15 +68,8 @@ const columns: ProTableColumnType[] = [
     title: '状态',
     dataIndex: 'status',
     width: 120,
-    filterMultiple: false,
     valueEnum: StatusValueEnum,
-    filters: [
-      { value: '0', text: '禁用' },
-      { value: '1', text: '启用' },
-    ],
-    onFilter: (value: string | number | boolean, record) => {
-      return record.status === value
-    },
+    filter: { fieldType: 'select' },
   },
 ]
 

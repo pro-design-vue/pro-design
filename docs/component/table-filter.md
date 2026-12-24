@@ -12,18 +12,18 @@ ProTable 的过滤分为**表格级过滤状态**和**列级过滤配置**两部
 表格级过滤状态类型为 `TableFilters`：
 
 ```ts
-type ColumnFilterValue = any[] | null | string | number | boolean | object
+type ColumnFilterValue = string | number | boolean | object | null
 type TableFilters = Record<string, ColumnFilterValue>
 // 例：{ name: 'Ali', status: 'active', age: [18, 60] }
 ```
 
 - 键是列的 `columnKey`（未显式指定时等于 `dataIndex`）。
-- 值是对应列的过滤值：单值控件为基础类型，区间为 `[start, end]`，多选为数组，清除为 `null`。旧版 `filters` 列表列的值为选中 key 数组，清除为 `[]`。
+- 值是对应列的过滤值：单值控件为基础类型，区间为 `[start, end]`，多选为数组，清除为 `null`。
 - 该类型从包入口导出为 `ProTableFilters`，可直接 `import type { ProTableFilters } from 'pro-design-vue'`。
 
 ## 列级配置：filter
 
-新版用 `filter` 配置过滤控件，常用写法：
+用 `filter` 配置过滤控件，常用写法：
 
 ```ts
 filter: true                                             // 按 valueType 推导控件
@@ -37,10 +37,6 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 函数简写与 `sorter: (a, b) => number` 类似：只提供自定义匹配逻辑，其他属性全部取默认值——`fieldType` 从列 `valueType` 推导（推导不出默认 `text`），`fieldProps` / `valueEnum` / `defaultValue` 均为默认。需要配置这些属性时，用对象形式的 `filter.onFilter`。
 
 常用 `fieldType`：`text` / `digit` / `select` / `date` / `dateRange` / `time` / `timeRange` / `digitRange` 等；未指定时按列 `valueType` 推导。
-
-::: tip 旧版写法
-列上的 `filters` 列表（`{ text, value }[]`）配合 `onFilter` 是 antd 风格的旧版写法，仍然支持，过滤值为选中的 key 数组。新代码推荐用 `filter` 配置。
-:::
 
 ## 自定义输出字段：filter.field
 
@@ -144,7 +140,7 @@ onFiltersChange: (
 
 由表格级 `dateFormatter` 决定输出形态，取值与输出格式见文末 [相关 API > 表格属性](#表格属性)。
 
-区间值 `[start, end]` 的每个元素分别转换。内部过滤匹配仍使用原始 dayjs 值，不受 `dateFormatter` 影响；旧版 `filters` 列表（key 数组）也不受影响。
+区间值 `[start, end]` 的每个元素分别转换。内部过滤匹配仍使用原始 dayjs 值，不受 `dateFormatter` 影响。
 
 :::demo
 
@@ -209,8 +205,8 @@ type Request = (
 
 | 参数 | 说明 | 类型 |
 | --- | --- | --- |
-| filter | 新版过滤配置，函数写法等价于 `{ onFilter: fn }` | `boolean \| ((value, record) => boolean) \| FilterConfig` |
+| filter | 过滤配置，函数写法等价于 `{ onFilter: fn }` | `boolean \| ((value, record) => boolean) \| FilterConfig` |
 | filter.field | 自定义对外输出字段名：单值为单个字段名，区间为 `'start\|end'` | `string` |
-| filters | 旧版过滤选项列表 | `ColumnFilterItem[]` |
-| filterMultiple | 旧版是否多选 | `boolean` |
-| onFilter | 旧版过滤匹配函数 | `(value, record) => boolean` |
+| filterIcon | 自定义表头过滤图标 | `({ filtered }: { filtered: boolean }) => any` |
+| filterDropdownOpen / onFilterDropdownOpenChange | 受控筛选下拉展开状态 / 回调 | `boolean` / `(open: boolean) => void` |
+| customFilterDropdown | 启用 `#customFilterDropdown` 插槽自定义下拉 | `boolean` |

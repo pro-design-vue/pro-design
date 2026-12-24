@@ -112,9 +112,8 @@ table/fixed
 
 ## 表头吸顶/分页吸底
 
-- 表头吸顶，设置 `sticky` 即可（默认开启）。需要调整吸顶偏移及更多行为时使用对象：`sticky: { offsetTop: 80 }`（兼容旧字段 `offsetHeader`）。
+- 表头吸顶，设置 `sticky` 即可（默认开启）。需要调整吸顶偏移及更多行为时使用对象：`sticky: { offsetTop: 80 }`。
 - 分页器吸底、横向滚动条吸底现在统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 会让分页器和滚动条一起吸底。
-- 旧属性 `paginationSticky` / `horizontalScrollSticky` 仍然可用，但已被废弃，建议迁移到 `sticky` 对象。
 - 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效，滚动条与分页器跟随表体底部；全屏时同样不生效。
 
 ::: tip 注意
@@ -380,7 +379,7 @@ table/column-resizable
 />
 ```
 
-`summary-position` 控制总结栏位置（`summary-fixed` 已废弃，仍可兼容）：
+`summary-position` 控制总结栏位置：
 
 | 取值                | 位置               | 页面滚动时的表现                                        |
 | ------------------- | ------------------ | ------------------------------------------------------- |
@@ -636,9 +635,9 @@ table/tree-dragable
 
 ## 过滤和排序
 
-对某一列数据进行筛选，使用列的 `filters` 属性来指定需要筛选菜单的列，`onFilter` 用于筛选当前数据，`filterMultiple` 用于指定多选和单选。
+对某一列数据进行筛选，使用列的 `filter` 属性配置过滤控件：`filter: true` 按 `valueType` 推导控件，也支持对象配置（如 `filter: { fieldType: 'select', valueEnum: {...} }`）和函数简写 `filter: (value, record) => boolean`（等价于 `{ onFilter: fn }`，其余属性取默认值）。`filterIcon` 可自定义表头图标，`customFilterDropdown` 配合 `#customFilterDropdown` 插槽可自定义下拉内容。
 
-除了旧的平铺写法，ProTable 还支持 `filter` 对象配置，也支持函数简写 `filter: (value, record) => boolean`（等价于 `{ onFilter: fn }`，其余属性取默认值）。配置新版 `filter` 后，旧的 `filters` / `filterMultiple` / `onFilter` 不再用于过滤；`filterIcon` / `filterDropdown` 仍可作为自定义表头图标和下拉内容的扩展点，但过滤控件与值以新版 `filter` 配置为准。
+完整的过滤用法见 [过滤表格](./table-filter.md)。
 
 ```ts
 {
@@ -793,7 +792,7 @@ table/filter
 `sorter` 支持对象形式 `{ compare?, multiple?, directions?, showTooltip? }`：`compare` 配置本地排序逻辑，`multiple` 配置多列排序优先级（数字，越大优先级越高），`directions` 配置排序切换顺序（默认 `['asc', 'desc']`），`showTooltip` 配置表头下一次排序的 tooltip 提示（`boolean | TooltipProps`，未设置时回退到表格级 `showSorterTooltip`）。只有对象形式的 `sorter` 才能配置 `directions` 与 `showTooltip`，`sorter: true` 和 `sorter: function` 写法不支持。
 
 ::: tip
-表格使用 `request` 获取数据时，`sorters` 和 `filters` 值会传递给 `request` 函数，需要配合远程服务使用。`request` 的第 2 个参数 `sorters` 是 `Sorters` map（`{ [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`）；第 3 个参数 `filters` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（新版 `filter` 列为对外格式化后的控件值，旧版 `filters` 列表为选中 key 数组，未过滤为 `null`）。
+表格使用 `request` 获取数据时，`sorters` 和 `filters` 值会传递给 `request` 函数，需要配合远程服务使用。`request` 的第 2 个参数 `sorters` 是 `Sorters` map（`{ [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`）；第 3 个参数 `filters` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（对外格式化后的控件值，未过滤为 `null`）。
 :::
 
 :::demo
@@ -806,12 +805,12 @@ table/sorter-filter
 
 通过表格属性 `filters` / `sorters` 在表格级别统一控制过滤和排序状态。
 
-- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `TableFilters = Record<string, ColumnFilterValue>`。新版 `filter` 配置列的 `value` 为控件值：单值控件为基础类型，区间为 `[start, end]`，多选为数组；清除后为 `null`。旧版 `filters` 列表列为选中 key 组成的数组（与 antd 一致），清除后为 `[]`。兼容旧的 `[value]` / `[[start, end]]` 包裹写法，会自动解包。受控值优先：只要传入 `filters`，`defaultFilters` 与列级 `filter.defaultValue` 就全部失效，也不会回写到外部 ref；需要初始值时请初始化 `filters` 本身。
-- `sorters` / `defaultSorters`：表格级受控 / 默认排序状态，格式为 `Sorters = { [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`，输入兼容 `'ascend' | 'descend'` 写法；通过 `v-model:sorters` 双向绑定，输出格式与 `update:sorters` 一致。
+- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `TableFilters = Record<string, ColumnFilterValue>`。`filter` 配置列的 `value` 为控件值：单值控件为基础类型，区间为 `[start, end]`，多选为数组；清除后为 `null`。受控值优先：只要传入 `filters`，`defaultFilters` 与列级 `filter.defaultValue` 就全部失效，也不会回写到外部 ref；需要初始值时请初始化 `filters` 本身。
+- `sorters` / `defaultSorters`：表格级受控 / 默认排序状态，格式为 `Sorters = { [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`；通过 `v-model:sorters` 双向绑定，输出格式与 `update:sorters` 一致。
 - 通过 `v-model:filters` / `v-model:sorters` 或 `@update:filters` / `@update:sorters` 监听变化。
 - 过滤/排序状态存在初始值时（受控 `filters` / `sorters`，或非受控默认值）视为数据变化：会触发一次 `onChange`（`extra.action === 'init'`），后端模式下的首次 `request` 也会携带归一化后的过滤/排序值；`onFiltersChange` / `onSortersChange` 不因初始化触发。
 
-日期时间类过滤值（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 等）对外统一按 `dateFormatter` 格式化，不再输出 dayjs 对象：默认 `'string'` 按列 `valueType` 选格式（`time` → `HH:mm:ss`，`dateTime` → `YYYY-MM-DD HH:mm:ss`，其余 → `YYYY-MM-DD`）；`'number'` 输出时间戳；`false` 保持原始值（显式不格式化）；函数形式由 `fn(dayjsValue, valueType, record, column)` 自定义。区间值 `[start, end]` 的每个元素分别转换。该规则作用于 `v-model:filters` / `update:filters`、`onFiltersChange`、`change` 第 2 参与 `request` 第 3 参 `filters`；内部过滤匹配仍使用原始 dayjs 值，不受影响。旧版 `filters` 列表（key 数组）不受影响。
+日期时间类过滤值（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 等）对外统一按 `dateFormatter` 格式化，不再输出 dayjs 对象：默认 `'string'` 按列 `valueType` 选格式（`time` → `HH:mm:ss`，`dateTime` → `YYYY-MM-DD HH:mm:ss`，其余 → `YYYY-MM-DD`）；`'number'` 输出时间戳；`false` 保持原始值（显式不格式化）；函数形式由 `fn(dayjsValue, valueType, record, column)` 自定义。区间值 `[start, end]` 的每个元素分别转换。该规则作用于 `v-model:filters` / `update:filters`、`onFiltersChange`、`change` 第 2 参与 `request` 第 3 参 `filters`；内部过滤匹配仍使用原始 dayjs 值，不受影响。
 
 **多列排序（方案 2）**：只有给列配置了 `sorter.multiple`（数字优先级）才允许多列排序。未配置 `sorter.multiple` 的列，即使在受控 `sorters` 中填入多个列，也**只生效第一个有排序的列**，其余被忽略。该规则同时适用于受控（`sorters`）与非受控（`defaultSorters`），用户点击与外部设置均遵循。
 
@@ -935,8 +934,7 @@ table/context-menu
 | default-sorters           | 表格级默认排序状态，格式为 `Sorters`                                                                                                             | `Sorters`                                                                                 | -                                                               |
 | size                      | 表格大小                                                                                                                                          | `large` \| `middle` \| `small`                                                            | `'middle'`                                                      |
 | stripe                    | 是否显示斑马纹                                                                                                                                    | `boolean`                                                                                 | `false`                                                         |
-| sticky                    | 设置页面级吸附。`offsetTop`/`offsetHeader` 为吸顶偏移，`offsetBottom` 为吸底偏移；`topSummary`/`bottomSummary` 控制总结栏是否随表头/视口吸底。固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| StickyConfig`                                                                | `true`                                                          |
-| pagination-sticky         | 【废弃】仍可用，建议改用 `sticky`。原设置粘性分页和滚动条，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                       | `boolean` \| `{offsetBottom?: number }`                                                   | `true`                                                          |
+| sticky                    | 设置页面级吸附。`offsetTop` 为吸顶偏移，`offsetBottom` 为吸底偏移；`topSummary`/`bottomSummary` 控制总结栏是否随表头/视口吸底。固定表头（`height`/`scroll.y`/`maxHeight`/`auto-height`）时自动失效 | `boolean \| StickyConfig`                                                                | `true`                                                          |
 | title                     | 表格标题                                                                                                                                          | `string`                                                                                  | -                                                               |
 | sub-title                 | 表格子标题                                                                                                                                        | `string`                                                                                  | -                                                               |
 | tooltip                   | 表格标题 提示                                                                                                                                     | `string`                                                                                  | -                                                               |
@@ -947,7 +945,6 @@ table/context-menu
 | custom-cell               | 设置单元格属性, column 如配置了 `customCell`, 优先使用 column.customCell                                                                          | `Function(obj: {record: any; rowIndex: number; column: ColumnType}) `                     | -                                                               |
 | summary-position          | 总结栏位置，`true` / `'bottom'` 等价。不设置时总结栏绝对定位在表体底部，跟随表体滚动                                | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
 | summary                   | 表格级总结栏配置，支持多行、跨列合并。完整字段见 [总结栏单元格配置](#总结栏单元格配置)                              | `TableSummaryConfig[]`                                                                       | -                                                               |
-| summary-fixed             | 【废弃】仍可用，等价于 `summary-position`                                                                                                        | `boolean` \| `'top'` \| `'bottom'`                                                        | -                                                               |
 | column-drag               | 列表头是否允许拖拽                                                                                                                                | `boolean`                                                                                 | -                                                               |
 | x-virtual                 | 横向是否虚拟滚动                                                                                                                                  | `boolean`                                                                                 | -                                                               |
 | virtual                   | 是否虚拟滚动，包括横向和竖向                                                                                                                      | `boolean`                                                                                 | `false`                                                         |
@@ -990,7 +987,6 @@ table/context-menu
 | custom-header-cell        | 设置头部单元格属性，列的 `customHeaderCell` 优先级更高                                                                                            | `(column) => Record<string, any>`                                                         | -                                                               |
 | locale                    | 表格国际化文案，覆盖 `ProConfigProvider` 注入的 locale，[配置项](#tablelocale)                                                                    | `TableLocale`                                                                             | -                                                               |
 | scroll-x                  | 横向滚动区域宽度，优先级高于 `scroll.x`                                                                                                           | `string \| number`                                                                        | -                                                               |
-| horizontal-scroll-sticky  | 【废弃】仍可用，建议改用 `sticky`。原横向滚动条吸底，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                             | `boolean \| { offsetBottom?: number }`                                                    | `true`                                                          |
 | show-alert                | 是否显示选择提示栏，支持 `v-model:showAlert`                                                                                                      | `boolean`                                                                                 | -                                                               |
 | selected-row-keys         | 选中项的 key 数组，支持 `v-model:selectedRowKeys`，优先级高于 `rowSelection.selectedRowKeys`                                                      | `Key[]`                                                                                   | -                                                               |
 | editable                  | 表格级编辑配置，[配置项](#表格级-editable-配置)                                                                                                   | `boolean \| TableEditableConfig`                                                          | -                                                               |
@@ -1162,10 +1158,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | hideInSearch               | 在查询表单中不展示此项                                                                                                                                                                                                                       | `boolean`                                                                                                        | -                 |
 | hideInTable                | 在 Table 中不展示此列                                                                                                                                                                                                                        | `boolean`                                                                                                        | -                 |
 | hideInSetting              | 在列设置中不展示此列                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
-| filters                    | 表头的筛选菜单项（旧写法，与 `filter` 互斥）`                                                                                                                                                                                                | `ColumnFilterItem[]`（支持 `children` 级联）                                                                     | -                 |
-| filterMultiple             | 是否多选 `                                                                                                                                                                                                                                   | `boolean`                                                                                                        | `true`            |
-| onFilter                   | 筛选表单处理                                                                                                                                                                                                                                 | `(value: string \| number \| boolean, record: RecordType) => boolean`                                            | -                 |
-| filter                     | 表头过滤配置，支持函数简写（等价于 `{ onFilter: fn }`），配置后 `filters` / `filterMultiple` 等旧属性失效。配置 `filter.field` 可自定义对外输出字段名：单值为一个字段名，区间用 `'start\|end'` 拆成两个；原列 key 保留，别名作为增量输出，全部对外过滤出口生效。                                                                                                                                      | `boolean \| ((value, record) => boolean) \| FilterConfig`                                                        | -                 |
+| filter                     | 表头过滤配置，支持函数简写（等价于 `{ onFilter: fn }`）。配置 `filter.field` 可自定义对外输出字段名：单值为一个字段名，区间用 `'start\|end'` 拆成两个；原列 key 保留，别名作为增量输出，全部对外过滤出口生效。                                                                                                                                      | `boolean \| ((value, record) => boolean) \| FilterConfig`                                                        | -                 |
 | disable                    | 列设置中`disabled` 的状态                                                                                                                                                                                                                     | `boolean` \| `{ checkbox: boolean; }`                                                                            | -                 |
 | headerTooltip              | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示，值为`true` 时使用title作为提示，查询表单项中的 `tooltp`                                                                                                                                      | `string` \| `true`                                                                                               | -                 |
 | showCellPopover            | 会在列 title 旁边展示一个 icon，鼠标浮动之后展示气泡卡片。                                                                                                                                                                                   | `boolean` \| [PopoverProps](https://www.antdv.com/components/popover-cn#api)                                     | -                 |
@@ -1186,7 +1179,6 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | showMenu                   | 列头是否显示菜单图标，`'hover'` 表示悬浮时才显示                                                                                                                                                                                             | `boolean \| 'hover'`                                                                                             | `true`            |
 | getPopupContainer          | 弹出层（筛选下拉框等）渲染的父节点                                                                                                                                                                                                           | `(triggerNode: HTMLElement) => HTMLElement`                                                                      | -                 |
 | filterIcon                 | 自定义筛选图标                                                                                                                                                                                                                               | `(opt: { filtered: boolean, column: ColumnType }) => any`                                                        | -                 |
-| filterDropdown             | 自定义筛选菜单                                                                                                                                                                                                                               | `(props: FilterDropdownProps) => VNode`                                                                          | -                 |
 | filterDropdownOpen         | 筛选菜单手动控制展开                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
 | onFilterDropdownOpenChange | 筛选菜单展开/关闭回调                                                                                                                                                                                                                        | `(open: boolean) => void`                                                                                        | -                 |
 | customFilterDropdown       | 自定义整列筛选，菜单需要自行控制关闭                                                                                                                                                                                                         | `boolean`                                                                                                        | `false`           |
@@ -1209,7 +1201,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 
 | 属性          | 说明                                                         | 类型                                                         | 默认值  |
 | ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------- |
-| offsetTop     | 吸顶基准偏移，兼容旧字段 `offsetHeader`                      | `number`                                                     | `0`     |
+| offsetTop     | 吸顶基准偏移                                                | `number`                                                     | `0`     |
 | offsetBottom  | 吸底基准偏移，分页器与横向滚动条共同使用                     | `number`                                                     | `0`     |
 | header        | 表头是否吸顶                                                 | `boolean`                                                    | `true`  |
 | topSummary    | 顶部总结栏是否随表头吸顶                                     | `boolean`                                                    | `true`  |
@@ -1250,8 +1242,6 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | onChange                | 选中项发生变化时的回调                                                                | `(selectedRowKeys: Key[], selectedRows: RecordType[]) => void`                      | -          |
 | onSelect                | 用户手动选择/取消选择某列的回调                                                       | `(record, selected, selectedRows, nativeEvent) => void`                             | -          |
 | onSelectMultiple        | 用户手动多选/取消多选（Shift 连选）的回调                                             | `(selected: boolean, selectedRows: RecordType[], changeRows: RecordType[]) => void` | -          |
-| onSelectAll             | （已废弃，请用 `onChange`）用户手动选择/取消选择所有列的回调                          | Function(selected, selectedRows, changeRows)                                        | -          |
-| onSelectInvert          | （已废弃，请用 `onChange`）用户手动选择反选的回调                                     | `(selectedRowKeys: Key[]) => void`                                                  | -          |
 | onSelectNone            | 用户清空选择的回调                                                                    | `() => void`                                                                        | -          |
 | renderCell              | 自定义选择框单元格                                                                    | `(checked: boolean, record, index, originNode) => any`                              | -          |
 
@@ -1449,8 +1439,7 @@ interface FilterDropdownProps {
   selectedKeys: Key[]
   confirm: (param?: FilterConfirmProps) => void
   clearFilters?: () => void
-  filters?: ColumnFilterItem[]
-  open: boolean // 菜单是否展开（旧字段 visible 已废弃）
+  open: boolean
   column: ColumnType
 }
 
@@ -1464,8 +1453,8 @@ interface FilterConfirmProps {
 ### SortOrder / Sorters / ValueStatus {#sortorder}
 
 ```ts
-// 排序方向：'asc' | 'desc' 为原生格式（sorters、update:sorters 均按此输出），'ascend' | 'descend' 为兼容 antd 的输入写法
-type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
+// 排序方向：'asc' | 'desc'（sorters、update:sorters 均按此输出）
+type SortOrder = 'desc' | 'asc' | null
 // 表格级排序状态：键为列 columnKey，值为该列排序方向
 type Sorters = Record<string, SortOrder>
 type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
@@ -1479,15 +1468,15 @@ type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | string | und
 ### ColumnFilterValue / TableFilters / ProTableFilters {#tablefilters}
 
 ```ts
-// 单列过滤值：旧版 filters 列表为选中 key 数组（FilterKey = any[] | null），新版 filter 列为控件值
-type ColumnFilterValue = FilterKey | string | number | boolean | object
+// 单列过滤值：控件值
+type ColumnFilterValue = string | number | boolean | object | null
 // 表格级过滤值 map：键为列 columnKey，与 Sorters 对称
 type TableFilters = Record<string, ColumnFilterValue>
 // 对外导出别名，与 ProTableSorters 对称
 type ProTableFilters = TableFilters
 ```
 
-`ColumnFilterValue` 的形态：旧版 `filters` 列表为选中 key 数组（未过滤为 `null`）；新版 `filter` 列为单值基础类型（字符串 / 数字 / 布尔）、区间 `[start, end]` 或多选数组，日期类对外按 `dateFormatter` 转为字符串或数字，未过滤为 `null`。
+`ColumnFilterValue` 的形态：单值基础类型（字符串 / 数字 / 布尔）、区间 `[start, end]` 或多选数组，日期类对外按 `dateFormatter` 转为字符串或数字，未过滤为 `null`。
 
 ### TableLocale
 
@@ -1591,7 +1580,6 @@ table/global-config
 | rowHover                       | 行悬浮高亮                                                 |
 | sticky                         | 页面级吸附默认配置，支持 `offsetTop` / `offsetBottom` / `topSummary` / `bottomSummary` |
 | summaryPosition                  | 总结栏默认位置（`'top'` / `'bottom'`） |
-| summaryFixed                   | 【废弃】等价于 `summaryPosition` |
 | columnEmptyText                | 空值占位文本                                               |
 | highlightSelectRow             | 选中行高亮                                                 |
 | options                        | 工具栏按钮配置                                             |

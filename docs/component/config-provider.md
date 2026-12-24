@@ -71,7 +71,6 @@ const token = ref({
 | editErrorDisplay | 编辑错误展示方式 | `'inline' \| 'tooltip'` |
 | expandIconType | 展开图标类型 | `ExpandIconType` |
 | rowHover | 行 hover 高亮 | `boolean` |
-| summaryFixed | 汇总行固定 | `boolean` |
 | columnEmptyText | 空单元格文本 | `string` |
 | highlightSelectRow | 选中行高亮 | `boolean` |
 | options | 工具栏配置 | `OptionConfig \| false` |

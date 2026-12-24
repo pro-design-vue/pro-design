@@ -137,7 +137,7 @@ const rowSelection: ProTableProps['rowSelection'] = {
     :request="fetchData"
     card-bordered
     :sticky="{
-      offsetHeader: 64,
+      offsetTop: 64,
     }"
     :row-selection="rowSelection"
     :pagination="{ pageSize: 5 }"

@@ -114,7 +114,7 @@ const fetchData: ProTableRequest = async (params, sorters, filter) => {
     :columns
     :request="fetchData"
     :sticky="{
-      offsetHeader: 64,
+      offsetTop: 64,
     }"
     :tool-bar="false"
     :search="false"

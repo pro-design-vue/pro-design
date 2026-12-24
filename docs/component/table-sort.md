@@ -12,13 +12,13 @@ ProTable 的排序分为**表格级排序状态**和**列级排序配置**两部
 表格级排序状态类型为 `Sorters`，本质是一个以列 `columnKey` 为键、排序方向为值的映射：
 
 ```ts
-type SortOrder = 'asc' | 'desc' | 'descend' | 'ascend' | null
+type SortOrder = 'asc' | 'desc' | null
 type Sorters = Record<string, SortOrder>
 // 例：{ age: 'asc', score: 'desc' }
 ```
 
 - 键是列的 `columnKey`（未显式指定时等于 `dataIndex`）。
-- 值是 `'asc'` / `'desc'`；输入兼容 antd 风格的 `'ascend'` / `'descend'`，内部会归一化为 `'asc'` / `'desc'`。
+- 值是 `'asc'` / `'desc'`。
 - 该类型从包入口导出为 `ProTableSorters`，可直接 `import type { ProTableSorters } from 'pro-design-vue'`。
 
 ::: tip 内部实现说明

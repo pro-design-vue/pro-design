@@ -374,8 +374,6 @@ table/editable-validation
 - `inline`：错误文本显示在单元格右侧并垂直居中，不撑高行高，超长时省略，hover 显示完整内容。
 - `tooltip`：每个校验失败的单元格显示红色三角（紧贴单元格左上角），鼠标移到三角上时显示红底白字的错误提示。可编辑态的内置编辑器会撑满单元格并保留 1px 间距，`Switch` 等紧凑组件保持原尺寸，`Slider` 只撑满宽度；自定义编辑器（`component`）只撑满宽度、由单元格容器垂直居中，根节点结构不受固定高度约束。
 
-旧的 `inlineError` 已废弃且完全不生效，请统一使用 `editErrorDisplay`。
-
 列级 `editable.required` 控制表头必填星号；未设置时兼容静态 `rules` 中的 `required: true`，`required: false` 优先于 `rules.required`。
 
 ```vue
@@ -488,7 +486,6 @@ form/editable-form-validator
 | onEdited         | 编辑器卸载时触发                                                        | `(context) => void`                         | -       |
 | request          | 异步加载编辑组件选项                                                    | `(params) => Promise<Option[]>`             | -       |
 | dependencies     | 选项联动依赖字段，自动注入 `request` 参数                               | `DataIndex[]`                               | -       |
-| inlineError      | 已废弃且不生效，请改用 `editErrorDisplay`                               | `boolean`                                   | `false` |
 | required         | 表头是否显示必填星号，`false` 优先于 rules                              | `boolean`                                   | -       |
 | disabled         | 是否禁用编辑器，支持按行数据判断，优先于 `fieldProps.disabled`          | `boolean \| (context) => boolean`           | -       |
 | editErrorDisplay | 校验错误展示方式，覆盖表格级配置                                        | `'inline' \| 'tooltip'`                     | -       |
