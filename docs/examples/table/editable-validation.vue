@@ -137,7 +137,9 @@ const runSave = async () => {
   const [err] = (await tableRef.value?.saveEdit()) ?? []
   errors.value = err?.errors ?? []
   errorMap.value = err?.errorMap ?? {}
-  pushLog(`saveEdit() => ${err?.type ?? '成功'}${err?.errors?.length ? ` (${err.errors.length} 个错误)` : ''}`)
+  pushLog(
+    `saveEdit() => ${err?.type ?? '成功'}${err?.errors?.length ? ` (${err.errors.length} 个错误)` : ''}`,
+  )
 }
 
 const clear = () => {
