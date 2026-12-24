@@ -102,46 +102,42 @@ export type ValidateFuncType = (typeof VALIDATE_MAP)[keyof typeof VALIDATE_MAP]
  * @returns 两种校验结果，一种是内置校验规则的校验结果哦，二种是自定义校验规则（validator）的校验结果
  */
 export async function validateOneRule(value: any, rule: any): Promise<any> {
-  let validateResult: any = { result: true }
   const keys = Object.keys(rule) as (keyof any)[]
-  let vOptions: undefined | any[keyof any]
-  let vValidateFun: any
   const hasMinConstraint = rule.min !== undefined && rule.min > 0
+  // 非必填选项、值为空、非自定义规则：无需校验。
+  // 但空数组遇到 min > 0 时仍需校验（例如复选组至少选一项）。
+  if (
+    !rule.required &&
+    isValueEmpty(value) &&
+    !rule.validator &&
+    !(hasMinConstraint && Array.isArray(value))
+  ) {
+    return { result: true }
+  }
+
+  // 一条规则可以同时声明多个约束（如 required + number + min + max），
+  // 需要逐一校验，任一约束不满足即返回失败，避免 min/max 被前置约束吞掉。
+  let customResult: any
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!
-    // 非必填选项、值为空、非自定义规则：无需校验。
-    // 但空数组遇到 min > 0 时仍需校验（例如复选组至少选一项）。
-    if (
-      !rule.required &&
-      isValueEmpty(value) &&
-      !rule.validator &&
-      !(hasMinConstraint && Array.isArray(value))
-    ) {
-      return validateResult
-    }
+    const validateRule: ValidateFuncType | undefined =
+      VALIDATE_MAP[key as keyof typeof VALIDATE_MAP]
+    if (!validateRule || !(rule[key] || rule[key] === 0)) continue
 
-    const validateRule: ValidateFuncType = VALIDATE_MAP[key as keyof typeof VALIDATE_MAP]
-    // 找到一个校验规则，则无需再找，因为参数只允许对一个规则进行校验
-    if (validateRule && (rule[key] || rule[key] === 0)) {
-      // rule 值为 true 则表示没有校验参数，只是对值进行默认规则校验
-      vOptions = rule[key] === true ? undefined : rule[key]
-      vValidateFun = validateRule
-      break
-    }
-  }
-  if (vValidateFun) {
+    // rule 值为 true 则表示没有校验参数，只是对值进行默认规则校验
+    const options = rule[key] === true ? undefined : rule[key]
     // @ts-ignore
-    validateResult = await vValidateFun(value, vOptions)
-    // 如果校验不通过，则返回校验不通过的规则
-    if (isBoolean(validateResult)) {
-      return { ...rule, result: validateResult }
+    const result = await validateRule(value, options)
+    if (isBoolean(result)) {
+      if (!result) return { ...rule, result: false }
+      continue
     }
     // 校验结果为 CustomValidateObj，只有自定义校验规则会存在这种情况
-    if (isObject(validateResult)) {
-      return validateResult
+    if (isObject(result)) {
+      customResult = result
     }
   }
-  return validateResult
+  return customResult ?? { ...rule, result: true }
 }
 
 // 单个数据进行全规则校验，校验成功也可能会有 message

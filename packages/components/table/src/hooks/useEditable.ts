@@ -444,13 +444,17 @@ export const useProvideEditable = (
       const scope = rowKey === undefined ? undefined : { rowKey }
       const result = await validateEdit(scope)
 
-      if (result.errors.length) {
+      // 仅有 warning 级提示（type: 'warning'）时仍允许保存，仅 error 级错误阻断保存
+      const blockingErrors = result.errors.filter((item) =>
+        item.errorList.some((err) => err.type !== 'warning'),
+      )
+      if (blockingErrors.length) {
         return [
           {
             type: 'validate',
-            errors: result.errors,
+            errors: blockingErrors,
             errorMap: result.errorMap,
-            firstErrorKey: getFirstErrorKey(result.errors),
+            firstErrorKey: getFirstErrorKey(blockingErrors),
           },
           rawData.value,
         ]

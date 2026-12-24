@@ -15,7 +15,17 @@ import type {
 } from '../interface'
 import type { EditablePopupOptions, EditableValidateScope } from '../../utils/editable'
 
-import { defineComponent, ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import {
+  defineComponent,
+  ref,
+  computed,
+  watch,
+  onMounted,
+  onUnmounted,
+  nextTick,
+  withDirectives,
+} from 'vue'
+import { cellResize } from '@pro-design-vue/directives'
 import {
   set,
   isFunction,
@@ -106,15 +116,25 @@ export default defineComponent({
     rowKey: { type: [Number, String] as PropType<Key> },
     column: { type: Object as PropType<FinallyColumnType>, default: () => ({}) },
     item: { type: Object as PropType<any>, default: () => ({}) },
+    resizeObserver: { type: Object as PropType<ResizeObserver> },
+    calMaxHeight: Function,
   },
   setup(props) {
     const intl = useIntl()
     const tableContext = useInjectTable()
     const editableCtx = useInjectEditable()
     const config = computed(() => getColumnEditable(props.column?.editable))
+    const autoHeight = computed(() => !!props.column?.autoHeight)
     const errorList = ref<AllValidateResult[]>()
     const cellKey = computed(() => getCellKey(props.rowKey!, props.column!.columnKey))
-    const errorMessage = computed(() => errorList.value?.[0]?.message)
+    const errorLevel = computed<'error' | 'warning'>(() =>
+      errorList.value?.some((err) => err.type !== 'warning') ? 'error' : 'warning',
+    )
+    const errorMessage = computed(() => {
+      const list = errorList.value
+      if (!list?.length) return undefined
+      return (list.find((err) => err.type !== 'warning') ?? list[0]!).message
+    })
     const errorDisplay = computed(() =>
       getEditErrorDisplay(config.value, editableCtx.errorDisplay.value),
     )
@@ -231,14 +251,18 @@ export default defineComponent({
       } else if (placeholderKind === 'select') {
         defaultPlaceholder = intl.getMessage('form.selectPlaceholder', '请选择')
       } else if (placeholderKind === 'range') {
-        const selectPlaceholder = intl.getMessage('form.selectPlaceholder', '请选择')
-        defaultPlaceholder = [selectPlaceholder, selectPlaceholder]
+        const isDigitRange = getComponentName(editor.value.Component) === 'EditableDigitRange'
+        const text = isDigitRange
+          ? intl.getMessage('form.inputPlaceholder', '请输入')
+          : intl.getMessage('form.selectPlaceholder', '请选择')
+        defaultPlaceholder = [text, text]
       }
 
       const mergedProps = withFullWidthStyle(
         withDefaultEditProps(editor.value.Component, tmpProps, defaultPlaceholder),
         editor.value.Component,
         editor.value.isCustom,
+        autoHeight.value,
       )
       // 列级 editable.disabled 优先于 fieldProps.disabled；未配置时保留 fieldProps 的行为
       if (disabled.value !== undefined) mergedProps.disabled = disabled.value
@@ -516,12 +540,14 @@ export default defineComponent({
       const errorTriangle =
         !isInlineError.value && errorMessage.value ? (
           <Tooltip
-            color="red"
+            color={errorLevel.value === 'warning' ? 'orange' : 'red'}
             title={errorMessage.value}
             placement="topLeft"
-            overlayClassName={`${props.prefixCls}-cell-error-tooltip`}
+            overlayClassName={`${props.prefixCls}-cell-error-tooltip ${props.prefixCls}-cell-error-tooltip-${errorLevel.value}`}
           >
-            <span class={`${props.prefixCls}-cell-error-triangle`} />
+            <span
+              class={`${props.prefixCls}-cell-error-triangle ${props.prefixCls}-cell-error-triangle-${errorLevel.value}`}
+            />
           </Tooltip>
         ) : null
 
@@ -530,9 +556,11 @@ export default defineComponent({
           ref={editorContainerRef}
           onFocusin={handleFocusIn}
           onFocusout={handleFocusOut}
+          data-cell-auto={autoHeight.value ? 'true' : undefined}
           class={{
             [`${props.prefixCls}-cell-inner`]: true,
             [`${props.prefixCls}-cell-editing`]: true,
+            [`${props.prefixCls}-cell-editing-auto-height`]: autoHeight.value,
             [`${props.prefixCls}-cell-with-inline-error`]:
               isInlineError.value && !!errorMessage.value,
           }}
@@ -556,15 +584,27 @@ export default defineComponent({
             options={options.value}
             loading={loading.value}
             {...groupDisabled}
-            status={errorMessage.value ? 'error' : undefined}
+            status={errorMessage.value ? errorLevel.value : undefined}
           />
           {isInlineError.value && errorMessage.value ? (
-            <span class={`${props.prefixCls}-cell-error-inline`} title={errorMessage.value}>
+            <span
+              class={`${props.prefixCls}-cell-error-inline ${props.prefixCls}-cell-error-inline-${errorLevel.value}`}
+              title={errorMessage.value}
+            >
               {errorMessage.value}
             </span>
           ) : null}
         </div>
       )
+
+      const measuredEditorNode = autoHeight.value
+        ? withDirectives(editorNode, [
+            [
+              cellResize,
+              { resizeObserver: props.resizeObserver, calMaxHeight: props.calMaxHeight },
+            ],
+          ])
+        : editorNode
 
       return (
         <div
@@ -575,7 +615,7 @@ export default defineComponent({
           data-cell-key={cellKey.value}
           data-column-key={columnKey.value}
         >
-          {editorNode}
+          {measuredEditorNode}
         </div>
       )
     }

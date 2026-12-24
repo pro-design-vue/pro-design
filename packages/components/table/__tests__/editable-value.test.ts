@@ -214,6 +214,7 @@ test('extractChangeValue unwraps checkbox/radio events', () => {
   assert.equal(extractChangeValue({ name: 'RadioGroup' }, { target: { value: 'b' } }), 'b')
   assert.equal(extractChangeValue({ name: 'ASwitch' }, true), true)
   assert.equal(extractChangeValue({ name: 'AInput' }, 'text'), 'text')
+  assert.deepEqual(extractChangeValue({ name: 'EditableDigitRange' }, [1000, 2000]), [1000, 2000])
 })
 
 test('extractChangeValue unwraps native input events', () => {

@@ -142,6 +142,14 @@ export default function useCal(
           isUpdateRowHeights = true
         }
       }
+      // 已移除自动行高登记的行回退到默认行高，避免退出编辑态后行高只增不减
+      for (const rowKey of Object.keys(rowHeights)) {
+        if (autoRowHeights[rowKey] === undefined) {
+          delete rowHeights[rowKey]
+          delete mergedRowHeights.value[rowKey]
+          isUpdateRowHeights = true
+        }
+      }
       if (isUpdateRowHeights) {
         currentRowHeights.value = rowHeights
         rowHeightsStatus.value = !rowHeightsStatus.value

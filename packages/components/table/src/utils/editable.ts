@@ -28,6 +28,7 @@ import type {
   DataIndex,
 } from '../components/interface'
 import EditableColor from '../components/Body/EditableColor'
+import EditableDigitRange from '../components/Body/EditableDigitRange'
 import { noteOnce } from './warning'
 
 dayjs.extend(customParseFormat)
@@ -70,6 +71,7 @@ export interface EditableContext<T = Record<string, any>> {
 export type EditableFieldType =
   | 'text'
   | 'digit'
+  | 'digitRange'
   | 'textarea'
   | 'password'
   | 'select'
@@ -91,6 +93,7 @@ export type EditableFieldType =
 export const EDITABLE_FIELD_COMPONENT_MAP: Record<EditableFieldType, any> = {
   text: Input,
   digit: InputNumber,
+  digitRange: EditableDigitRange,
   textarea: Input.TextArea,
   password: Input.Password,
   select: Select,
@@ -656,6 +659,8 @@ const RANGE_PLACEHOLDER_COMPONENTS = [
   'ATimeRangePicker',
   'TimeRangePicker',
   'timeRangePicker',
+  'EditableDigitRange',
+  'digitRange',
 ]
 
 export function resolveEditComponent<T = Record<string, any>>(
@@ -767,11 +772,19 @@ export function withFullWidthStyle(
   props: Record<string, any> = {},
   component?: any,
   isCustom = false,
+  autoHeight = false,
 ) {
   const { style, ...rest } = props
   const objectStyle = style && typeof style === 'object' && !Array.isArray(style) ? style : {}
   if (isNonFillComponent(component)) {
     return Object.keys(objectStyle).length ? { ...rest, style: objectStyle } : rest
+  }
+  // 列级开启自动行高时不注入固定高度，由编辑器内容自然撑开单元格
+  if (autoHeight) {
+    return {
+      ...rest,
+      style: { ...objectStyle, ...WIDTH_ONLY_FILL_STYLE },
+    }
   }
   // 自定义编辑器根节点结构未知，只撑满宽度，由单元格容器负责垂直居中；
   // 注入固定高度会让根节点撑满单元格，导致其内部内容贴顶。

@@ -70,9 +70,9 @@ test('resolveEditableEditor maps fieldType and falls back to text', () => {
   const fallback = EDITABLE_FIELD_COMPONENT_MAP.text
 
   assert.equal(
-      resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
-      EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
-    )
+    resolveEditableEditor({ fieldType: 'tree-select' as any }, context, fallback).Component,
+    EDITABLE_FIELD_COMPONENT_MAP.treeSelect,
+  )
   assert.equal(resolveEditableEditor({}, context, fallback).Component, fallback)
   assert.equal(
     resolveEditableEditor({ fieldType: 'bad' as any }, context, fallback).Component,
@@ -87,13 +87,18 @@ test('getEditableFieldTypeFromValueType maps built-in value types', () => {
   assert.equal(getEditableFieldTypeFromValueType('switch'), 'switch')
   assert.equal(getEditableFieldTypeFromValueType('money'), 'digit')
   assert.equal(getEditableFieldTypeFromValueType('percent'), 'digit')
+  assert.equal(getEditableFieldTypeFromValueType('digitRange'), 'digitRange')
+  assert.equal(getEditableFieldTypeFromValueType('digit-range'), 'digitRange')
   assert.equal(getEditableFieldTypeFromValueType('tree-select'), 'treeSelect')
 })
 
 test('getEditableFieldTypeFromValueType ignores functions and unknown types', () => {
   assert.equal(getEditableFieldTypeFromValueType(undefined), undefined)
   assert.equal(getEditableFieldTypeFromValueType(''), undefined)
-  assert.equal(getEditableFieldTypeFromValueType(() => 'select'), undefined)
+  assert.equal(
+    getEditableFieldTypeFromValueType(() => 'select'),
+    undefined,
+  )
   assert.equal(getEditableFieldTypeFromValueType('unknownValueType'), undefined)
 })
 
@@ -111,6 +116,10 @@ test('resolveEditableEditor derives fieldType from valueType when not specified'
   const digit = resolveEditableEditor({}, context, fallback, 'money')
   assert.equal(digit.Component, EDITABLE_FIELD_COMPONENT_MAP.digit)
   assert.equal(digit.fieldType, 'digit')
+
+  const digitRange = resolveEditableEditor({}, context, fallback, 'digitRange')
+  assert.equal(digitRange.Component, EDITABLE_FIELD_COMPONENT_MAP.digitRange)
+  assert.equal(digitRange.fieldType, 'digitRange')
 
   assert.equal(resolveEditableEditor({}, context, fallback, 'unknown').Component, fallback)
 })

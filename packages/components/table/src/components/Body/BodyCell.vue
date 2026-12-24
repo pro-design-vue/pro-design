@@ -124,6 +124,8 @@ export default defineComponent({
       :row-key="rowKey"
       :column="column"
       :item="item"
+      :resize-observer="resizeObserver"
+      :cal-max-height="calMaxHeight"
     />
   </template>
   <template v-else>

@@ -317,6 +317,7 @@ export default defineComponent({
     const rowStyle = stableComputed<CSSProperties>(() => {
       const style: CSSProperties = {
         opacity: 1,
+        [`--${props.prefixCls}-base-row-height`]: `${tableContext.baseHeight.value}px`,
         [`--${props.prefixCls}-row-bg`]: `var(--${props.prefixCls}-row-bg-${props.rowKey}, var(--${props.prefixCls}-bg))`,
       }
       if (hasMultiRowSpanInfo.value) {

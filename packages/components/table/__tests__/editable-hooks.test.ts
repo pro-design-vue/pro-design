@@ -309,6 +309,34 @@ test('removeEditRow unregisters persistent cells of the removed row', async () =
   assert.equal(restErrors?.length ?? 0, 0)
 })
 
+test('saveEdit is blocked by error rules but not by warning-only rules', async () => {
+  const warningCtx = await setupEditable({
+    editable: { mode: 'cell', editMode: 'always' },
+    columns: [{ title: '邮箱', dataIndex: 'email', editable: true }],
+    data: [{ id: 1, email: 'bad' }],
+  })
+  warningCtx.actions.startEdit(1, 'email')
+  warningCtx.setEditingCell(1, 'email', async () => [
+    { result: false, type: 'warning', message: '邮箱格式可能不正确' },
+  ])
+  const [warningErr] = await warningCtx.actions.saveEdit()
+  assert.equal(warningErr, undefined)
+  assert.equal(warningCtx.actions.isEditing(1, 'email'), false)
+
+  const errorCtx = await setupEditable({
+    editable: { mode: 'cell', editMode: 'always' },
+    columns: [{ title: '年龄', dataIndex: 'age', editable: true }],
+    data: [{ id: 1, age: 200 }],
+  })
+  errorCtx.actions.startEdit(1, 'age')
+  errorCtx.setEditingCell(1, 'age', async () => [
+    { result: false, type: 'error', message: '年龄需为 0-120 的数字' },
+  ])
+  const [errorErr] = await errorCtx.actions.saveEdit()
+  assert.equal(errorErr?.type, 'validate')
+  assert.equal(errorCtx.actions.isEditing(1, 'age'), true)
+})
+
 test('removeEditRow replaces the rawData array reference so downstream computed refreshes', async () => {
   const ctx = await setupEditable({
     editable: { mode: 'cell' },

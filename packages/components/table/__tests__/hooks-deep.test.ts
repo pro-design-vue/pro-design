@@ -222,8 +222,8 @@ describe('useCal / useData 虚拟行位置与窗口', () => {
     assert.ok(h.result.viewportHeight.value > base, '动态行高应增大总高度')
     h.result.removeRowHeight('u1')
     await settle(5)
-    // 当前实现会保留 currentRowHeights 中的自动测量值，removeRowHeight 只取消登记，不回退默认行高
-    assert.ok(h.result.viewportHeight.value >= base)
+    // removeRowHeight 取消登记后回退默认行高，避免退出编辑态后行高只增不减
+    assert.equal(h.result.viewportHeight.value, base)
     h.unmount()
   })
 

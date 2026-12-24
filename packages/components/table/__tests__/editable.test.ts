@@ -99,6 +99,16 @@ test('withFullWidthStyle skips fill styles for compact controls', () => {
   })
 })
 
+test('withFullWidthStyle skips fixed height when autoHeight is enabled', () => {
+  assert.deepEqual(withFullWidthStyle({}, { name: 'AInput' }, false, true), {
+    style: { width: 'calc(100% - 2px)', margin: '1px' },
+  })
+  assert.deepEqual(
+    withFullWidthStyle({ style: { color: 'red' } }, { name: 'AInput' }, false, true),
+    { style: { color: 'red', width: 'calc(100% - 2px)', margin: '1px' } },
+  )
+})
+
 test('withFullWidthStyle only fills width for slider', () => {
   assert.deepEqual(withFullWidthStyle({}, { name: 'ASlider' }), {
     style: { width: 'calc(100% - 2px)', margin: '1px' },
@@ -166,6 +176,7 @@ test('getEditPlaceholderKind classifies antd components', () => {
   assert.equal(getEditPlaceholderKind({ name: 'ADatePicker' }), 'select')
   assert.equal(getEditPlaceholderKind({ name: 'ARangePicker' }), 'range')
   assert.equal(getEditPlaceholderKind({ name: 'ATimeRangePicker' }), 'range')
+  assert.equal(getEditPlaceholderKind({ name: 'EditableDigitRange' }), 'range')
   assert.equal(getEditPlaceholderKind({ name: 'ASwitch' }), undefined)
 })
 
