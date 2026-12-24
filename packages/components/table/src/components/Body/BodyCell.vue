@@ -8,8 +8,8 @@
 <script lang="ts">
 import type { PropType } from 'vue'
 import type { FinallyColumnType, RowType } from '../interface'
-import type { EditableTrigger } from '../../utils/editable'
-import { defineComponent, computed } from 'vue'
+import type { EditableTrigger } from '../../utils/editableCore'
+import { defineAsyncComponent, defineComponent, computed } from 'vue'
 import { get } from '@pro-design-vue/utils'
 import { useInjectTable } from '../context/TableContext'
 import { useInjectEditable } from '../../hooks/useEditable'
@@ -19,9 +19,11 @@ import {
   getColumnEditableFlag,
   getColumnKeepEdit,
   shouldKeepEditing,
-} from '../../utils/editable'
+} from '../../utils/editableCore'
 import BodyTextCell from './BodyTextCell'
-import BodyEditCell from './BodyEditCell'
+
+// 只在真正进入编辑态时加载编辑器模块（含 17 个 antd 表单控件），普通表格不产生该模块开销
+const BodyEditCell = defineAsyncComponent(() => import('./BodyEditCell'))
 
 export default defineComponent({
   inheritAttrs: false,
@@ -50,33 +52,25 @@ export default defineComponent({
     const editableCtx = useInjectEditable()
     const config = computed(() => getColumnEditable(props.column?.editable))
     const isRowEdit = computed(() => editableCtx.mode.value === 'row')
-    const cellValue = computed(() =>
-      props.column!.dataIndex ? get(props.item, props.column!.dataIndex) : undefined,
-    )
     const key = computed(() => getCellKey(props.rowKey!, props.column.columnKey))
-    const editRow = computed(() => editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
 
-    const cellParams = computed(() => ({
+    // 惰性构造编辑上下文：普通表格（enabled=false）与只读态不触发 getIndexsByKey 等索引查询
+    const buildCellParams = () => ({
       column: props.column,
-      record: isRowEdit.value ? editRow.value : props.item,
+      record: isRowEdit.value
+        ? (editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
+        : props.item,
       recordIndexs: tableContext.getIndexsByKey(props.rowKey!),
-      value: cellValue.value,
+      value: props.column!.dataIndex ? get(props.item, props.column!.dataIndex) : undefined,
       updateValue: () => {},
       updateRecord: () => {},
       setFieldValue: () => {},
-    }))
+    })
 
     const editable = computed(() => {
       if (!editableCtx.enabled.value || !config.value) return false
-      return getColumnEditableFlag(config.value, cellParams.value) ?? true
+      return getColumnEditableFlag(config.value, buildCellParams()) ?? true
     })
-
-    const triggers = computed<EditableTrigger[]>(() => {
-      const trigger = config.value?.trigger ?? editableCtx.trigger.value
-      return Array.isArray(trigger) ? trigger : [trigger]
-    })
-
-    const keepEdit = computed(() => getColumnKeepEdit(config.value, cellParams.value))
 
     const isEditing = computed(() => {
       if (!editable.value) return false
@@ -84,7 +78,7 @@ export default defineComponent({
       if (
         shouldKeepEditing({
           editMode: editableCtx.editMode.value,
-          keepEdit: keepEdit.value,
+          keepEdit: getColumnKeepEdit(config.value, buildCellParams()),
         })
       ) {
         return true
@@ -95,7 +89,10 @@ export default defineComponent({
     const onCellEvent = (e: MouseEvent, trigger: EditableTrigger) => {
       // 行编辑只通过操作列的编辑按钮（startEditRow / startEdit(rowKey)）激活，点击单元格不进入编辑态
       if (isRowEdit.value) return
-      if (!editable.value || !triggers.value.includes(trigger)) return
+      if (!editable.value) return
+      const configuredTrigger = config.value?.trigger ?? editableCtx.trigger.value
+      const triggers = Array.isArray(configuredTrigger) ? configuredTrigger : [configuredTrigger]
+      if (!triggers.includes(trigger)) return
       editableCtx.startEdit(props.rowKey!, props.column.columnKey)
       e.stopPropagation()
       e.preventDefault()
@@ -106,7 +103,6 @@ export default defineComponent({
       key,
       isEditing,
       editable,
-      editRow,
       isRowEdit,
       onCellEvent,
     }

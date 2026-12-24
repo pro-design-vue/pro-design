@@ -16,7 +16,7 @@ import { useInjectSlots } from '../context/TableSlotsContext'
 import { useInjectTable } from '../context/TableContext'
 import { AUTO_HEADER_HEIGHT } from '../../utils/constant'
 import { ensureValidVNode } from '../../utils/util'
-import { isColumnRequired } from '../../utils/editable'
+import { isColumnRequired } from '../../utils/editableCore'
 import { RenderVNode } from '@pro-design-vue/utils'
 
 export default defineComponent({

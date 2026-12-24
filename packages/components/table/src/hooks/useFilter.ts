@@ -26,7 +26,7 @@ import { computed, watchEffect, ref } from 'vue'
 import dayjs from 'dayjs'
 import { isEqual } from '@pro-design-vue/utils'
 import { normalizeFilterValue, resolveFilterFieldType } from '../utils/util'
-import { getDefaultDateFormat } from '../utils/editable'
+import { getDefaultDateFormat } from '../utils/editableCore'
 
 const DATE_FILTER_FIELD_TYPES = ['date', 'dateRange', 'time', 'timeRange']
 

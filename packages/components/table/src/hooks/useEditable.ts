@@ -17,7 +17,7 @@ import type {
   EditableSaveError,
   EditableTrigger,
   EditableValidateScope,
-} from '../utils/editable'
+} from '../utils/editableCore'
 
 import { computed, inject, nextTick, provide, reactive, shallowRef, triggerRef, watch } from 'vue'
 import { message } from 'ant-design-vue'
@@ -29,7 +29,7 @@ import {
   hasEditableColumn,
   insertRecord,
   matchesValidateScope,
-} from '../utils/editable'
+} from '../utils/editableCore'
 import { getCellKey } from '../utils/util'
 
 function deleteEditValue(

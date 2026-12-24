@@ -8,7 +8,7 @@ import dayjs from 'dayjs'
 
 import type { ProTableDateFormatter } from '../components/interface'
 import { LRUCache } from './lruCache'
-import { extractOptionText, formatDisplayValue, getDefaultDateFormat } from './editable'
+import { extractOptionText, formatDisplayValue, getDefaultDateFormat } from './editableCore'
 
 export interface FormatValueTypeContext {
   index?: number

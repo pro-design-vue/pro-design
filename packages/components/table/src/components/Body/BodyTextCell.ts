@@ -24,7 +24,7 @@ import {
 import { isEventSupported } from '../../utils/events'
 import { isIOSUserAgent } from '../../utils/browser'
 import { get, isObject, runFunction } from '@pro-design-vue/utils'
-import { getColumnEditable } from '../../utils/editable'
+import { getColumnEditable } from '../../utils/editableCore'
 import { cellResize } from '@pro-design-vue/directives'
 import { useIntl, useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { ProClipboard } from '@pro-design-vue/components/clipboard'
@@ -121,21 +121,26 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
       : rawValue
     : undefined
   const recordIndexs = tableContext.getIndexsByKey(rowKey!)
-  const cellParams = {
-    column: column!.originColumn ?? column,
-    record: item,
-    recordIndexs,
-    value,
-    updateValue: () => {},
-    updateRecord: () => {},
-    setFieldValue: () => {},
+  let rawDisplayOptions = runFunction(column?.valueEnum, props.item)
+  // 仅在没有 valueEnum 且列配置了 editable.fieldProps 时才求值，避免普通表格每格重复执行函数式 fieldProps
+  if (!rawDisplayOptions && column?.editable) {
+    const editableConfig = getColumnEditable(column.editable)
+    const fieldProps = editableConfig?.fieldProps
+    if (fieldProps) {
+      const cellParams = {
+        column: column!.originColumn ?? column,
+        record: item,
+        recordIndexs,
+        value,
+        updateValue: () => {},
+        updateRecord: () => {},
+        setFieldValue: () => {},
+      }
+      const editableFieldProps = runFunction(fieldProps, cellParams) || {}
+      rawDisplayOptions = editableFieldProps.options ?? editableFieldProps.treeData
+    }
   }
-  const rawValueEnumOptions = runFunction(column?.valueEnum, props.item)
-  const editableConfig = getColumnEditable(column?.editable)
-  const editableFieldProps = runFunction(editableConfig?.fieldProps, cellParams) || {}
-  const rawEditableOptions = editableFieldProps.options ?? editableFieldProps.treeData
-  const rawDisplayOptions = rawValueEnumOptions || rawEditableOptions
-  const valueEnum = normalizeDisplayOptions(rawDisplayOptions)
+  const valueEnum = rawDisplayOptions ? normalizeDisplayOptions(rawDisplayOptions) : undefined
   let tooltipTitle = value
   const valueStatus = runFunction(column?.valueStatus, value, props.item, valueEnum?.[value])
 

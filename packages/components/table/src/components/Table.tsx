@@ -44,7 +44,7 @@ import InteralTable from './InteralTable.vue'
 import ToolBar from './ToolBar/ToolBar.vue'
 import Alert from './Alert.vue'
 import FormRender from './Form/Form'
-import { getEditableFieldTypeFromValueType } from '../utils/editable'
+import { getEditableFieldTypeFromValueType } from '../utils/editableCore'
 
 import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
 import type {
