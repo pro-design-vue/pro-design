@@ -17,7 +17,7 @@ table/demo
 
 :::
 
-### 基本使用
+## 基本使用
 
 简单表格，使用分页切换数据。使用边框线、斑马纹等清晰呈现各数据单元格边界线，辅助信息区隔。
 
@@ -27,7 +27,7 @@ table/basic
 
 :::
 
-### 远程加载数据
+## 远程加载数据
 
 `request` 是 ProTable 最重要的 API，request 会返回一个对象。对象中需要 `data`；`success === false` 会中止渲染，未返回 `total` 时按 `data.length` 走前端分页。`request` 会接管 `loading` 的设置，同时在查询表单查询时和 `params` 参数发生修改时重新执行。函数第 4 个参数为 `AbortController`，可用于取消过期请求。
 
@@ -47,7 +47,7 @@ table/request
 
 :::
 
-### 查询表单
+## 查询表单
 
 `ProTable` 会根据列来生成一个 Form，用于筛选列表数据，最后的值会根据通过 `request` 的第一个参数返回。通过列配置 `hideInSearch` 和 `hideInTable` 灵活控制列是显示在 table 中还是 form 中。
 
@@ -63,7 +63,7 @@ table/search
 
 :::
 
-### 查询参数预处理
+## 查询参数预处理
 
 配置 `before-search-submit` 可以在查询表单提交后、发起 `request` 之前改写参数，常用于把日期区间拆成 `startDate` / `endDate`、去除空白关键字、补充固定筛选条件等。入参是查询表单的值（不含分页），返回值经 `omitUndefined` 处理后与分页参数合并，作为 `request` 的查询参数。
 
@@ -73,7 +73,7 @@ table/before-search-submit
 
 :::
 
-### 列表工具栏
+## 列表工具栏
 
 用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，配置表格属性 `tool-bar=false` 隐藏工具栏。
 
@@ -86,13 +86,13 @@ table/tool-bar
 
 :::
 
-### 可编辑表格
+## 可编辑表格
 
 `ProTable` 内置可编辑能力，支持**单元格编辑**和**整行编辑**，两种方式可以单独使用，也可以组合使用。所有编辑配置统一使用 `editable`：列级配置描述单元格如何编辑，表格级配置描述编辑模式、编辑行和保存行为。
 
 完整的编辑模式、编辑器类型、校验、联动选项、实例方法与 Form 集成说明见独立文档 [ProTable - 可编辑表格](/component/table-editable)。
 
-### 固定表头和列
+## 固定表头和列
 
 对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据。对于数据量非常大且没有分页的数据，可以固定表头，竖向滚动查看其它数据。如果数据行和列都非常多，建议开启 `virtual` 虚拟滚动。
 
@@ -110,7 +110,7 @@ table/fixed
 
 :::
 
-### 表头吸顶/分页吸底
+## 表头吸顶/分页吸底
 
 - 表头吸顶，设置 `sticky` 即可（默认开启）。需要调整吸顶偏移及更多行为时使用对象：`sticky: { offsetTop: 80 }`（兼容旧字段 `offsetHeader`）。
 - 分页器吸底、横向滚动条吸底现在统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 会让分页器和滚动条一起吸底。
@@ -127,7 +127,7 @@ table/sticky
 
 :::
 
-### 合并表头/单元格
+## 合并表头/单元格
 
 根据数据结构，可以将表格中的行列进行合并。
 
@@ -140,7 +140,7 @@ table/group
 
 :::
 
-### 合并单元格 + 虚拟滚动（大数据量）
+## 合并单元格 + 虚拟滚动（大数据量）
 
 在虚拟滚动场景下合并单元格时，需要保证**合并的起始行始终被渲染**。由于虚拟滚动只渲染可视区域内的行，如果起始行被滚出视口，而它的 `rowSpan` 又覆盖了下方仍在可视区域内的行，就会出现合并单元格缺失的情况。
 
@@ -158,7 +158,7 @@ table/virtual-merge
 - 如果合并跨度确实很大，建议关闭 `virtual`，改用分页加载。
 - 或者放弃纵向合并，改用每一行都显示分组标识，并使用样式隐藏相邻行的边框，达到视觉上的合并效果。
 
-### 表头分组
+## 表头分组
 
 表头数据标签可采用分组呈现，表述信息层级包含关系。
 
@@ -172,7 +172,7 @@ table/grouping-columns
 
 :::
 
-### 滚动到指定位置
+## 滚动到指定位置
 
 通过 `scrollTo` 方法滚动到指定位置，默认不开启动画。
 
@@ -184,7 +184,7 @@ table/scroll
 
 :::
 
-### Tooltip 自定义提示
+## Tooltip 自定义提示
 
 使用 `tooltip.title` 自定义更加友好的单元格提示。
 
@@ -200,7 +200,7 @@ table/tooltip
 
 :::
 
-### 日期格式化
+## 日期格式化
 
 `dateFormatter` 用于在只读展示层统一控制 `date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 的展示格式，同时决定日期类过滤值对外输出的格式；不影响搜索表单提交和编辑态行为。具体过滤值规则见「受控过滤与排序」。
 
@@ -250,7 +250,7 @@ table/date-formatter
 
 ::::
 
-### 一键复制
+## 一键复制
 
 给列配置 `copy: true` 后，只读单元格整格点击即可复制原始单元格值。复制内容由原始值序列化得到：字符串原样复制，数字/布尔值转为字符串，dayjs 按 `YYYY-MM-DD HH:mm:ss` 格式化，数组/对象用 `JSON.stringify`。
 
@@ -283,7 +283,7 @@ table/copy-ellipsis
 
 :::
 
-### 单元格超出省略
+## 单元格超出省略
 
 支持单元格文本超出省略，支持文本多行超出省略。表头标题超出自动省略，如果表头标题不想省略，参考自动高度。
 
@@ -297,7 +297,7 @@ table/ellipsis
 
 :::
 
-### 自动高度
+## 自动高度
 
 配置表格属性 `auto-header-height` 开启表头自动高度。拖动第一列查看效果吧。
 
@@ -315,11 +315,11 @@ table/auto-height
 
 :::
 
-### 列宽拖拽与文本换行
+## 列宽拖拽与文本换行
 
 设置表格属性 `column-resizable` 后，所有配置了 `width` 的叶子列都可以拖拽调整宽度；也可以只在某一列上设置 `resizable`。配合列的 `minWidth` / `maxWidth` 可以限制拖拽范围，未设置 `width` 的列会参与剩余宽度分配。
 
-#### 列宽分配规则
+## 列宽分配规则
 
 - **未设置 `width` 的叶子列是自动列**：组件按容器宽度计算其宽度，吸收其余固定列之外的全部剩余空间；多个自动列时平均分配，最后一列拿取整余量。可用 `minWidth` / `maxWidth` 限制自动列的范围。
 - **显式设置 `width` 的列保持固定宽度**：不会被容器宽度拉伸，也不参与剩余宽度分配。
@@ -344,7 +344,7 @@ table/column-resizable
 
 :::
 
-### 表尾总结栏
+## 表尾总结栏
 
 支持三种方式设置总结栏，**同时存在时优先级：插槽 `#summary` > `summary` prop > 列级 `column.summary`**。
 
@@ -399,6 +399,8 @@ table/column-resizable
 />
 ```
 
+开启 `column-resizable` 后拖拽列宽，总结栏单元格（含跨列合并）会同步跟随表头/表体列宽变化，吸顶/吸底场景一致。
+
 
 :::demo
 
@@ -406,7 +408,7 @@ table/summary
 
 :::
 
-### 总结栏单元格配置
+## 总结栏单元格配置
 
 总结栏单元格内容的渲染优先级为：`render` > `value` > `text` > `method`。即：
 
@@ -427,7 +429,7 @@ table/summary
 }
 ```
 
-#### 列级 `column.summary`
+## 列级 `column.summary`
 
 `column.summary` 支持 `boolean` 简写或完整配置 `TableColumnSummaryConfig`：
 
@@ -469,7 +471,7 @@ table/summary
 
 注意：`colSpan` 会向右覆盖后续列，被覆盖的列在该总结行中无需再配置 `summary`。
 
-#### 表格级 `summary` prop
+## 表格级 `summary` prop
 
 `summary` 为 `TableSummaryConfig[]`，每行 `cells` 为 `TableSummaryCellConfig`。相比列级配置，额外支持定位字段：
 
@@ -519,7 +521,7 @@ table/summary
 />
 ```
 
-### 自定义样式
+## 自定义样式
 
 自定义 `Header、Body、Summary、Row、Cell` 的样式。由于有固定列、固定行等功能，没有办法简单地改变样式。
 
@@ -529,141 +531,15 @@ table/custom-style
 
 :::
 
-### 只读展示类型（valueType）
+## 只读展示类型（valueType）
 
-列的 `valueType` 只控制只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；它只影响展示，不影响搜索和编辑。搜索仍使用列顶层 `fieldType` / `fieldProps`，编辑仍使用 `editable.fieldType` / `editable.component` / `editable.fieldProps`。
+列的 `valueType` 决定只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；编辑态、搜索表单、列头筛选还会各自从 `valueType` 推导默认控件，可分别显式覆盖。
 
-| 分类       | valueType       | 只读展示                                                 |
-| ---------- | --------------- | -------------------------------------------------------- |
-| 文本与数值 | `text`          | 原样展示文本                                             |
-| 文本与数值 | `textarea`      | 原样展示长文本                                           |
-| 文本与数值 | `password`      | 固定掩码 `••••••`                                        |
-| 文本与数值 | `digit`         | 数字千分位，例如 `12,345`                                |
-| 文本与数值 | `digitRange`    | 数字区间，例如 `1,000 ~ 2,000`                           |
-| 文本与数值 | `percent`       | 小数转百分比，例如 `0.256` 显示为 `25.6%`                |
-| 文本与数值 | `second`        | 秒数转可读时长，例如 `3661` 显示为 `1小时1分1秒`         |
-| 文本与数值 | `money`         | 人民币金额，例如 `12345.6` 显示为 `¥12,345.60`           |
-| 文本与数值 | `code`          | 行内代码样式                                             |
-| 文本与数值 | `jsonCode`      | `JSON.stringify(value, null, 2)` 的块级代码样式          |
-| 选择类     | `select`        | 从 `valueEnum` 反查单项文本                              |
-| 选择类     | `radioGroup`    | 从 `valueEnum` 反查单选文本                              |
-| 选择类     | `checkboxGroup` | 从 `valueEnum` 反查多选文本，以 `、` 连接                |
-| 选择类     | `switch`        | 显示 `是` / `否`                                         |
-| 树与级联   | `treeSelect`    | 递归从 `valueEnum` / `editable.fieldProps.treeData` 反查树节点文本，`children` 支持嵌套 |
-| 树与级联   | `cascader`      | 从数组 `valueEnum` 反查级联路径，例如 `广州 / 天河`      |
-| 日期时间   | `date`          | dayjs 值按 `YYYY-MM-DD` 展示                             |
-| 日期时间   | `dateRange`     | dayjs 区间按 `YYYY-MM-DD ~ YYYY-MM-DD` 展示              |
-| 日期时间   | `dateTime`      | dayjs 值按 `YYYY-MM-DD HH:mm:ss` 展示                    |
-| 日期时间   | `dateTimeRange` | dayjs 区间按 `YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss` 展示 |
-| 日期时间   | `time`          | dayjs 值按 `HH:mm:ss` 展示                               |
-| 日期时间   | `timeRange`     | dayjs 区间按 `HH:mm:ss ~ HH:mm:ss` 展示                  |
-| 日期时间   | `fromNow`       | 相对时间，例如 `3分钟前` / `2小时后`                     |
-| 展示型     | `color`         | 18×18 色块 + 色值                                        |
-| 展示型     | `index`         | 当前行序号，跨页连续，不需要 `dataIndex`                 |
-| 展示型     | `indexBorder`   | 浅蓝 pill 样式的当前行序号，跨页连续，不需要 `dataIndex` |
-| 展示型     | `avatar`        | Ant Design Vue `Avatar`，值作为图片地址                           |
-| 展示型     | `image`         | Ant Design Vue `Image`，hover 只显示眼睛图标                      |
-| 展示型     | `progress`      | Ant Design Vue `Progress`，值作为百分比                           |
-| 展示型     | `rate`          | 紧凑只读星级，支持半星                                   |
-| 展示型     | `slider`        | 只读进度条 + 数值                                        |
-
-### valueType 与编辑、搜索的映射
-
-`valueType` 只决定只读展示，但编辑态和搜索表单**默认**会从 `valueType` 推导出对应的编辑器。显式指定 `editable.fieldType` 或 `search.fieldType` 时，推导值会被覆盖。
-
-| valueType | 只读展示 | 可编辑表格 editable.fieldType | 搜索表单 search.fieldType | 备注 |
-| --- | --- | --- | --- | --- |
-| `text` | 原样展示 | `text` | `text` | 默认值 |
-| `textarea` | 原样展示 | `textarea` | `text` | 搜索无 textarea，回退 text |
-| `password` | 固定掩码 | `password` | `text` | 搜索无 password，回退 text |
-| `digit` | 数字千分位 | `digit` | `digit` | |
-| `digitRange` | 数字区间 | `text` | `digitRange` | 可编辑表格无区间编辑器，回退 text |
-| `percent` | 小数转百分比 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
-| `second` | 秒数转可读时长 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
-| `money` | ¥ 千分位金额 | `digit` | `digit` | 编辑和搜索按 digit 处理 |
-| `code` | 行内代码样式 | `text` | `text` | 无对应编辑器 |
-| `jsonCode` | 块级代码样式 | `text` | `text` | 无对应编辑器 |
-| `select` | valueEnum 反查文本 | `select` | `select` | 需要 valueEnum |
-| `radioGroup` | valueEnum 反查文本 | `radioGroup` | `select` | 搜索无 radioGroup，回退 select |
-| `checkboxGroup` | valueEnum 反查文本 | `checkboxGroup` | `select` | 搜索无 checkboxGroup，回退 select |
-| `switch` | 是 / 否 | `switch` | `switch` | |
-| `treeSelect` | 递归反查树节点文本 | `treeSelect` | `treeSelect` | 数据源支持 children / options / treeData |
-| `cascader` | 反查级联路径 | `cascader` | `cascader` | 数据源支持 children / options |
-| `date` | YYYY-MM-DD | `date` | `date` | |
-| `dateRange` | YYYY-MM-DD ~ YYYY-MM-DD | `dateRange` | `dateRange` | |
-| `dateTime` | YYYY-MM-DD HH:mm:ss | `date` | `date` | 无独立日期时间编辑器，回退 date |
-| `dateTimeRange` | YYYY-MM-DD HH:mm:ss ~ YYYY-MM-DD HH:mm:ss | `dateRange` | `dateRange` | 无独立区间编辑器，回退 dateRange |
-| `fromNow` | 相对时间 | `date` | `date` | 只读展示为相对时间，编辑/搜索回退 date |
-| `time` | HH:mm:ss | `time` | `time` | |
-| `timeRange` | HH:mm:ss ~ HH:mm:ss | `timeRange` | `timeRange` | |
-| `color` | 色块 + 色值 | `color` | `text` | 搜索无 color，回退 text |
-| `rate` | 只读星级 | `rate` | `rate` | |
-| `slider` | 只读进度条 + 数值 | `slider` | `slider` | |
-| `index` / `indexBorder` | 行序号 | `text` | `text` | 展示型，通常不参与编辑/搜索 |
-| `avatar` / `image` | 头像 / 图片 | `text` | `text` | 展示型，通常不参与编辑/搜索 |
-| `progress` | 进度条 | `text` | `text` | 展示型，通常不参与编辑/搜索 |
-
-说明：
-- 推导出的 fieldType 是默认值；`editable.fieldType` 或 `search.fieldType` 显式存在时**优先使用**。
-- 对于搜索表单，若 `valueType` 无对应表单组件，推导结果为 undefined，搜索表单会回退为 text 输入框；这类展示型列建议配合 `hideInSearch: true` 使用。
-- 可编辑表格中，若 `valueType` 无对应编辑器，编辑单元格会回退为 text 输入框。
-
-`fromNow` 的相对时间、`money` 的货币符号与千分位、`digit` / `digitRange` 的数字格式，以及 `switch` 的“是/否”、`second` 的“秒/分/小时”均跟随 `ProConfigProvider` 的 `locale` / `intl`：相对时间由 `Intl.RelativeTimeFormat` 按语言生成，货币符号取 `intl` 的 `moneySymbol`，其余文案取 `valueType.*` 语言包。未配置时默认 `zh-CN`。
-
-```vue
-// 最简写法：只写 valueType，编辑和搜索自动推导
-{
-  title: '状态',
-  dataIndex: 'status',
-  valueType: 'select',
-  valueEnum: StatusValueEnum,
-}
-
-// 覆盖编辑/搜索组件
-{
-  title: '完成率',
-  dataIndex: 'percent',
-  valueType: 'percent',
-  editable: { fieldType: 'digit' },  // 编辑时按数字输入
-  search: { fieldType: 'digit' },     // 搜索时按数字输入
-}
-```
-
-本轮视觉优化不改单元格左右 padding；星级尺寸与外边距收紧只作用于 valueType 的只读星级展示。
-
-日期时间类 `valueType`（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange`）使用内置展示格式，`dateFormatter` 同样适用；`fromNow` 始终展示相对时间，不受 `dateFormatter` 影响。列顶层 `fieldProps` 仅用于查询表单，不参与只读展示；`editable.fieldProps` 仅作用于编辑态。例如给日期列设置 `fieldProps: { format: 'YYYY/MM/DD' }`，只读单元格仍显示 `YYYY-MM-DD`。
-
-`valueEnum` 中原有的 `status` / `color` 元数据仍然保留，命中时会继续渲染 `Badge` / `Tag`。`bodyCell` 插槽和 `customRender.children` 优先于 `valueType`；`renderText` 的返回值会继续交给 `valueType` 格式化。未列出的 `valueType` 退化为原有展示逻辑。
-
-`index` / `indexBorder` 不使用单元格值、`valueEnum` 或 `renderText`；`bodyCell` 插槽和 `customRender.children` 仍然优先。分页时使用跨页连续序号，无分页时等同于页内序号。
+完整的 31 个 `valueType` 四链路映射关系（只读展示 / `editable.fieldType` / `search.fieldType` / `filter.fieldType`）、分类说明、选项来源、国际化与示例见独立文档 [ProTable - valueType 展示类型](/component/table-value-type)。
 
 无显式 `key` 且 `dataIndex` 重复的列会自动生成唯一列标识（`dataIndex` + 列索引），无需强制指定 `key`。若需要稳定的持久化配置（列宽、显隐、排序），仍推荐显式指定 `key`。`index` / `indexBorder` 不需要 `dataIndex`。
 
-::::demo
-
-table/value-type
-
-::::
-
-```vue
-{
-  title: '创建时间',
-  dataIndex: 'createdAt',
-  valueType: 'date',
-},
-{
-  title: '完成率',
-  dataIndex: 'percent',
-  valueType: 'percent',
-},
-{
-  title: '动态类型',
-  dataIndex: 'value',
-  valueType: (record) => (record.kind === 'percent' ? 'percent' : 'text'),
-},
-```
-
-### 自定义表头/单元格
+## 自定义表头/单元格
 
 表头标题默认使用 `title` 渲染，自定义标题则有以下 2 种方式：
 
@@ -690,7 +566,7 @@ table/custom-render-jsx
 
 :::
 
-### 虚拟滚动
+## 虚拟滚动
 
 虚拟滚动提升渲染速度，树形数据、展开内容、嵌套子表格、行列合并、自动行高、横向、纵向、吸顶、固定头、固定列等等一切都支持虚拟滚动。
 
@@ -709,7 +585,7 @@ table/virtual-large
 
 :::
 
-### 分页配置
+## 分页配置
 
 组件默认开启了分页，你不但可以通过表格属性 `pagination` 配置显示或隐藏，还可以配置显示位置。你还可以配置 [Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api) 组件的其它部分属性。
 
@@ -724,7 +600,7 @@ table/pagination
 
 :::
 
-### 拖拽排序
+## 拖拽排序
 
 支持拖拽表格行调整顺序，支持拖拽表头调整列顺序。支持拖拽表头调整列宽。
 
@@ -748,7 +624,7 @@ table/dragable
 
 :::
 
-#### 树形拖拽排序
+## 树形拖拽排序
 
 对于带有 `children` 的树形数据，同样可以开启行拖拽排序。拖拽时既支持同层级子节点之间排序，也支持拖拽到其它节点的子节点中。组件内部会维护嵌套数据的位置。
 
@@ -758,7 +634,7 @@ table/tree-dragable
 
 ::::
 
-### 过滤和排序
+## 过滤和排序
 
 对某一列数据进行筛选，使用列的 `filters` 属性来指定需要筛选菜单的列，`onFilter` 用于筛选当前数据，`filterMultiple` 用于指定多选和单选。
 
@@ -785,7 +661,7 @@ table/tree-dragable
 | `defaultValue` | 默认值                                         | `any`                                                                                                                                                                                        |
 | `onFilter`  | 新版 `filter` 配置中的自定义前端过滤函数，每条记录调用一次                                          | `(value, record) => boolean`                                                                                                                                                                 |
 
-#### `filter` 函数简写
+## `filter` 函数简写
 
 只需要自定义匹配逻辑时，直接把函数传给 `filter`，与 `sorter: (a, b) => number` 的写法一致：
 
@@ -799,7 +675,7 @@ table/tree-dragable
 
 该写法等价于 `filter: { onFilter: ... }`。`fieldType` 仍从列 `valueType` 推导（推导不出默认 `text`），`fieldProps` / `valueEnum` / `defaultValue` 等属性均取默认值；需要配置这些属性时，请使用对象形式并把函数放在 `onFilter` 字段。
 
-#### `filter` 简写与选项来源
+## `filter` 简写与选项来源
 
 `filter` 也支持简写为 `true`，仅表示开启表头过滤。此时过滤控件类型仍由 `valueType` 推导（推导不出时默认 `text`），并不会因为是布尔列就固定为 `switch`。选择类控件的选项按以下优先级获取：
 
@@ -837,7 +713,7 @@ table/tree-dragable
 
 空值记录（`null` / `undefined` / `''`）不会命中任何默认过滤规则；受控 `filters` 传入空数组（如 `{ status: [] }`）视为清除该列过滤。
 
-#### 复杂 filter 配置
+## 复杂 filter 配置
 
 当需要更精细的控制时，`filter` 可以传入对象，在不显式指定 `fieldType` 的情况下通过 `valueType` 推导控件类型，并配合 `fieldProps`、`defaultValue`、`onFilter` 等实现复杂过滤：
 
@@ -892,7 +768,7 @@ table/tree-dragable
 - `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` 设置初始值，不要与 `defaultFilters` 混用。
 - `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；`value` 为该列当前的过滤值（单值控件为基础类型，区间为 `[start, end]`，多选为数组），每条记录调用一次。未提供时按默认规则匹配。
 
-##### 清除过滤
+## 清除过滤
 
 - 控件内清除：通过 `filter.fieldProps.allowClear` 开启清除按钮，用户点击即可清空当前列过滤并立即生效。
 - 代码清除：使用表格级受控 `v-model:filters`，删除对应 `columnKey` 即可清空该列过滤。
@@ -903,7 +779,7 @@ table/filter-advanced
 
 ::::
 
-#### 完整示例
+## 完整示例
 
 以下示例覆盖了常用的 `filter.fieldType` 类型：
 
@@ -926,7 +802,7 @@ table/sorter-filter
 
 :::
 
-### 受控过滤与排序
+## 受控过滤与排序
 
 通过表格属性 `filters` / `sorters` 在表格级别统一控制过滤和排序状态。
 
@@ -947,7 +823,7 @@ table/table-level-state
 
 ::::
 
-### 可选择
+## 可选择
 
 在涉及到表单选择、或批量操作场景中，可在数据行前直接单选或多选操作对象。
 
@@ -967,7 +843,7 @@ table/selection
 
 :::
 
-### 受控选中与提示栏
+## 受控选中与提示栏
 
 选中项支持 `v-model:selectedRowKeys`（优先级高于 `rowSelection.selectedRowKeys`），提示栏显隐支持 `v-model:showAlert`。
 
@@ -981,7 +857,7 @@ table/controlled-selection
 
 :::
 
-### 树形结构
+## 树形结构
 
 表格支持树形数据的展示，当数据中有 `children` 字段时会自动展示为树形表格，如果不需要或配置为其他字段可以用 `childrenColumnName` 进行配置。
 
@@ -995,7 +871,7 @@ table/expand-tree
 
 :::
 
-### 轮询更新数据
+## 轮询更新数据
 
 配置表格属性 `polling` 可开启定时轮询请求，`polling` 最低不能小于 `2000` ms。轮询模式下不显示 loading。
 
@@ -1005,7 +881,7 @@ table/polling
 
 :::
 
-### 列状态保持
+## 列状态保持
 
 配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。列顺序持久化需开启 `columnDrag`，列宽持久化需开启 `columnResizable` 或为列设置 `resizable`。
 
@@ -1015,7 +891,7 @@ table/columns-state
 
 :::
 
-### 上下文菜单
+## 上下文菜单
 
 配置表格属性 `hasContextmenuPopup=true` 开启单元格右键菜单，通过 `contextmenuPopup` 插槽自定义菜单内容。
 

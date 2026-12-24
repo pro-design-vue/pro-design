@@ -48,7 +48,7 @@ type Sorters = Record<string, SortOrder>
 `directions` 和 `showTooltip` 只有在使用**对象形式的 `sorter`** 时才能配置。`sorter: true` 与 `sorter: function` 写法没有地方承载这两个字段。
 :::
 
-### 基本使用
+## 基本使用
 
 单列排序的三种写法，以及自定义方向循环顺序。
 
@@ -76,7 +76,7 @@ table-sort/multiple
 
 ## 受控排序
 
-### v-model:sorters
+## v-model:sorters
 
 用 `v-model:sorters` 双向绑定表格级排序状态：
 
@@ -84,7 +84,7 @@ table-sort/multiple
 - **外部设置**：直接修改绑定的 ref → 表格排序被覆盖为新值。
 - 这与普通表单控件的 v-model 语义一致：用户操作可写回，外部设置能覆盖。
 
-### 非受控：defaultSorters
+## 非受控：defaultSorters
 
 不需要外部控制时，用 `defaultSorters` 提供初始排序，后续由用户点击表头自行切换：
 
@@ -100,7 +100,7 @@ table-sort/multiple
 过滤/排序状态存在初始值时（受控 `filters` / `sorters`，或非受控默认值）视为数据发生变化：会触发一次 `onChange`（`extra.action === 'init'`），后端模式下的首次 `request` 也会携带归一化后的过滤/排序值。`onSortersChange` / `onFiltersChange` 不因初始化触发。
 :::
 
-### onSortersChange
+## onSortersChange
 
 排序变化事件，签名：
 

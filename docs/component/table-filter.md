@@ -42,7 +42,7 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 列上的 `filters` 列表（`{ text, value }[]`）配合 `onFilter` 是 antd 风格的旧版写法，仍然支持，过滤值为选中的 key 数组。新代码推荐用 `filter` 配置。
 :::
 
-### 自定义输出字段：filter.field
+## 自定义输出字段：filter.field
 
 默认情况下过滤值对外以列 `columnKey` 为键输出。配置 `filter.field` 可改用自定义字段名，便于与后端查询参数对齐；原列 key 保留，别名作为增量字段一并输出。
 
@@ -60,7 +60,7 @@ filter: { fieldType: 'dateRange', field: 'startTime|endTime' }
 - 真实列 key 始终优先：主值无条件写入；别名仅在名称未被占用时写入，别名之间冲突时先写入者保留。
 - 全部对外过滤出口（`v-model:filters`、`onFiltersChange`、`onChange`、`request` 第 3 参）均包含别名；内部过滤与受控回写仍用原列 key。
 
-### 基本使用
+## 基本使用
 
 单值、多选、区间与日期过滤。
 
@@ -72,7 +72,7 @@ table-filter/basic
 
 ## 受控过滤
 
-### v-model:filters
+## v-model:filters
 
 用 `v-model:filters` 双向绑定表格级过滤状态：
 
@@ -81,7 +81,7 @@ table-filter/basic
 - **局部更新**：只改某列时建议展开现有对象，例如 `filters.value = { ...filters.value, age: 28 }`，避免把其他列已生效的过滤值一起覆盖掉。
 - 语义与普通表单控件的 v-model 一致：用户操作可写回，外部设置能覆盖。
 
-### 非受控：defaultFilters
+## 非受控：defaultFilters
 
 不需要外部控制时，用 `defaultFilters` 提供初始过滤，后续由用户操作自行切换：
 
