@@ -491,8 +491,7 @@ const rowSelection = {
 />
 ```
 
-- `sticky` 默认 `true`（吸顶偏移 0）。`offsetTop` / `offsetHeader` 对齐固定导航栏高度，`offsetBottom` 对齐固定底栏。
-- `paginationSticky` / `horizontalScrollSticky` 仍然可用，但已被废弃，建议迁移到 `sticky` 对象。
+- `sticky` 默认 `true`（吸顶偏移 0）。`offsetTop` 对齐固定导航栏高度，`offsetBottom` 对齐固定底栏。
 - 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动、表头常驻，吸顶吸底自动失效；全屏时同样失效。
 - 吸顶失效先排查祖先元素的 `overflow`。
 
@@ -516,7 +515,7 @@ const rowSelection = {
 />
 ```
 
-`summary-position` 控制总结栏位置（`summary-fixed` 已废弃，仍可兼容）：
+`summary-position` 控制总结栏位置：
 
 - 不设置：绝对定位在表体底部，跟随滚动。
 - `'bottom'` / `true`：排在表体之后，页面级滚动时吸底（需开启 `sticky.bottomSummary`）。

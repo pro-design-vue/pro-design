@@ -45,7 +45,7 @@ filter: { fieldType: 'text', onFilter: (value, record) => ... } // 自定义匹�
 
 函数简写与 `sorter: (a, b) => number` 类似：只提供自定义匹配逻辑，其他属性全部取默认值——`fieldType` 从列 `valueType` 推导（推导不出默认 `text`），`fieldProps` / `valueEnum` / `defaultValue` 均为默认。需要配置这些属性时用对象形式的 `filter.onFilter`。
 
-常用 `fieldType`：`text` / `digit` / `select` / `date` / `dateRange` / `time` / `timeRange` / `digitRange` 等；未指定时按列 `valueType` 推导。旧版 `filters` 选项列表（key 数组）配合 `onFilter` 仍支持。
+常用 `fieldType`：`text` / `digit` / `select` / `date` / `dateRange` / `time` / `timeRange` / `digitRange` 等；未指定时按列 `valueType` 推导。
 
 #### 自定义输出字段：filter.field
 
@@ -74,7 +74,7 @@ filter: { fieldType: 'dateRange', field: 'startTime|endTime' }
 
 日期类过滤值（`date` / `dateRange` / `time` / `timeRange`）通过 `update:filters`、`filtersChange`、`change` 第 2 参、`request` 第 3 参对外输出时，**统一转为字符串或数字，不再返回 dayjs 对象**。
 
-`dateFormatter` 决定输出形态：`'string'`（默认，日期/时间字符串）、`'number'`（时间戳）、`false`（保持 dayjs）、函数（自定义）。区间值逐元素转换；内部过滤匹配仍使用原始 dayjs 值，旧版 `filters` 列表不受影响。
+`dateFormatter` 决定输出形态：`'string'`（默认，日期/时间字符串）、`'number'`（时间戳）、`false`（保持 dayjs）、函数（自定义）。区间值逐元素转换；内部过滤匹配仍使用原始 dayjs 值。
 
 ### request 第 3 参
 

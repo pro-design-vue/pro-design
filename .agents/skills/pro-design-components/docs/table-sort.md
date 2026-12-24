@@ -5,11 +5,11 @@
 ### 表格级排序状态：Sorters
 
 ```ts
-type SortOrder = 'asc' | 'desc' | 'descend' | 'ascend' | null
+type SortOrder = 'asc' | 'desc' | null
 type Sorters = Record<string, SortOrder> // { [columnKey]: 'asc' | 'desc' }
 ```
 
-包入口导出为 `ProTableSorters`。键为列 `columnKey`（未指定时等于 `dataIndex`）；值 `'asc'`/`'desc'`，输入兼容 `'ascend'`/`'descend'` 并归一化。`SortState.sortOrder`、`SorterResult.order`、`normalizeSortOrder` 为内部实现，不对外暴露。
+包入口导出为 `ProTableSorters`。键为列 `columnKey`（未指定时等于 `dataIndex`）；值 `'asc'`/`'desc'`。`SortState.sortOrder`、`SorterResult.order`、`normalizeSortOrder` 为内部实现，不对外暴露。
 
 ### 表格属性
 
