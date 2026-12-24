@@ -150,7 +150,7 @@ test('confirmPublishedVersion retries until registry reports the version', () =>
   assert.equal(calls, 3)
 })
 
-test('confirmPublishedVersion stops after three attempts', () => {
+test('confirmPublishedVersion stops after the configured attempts', () => {
   let calls = 0
 
   const confirmed = confirmPublishedVersion(
@@ -160,8 +160,23 @@ test('confirmPublishedVersion stops after three attempts', () => {
       return ''
     },
     () => {},
+    3,
   )
 
   assert.equal(confirmed, false)
   assert.equal(calls, 3)
+})
+
+test('confirmPublishedVersion allows a longer registry propagation window by default', () => {
+  const outputs = ['', '', '', '', '1.6.1\n']
+  let calls = 0
+
+  const confirmed = confirmPublishedVersion(
+    '1.6.1',
+    () => outputs[calls++] ?? '',
+    () => {},
+  )
+
+  assert.equal(confirmed, true)
+  assert.equal(calls, 5)
 })
