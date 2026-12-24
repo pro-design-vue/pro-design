@@ -12,7 +12,6 @@ const covertFormName = (namePath?: NamePath) => {
   if (!namePath) {
     return undefined
   }
-  if (typeof namePath === 'number') return [namePath]
   return isString(namePath)
     ? namePath.indexOf('.') > -1
       ? namePath.split('.')

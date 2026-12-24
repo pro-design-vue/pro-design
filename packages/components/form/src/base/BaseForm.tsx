@@ -14,16 +14,7 @@ import type {
   TransformerMapType,
 } from '../type'
 
-import {
-  ref,
-  computed,
-  watch,
-  onMounted,
-  onUnmounted,
-  defineComponent,
-  Teleport,
-  shallowRef,
-} from 'vue'
+import { ref, computed, watch, onMounted, defineComponent, Teleport, shallowRef } from 'vue'
 import { Col, Form, FormItem, Spin } from 'ant-design-vue'
 import { cloneDeep, debounce, isEqual, isObject, omit, omitUndefined } from '@pro-design-vue/utils'
 import { baseFormProps } from '../props'
@@ -34,51 +25,13 @@ import { useLinkage } from '../hooks/useLinkage'
 import { convertKeyInitialValue, transformKeySubmitValue, useAction } from '../hooks/useAction'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import covertFormName from '../utils/namePath'
-import { cloneFormValues } from '../utils/formValues'
 import FormSlotsContextProvider from '../context/FormSlotsContext'
-import { useProvideFormItemsRenderer } from '../context/FormItemsRendererContext'
 import FormRowWrapper from '../components/FormRowWrapper'
 import FormItems from '../components/FormItems'
 import FormSubmitter from '../components/FormSubmitter'
 import transformer from '../utils/transformer'
 
 let requestFormCacheId = 0
-
-const FORM_PROPS_EXCLUDE_KEYS = [
-  'colProps',
-  'submitter',
-  'loading',
-  'showLoading',
-  'omitNil',
-  'grid',
-  'theme',
-  'colon',
-  'customUi',
-  'gridSubmitter',
-  'requestAbort',
-  'isKeyPressSubmit',
-  'formKey',
-  'initialValues',
-  'rowProps',
-  'dateFormatter',
-  'params',
-  'readonly',
-  'readonlyProps',
-  'items',
-  'request',
-  'validateMessages',
-  'requiredMark',
-  'labelAlign',
-  'labelCol',
-  'wrapperCol',
-  'submitOnLoading',
-  'onLoadingChange',
-  'onFinish',
-  'onFinishFailed',
-  'onReset',
-  'onValuesChange',
-  'onInit',
-] as const
 
 export default defineComponent({
   name: 'BaseForm',
@@ -87,7 +40,6 @@ export default defineComponent({
     ...baseFormProps(),
   },
   setup(props, { slots, expose, attrs }) {
-    useProvideFormItemsRenderer(FormItems)
     const { form } = useProConfigInject()
     const mountedRef = ref(false)
     const transformerMap = shallowRef<TransformerMapType>(new Map())
@@ -113,7 +65,43 @@ export default defineComponent({
     }))
     const formProps = computed(() => {
       return {
-        ...omitUndefined(omit(props, FORM_PROPS_EXCLUDE_KEYS)),
+        ...omitUndefined(
+          omit(props, [
+            'colProps',
+            'submitter',
+            'loading',
+            'showLoading',
+            'omitNil',
+            'grid',
+            'theme',
+            'colon',
+            'customUi',
+            'gridSubmitter',
+            'requestAbort',
+            'isKeyPressSubmit',
+            'formKey',
+            'initialValues',
+            'rowProps',
+            'dateFormatter',
+            'params',
+            'readonly',
+            'readonlyProps',
+            'items',
+            'request',
+            'validateMessages',
+            'requiredMark',
+            'labelAlign',
+            'labelCol',
+            'wrapperCol',
+            'submitOnLoading',
+            'onLoadingChange',
+            'onFinish',
+            'onFinishFailed',
+            'onReset',
+            'onValuesChange',
+            'onInit',
+          ]),
+        ),
         layout: props.layout ?? 'vertical',
       }
     })
@@ -177,16 +165,10 @@ export default defineComponent({
       },
     )
     const onValuesChange = debounce(() => {
-      if (!props.onValuesChange) return
-      props.onValuesChange(
-        transformKeySubmitValue(
-          cloneFormValues(formData.value),
-          transformerMap.value,
-          props.omitNil,
-        ),
+      props.onValuesChange?.(
+        transformKeySubmitValue(cloneDeep(formData.value), transformerMap.value, props.omitNil),
       )
     }, 200)
-    onUnmounted(() => onValuesChange.cancel())
 
     const onFinish = async () => {
       if (!props.onFinish) return
@@ -195,23 +177,20 @@ export default defineComponent({
         setLoading(true)
       }
 
-      let submitError: unknown
       try {
         const finalValues = transformKeySubmitValue(
-          cloneFormValues(formData.value),
+          cloneDeep(formData.value),
           transformerMap.value,
           props.omitNil,
         )
         await props.onFinish(finalValues)
       } catch (error) {
-        submitError = error
         console.log('🚀 ~ onFinish ~ error:', error)
       } finally {
         if (props.submitOnLoading) {
           setLoading(false)
         }
       }
-      if (submitError) throw submitError
     }
 
     watch(formDataVersion, () => {

@@ -13,7 +13,6 @@ import type {
   RenderedCell,
   ProTableProps,
 } from '../components/interface'
-import type { EditableSaveError } from '../utils/editable'
 
 import { shallowRef, watchEffect, isVNode } from 'vue'
 import { ExpandColumnKey } from './useColumns'
@@ -31,10 +30,10 @@ interface UseCellProps {
   bodyWidth: Ref<number>
   leftWidth: Ref<number>
   centerWidth: Ref<number>
-  startEdit: (rowKey: Key, columnKey?: Key) => boolean
-  stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
-  isEditing: (rowKey: Key, columnKey?: Key) => boolean
+  cancelEditable: (recordKey: Key) => boolean
+  startEditable: (recordKey: Key, recordValue?: any) => boolean
+  saveEditable: (recordKey: Key) => Promise<boolean>
+  isEditable: (recordKey: Key) => boolean
   getColumnPosition: (
     index: number,
     colSpan?: number,
@@ -64,10 +63,10 @@ const useCellProps = ({
   leftWidth,
   centerWidth,
   getRowHeight,
-  startEdit,
-  stopEdit,
-  saveEdit,
-  isEditing,
+  cancelEditable,
+  startEditable,
+  saveEditable,
+  isEditable,
   customCell: contextCustomCell,
 }: UseCellProps): UseCellPropsRes => {
   const allCellProps = shallowRef<Record<string, Record<string, RenderedCell>>>({})
@@ -98,10 +97,10 @@ const useCellProps = ({
         value,
         record,
         index: rowIndex,
-        startEdit,
-        stopEdit,
-        saveEdit,
-        isEditing,
+        cancelEditable,
+        startEditable,
+        saveEditable,
+        isEditable,
         column: originColumn as FinallyColumnType,
       })
       if (

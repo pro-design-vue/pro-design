@@ -15,9 +15,8 @@ import { useFieldValue } from '../hooks/useFieldValue'
 import { get, isEqual, omitUndefined, pickKeys, runFunction } from '@pro-design-vue/utils'
 import FormRowWrapper from './FormRowWrapper'
 import FormColWrapper from './FormColWrapper'
+import FormItems from './FormItems'
 import FormTitle from './FormTitle'
-import covertFormName from '../utils/namePath'
-import { useInjectFormItemsRenderer } from '../context/FormItemsRendererContext'
 
 const NOT_ALLOW_FIELD_TYPES = ['formList', 'formSet', 'group', 'divider']
 
@@ -85,7 +84,6 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const FormItems = useInjectFormItemsRenderer()
     const { formatItems, formData } = useInjectForm()
 
     const { fieldValue, onValueChange } = useFieldValue<any>({
@@ -149,8 +147,7 @@ export default defineComponent({
       }
     })
     return () => {
-      const normalizedName = covertFormName(props.name)
-      if (!FormItems || !normalizedName?.length || !items.value.length) return null
+      if (!props.name?.length || !items.value.length) return null
       return (
         <FormColWrapper colProps={props.colProps}>
           <Form.Item {...restItemProps.value} v-slots={slotsGetter.value}>

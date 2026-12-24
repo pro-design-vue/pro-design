@@ -16,7 +16,6 @@ import type { FlattenRecordsType } from '../../hooks/useFlattenRecords'
 import type { FlattenAllRecordsType } from '../../hooks/useKVMap'
 import type { SelectionsRes } from '../../hooks/useRowSelection'
 import type { SortState } from '../../hooks/useSorter'
-import type { EditableSaveError } from '../../utils/editable'
 import type {
   ColumnsType,
   DragColumnEventInfo,
@@ -41,7 +40,11 @@ type PaginationPos = {
 }
 
 export interface TableContextProps
-  extends CalType, UseColumnsType, FlattenRecordsType, FlattenAllRecordsType, UseCellPropsRes {
+  extends CalType,
+    UseColumnsType,
+    FlattenRecordsType,
+    FlattenAllRecordsType,
+    UseCellPropsRes {
   rawColumns: Ref<ColumnsType>
   bodyHeight: Ref<number>
   scrollTop: Ref<number>
@@ -105,10 +108,10 @@ export interface TableContextProps
   bottomPaginationHeight: Ref<number>
   pos: ComputedRef<PaginationPos>
   rootRef: Ref<HTMLDivElement | undefined>
-  startEdit: (rowKey: Key, columnKey?: Key) => boolean
-  stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, Record<string, any>[]]>
-  isEditing: (rowKey: Key, columnKey?: Key) => boolean
+  cancelEditable: (recordKey: Key) => boolean
+  startEditable: (recordKey: Key, recordValue?: any) => boolean
+  saveEditable: (recordKey: Key) => Promise<boolean>
+  isEditable: (recordKey: Key) => boolean
   paginationInfo: ComputedRef<
     Omit<TablePaginationConfig, 'onChange' | 'onShowSizeChange' | 'position' | 'fieldNames'>
   >

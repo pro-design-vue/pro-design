@@ -9,14 +9,12 @@ import type { ButtonProps } from 'ant-design-vue'
 import type { CSSProperties, PropType, VNode } from 'vue'
 import type { Entity, ProFormItemType } from '../type'
 
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, ref, shallowRef, watch } from 'vue'
 import { Button, Form } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { useInjectForm } from '../context/FormContext'
 import { useFieldValue } from '../hooks/useFieldValue'
-import { cloneFormValues } from '../utils/formValues'
-import { canCopyRow, canRemoveRow } from '../utils/formList'
-import { RenderVNode, cloneDeep, get, omit, runFunction } from '@pro-design-vue/utils'
+import { RenderVNode, cloneDeep, omit, runFunction } from '@pro-design-vue/utils'
 
 import FormListItem from './FormListItem'
 
@@ -140,12 +138,12 @@ export default defineComponent({
       default: undefined,
     },
   },
-  emits: ['after-add', 'after-remvoe', 'after-remove'],
+  emits: ['after-add', 'after-remvoe'],
   setup(props, { slots }) {
     const loading = ref(false)
-    const { prefixCls, formData, formDataVersion } = useInjectForm()
+    const { prefixCls } = useInjectForm()
     const formItemContext = Form.useInjectFormItemContext()
-    const keyRef = ref<{ keys: number[]; id: number }>({
+    const keyRef = shallowRef<{ keys: number[]; id: number }>({
       keys: [],
       id: 0,
     })
@@ -160,11 +158,6 @@ export default defineComponent({
     })
     const count = computed(() => fieldValue.value?.length ?? 0)
 
-    const getListValue = (): Entity[] | undefined => {
-      const value = get(formData.value, props.name!) as Entity[] | undefined
-      return Array.isArray(value) ? value : undefined
-    }
-
     const action: ListOperations = {
       add: async (defaultValue: Entity, index?: number) => {
         if (props.actionGuard?.beforeAddRow) {
@@ -173,24 +166,28 @@ export default defineComponent({
             return false
           }
         }
-        const current = getListValue()
-        const insertIndex =
-          index !== undefined && index >= 0 && index <= (current?.length ?? 0)
-            ? index
-            : (current?.length ?? 0)
-
-        if (current) {
-          current.splice(insertIndex, 0, defaultValue)
-          formDataVersion.value++
-          keyRef.value.keys.splice(insertIndex, 0, keyRef.value.id++)
+        const newValue: Entity[] = fieldValue.value ? [...fieldValue.value] : []
+        if (index !== undefined && index >= 0 && index <= newValue.length) {
+          keyRef.value = {
+            keys: [
+              ...keyRef.value.keys.slice(0, index),
+              keyRef.value.id,
+              ...keyRef.value.keys.slice(index),
+            ],
+            id: keyRef.value.id + 1,
+          }
+          onValueChange([...newValue.slice(0, index), defaultValue, ...newValue.slice(index)])
         } else {
-          onValueChange([defaultValue])
-          keyRef.value.keys.push(keyRef.value.id++)
+          keyRef.value = {
+            keys: [...keyRef.value.keys, keyRef.value.id],
+            id: keyRef.value.id + 1,
+          }
+          onValueChange([...newValue, defaultValue])
         }
         lastActionVersion++
         formItemContext.onFieldChange()
         Promise.resolve().then(() => {
-          props.onAfterAdd?.(defaultValue, index ?? insertIndex, count.value)
+          props.onAfterAdd?.(defaultValue, index!, count.value)
         })
         return true
       },
@@ -201,22 +198,17 @@ export default defineComponent({
             return false
           }
         }
-        const indexes = Array.from(new Set(Array.isArray(index) ? index : [index]))
-          .filter((item) => item >= 0)
-          .sort((a, b) => b - a)
+        const newValue: Entity[] = fieldValue.value ? [...fieldValue.value] : []
+        const indexSet = new Set(Array.isArray(index) ? index : [index])
 
-        if (indexes.length <= 0) {
+        if (indexSet.size <= 0) {
           return false
         }
-        const current = getListValue()
-        if (!current) {
-          return false
+        keyRef.value = {
+          keys: keyRef.value.keys.filter((_, keysIndex) => !indexSet.has(keysIndex)),
+          id: keyRef.value.id,
         }
-        indexes.forEach((item) => {
-          if (item < current.length) current.splice(item, 1)
-          if (item < keyRef.value.keys.length) keyRef.value.keys.splice(item, 1)
-        })
-        formDataVersion.value++
+        onValueChange(newValue.filter((_, valueIndex) => !indexSet.has(valueIndex)))
         lastActionVersion++
         formItemContext.onFieldChange()
         Promise.resolve().then(() => {
@@ -227,13 +219,11 @@ export default defineComponent({
     }
 
     const onAdd = async () => {
-      if (props.creatorButtonProps === false) return
-      loading.value = true
-      try {
+      if (props.creatorButtonProps !== false) {
+        loading.value = true
         let index = count.value
         if (props.creatorButtonProps?.position === 'top') index = 0
         await action.add(cloneDeep(runFunction(props.creatorRecord) || {}), index)
-      } finally {
         loading.value = false
       }
     }
@@ -243,9 +233,7 @@ export default defineComponent({
     }
 
     const onCopy = async (index: number) => {
-      const record = fieldValue.value?.[index]
-      if (typeof record === 'undefined') return
-      await action.add(cloneFormValues(record), count.value + 1)
+      await action.add(cloneDeep(fieldValue.value[index]), count.value + 1)
     }
 
     // add/remove 操作会手动维护 keyRef，此 watcher 只处理外部数据变化（如 reset、initialValues 变化）
@@ -259,15 +247,20 @@ export default defineComponent({
           return
         }
         const len = newVal?.length ?? 0
-        const keys = keyRef.value.keys
-        if (keys.length !== len) {
-          while (keys.length > len) keys.pop()
-          while (keys.length < len) keys.push(keyRef.value.id++)
+        const keysLen = keyRef.value.keys.length
+        if (keysLen !== len) {
+          const newKeys: number[] = []
+          for (let i = 0; i < len; i++) {
+            newKeys.push(keyRef.value.keys[i] ?? keyRef.value.id++)
+          }
+          keyRef.value = { keys: newKeys, id: keyRef.value.id }
         } else if (newVal !== oldVal) {
           // 长度相同但引用变了（reset 场景）：强制生成全新 key，销毁重建子组件
+          const newKeys: number[] = []
           for (let i = 0; i < len; i++) {
-            keys[i] = keyRef.value.id++
+            newKeys.push(keyRef.value.id++)
           }
+          keyRef.value = { keys: newKeys, id: keyRef.value.id }
         }
       },
       {
@@ -336,8 +329,9 @@ export default defineComponent({
                 index={index}
                 items={props.items as any}
                 rowProps={props.rowProps}
-                canRemove={canRemoveRow(count.value, props.min)}
-                canCopy={canCopyRow(count.value, props.max)}
+                min={props.min}
+                max={props.max}
+                count={count.value}
                 record={record}
                 title={props.title}
                 rowTitle={props.rowTitle}

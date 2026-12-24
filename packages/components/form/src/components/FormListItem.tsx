@@ -21,7 +21,7 @@ import { RenderVNode, runFunction } from '@pro-design-vue/utils'
 import getSlot from '../utils/getSlot'
 import covertFormName from '../utils/namePath'
 import FormRowWrapper from './FormRowWrapper'
-import { useInjectFormItemsRenderer } from '../context/FormItemsRendererContext'
+import FormItems from './FormItems'
 
 const NOT_ALLOW_FIELD_TYPES = ['formSet', 'divider']
 
@@ -81,13 +81,17 @@ export default defineComponent({
       type: Object as PropType<CSSProperties>,
       default: undefined,
     },
-    canRemove: {
-      type: Boolean,
-      default: true,
+    count: {
+      type: Number,
+      default: 0,
     },
-    canCopy: {
-      type: Boolean,
-      default: true,
+    min: {
+      type: Number,
+      default: undefined,
+    },
+    max: {
+      type: Number,
+      default: undefined,
     },
     record: {
       type: Object as PropType<Entity>,
@@ -108,7 +112,6 @@ export default defineComponent({
   },
   emits: ['remove', 'copy'],
   setup(props, { slots }) {
-    const FormItems = useInjectFormItemsRenderer()
     const { formatItems, prefixCls, formData, grid } = useInjectForm()
     const listContext = useInjectFormList()
     const formSlotsContext = useInjectSlots()
@@ -182,7 +185,8 @@ export default defineComponent({
     const showRowTitle = computed(() => props.alwaysShowRowTitle && props.rowTitle)
 
     const deleteIcon = computed(() => {
-      if (props.readonly || props.deleteIconProps === false || !props.canRemove) return null
+      if (props.readonly || props.deleteIconProps === false || props.min === props.count)
+        return null
       const { icon, tooltipText } = props.deleteIconProps ?? {}
       let dom = <DeleteOutlined />
       if (icon) {
@@ -204,7 +208,7 @@ export default defineComponent({
     })
 
     const copyIcon = computed(() => {
-      if (props.readonly || props.copyIconProps === false || !props.canCopy) return null
+      if (props.readonly || props.copyIconProps === false || props.max === props.count) return null
       const { icon, tooltipText } = props.copyIconProps ?? {}
       let dom = <CopyOutlined />
       if (icon) {
@@ -247,7 +251,7 @@ export default defineComponent({
       rowData: computed(() => props.record!),
     })
     return () => {
-      if (!FormItems || !items.value.length) return null
+      if (!items.value.length) return null
 
       const defaultActionDom = (
         <div class={`${prefixCls}-list-action`}>

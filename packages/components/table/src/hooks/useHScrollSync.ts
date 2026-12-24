@@ -68,7 +68,6 @@ export const useHScrollSyncProvide = ({
     }
   })
   onBeforeUnmount(() => {
-    raf.cancel(rafFrame)
     domsSet.forEach((dom) => {
       dom.removeEventListener('scroll', handle)
       dom.removeEventListener('scroll', rafHandle)
@@ -78,9 +77,6 @@ export const useHScrollSyncProvide = ({
   const value = {
     addHScrollDom: (dom: HTMLElement, useRaf?: boolean) => {
       if (dom) {
-        domsSet.delete(dom)
-        dom.removeEventListener('scroll', handle)
-        dom.removeEventListener('scroll', rafHandle)
         domsSet.add(dom)
         dom.scrollLeft = scrollLeft.value
         dom.addEventListener('scroll', useRaf ? rafHandle : handle, { passive: true })

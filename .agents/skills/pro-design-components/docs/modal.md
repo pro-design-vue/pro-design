@@ -8,7 +8,7 @@
 | ------------------- | --------------------------------- | --------------------------- | --------------------- |
 | description         | 对话框描述                        | `string`                    | -                     |
 | top                 | 距离页面顶部的距离（px）          | `number`                    | `100`                 |
-| show-fullscreen     | 显示全屏按钮                      | `boolean`                   | `false`               |
+| show-fullscreen     | 显示全屏按钮                      | `boolean`                   | `true`                |
 | default-fullscreen  | 默认全屏显示                      | `boolean`                   | `false`               |
 | draggable           | 开启对话框页头拖动                | `boolean`                   | `false`               |
 | after-close         | Modal 完全关闭后的回调            | `function`                  | -                     |
@@ -52,7 +52,3 @@
 | description | 对话框的描述     |
 | extra       | 右上角的操作区域 |
 | footer      | 对话框的页脚     |
-
-## 全局配置
-
-ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮。完整说明见 `docs/component/config-provider.md#modal`。

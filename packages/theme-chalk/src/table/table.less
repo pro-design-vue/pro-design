@@ -152,33 +152,6 @@
     }
   }
 
-  &-header-container {
-    position: relative;
-    width: 100%;
-    min-width: max-content;
-
-    &::after {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 4;
-      height: 1px;
-      pointer-events: none;
-      content: '';
-      background: @table-border-color;
-    }
-  }
-
-  &-body-container > &-fix-right:not(&-no-columns),
-  &-header-container > &-fix-right:not(&-no-columns) {
-    margin-left: auto;
-  }
-
-  &-summary-cell-first-fixed-right {
-    margin-left: auto;
-  }
-
   &-body-viewport-container,
   &-body-container {
     -webkit-overflow-scrolling: touch;
@@ -207,6 +180,10 @@
     box-shadow: 4px 4px 8px hsl(var(--pro-background) / 10%);
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
+  }
+
+  &-unselectable {
+    user-select: none;
   }
 
   &-header-container &-center-container {
@@ -401,6 +378,9 @@
     }
     &.@{table-prefix-cls}-row-selected {
       background-color: @table-selected-row-bg;
+      .@{table-prefix-cls}-cell:not(.@{table-prefix-cls}-body-cell-range-selected) {
+        background-color: inherit;
+      }
       &.@{table-prefix-cls}-row-hover {
         background: @table-selected-row-hover-bg;
       }
@@ -534,6 +514,42 @@
     border: 1px solid transparent;
   }
 
+  &-body &-body-cell {
+    &-range-selected:not(&-inline-edit) {
+      background-color: hsl(var(--pro-primary-900));
+    }
+
+    &-range-selected-2:not(&-inline-edit) {
+      background-color: hsl(var(--pro-primary-800));
+    }
+
+    &-range-selected-3:not(&-inline-edit) {
+      background-color: hsl(var(--pro-primary-700));
+    }
+
+    &-range-selected-4:not(&-inline-edit) {
+      background-color: hsl(var(--pro-primary-600));
+    }
+
+    &-range-selected {
+      &.@{table-prefix-cls}-body-cell-range-left {
+        border-left-color: hsl(var(--pro-primary));
+      }
+      &.@{table-prefix-cls}-body-cell-range-right {
+        border-right-color: hsl(var(--pro-primary));
+      }
+      &.@{table-prefix-cls}-body-cell-range-top {
+        border-top-color: hsl(var(--pro-primary));
+      }
+      &.@{table-prefix-cls}-body-cell-range-bottom {
+        border-bottom-color: hsl(var(--pro-primary));
+      }
+      &.@{table-prefix-cls}-body-cell-range-single-cell {
+        border-color: hsl(var(--pro-primary));
+      }
+    }
+  }
+
   // &-no-height &-cell:not(&-extra-cell) {
   //   // align-items: start;
   // }
@@ -547,7 +563,6 @@
   }
 
   &-cell-inner {
-    position: relative;
     display: inline-flex;
     flex-grow: 1;
     flex-shrink: 1;
@@ -557,40 +572,6 @@
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
-  }
-
-  &-cell-with-inline-error {
-    input,
-    textarea {
-      padding-right: 104px;
-    }
-  }
-
-  &-cell-error-inline {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    max-width: 96px;
-    padding-left: 6px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: hsl(var(--pro-error));
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-    background: hsl(var(--pro-background));
-    transform: translateY(-50%);
-  }
-
-  &-cell-error-icon {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    font-weight: 700;
-    color: hsl(var(--pro-error));
-    pointer-events: none;
-    user-select: none;
-    transform: translateY(-50%);
   }
 
   // &-cell-inner &-cell-content {
@@ -646,11 +627,6 @@
   &.@{table-prefix-cls}-auto-height &-cell {
     display: flex;
     align-items: center;
-  }
-
-  &-required-mark {
-    margin-inline-start: 4px;
-    color: hsl(var(--pro-error));
   }
 
   &-header-cell {
@@ -1090,7 +1066,7 @@
     }
   }
 
-  &-expanded-row &-cell {
+  &-expanded-row &-cell:not(.@{table-prefix-cls}-body-cell-range-selected) {
     &,
     &:hover {
       background: @table-expanded-row-bg;
@@ -1228,15 +1204,6 @@
       opacity: 0;
       transform: translate(-50%);
     }
-  }
-
-  &-resize-ghost {
-    position: fixed;
-    z-index: 3000;
-    box-sizing: border-box;
-    width: 1px;
-    pointer-events: none;
-    border-left: 1px dashed hsl(var(--pro-primary));
   }
 
   .dragging &-resize-handle-line {

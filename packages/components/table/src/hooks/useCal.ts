@@ -110,14 +110,9 @@ export default function useCal(
 
   const currentRowHeights = shallowRef<Record<Key, number>>({})
   const isUpdate = ref(false)
-  let isUpdateTimer: ReturnType<typeof setTimeout> | undefined
-  const scheduleIsUpdate = () => {
-    clearTimeout(isUpdateTimer)
-    isUpdateTimer = setTimeout(() => {
-      isUpdate.value = true
-    })
-  }
-  scheduleIsUpdate()
+  setTimeout(() => {
+    isUpdate.value = true
+  })
 
   const isRaf = ref(true)
   const rowHeightsStatus = ref(false)
@@ -196,7 +191,6 @@ export default function useCal(
   })
 
   onBeforeUnmount(() => {
-    clearTimeout(isUpdateTimer)
     raf.cancel(rowHeightRaf)
     raf.cancel(refreshRaf)
   })
@@ -248,7 +242,9 @@ export default function useCal(
     ([newFlattenData]) => {
       calculationRowHeights(newFlattenData || [])
       isUpdate.value = false
-      scheduleIsUpdate()
+      setTimeout(() => {
+        isUpdate.value = true
+      })
     },
     { immediate: true },
   )

@@ -18,7 +18,6 @@ import {
   toRaw,
   triggerRef,
   onActivated,
-  onBeforeUnmount,
   isReactive,
   toRef,
 } from 'vue'
@@ -26,14 +25,14 @@ import { Spin, Pagination } from 'ant-design-vue'
 import { baseTableProps } from './interface'
 import { DOWN, LEFT, UP } from './Drag/constant'
 import { addNestItemData, deleteNestItemData } from '../utils/util'
-import { useProvideEditable } from '../hooks/useEditable'
+import { useEditProvider } from '../hooks/useEdit'
 import { useProvidePopup } from './context/PopupContext'
 import { useHScrollSyncProvide } from '../hooks/useHScrollSync'
 import { useVScrollSyncProvide } from '../hooks/useVScrollSync'
 import { useProvideTable } from './context/TableContext'
 import { usePrefixCls } from '@pro-design-vue/hooks'
 import { resize } from '@pro-design-vue/directives'
-import { omit, debounce, isPromise, cloneDeep } from '@pro-design-vue/utils'
+import { omit, debounce, isPromise } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
 import { useInjectContainer } from '../hooks/useContainer'
@@ -42,7 +41,6 @@ import useLicense from '../hooks/useLicense'
 import devWarning from '../utils/devWarning'
 import eagerComputed from '../utils/eagerComputed'
 import getScrollBarSize from '../utils/getScrollBarSize'
-import { clampColumnResizeWidth } from '../utils/columnWidth'
 import useColumns from '../hooks/useColumns'
 import useSorter from '../hooks/useSorter'
 import useFilter from '../hooks/useFilter'
@@ -78,6 +76,7 @@ import type {
   TableAction,
 } from './interface'
 import type { CustomSlotsType } from '../utils/type'
+import type { RangeCell } from '../hooks/RangeInterface'
 import type { SortState } from '../hooks/useSorter'
 import type { FilterState } from '../hooks/useFilter'
 import type { ContextSlots } from './context/TableSlotsContext'
@@ -126,6 +125,7 @@ export default defineComponent({
     'expandedRowsChange',
     'resizeColumn',
     'update:dataSource',
+    'cellKeydown',
     'data-change',
   ],
   slots: {} as CustomSlotsType<ContextSlots>,
@@ -144,6 +144,7 @@ export default defineComponent({
     const insertToRowKey = ref<Key | null>(null)
     const dragColumnsHandle = new Map<Key, Set<HTMLDivElement>>()
     const draggingColumnKey = ref<Key>('')
+    const latestRangeStartCell = shallowRef<RangeCell | null>(null)
     const mergedSummaryFixed = computed(() =>
       props.summaryFixed === true || props.summaryFixed === ('' as any)
         ? 'bottom'
@@ -216,14 +217,8 @@ export default defineComponent({
     const rawData = shallowRef<DefaultRecordType[]>([])
     const rawColumns = shallowRef<ColumnType[]>([])
 
-    const emitDataSourceChange = (data: DefaultRecordType[]) => {
-      emit('data-change', data)
-      emit('update:dataSource', data)
-    }
-
     let dataSourceWatchStopHandle: WatchStopHandle
     let columnsWatchStopHandle: WatchStopHandle
-    const clearEditableState: { current?: () => void } = {}
     watch(
       () => props.deepWatchDataSource,
       () => {
@@ -231,9 +226,8 @@ export default defineComponent({
         dataSourceWatchStopHandle = watch(
           () => props.dataSource,
           () => {
-            rawData.value = cloneDeep(props.dataSource || EMPTY_LIST)
+            rawData.value = toRaw(props.dataSource) || EMPTY_LIST
             triggerRef(rawData)
-            clearEditableState.current?.()
           },
           { immediate: true, deep: !!props.deepWatchDataSource },
         )
@@ -251,18 +245,14 @@ export default defineComponent({
             rawColumns.value = toRaw(props.columns) || EMPTY_LIST
             triggerRef(rawColumns)
           },
-          { immediate: true, deep: !!props.deepWatchColumns },
+          { immediate: true, deep: true },
         )
       },
       { immediate: true, deep: !!props.deepWatchColumns },
     )
 
-    onBeforeUnmount(() => {
-      dataSourceWatchStopHandle && dataSourceWatchStopHandle()
-      columnsWatchStopHandle && columnsWatchStopHandle()
-      clearTimeout(timer)
-      raf.cancel(leftRaf)
-      raf.cancel(topRaf)
+    watch(rawData, (newData) => {
+      emit('data-change', newData)
     })
 
     const childrenColumnName = computed(
@@ -303,33 +293,19 @@ export default defineComponent({
     })
 
     const {
-      openEditor,
-      closeEditor,
-      startEdit,
-      stopEdit,
-      startEditRow,
-      stopEditRow,
-      saveEdit,
-      saveEditRow,
-      validateEdit,
-      validateAll,
-      clearValidate,
-      getEditData,
-      clearEdit,
-      addEditRow,
-      removeEditRow,
-      isEditing,
-    } = useProvideEditable(props, {
-      allColumns: rawColumns,
+      validateRowData,
+      addEditRecord,
+      cancelEditable,
+      startEditable,
+      saveEditable,
+      isEditable,
+      validateTableData,
+    } = useEditProvider(props, {
       getIndexsByKey,
       getRecordByKey,
       rawData,
       getRowKey,
-      rootRef,
-      emitDataSourceChange,
     })
-
-    clearEditableState.current = clearEdit
 
     onActivated(() => {
       scrollTo({ left: 0, top: 0 })
@@ -363,6 +339,7 @@ export default defineComponent({
       bodyWidth,
       xVirtual,
       draggingColumnKey,
+      latestRangeStartCell,
     })
 
     const { sortedData, sorterStates, sorter, changeSorter } = useSorter(
@@ -554,6 +531,7 @@ export default defineComponent({
       draggingRowKey,
       useAnimate,
       getRowFlattenIndexByKey,
+      latestRangeStartCell,
     )
 
     const pingedLeft = ref(false)
@@ -680,10 +658,10 @@ export default defineComponent({
       centerWidth,
       getRowHeight: cal.getRowHeight,
       customCell: toRef(props, 'customCell'),
-      startEdit,
-      stopEdit,
-      saveEdit,
-      isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
+      cancelEditable,
+      startEditable,
+      saveEditable,
+      isEditable,
     })
 
     watch(
@@ -698,10 +676,10 @@ export default defineComponent({
       ...cal,
       ...columns,
       ...cellProps,
-      startEdit,
-      stopEdit,
-      saveEdit,
-      isEditing: (rowKey: Key, columnKey?: Key) => isEditing(rowKey, columnKey),
+      cancelEditable,
+      startEditable,
+      saveEditable,
+      isEditable,
       rootRef,
       rawData,
       getRowFlattenIndexByKey,
@@ -714,20 +692,16 @@ export default defineComponent({
       expandIconType,
       watermarkMsg,
       onResizeColumn: (w: number, col: ColumnType, action: ResizeActionType) => {
-        if (action !== 'end') {
-          props.onResizeColumn?.(w, col, action)
-          return
-        }
-        const previousWidth = col.width
-        const width = clampColumnResizeWidth(w, col.minWidth, col.maxWidth)
-        const result = props.onResizeColumn?.(width, col, action)
+        const width = col.width
+        const result = props.onResizeColumn?.(w, col, action)
         if (result !== false) {
-          if (!(previousWidth === width && col.width === width)) {
-            col.width = width
-            col.__initialAutoWidth__ = false
+          if (!(width === w && col.width === w)) {
+            col.width = width !== col.width ? col.width : w
             triggerRef(rawColumns)
           }
-          emit('update:columns', rawColumns.value, 'resize')
+          if (action === 'end') {
+            emit('update:columns', rawColumns.value, 'resize')
+          }
         }
       },
       onRowDragEnd: (opt: DragRowEventInfo) => {
@@ -803,7 +777,7 @@ export default defineComponent({
               }
             }
             triggerRef(rawData)
-            emitDataSourceChange(rawData.value)
+            emit('update:dataSource', rawData.value)
           }
         }
         if (isPromise(dragEnd)) {
@@ -938,21 +912,12 @@ export default defineComponent({
       scrollTop,
       rootRef,
       paginationRef,
-      startEdit,
-      stopEdit,
-      startEditRow,
-      stopEditRow,
-      saveEdit,
-      saveEditRow,
-      validateEdit,
-      validateAll,
-      clearValidate,
-      getEditData,
-      clearEdit,
-      addEditRow,
-      removeEditRow,
-      openEditor,
-      closeEditor,
+      validateRowData,
+      addEditRecord,
+      cancelEditable,
+      startEditable,
+      saveEditable,
+      validateTableData,
       bodyRef: computed(() => {
         return (bodyRef.value as any)?.bodyRef
       }),

@@ -29,11 +29,11 @@ table/basic
 
 ### 远程加载数据
 
-`request` 是 ProTable 最重要的 API，request 会返回一个对象。对象中需要 `data`；`success === false` 会中止渲染，未返回 `total` 时按 `data.length` 走前端分页。`request` 会接管 `loading` 的设置，同时在查询表单查询时和 `params` 参数发生修改时重新执行。函数第 4 个参数为 `AbortController`，可用于取消过期请求。
+`request` 是 ProTable 最重要的 API，request 会返回一个对象。对象中必须要有 `data` 和 `success`，如果需要手动分页 `total` 也是必需的。`request` 会接管 `loading` 的设置，同时在查询表单查询时和 `params` 参数发生修改时重新执行。同时查询表单的值和 `params` 参数也会带入。
 
 另外，本例也展示了筛选排序功能如何交给服务端实现，列不需要指定具体的 `onFilter` 和 `sorter` 函数，而是在把筛选和排序的参数发到服务端来处理。
 
-使用 `rowSelection` 时，表格内部已开启 `preserveSelectedRowKeys`，数据更新后会保留选中项的 `key`。
+当使用 `rowSelection` 时，请设置 `rowSelection.preserveSelectedRowKeys` 属性以保留 `key`。
 
 使用表格属性 `manualRequest` 是否需要手动触发首次请求，可以通过控制 `params` 变化触发请求，也可以通过搜索表单手动请求数据。
 
@@ -73,152 +73,6 @@ table/search
 table/tool-bar
 
 :::
-
-### 可编辑表格
-
-`ProTable` 内置可编辑能力，支持**单元格编辑**和**整行编辑**。两种方式可以单独使用，也可以组合使用。
-
-所有编辑配置统一使用 `editable`：**列级 `editable`** 描述单元格如何编辑，**表格级 `editable`** 描述编辑模式、编辑行和保存行为。
-
-表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 支持 `boolean` 简写，`true` 使用默认输入组件。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `onChange`。
-
-#### 整行编辑
-
-每行操作列提供「编辑 / 保存 / 取消」按钮；示例开启 `onlyOne`，已有行编辑时会阻止新增或切换并提示。校验失败会阻止保存，并在表格上方显示结果。
-
-:::demo
-
-table/editable
-
-:::
-
-#### 单元格编辑
-
-所有配置 `editable` 的数据列均可编辑，编辑器默认占满单元格宽度；示例使用 `defaultEdit` 让第一行按行数据默认进入编辑态，并在顶部提供校验和保存按钮。
-
-:::demo
-
-table/cell-editable
-
-:::
-
-#### 联动选项
-
-`dependencies` 中声明依赖字段后，对应列的 `request` 会在依赖值变化时触发，`params` 会包含当前 `rowKey` 和所有依赖字段值。依赖变化时当前单元格值会自动清空；相同 `request` 且参数完全一致（含 `rowKey`）时会复用请求结果，避免同一单元格重复远程调用。下例中修改省份后，城市值会被清空并重新请求，表格上方展示调用次数和收到的参数。
-
-:::demo
-
-table/editable-dependencies
-
-:::
-
-#### 表格级 editable 配置
-
-| 属性            | 说明                                                | 类型                                                       | 默认值   |
-| --------------- | --------------------------------------------------- | ---------------------------------------------------------- | -------- |
-| mode            | 编辑模式                                            | `'cell' \| 'row'`                                          | `'cell'` |
-| trigger         | 单元格编辑触发事件                                  | `'click' \| 'dblclick'`                                    | `'click'` |
-| editErrorDisplay | 校验错误展示方式                                   | `'inline' \| 'focused'`                                    | `'inline'` |
-| editKeys        | 行编辑模式下处于编辑态的行 key                      | `Key[]`                                                    | `[]`     |
-| defaultEditKeys | 非受控模式下的初始编辑行                            | `Key[]`                                                    | `[]`     |
-| onlyOne         | 行编辑模式下同时只允许一行处于编辑态，新增/切换会被阻止并提示 | `boolean`                                          | `false`  |
-| onOnlyOneReject | `onlyOne` 阻止编辑时触发，未配置时使用默认提示      | `(keys: Key[]) => void`                                    | -        |
-| onChange        | 编辑行变化时触发                                    | `(keys: Key[]) => void`                                    | -        |
-| onSave          | row 模式保存时触发，返回 `false` 或 `{ success: false }` 可中止写回 | `(changes: EditableChange[]) => void \| boolean \| EditableSaveResult \| Promise<any>` | -        |
-| onCancel        | 取消编辑时触发                                      | `(keys: Key[]) => void`                                    | -        |
-| onValidate      | 校验完成后触发                                      | `(result: TablePromiseErrorData) => void`                  | -        |
-
-#### 列级 editable 配置
-
-| 属性          | 说明                                                | 类型                                                       | 默认值  |
-| ------------- | --------------------------------------------------- | ---------------------------------------------------------- | ------- |
-| component     | 编辑组件，缺省时使用 `Input`                        | `Component`                                                | -       |
-| trigger       | 进入编辑态的触发事件，覆盖表格级配置                | `'click' \| 'dblclick'` 或数组                             | -       |
-| defaultEdit   | 单元格默认进入编辑态，仅在单元格模式生效，支持按行数据判断 | `boolean \| (context) => boolean`                  | `false` |
-| keepEdit      | 始终保持编辑态                                      | `boolean`                                                  | `false` |
-| editable      | 按单元格判断是否可编辑                              | `(context) => boolean`                                     | -       |
-| props         | 透传给编辑组件的属性，支持函数形式                  | `object \| (context) => object`                            | -       |
-| on            | 透传给编辑组件的事件                                | `(context) => Record<string, Function>`                    | -       |
-| rules         | 校验规则                                            | `EditRule[] \| (context) => EditRule[]`                    | -       |
-| onEdited      | 编辑器卸载时触发                                    | `(context) => void`                                        | -       |
-| request       | 异步加载编辑组件选项                                | `(params) => Promise<Option[]>`                            | -       |
-| dependencies  | 选项联动依赖字段，自动注入 `request` 参数           | `DataIndex[]`                                              | -       |
-| inlineError   | 校验错误内联显示                                    | `boolean`                                                  | `false` |
-| required      | 表头是否显示必填星号，`false` 优先于 rules          | `boolean`                                                  | -       |
-| editErrorDisplay | 校验错误展示方式，覆盖表格级配置                 | `'inline' \| 'focused'`                                    | -       |
-| valueGetter   | 自定义读取单元格值                                  | `(context) => any`                                         | -       |
-| valueSetter   | 自定义写回单元格值                                  | `(context) => boolean \| Promise<any>`                     | -       |
-
-Select 编辑器未传 `editable.props.options` 时会自动使用列的 `valueEnum` 生成选项，优先级为 `request 结果 > props.options > valueEnum`。显式传入 `options: []` 表示不展示选项，不会回退到 `valueEnum`。`valueEnum` 的 key 为字符串，数字类型的值需要使用字符串 key 才能正确回显。
-
-#### 可编辑校验错误展示
-
-`editable.editErrorDisplay` 支持 `inline` 和 `focused`，默认 `inline`。列级 `editable.editErrorDisplay` 可覆盖表格级配置，表格级配置可覆盖 ConfigProvider 的 `table.editErrorDisplay`。
-
-- `inline`：错误文本显示在单元格右侧并垂直居中，不撑高行高，超长时省略，hover 显示完整内容。
-- `focused`：同一时刻只显示当前错误单元格的浮层，其他错误单元格显示红框和 `!`。
-
-旧的 `inlineError` 仅为兼容保留，当前实际由 `editErrorDisplay` 控制校验错误展示方式。
-
-列级 `editable.required` 控制表头必填星号；未设置时兼容静态 `rules` 中的 `required: true`，`required: false` 优先于 `rules.required`。
-
-```vue
-<ProTable
-  :editable="{ editErrorDisplay: 'focused' }"
-  :columns="[
-    {
-      title: '姓名',
-      dataIndex: 'name',
-      editable: {
-        required: true,
-        rules: [{ required: true, message: '请输入姓名' }],
-      },
-    },
-  ]"
-/>
-```
-
-#### 编辑实例方法
-
-| 方法          | 说明                                 | 类型                                                          |
-| ------------- | ------------------------------------ | ------------------------------------------------------------- |
-| startEdit     | 进入行或单元格编辑态                 | `(rowKey, columnKey?) => boolean`                             |
-| stopEdit      | 退出行或单元格编辑态                 | `(rowKey, columnKey?) => boolean`                             |
-| startEditRow  | 开始行编辑，仅 row 模式生效          | `(rowKey) => boolean`                                         |
-| stopEditRow   | 停止行编辑，仅 row 模式生效          | `(rowKey) => boolean`                                         |
-| saveEdit      | 校验并保存，返回内部完整数据源       | `(rowKey?) => Promise<[err, dataSource]>`                     |
-| saveEditRow   | 校验并保存指定行，返回该行数据       | `(rowKey) => Promise<[err, rowData]>`                         |
-| validateEdit  | 按 scope 校验全部/行/单元格          | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
-| validateAll   | 校验全部编辑单元格                   | `() => Promise<TablePromiseErrorData>`                        |
-| clearValidate | 清空全部/行/单元格校验错误           | `(scope?: { rowKey?, columnKey? }) => void`                   |
-| getEditData   | 获取编辑变更                         | `(rowKey?) => EditableChange[]`                               |
-| clearEdit     | 清空所有编辑态                       | `() => void`                                                  |
-| addEditRow    | 新增一条记录并进入编辑态             | `(record, position?: 'top' \| 'bottom') => boolean`           |
-| removeEditRow | 从内部数据源删除行                   | `(rowKey) => boolean`                                         |
-
-`customRender` 参数包含 `startEdit`、`stopEdit`、`saveEdit`、`isEditing`；`bodyCell` 插槽参数仅包含 `startEdit`、`stopEdit`、`isEditing`。
-
-::: tip 注意
-表格内部维护独立的 `rawData`，`props.dataSource` 只在初始化和父级更新时覆盖内部数据。cell 模式校验通过后立即写回内部数据；row 模式编辑中的值保存在内部编辑缓存中，调用 `saveEdit()` 成功后才写回。内部数据变化会同时触发 `data-change` 和 `update:dataSource`，支持 `v-model:dataSource`。
-:::
-
-#### Form.Item 校验
-
-表格不作为 Form 受控字段，不新增 `value` / `onChange`。Form 提交时通过 `Form.Item` 的 `rules.validator` 调用表格校验：
-
-```ts
-import { createProTableValidator } from '@pro-design-vue/components'
-
-const rules = [{ validator: createProTableValidator(tableRef) }]
-
-const onFinish = async () => {
-  const result = await tableRef.value?.saveEdit()
-  if (!result) return
-  const [err, data] = result
-  if (err) return
-  // 提交 data
-}
-```
 
 ### 固定表头和列
 
@@ -419,7 +273,7 @@ table/pagination
 
 支持拖拽表格行调整顺序，支持拖拽表头调整列顺序。支持拖拽表头调整列宽。
 
-- 设置列属性 `resizable = true`, 可以将列变成可拖拽改变宽度的列，通过设置 `minWidth`、`maxWidth` 控制列宽的最小宽度和最大宽度；拖拽调整后的宽度会始终被限制在该范围内。当有些列没有设置 width 时，该列将会是自动伸缩，其它可拖拽的列大小改变时，会重新计算自动伸缩列的宽度。已显式设置 width 的列会保持固定宽度，不会被容器宽度拉伸或分摊。
+- 设置列属性 `resizable = true`, 可以将列变成可拖拽改变宽度的列，通过设置 `minWidth`、`maxWidth` 控制列宽的最小宽度和最大宽度，当然这都是可选的配置。 当有些列没有设置 width 时，该列将会是自动伸缩，其它可拖拽的列大小改变时，会重新计算自动伸缩列的宽度。
 - 设置列属性 `rowDrag = true`, 该列将添加拖拽图标。rowDrag 同样可以是一个返回 boolean 类型的函数，用来自定义不同的行是否允许 拖拽。
 - 设置表格属性 `columnDrag = true`,启用全列拖拽(选择、展开除外)。设置列属性 `drag = true`，单独控制某一列是否可以拖拽。
 - 组件内部默认使用当前单元格的内容显示提示，你可以使用 `rowDragGhost` 插槽自定义内容。
@@ -463,8 +317,6 @@ table/sorter-filter
 
 根据 HTML 标准规范， Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
 
-设置表格属性 `select-row-by-click` 后，点击整行即可切换选中状态；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
-
 多选模式下，设置表格属性 `alwaysShowAlert`， 是否显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`。
 
 设置表格属性 `highlightSelectRow`， 启用高亮选中行。
@@ -501,7 +353,7 @@ table/polling
 
 ### 列状态保持
 
-配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。列顺序持久化需开启 `columnDrag`，列宽持久化需开启 `columnResizable` 或为列设置 `resizable`。
+配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。
 
 :::demo
 
@@ -525,7 +377,7 @@ table/context-menu
 
 | 参数                      | 说明                                                                                                             | 类型                                                                                                                                                     | 默认值                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| animate-rows              | 是否开启动画                                                                                                     | `boolean`                                                                                                                                                | -                                                               |
+| animate-rows              | 是否开启动画                                                                                                     | `boolean`                                                                                                                                                | `true`                                                          |
 | auto-header-height        | 是否自动表头高度，开启后会全量加载表头部分，有一定的性能损耗                                                     | `boolean`                                                                                                                                                | `false`                                                         |
 | bordered                  | 是否展示外边框和列边框                                                                                           | `boolean`                                                                                                                                                | `false`                                                         |
 | columns                   | 表格列的配置描述，具体项见[下表](#column)                                                                        | `ProTableColumnType[]`                                                                                                                                   | `[]`                                                            |
@@ -545,14 +397,12 @@ table/context-menu
 | row-class-name            | 表格行的类名                                                                                                     | `(record, index) => string`                                                                                                                              | -                                                               |
 | row-key                   | 表格行 key 的取值，可以是字符串或一个函数                                                                        | `string` \| `(record) => string`                                                                                                                         | `'id'`                                                          |
 | row-selection             | 列表项是否可选择，[配置项](#rowselection)                                                                        | `object`                                                                                                                                                 | `null`                                                          |
-| select-row-by-click       | 是否允许点击整行切换选中状态                                                                                     | `boolean`                                                                                                                                                | `false`                                                         |
 | scroll                    | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)                                                    | `object `                                                                                                                                                | -                                                               |
 | show-header               | 是否显示表头                                                                                                     | `boolean`                                                                                                                                                | `true`                                                          |
 | show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性                             | `boolean` \| [TooltipProps](#tooltip)                                                                                                                    | `true`                                                          |
 | size                      | 表格大小                                                                                                         | `large` \| `middle` \| `small`                                                                                                                           | `'middle'`                                                      |
-| stripe                    | 是否显示斑马纹                                                                                                   | `boolean`                                                                                                                                                | `false`                                                         |
-| sticky                    | 设置粘性头部和滚动条                                                                                             | `boolean` \| `{offsetHeader?: number, offsetScroll?: number, getContainer?: () => HTMLElement, topSummary?: boolean }`                                   | `true`                                                          |
-| pagination-sticky         | 设置粘性分页和滚动条                                                                                             | `boolean` \| `{offsetBottom?: number }`                                                                                                                  | `true`                                                          |
+| sticky                    | 设置粘性头部和滚动条                                                                                             | `boolean` \| `{offsetHeader?: number, offsetScroll?: number, getContainer?: () => HTMLElement, topSummary?: boolean }`                                   | -                                                               |
+| pagination-sticky         | 设置粘性分页和滚动条                                                                                             | `boolean` \| `{offsetBottom?: number }`                                                                                                                  | -                                                               |
 | title                     | 表格标题                                                                                                         | `string`                                                                                                                                                 | -                                                               |
 | sub-title                 | 表格子标题                                                                                                       | `string`                                                                                                                                                 | -                                                               |
 | tooltip                   | 表格标题 提示                                                                                                    | `string`                                                                                                                                                 | -                                                               |
@@ -565,10 +415,9 @@ table/context-menu
 | column-drag               | 列表头是否允许拖拽                                                                                               | `boolean`                                                                                                                                                | -                                                               |
 | x-virtual                 | 横向是否虚拟滚动                                                                                                 | `boolean`                                                                                                                                                | -                                                               |
 | virtual                   | 是否虚拟滚动，包括横向和竖向                                                                                     | `boolean`                                                                                                                                                | `false`                                                         |
-| virtual-max-count         | 虚拟滚动时单次最多渲染的行数，默认与原有上限一致                                                                 | `number`                                                                                                                                                 | `2000`                                                          |
 | ignore-cell-key           | 忽略单元格唯一 key，进一步提升自定义组件复用，bodyCell 插槽新增 key 参数，可根据组件情况自行选用。               | `boolean`                                                                                                                                                | `false`                                                         |
 | row-height                | 配置行高，组件内部默认会根据 size 自动调整高度，如果需要自定义高度可使用该属性                                   | `number` \| `((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number`                                                                 | `undefined`                                                     |
-| request                   | 获取 `dataSource` 的方法                                                                                         | `(params?, sorters, filter, abort: AbortController) => Promise<{data, success?, total?}>`                                                              | -                                                               |
+| request                   | 获取 `dataSource` 的方法                                                                                         | `(params?: {pageSize,current},sortors,filter) => {data,success,total}`                                                                                   | -                                                               |
 | params                    | 用于 `request` 查询的额外参数，一旦变化会触发重新加载                                                            | `object`                                                                                                                                                 | -                                                               |
 | manual-request            | 用于 `request` 是否需要手动触发首次请求                                                                          | `boolean`                                                                                                                                                | -                                                               |
 | polling                   | 用于 `request` 是否自动轮询请求                                                                                  | `number`                                                                                                                                                 | -                                                               |
@@ -579,14 +428,19 @@ table/context-menu
 | height                    | 表格高度                                                                                                         | `number \| string`                                                                                                                                       | -                                                               |
 | min-height                | 表格最小高度                                                                                                     | `number \| string`                                                                                                                                       | -                                                               |
 | max-height                | 表格最大高度                                                                                                     | `number \| string`                                                                                                                                       | -                                                               |
+| show-header               | 是否显示表头                                                                                                     | `boolean`                                                                                                                                                | `true`                                                          |
 | always-show-alert         | 总是展示 `alert`，默认无选择不展示（`rowSelection`内置属性）                                                     | `boolean`                                                                                                                                                | `true`                                                          |
 | highlight-select-row      | 单选或多选时是否高亮选中行                                                                                       | `boolean`                                                                                                                                                | `false`                                                         |
 | card-props                | 表格外层 Card 的属性，设为 `false` 时不包裹 Card                                                                | `CardProps` \\| `boolean`                                                                                                                                 | -                                                               |
 | card-bordered             | Card 是否有边框                                                                                                 | `boolean`                                                                                                                                                | -                                                               |
+| column-drag               | 开启全列拖拽排序（排除选择、展开列）                                                                             | `boolean`                                                                                                                                                | `false`                                                         |
+| animate-rows              | 数据变化时是否动画过渡                                                                                           | `boolean`                                                                                                                                                | `false`                                                         |
+| column-empty-text         | 空值时的显示，不设置时显示 `-`， `false` 可以关闭此功能                                                          | `false` \\| `string`                                                                                                                                      | `'-'`                                                           |
 | columns-state             | 列状态持久化配置，用于缓存列宽、顺序等用户设置                                                                    | `{ persistenceType?: 'localStorage' \\| 'sessionStorage', persistenceKey?: string }`                                                                     | -                                                               |
 | default-data              | 未请求时的默认数据                                                                                               | `RecordType[]`                                                                                                                                           | `[]`                                                            |
 | manual                    | 是否手动触发首次请求                                                                                             | `boolean`                                                                                                                                                | `false`                                                         |
 | debounce-time             | 搜索防抖时间 (ms)                                                                                                | `number`                                                                                                                                                 | -                                                               |
+| summary-fixed             | 总结栏是否固定，支持 `true` `'top'` `'bottom'`                                                                   | `boolean` \\| `'top'` \\| `'bottom'`                                                                                                                       | -                                                               |
 | has-contextmenu-popup     | 是否开启单元格右键菜单                                                                                           | `boolean`                                                                                                                                                | `false`                                                         |
 | direction                 | 表格排版方向，支持 RTL                                                                                           | `'rtl'`                                                                                                                                                  | -                                                               |
 | show-header-scrollbar     | 是否在表头也显示滚动条                                                                                           | `boolean`                                                                                                                                                | `false`                                                         |
@@ -601,13 +455,14 @@ table/context-menu
 | ------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | expandedRowsChange | 展开的行变化时触发                                         | `(expandedRows) => void`                                                              |
 | change             | 分页、排序、筛选变化时触发                                 | `(pagination, filters, sorter, { action: 'paginate' \| 'sort' \| 'filter' }) => void` |
-| data-change        | 内部 dataSource 发生变化时触发                             | `(dataSource: RecordType[]) => void`                                                  |
-| update:dataSource  | 内部 dataSource 发生变化时触发，支持 `v-model:dataSource`  | `(dataSource: RecordType[]) => void`                                                  |
 | expand             | 点击展开图标时触发                                         | `(expanded, record) => void`                                                          |
 | resizeColumn       | 拖动列时触发, 如果不需要内部自动更改宽度，可以返回 `false` | `(width, column, action: 'start' \| 'move' \| 'end' ) => boolean \| void`             |
 | rowDragEnd         | 拖拽行结束时触发                                           | `(opt: [DragRowEventInfo](#dragroweventinfo)) => boolean \| Promise \| void`          |
 | columnDragEnd      | 拖拽列结束时触发                                           | `(opt: [DragColumnEventInfo](#dragcolumneventinfo)) => boolean \| Promise \| void`    |
 | cellClick          | 单元格点击事件                                             | `(event: MouseEvent, params: [CellRenderArgs](#cellrenderargs)) => void`              |
+| cellKeydown       | 单元格按键事件                                             | `(event: KeyboardEvent, params: CellRenderArgs) => void`                              |
+| rowDragEnter       | 拖拽行进入当前行时触发                                     | `(params: { record: RecordType, rowIndex: number, column: ColumnType }) => void`      |
+| rowDragLeave       | 拖拽行离开当前行时触发                                     | `(params: { record: RecordType, rowIndex: number, column: ColumnType }) => void`      |
 | load               | 数据加载完成时触发                                          | `(dataSource: RecordType[], extra: any) => void`                                      |
 | loadingChange      | loading 状态变化时触发                                      | `(loading: boolean \\| SpinProps) => void`                                             |
 | requestError       | 请求出错时触发                                              | `(error: Error) => void`                                                              |
@@ -626,20 +481,6 @@ table/context-menu
 | reload          | 重新加载数据，使用内置`request`时有效                  | `(resetPageIndex?: boolean) => Promise<void>`                                                                                        |
 | reset           | 重置分页等状态                                         | `() => void`                                                                                                                         |
 | clearDataSource | 清空数据                                               | `() => void`                                                                                                                         |
-| saveEdit        | 校验并保存，返回内部完整数据源                         | `(rowKey?: Key) => Promise<[err, dataSource]>`                                                                                        |
-| saveEditRow     | 校验并保存指定行                                       | `(rowKey: Key) => Promise<[err, rowData]>`                                                                                             |
-| validateAll     | 校验全部编辑单元格                                     | `() => Promise<TablePromiseErrorData>`                                                                                                |
-| clearValidate   | 清空校验错误                                           | `(scope?: { rowKey?, columnKey? }) => void`                                                                                           |
-| removeEditRow   | 从内部数据源删除行                                     | `(rowKey: Key) => boolean`                                                                                                            |
-| bodyRef         | 表格 body 容器 ref                                     | `Ref<HTMLElement>`                                                                                                                    |
-| rootRef         | 表格根容器 ref                                         | `Ref<HTMLElement>`                                                                                                                    |
-| paginationRef   | 分页组件 ref                                           | `Ref<any>`                                                                                                                            |
-| cleanSelected   | 清空选中项                                             | `(keys?: Key[]) => void`                                                                                                              |
-| setSelected     | 设置选中项                                             | `(keys: Key[]) => void`                                                                                                               |
-| calcTableHeight | 重新计算表格高度                                       | `() => Promise<void>`                                                                                                                 |
-| formAction      | 查询表单 action                                        | `ProFormActionType`                                                                                                                   |
-| formSearchSubmit | 提交查询表单                                          | `() => void`                                                                                                                          |
-| getSearchParams | 获取查询表单参数                                       | `() => Record<string, any>`                                                                                                           |
 
 ### Slots
 
@@ -662,21 +503,14 @@ table/context-menu
 | toolbar              | 工具栏内容区                                                  | -                                           |
 | alertInfo            | 选择提示信息（配合 `rowSelection`）                            | -                                           |
 | alertActions         | 选择提示操作区（配合 rowSelection）                         | -                                           |
-| tooltipTitle         | 单元格 tooltip 内容                                         | `{ record, column, text }`                  |
-| headerCellPopover    | 表头气泡卡片内容                                            | `{ column }`                                |
-| searchExtra          | 查询表单额外操作区                                          | -                                           |
-| toolbarTop           | 工具栏顶部内容                                              | -                                           |
-| toolbarBottom        | 工具栏底部内容                                              | -                                           |
-| title                | 表格标题区                                                  | -                                           |
-| footer               | 表格底部内容                                                | -                                           |
 
 ### Column {#column}
 
 | 属性              | 描述                                                                                                                                                                                                                                         | 类型                                                                                                                                                            | 默认值   |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | key               | 确定这个列的唯一值，一般用于 `dataIndex` 重复的情况                                                                                                                                                                                          | `string` \| `number`                                                                                                                                            | -        |
-| dataIndex         | 与实体映射的 key，映射到查询表单中的`name`，数组会被转化 [a,b] => Entity.a.b                                                                                                                                                                 | `string` \| `number` \| `readonly (string \| number)[]`                                                                                                         | -        |
-| title             | 与 antd 中基本相同，但是支持通过传入一个方法                                                                                                                                                                                                 | `string \| number \| object \| ((props: ColumnTitleProps) => any)`                                                                                             | -        |
+| dataIndex         | 与实体映射的 key，映射到查询表单中的`name`，数组会被转化 [a,b] => Entity.a.b                                                                                                                                                                 | `string` \| `number`                                                                                                                                            | -        |
+| title             | 与 antd 中基本相同，但是支持通过传入一个方法                                                                                                                                                                                                 | `ReactNode \| ((config: ProColumnType<T>, type: ProTableTypes) => ReactNode)`                                                                                   | -        |
 | tooltip           | 单元格是否显示 tooltip，它和 ellipsis.showTitle 是独立不相关的功能，`tooltip` 内容需要额外通过 `tooltip.title` 或 `cellTooltip` 插槽传递。设置为 true 时，使用 cellTooltip 内容。                                                            | `boolean` \| [CellTooltip](#cellTooltip)                                                                                                                        | -        |
 | ellipsis          | 超过宽度将自动省略。设置为 true 时，showTitle 默认为 true，支持多行省略                                                                                                                                                                      | `boolean` \| `{showTitle?: boolean,  line?: number}`                                                                                                            | -        |
 | align             | 设置列的对齐方式                                                                                                                                                                                                                             | `left` \| `right` \| `center`                                                                                                                                   | `'left'` |
@@ -723,9 +557,9 @@ table/context-menu
 | filtered          | 标识当前列是否已筛选                                                                                                                                                                                                                         | `boolean`                                                                                                                                                       | -        |
 | filteredValue     | 筛选的受控属性，外部控制筛选值                                                                                                                                                                                                               | `(string \\| number)[]`                                                                                                                                          | -        |
 | defaultFilteredValue | 默认筛选值                                                                                                                                                                                                                                 | `(string \\| number)[]`                                                                                                                                          | -        |
-| sortOrder         | 排序的受控属性                                                                                                                                                                                                                               | `'asc'` \\| `'desc'`                                                                                                                                              | -        |
-| defaultSortOrder  | 默认排序                                                                                                                                                                                                                                     | `'asc'` \\| `'desc'`                                                                                                                                              | -        |
-| sortDirections    | 支持的排序方式，如 `['asc', 'desc']`                                                                                                                                                                                                         | `('asc' \\| 'desc')[]`                                                                                                                                           | `['asc', 'desc']`       |
+| sortOrder         | 排序的受控属性                                                                                                                                                                                                                               | `'ascend'` \\| `'descend'`                                                                                                                                        | -        |
+| defaultSortOrder  | 默认排序                                                                                                                                                                                                                                     | `'ascend'` \\| `'descend'`                                                                                                                                        | -        |
+| sortDirections    | 支持的排序方式，如 `['ascend', 'descend']`                                                                                                                                                                                                   | `('ascend' \\| 'descend')[]`                                                                                                                                     | `['ascend', 'descend']` |
 | search            | 搜索表单中为此列单独配置，可覆盖全局 search 的列配置                                                                                                                                                                                         | `ProFormItemType`                                                                                                                                                | -        |
 | fieldType         | 查询表单组件类型，参考 [表单 fieldType](/component/form#fieldtype-列表)                                                                                                                                                                      | `ProFieldType`                                                                                                                                                  | -        |
 | initialValue      | 查询表单项的初始值                                                                                                                                                                                                                           | `any`                                                                                                                                                           | -        |
@@ -761,7 +595,7 @@ table/context-menu
 | allowCancelRadio        | 是否允许取消单选                                                | boolean                                               | -          |
 | getCheckboxProps        | 选择框的默认属性配置                                            | Function(record)                                      | -          |
 | hideSelectAll           | 隐藏全选勾选框与自定义选择项                                    | boolean                                               | false      |
-| preserveSelectedRowKeys | 当数据被删除时仍然保留选项的 `key`（组件内部已开启）           | boolean                                               | `true`     |
+| preserveSelectedRowKeys | 当数据被删除时仍然保留选项的 `key`                              | boolean                                               | -          |
 | hideDefaultSelections   | 去掉『全选』『反选』两个默认选项                                | boolean                                               | false      |
 | selectedRowKeys         | 指定选中项的 key 数组，需要和 onChange 进行配合                 | string\[]                                             | \[]        |
 | selections              | 自定义选择项 [配置项](#selection), 设为 `true` 时使用默认选择项 | object\[] \| boolean                                  | true       |
@@ -854,9 +688,6 @@ export type CellRenderArgs = {
   value: any
   index: number
   recordIndexs: number[]
-  startEdit: () => void
-  stopEdit: () => void
-  isEditing: () => boolean
 }
 ```
 
@@ -943,23 +774,3 @@ interface FilterDropdownProps {
   column: ColumnType
 }
 ```
-
-## 全局配置
-
-ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
-
-:::demo 表格全局配置
-table/global-config
-:::
-
-| 配置 | 作用 |
-| --- | --- |
-| bordered / cardBordered | 表格与卡片边框 |
-| rowKey | 默认行 key |
-| columnDrag / columnResizable | 列拖拽与列宽调整 |
-| options | 工具栏按钮配置 |
-| pagination.fieldNames | 修改 request 收到的分页参数名 |
-
-`pagination.fieldNames` 会让 `request` 的参数名发生变化，例如改成 `pageNum` 后，`params.current` 就拿不到页码。
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#table)。

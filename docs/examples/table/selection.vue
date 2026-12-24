@@ -89,7 +89,6 @@ const rowSelection: ProTableProps['rowSelection'] = {
     :dataSource
     :columns
     :rowSelection
-    select-row-by-click
     highlightSelectRow
   >
     <template #alertInfo="{ selectedRowKeys, onCleanSelected }">

@@ -22,7 +22,6 @@ import {
   withCtx,
 } from 'vue'
 import type { PropType } from 'vue'
-import { getTooltipOverlayStyle } from './tooltipOverlayStyle'
 
 export default defineComponent({
   inheritAttrs: false,
@@ -83,7 +82,7 @@ export default defineComponent({
             nextTick(() => {
               const el: HTMLElement = ((ins) => {
                 let el = ins?.vnode?.el || (ins as any)?.$el || ins
-                for (; el && !el.tagName;) el = el.nextSibling
+                for (; el && !el.tagName; ) el = el.nextSibling
                 return el
               })(instance)
               if (el) {
@@ -121,7 +120,9 @@ export default defineComponent({
               props.tooltipProps,
               {
                 open: props.open,
-                'overlay-style': getTooltipOverlayStyle(props.tooltipProps, props.allowEnter),
+                'overlay-style': !props.allowEnter && {
+                  pointerEvents: 'none',
+                },
                 onOpenChange,
               },
             ),

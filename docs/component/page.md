@@ -24,6 +24,7 @@ page/basic
 | 参数                | 说明                                                                | 类型                           | 默认值  |
 | ------------------- | ------------------------------------------------------------------- | ------------------------------ | ------- |
 | title               | 页面标题                                                            | `string`                                     | -       |
+| page-style          | 页面容器样式                                                        | `CSSProperties`                              | -       |
 | description         | 页面描述（标题下的内容）                                            | `string`                                     | -       |
 | content-class       | 内容区域的class                                                     | `string`                                     | -       |
 | content-style       | 内容区域的style                                                     | `CSSProperties`                              | -       |
@@ -39,6 +40,12 @@ page/basic
 | loading             | 页面级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
 | content-loading     | 内容级加载状态，可传入布尔值或 [SpinProps](https://www.antdv.com/components/spin-cn#api) | `boolean` \| `SpinProps` | - |
 
+### Events
+
+| 事件名     | 说明          | 类型                  |
+| ---------- | ------------- | --------------------- |
+| tab-change | 切换tab的回调 | `(activeKey) => void` |
+
 ### Slots
 
 | 插槽名      | 说明           | 类型                                                                 |
@@ -50,13 +57,3 @@ page/basic
 | extra       | 自定义页面扩展 | -                                                                    |
 | footer      | 自定义页面底部 | -                                                                    |
 | tabs        | 自定义标签内容 | `{activeKey: string\|number, offset: {top: number, bottom: number}}` |
-
-## 全局配置
-
-ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `page` 字段统一设置。
-
-:::demo 页面容器全局配置
-page/global-config
-:::
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。

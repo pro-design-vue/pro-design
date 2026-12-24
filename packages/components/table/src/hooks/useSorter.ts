@@ -28,13 +28,6 @@ export interface SortState<RecordType = DefaultRecordType> {
 }
 export const ASCEND = 'asc'
 export const DESCEND = 'desc'
-
-export function normalizeSortOrder(order: SortOrder | undefined | null): SortOrder {
-  if (order === 'ascend') return ASCEND
-  if (order === 'descend') return DESCEND
-  return order ?? null
-}
-
 export function getMultiplePriority<RecordType>(column: ColumnType<RecordType>): number | false {
   if (typeof column.sorter === 'object' && typeof column.sorter.multiple === 'number') {
     return column.sorter.multiple
@@ -69,7 +62,7 @@ function collectSortStates<RecordType = DefaultRecordType>(
       column,
       key: column.columnKey,
       multiplePriority: getMultiplePriority(column),
-      sortOrder: normalizeSortOrder(column.sortOrder),
+      sortOrder: column.sortOrder!,
     })
   }
 
@@ -87,7 +80,7 @@ function collectSortStates<RecordType = DefaultRecordType>(
           column,
           key: column.columnKey,
           multiplePriority: getMultiplePriority(column),
-          sortOrder: normalizeSortOrder(column.defaultSortOrder),
+          sortOrder: column.defaultSortOrder!,
         })
       }
     }
@@ -212,14 +205,10 @@ export default function useSorter<RecordType = DefaultRecordType>(
     ),
   )
   const sorterStates = shallowRef<SortState<RecordType>[]>([])
-  let sorterTouched = false
 
   watchEffect(() => {
     let validate = true
-    const collectedStates = collectSortStates(
-      allColumns.value,
-      !sorterTouched,
-    ) as SortState<RecordType>[]
+    const collectedStates = collectSortStates(allColumns.value, false) as SortState<RecordType>[]
     let validateStates: SortState<RecordType>[] = []
     const patchStates = (state: SortState<RecordType>) => {
       if (validate) {
@@ -269,24 +258,19 @@ export default function useSorter<RecordType = DefaultRecordType>(
     sorter,
     getSorters: (newSorterStates: SortState<RecordType>[]) => generateSorterInfo(newSorterStates),
     changeSorter: function (sortState: SortState<RecordType>) {
-      const normalizedState = {
-        ...sortState,
-        sortOrder: normalizeSortOrder(sortState.sortOrder),
-      }
       let newSorterStates: SortState<RecordType>[]
       if (
-        normalizedState.multiplePriority !== false &&
+        sortState.multiplePriority !== false &&
         sorterStates.value.length &&
         sorterStates.value[0]?.multiplePriority !== false
       ) {
         newSorterStates = [
-          ...sorterStates.value.filter(({ key }) => key !== normalizedState.key),
-          normalizedState,
+          ...sorterStates.value.filter(({ key }) => key !== sortState.key),
+          sortState,
         ]
       } else {
-        newSorterStates = [normalizedState]
+        newSorterStates = [sortState]
       }
-      sorterTouched = true
       sortStates.value = newSorterStates!
       onSorterChange(generateSorterInfo(newSorterStates), newSorterStates)
     },

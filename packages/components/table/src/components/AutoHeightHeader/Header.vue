@@ -151,7 +151,7 @@ export default defineComponent({
         >
           <ColGroup />
           <thead :class="`${prefixCls}-thead`">
-            <template v-for="(item, index) in columnRows" :key="index">
+            <template v-for="(item, index) in columnRows" :key="item.rowIndex">
               <HeaderRow
                 :level="index + 1"
                 :prefix-cls="prefixCls"

@@ -25,7 +25,6 @@ import { useMergedState } from '@pro-design-vue/hooks'
 import { merge, runFunction } from '@pro-design-vue/utils'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { createRequestKey, watchRequestKeyChange } from '../utils/requestKey'
 
 export type PageInfo = {
   pageSize: number
@@ -145,8 +144,6 @@ export const useFetchData = (
   const sorters = ref<SorterResult<any>[]>()
   const filter = ref<Record<string, any>>()
   const searchParams = ref<Record<string, any>>()
-  /** 前端分页标记：请求响应中无 total 字段且 pagination 有效时为 true */
-  const isFrontendPaging = ref(false)
   const keywordName = computed(() => {
     if (props.options !== false && props.options!.search !== false) {
       return props.options!.search === true || !props.options!.search!.name
@@ -220,7 +217,6 @@ export const useFetchData = (
   }
 
   const fetchList = async (isPolling: boolean, abort: AbortController) => {
-    if (umountRef.value) return
     // 需要手动触发的首次请求
     if (manualRequestRef.value) {
       manualRequestRef.value = false
@@ -235,8 +231,7 @@ export const useFetchData = (
 
     const { current, pageSize } = pagination.value
     const params: Record<string, any> = { ...innerParams.value, ...formSearch.value }
-
-    if (contextTablePagination.value !== false && !isFrontendPaging.value) {
+    if (contextTablePagination.value !== false) {
       const { fieldNames } = contextTablePagination.value ?? {}
       params[fieldNames?.current ?? 'current'] = current
       params[fieldNames?.pageSize ?? 'pageSize'] = pageSize
@@ -250,15 +245,14 @@ export const useFetchData = (
       filter: toRaw(filter.value),
     }
     try {
-      const response: Partial<RequestData> =
-        (await getData.value?.(params, toRaw(sorters.value), toRaw(filter.value), abort)) || {}
-      // 根据响应中是否包含 total 字段判定前端/后端分页模式
-      if (contextTablePagination.value !== false) {
-        isFrontendPaging.value = !('total' in response)
-      }
-      const { data = [], success, total = 0, ...rest } = response
+      const {
+        data = [],
+        success,
+        total = 0,
+        ...rest
+      } = (await getData.value?.(params, toRaw(sorters.value), toRaw(filter.value), abort)) || {}
       // 如果失败了，直接返回，不走剩下的逻辑了
-      if (abort.signal.aborted || umountRef.value) return
+      if (abort.signal.aborted) return
       if (success === false) return []
       setTableDataList(data)
       if (pagination.value?.total !== total) {
@@ -282,7 +276,6 @@ export const useFetchData = (
   }
 
   const fetchListDebounce = useDebounceFn(async (isPolling: boolean) => {
-    if (umountRef.value) return
     if (pollingSetTimeRef.value) {
       clearTimeout(pollingSetTimeRef.value)
     }
@@ -361,7 +354,10 @@ export const useFetchData = (
         return
       }
 
-      if (isFrontendPaging.value) {
+      if (
+        (props.pagination && tableDataList.value && tableDataList.value?.length > pageSize) ||
+        0
+      ) {
         return
       }
 
@@ -378,26 +374,12 @@ export const useFetchData = (
       if (!prePageSize.value) {
         return
       }
-      // 前端分页模式下 pageSize 变化仅调整显示，无需请求后端
-      if (isFrontendPaging.value) {
-        return
-      }
       abortFetch()
       fetchListDebounce(false)
     },
   )
 
-  const requestKey = computed(() =>
-    createRequestKey(
-      props.params,
-      innerParams.value,
-      formSearch.value,
-      sorters.value,
-      filter.value,
-    ),
-  )
-
-  watchRequestKeyChange(requestKey, () => {
+  watch(sorters, () => {
     setPagination({
       ...pagination.value,
       current: 1,
@@ -405,6 +387,60 @@ export const useFetchData = (
     abortFetch()
     fetchListDebounce(false)
   })
+
+  watch(filter, () => {
+    setPagination({
+      ...pagination.value,
+      current: 1,
+    })
+    abortFetch()
+    fetchListDebounce(false)
+  })
+
+  watch(
+    () => props.params,
+    () => {
+      setPagination({
+        ...pagination.value,
+        current: 1,
+      })
+      abortFetch()
+      fetchListDebounce(false)
+    },
+    {
+      deep: true,
+    },
+  )
+
+  watch(
+    innerParams,
+    () => {
+      setPagination({
+        ...pagination.value,
+        current: 1,
+      })
+      abortFetch()
+      fetchListDebounce(false)
+    },
+    {
+      deep: true,
+    },
+  )
+
+  watch(
+    formSearch,
+    () => {
+      setPagination({
+        ...pagination.value,
+        current: 1,
+      })
+      abortFetch()
+      fetchListDebounce(false)
+    },
+    {
+      immediate: true,
+    },
+  )
 
   const onTableChange: ProTableProps['onChange'] = (pageInfo, filt, sort, extra) => {
     if (extra.action === 'paginate') {

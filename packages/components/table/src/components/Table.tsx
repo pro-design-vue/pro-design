@@ -31,8 +31,8 @@ import FormRender from './Form/Form'
 
 import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
 import type {
+  AddLineOptions,
   ColumnsType,
-  DefaultRecordType,
   GetRowKey,
   Key,
   OptionSearchProps,
@@ -41,17 +41,10 @@ import type {
   SorterResult,
   TableRowSelection,
 } from './interface'
-import type { EditableSaveError, EditableValidateScope } from '../utils/editable'
+import type { AppendCellRange } from '../hooks/RangeInterface'
 import type { CustomSlotsType } from '../utils/type'
 import type { ContextSlots } from './context/TableSlotsContext'
 import { OPERATION_COLUMN_KEY, SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
-
-const INTERNAL_TABLE_OMIT_KEYS = [
-  'onChange',
-  'onUpdate:pagination',
-  'onUpdate:selectedRowKeys',
-  'onUpdate:columns',
-] as const
 
 export default defineComponent({
   name: 'ProTable',
@@ -222,7 +215,7 @@ export default defineComponent({
             const newSetting = { ...newMap[key] }
             if (item.children?.length) {
               loopSetWidth(item.children)
-            } else if (item.__initialAutoWidth__ === false) {
+            } else {
               newSetting.width = item.width
               newMap[key] = newSetting
             }
@@ -294,20 +287,8 @@ export default defineComponent({
         })
       } else {
         onCleanSelected()
-        preserveRecordsRef.value.clear()
       }
     })
-
-    const onDataSourceChange = (data: DefaultRecordType[]) => {
-      if (data.length) {
-        data.forEach((record) => {
-          preserveRecordsRef.value.set(getRowKey.value(record, -1), record)
-        })
-      } else {
-        preserveRecordsRef.value.clear()
-      }
-      props.onDataChange?.(data as any)
-    }
 
     /** 单选多选的相关逻辑 */
     const [selectedRowKeys, setSelectedRowKeys] = useMergedState<(string | number)[] | undefined>(
@@ -425,10 +406,6 @@ export default defineComponent({
       return {}
     })
 
-    const interalTableProps = computed(() => omit(props, INTERNAL_TABLE_OMIT_KEYS))
-
-    const computedCardProps = computed(() => (isObject(props.cardProps) ? props.cardProps : {}))
-
     const [formAction, setFormAction] = useState<ProFormActionType>()
 
     const [mergeShowAlert, setMergeShowAlert] = useMergedState<boolean>(
@@ -481,48 +458,24 @@ export default defineComponent({
       scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => {
         tableRef.value?.scrollTo(pos, behavior)
       },
-      startEdit: (rowKey: Key, columnKey?: Key) => {
-        return tableRef.value?.startEdit(rowKey, columnKey)
+      validateRowData: (recordKey: any) => {
+        return tableRef.value?.validateRowData(recordKey)
       },
-      stopEdit: (rowKey: Key, columnKey?: Key) => {
-        return tableRef.value?.stopEdit(rowKey, columnKey)
+      validateTableData: () => {
+        return tableRef.value?.validateTableData()
       },
-      startEditRow: (rowKey: Key) => {
-        return tableRef.value?.startEditRow(rowKey)
+
+      addEditRecord: (recordValue?: any, options?: AddLineOptions) => {
+        return tableRef.value?.addEditRecord(recordValue, options)
       },
-      stopEditRow: (rowKey: Key) => {
-        return tableRef.value?.stopEditRow(rowKey)
+      startEditable: (recordKey: Key, recordValue?: any) => {
+        return tableRef.value?.startEditable(recordKey, recordValue)
       },
-      saveEdit: (rowKey?: Key) => {
-        return tableRef.value?.saveEdit(rowKey) as Promise<
-          [EditableSaveError | undefined, Record<string, any>[]]
-        >
+      cancelEditable: (recordValue?: any, options?: AddLineOptions) => {
+        return tableRef.value?.cancelEditable(recordValue, options)
       },
-      saveEditRow: (rowKey: Key) => {
-        return tableRef.value?.saveEditRow(rowKey) as Promise<
-          [EditableSaveError | undefined, Record<string, any>]
-        >
-      },
-      validateEdit: (scope?: EditableValidateScope) => {
-        return tableRef.value?.validateEdit(scope)
-      },
-      validateAll: () => {
-        return tableRef.value?.validateAll()
-      },
-      clearValidate: (scope?: EditableValidateScope) => {
-        return tableRef.value?.clearValidate(scope)
-      },
-      getEditData: (rowKey?: Key) => {
-        return tableRef.value?.getEditData(rowKey)
-      },
-      clearEdit: () => {
-        return tableRef.value?.clearEdit()
-      },
-      addEditRow: (record: Record<string, any>, position?: 'top' | 'bottom') => {
-        return tableRef.value?.addEditRow(record, position)
-      },
-      removeEditRow: (rowKey: Key) => {
-        return tableRef.value?.removeEditRow(rowKey)
+      saveEditable: (recordKey: Key) => {
+        return tableRef.value?.saveEditable(recordKey)
       },
       scrollLeft: computed(() => {
         return unref(tableRef.value?.scrollLeft)
@@ -545,6 +498,9 @@ export default defineComponent({
       },
       cleanSelected: onCleanSelected,
       setSelected: setRowSelected,
+      appendCellToSelectedRange: (params: AppendCellRange) => {
+        return tableRef.value?.appendCellToSelectedRange(params)
+      },
       reload,
       reset: () => {
         reset()
@@ -621,7 +577,12 @@ export default defineComponent({
             )}
           <InteralTable
             ref={tableRef}
-            {...interalTableProps.value}
+            {...omit(props, [
+              'onChange',
+              'onUpdate:pagination',
+              'onUpdate:selectedRowKeys',
+              'onUpdate:columns',
+            ])}
             height={tableHeight.value}
             virtual={virtual.value}
             prefixCls={mergedPrefixCls.value}
@@ -635,7 +596,6 @@ export default defineComponent({
             expandedRowRender={expandedRowRender}
             hasContextmenuPopup={!!slots.contextmenuPopup}
             onChange={onTableChange}
-            onDataChange={onDataSourceChange}
             onUpdate:columns={onColumnsChange}
             v-slots={{
               ...slots,
@@ -646,7 +606,7 @@ export default defineComponent({
       )
 
       if (showTableCard.value) {
-        const cardProps = computedCardProps.value
+        const cardProps = isObject(props.cardProps) ? props.cardProps : {}
         tableDom = (
           <Card
             bordered={isBordered(
