@@ -49,6 +49,12 @@ const columns = computed<ProTableColumnType[]>(() => [
     editable: { ...alwaysEdit, fieldType: 'digit', fieldProps: { allowClear: false } },
   },
   {
+    title: 'digitRange',
+    dataIndex: 'digitRange',
+    width: 200,
+    editable: { ...alwaysEdit, fieldType: 'digitRange' },
+  },
+  {
     title: 'textarea',
     dataIndex: 'textarea',
     width: 160,
@@ -174,6 +180,7 @@ const dataSource = ref<ProTableProps['dataSource']>([
     id: 1,
     text: '张三',
     digit: 28,
+    digitRange: [1000, 2000],
     textarea: '备注信息',
     password: '123456',
     select: '1',
@@ -203,10 +210,10 @@ const dataSource = ref<ProTableProps['dataSource']>([
 <template>
   <div>
     <p style="margin: 0 0 12px">
-      每列均通过 <code>editable.fieldType</code> 显式指定编辑器（含 <code>color</code>）。
-      <code>date-range</code> 演示 kebab-case；<code>money</code> / <code>dateTime</code> 演示
-      valueType 自动推断。digit 列演示 <code>allowClear: false</code>，最后一列演示
-      <code>format</code> 覆盖。
+      每列均通过 <code>editable.fieldType</code> 显式指定编辑器（含 <code>color</code> 与
+      <code>digitRange</code>）。 <code>date-range</code> 演示 kebab-case；<code>money</code> /
+      <code>dateTime</code> 演示 valueType 自动推断。digit 列演示
+      <code>allowClear: false</code>，最后一列演示 <code>format</code> 覆盖。
     </p>
     <AButton size="small" style="margin-bottom: 12px" @click="testInvalid = true">
       演示非法 fieldType 回退 text（点击后会产生一条告警）
@@ -216,7 +223,7 @@ const dataSource = ref<ProTableProps['dataSource']>([
       :columns="columns"
       :data-source="dataSource"
       :editable="{ mode: 'cell', trigger: 'click' }"
-      :scroll="{ x: 4200 }"
+      :scroll="{ x: 4400 }"
       :search="false"
       :pagination="false"
       bordered

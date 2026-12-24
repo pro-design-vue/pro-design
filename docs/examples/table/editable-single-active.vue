@@ -124,12 +124,13 @@ const columns: ProTableColumnType[] = [
     },
   },
   {
-    title: '备注',
+    title: '备注（autoHeight）',
     dataIndex: 'remark',
     width: 180,
+    autoHeight: true,
     editable: {
       fieldType: 'textarea',
-      fieldProps: { autoSize: false },
+      fieldProps: { autoSize: true },
     },
   },
   {

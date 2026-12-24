@@ -14,6 +14,7 @@ import PdTableEditableInstanceApi from '../examples/table/editable-instance-api.
 import PdTableEditableColumnAdvanced from '../examples/table/editable-column-advanced.vue'
 import PdTableEditableCustomComponent from '../examples/table/editable-custom-component.vue'
 import PdTableEditableFieldTypes from '../examples/table/editable-field-types.vue'
+import PdTableEditableAutoHeight from '../examples/table/editable-auto-height.vue'
 import PdTableEditableValidation from '../examples/table/editable-validation.vue'
 import PdFormEditableFormValidator from '../examples/form/editable-form-validator.vue'
 </vp-script>
@@ -26,7 +27,7 @@ import PdFormEditableFormValidator from '../examples/form/editable-form-validato
 
 表格级 `editable.mode` 支持 `cell`（单元格编辑）和 `row`（整行编辑）。列级 `editable` 可用 `fieldType` 选择内置编辑器，也可用 `component` 指定任意自定义组件；`component` 优先级最高。自定义组件需要支持 `value` 与 `update:value`，建议同时支持 `change`（触发表格校验与提交），完整契约见下文。
 
-当列配置了 `valueType` 且未指定 `editable.component` / `editable.fieldType` 时，表格会自动按 `valueType` 选择对应的内置编辑器，例如 `valueType: 'select'` 使用 Select、`valueType: 'date'` 使用 DatePicker、`valueType: 'switch'` 使用 Switch。这样可以把“显示格式化”和“编辑组件”统一在列配置里描述，不必重复声明。
+**推荐优先使用 `valueType`**：当列配置了 `valueType` 且未指定 `editable.component` / `editable.fieldType` 时，表格会自动按 `valueType` 选择对应的内置编辑器，例如 `valueType: 'select'` 使用 Select、`valueType: 'date'` 使用 DatePicker、`valueType: 'switch'` 使用 Switch。这样可以把“显示格式化”和“编辑组件”统一在列配置里描述，不必重复声明；只有希望编辑态与只读展示使用不同控件（或显式指定编辑器）时，才在 `editable` 中指定 `fieldType` 覆盖推断结果。
 
 ## 整行编辑
 
@@ -85,6 +86,7 @@ table/cell-editable
 | -------------- | -------------- | -------------------------------------- |
 | `text`         | Input          | 默认值                                 |
 | `digit`        | InputNumber    | 数字输入                               |
+| `digitRange`   | EditableDigitRange | 数字区间输入，值为 `[min, max]`     |
 | `textarea`     | Input.TextArea | 多行文本                               |
 | `password`     | Input.Password | 密码输入                               |
 | `select`       | Select         | 下拉选择，支持 `valueEnum` / `options` |
@@ -103,9 +105,9 @@ table/cell-editable
 | `time`         | TimePicker     | 时间                                   |
 | `timeRange`    | TimeRangePicker| 时间区间                               |
 
-`fieldType` 也接受 kebab-case 写法（如 `tree-select`、`date-range`），内部会自动转驼峰；不支持的值会回退到 `text` 并给出一次警告。上表以内的编辑器**优先用 `fieldType`**；只有自定义 Vue 组件、或需要按行数据动态选择编辑器时，才用 `editable.component`（组件或 `(context) => Component` 函数）。`component` 优先级最高，存在时忽略 `fieldType`。
+`fieldType` 也接受 kebab-case 写法（如 `tree-select`、`date-range`），内部会自动转驼峰；不支持的值会回退到 `text` 并给出一次警告。上表以内的编辑器**优先用 `valueType`**（自动推断展示与编辑组件），仅当编辑与展示不同或需显式指定编辑器时再传 `fieldType`；只有自定义 Vue 组件、或需要按行数据动态选择编辑器时，才用 `editable.component`（组件或 `(context) => Component` 函数）。`component` 优先级最高，存在时忽略 `fieldType`。
 
-日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，区间类为 `['请选择', '请选择']`（与 Form 组件一致，走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。所有编辑器（含 Switch/CheckboxGroup/RadioGroup/Rate）在 `editMode: 'active'` 下点击编辑容器与弹层之外的区域都会提交并退出，`onChange` 回调收到实际值。编辑态下 InputNumber 数字垂直居中、加减按钮撑满操作区，TextArea 撑满单元格，RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。日期时间值必须与编辑器 `format` 匹配：例如 `valueType: 'dateTime'` 会推断为 `fieldType: 'date'`（默认 `YYYY-MM-DD`），若数据是 `'2026-03-01 12:00:00'` 这类带时间的字符串，需显式传 `editable.fieldProps.format: 'YYYY-MM-DD HH:mm:ss'`，否则严格解析失败后原始字符串传给 antd DatePicker 会触发 `date.locale is not a function` 错误。
+日期时间类字段在数据层统一使用字符串（如 `2026-01-01`、`10:00:00`），编辑时内部转换为 dayjs 对象，提交后转回字符串；默认格式 DatePicker/RangePicker 为 `YYYY-MM-DD`、TimePicker/TimeRangePicker 为 `HH:mm:ss`，可通过 `editable.fieldProps.format` 覆盖。Switch/Checkbox 由表格自动适配 `checked` 绑定。Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可通过 `editable.fieldProps.allowClear: false` 覆盖。输入类组件默认 placeholder 为「请输入」，选择类为「请选择」，日期/时间区间类为 `['请选择', '请选择']`，`digitRange` 为 `['请输入', '请输入']`（走国际化文案），可通过 `editable.fieldProps.placeholder` 覆盖。选择类组件（Select/TreeSelect/Cascader/AutoComplete/日期时间类）遇到空字符串时按未选择处理（传给组件的值为 `undefined`），placeholder 正常显示。配置列的 `valueEnum` 后，普通渲染展示对应文本，编辑时自动作为选项来源，无需再在 `editable.fieldProps.options` 中重复配置；若未配置 `valueEnum` 但编辑组件通过 `fieldProps.options` / `treeData` 提供了选项，普通渲染同样会尝试把值映射成对应文本，保证退出编辑后看到的是中文 label 而不是原始 value。普通渲染还内置了展示格式化：数组按 valueEnum 映射后以 `、` 连接，boolean 显示「是/否」，dayjs 显示格式化字符串（`customRender` 仍优先，且不影响编辑态）。所有编辑器（含 Switch/CheckboxGroup/RadioGroup/Rate）在 `editMode: 'active'` 下点击编辑容器与弹层之外的区域都会提交并退出，`onChange` 回调收到实际值。编辑态容器保留 1px 内边距：未开启 `autoHeight` 的列容器高度跟随表格 `size`、内部组件垂直居中，同行被其它列撑高时不变形；开启 `autoHeight` 的列容器按内容自动撑高、内部组件顶部对齐。RadioGroup/CheckboxGroup 选项会自动换行且文字不被压缩。日期时间值必须与编辑器 `format` 匹配：例如 `valueType: 'dateTime'` 会推断为 `fieldType: 'date'`（默认 `YYYY-MM-DD`），若数据是 `'2026-03-01 12:00:00'` 这类带时间的字符串，需显式传 `editable.fieldProps.format: 'YYYY-MM-DD HH:mm:ss'`，否则严格解析失败后原始字符串传给 antd DatePicker 会触发 `date.locale is not a function` 错误。
 
 ::::demo
 
@@ -113,7 +115,7 @@ form/editable-components
 
 ::::
 
-下例用 `fieldType` 逐一演示全部 19 种内置编辑器（含 `color`）、kebab-case 写法（如 `date-range`）、非法值回退 `text` 并告警，以及 `valueType` 自动推断（`money` → `digit`、`dateTime` → `date`）、`allowClear: false` 与 `format` 覆盖。
+下例用 `fieldType` 逐一演示全部 20 种内置编辑器（含 `color`、`digitRange`）、kebab-case 写法（如 `date-range`）、非法值回退 `text` 并告警，以及 `valueType` 自动推断（`money` → `digit`、`dateTime` → `date`、`digitRange` → `digitRange`）、`allowClear: false` 与 `format` 覆盖。
 
 ::::demo
 
@@ -226,7 +228,29 @@ table/editable-lifecycle
 | valueGetter      | 自定义读取单元格值                                                      | `(context) => any`                          | -       |
 | valueSetter      | 自定义写回单元格值                                                      | `(context) => boolean \| Promise<any>`      | -       |
 
-### 编辑上下文 context
+## 编辑态自动行高
+
+默认情况下，编辑态容器高度跟随表格 `size` 对应的行高（保留 1px 内边距），容器内组件垂直居中，不为单元格挂载尺寸观察器。多行文本（`textarea`）、多选 select（tag 换行）、换行选项组（`checkboxGroup` / `radioGroup`）等高度会随内容增长的编辑器，如需在编辑态撑开行高、完整显示内容，在**列上**配置 `autoHeight: true` 即可：
+
+```ts
+{
+  title: '备注',
+  dataIndex: 'remark',
+  valueType: 'textarea',
+  editable: true,
+  autoHeight: true, // 只读态与编辑态均按内容自动撑开行高
+}
+```
+
+`autoHeight` 是列级开关，同时作用于只读态与编辑态：开启后该列编辑容器高度由内容自动撑开、内部组件顶部对齐，并挂载 `ResizeObserver` 参与行高测量；退出编辑态时缓存同步回退，行高回退到只读态对应高度（内容不超限时即 `size` 对应高度）。未开启的列容器高度跟随表格 `size`、内部组件垂直居中，不挂观察器，避免全表开启带来的性能开销，因此不建议对所有列默认开启。自定义编辑器同样适用，只需在列上开启 `autoHeight`。`textarea` 若希望随输入内容自动增高，可配合 `editable.fieldProps.autoSize: true`；`select` 多选 tag 换行、`checkboxGroup` / `radioGroup` 选项换行在开启 `autoHeight` 后会自动撑开行高。下例常驻编辑态展示全部编辑组件，带 `*` 的列配置了必填、字数/数值范围、最少选项等校验规则，可点击「清空必填项并校验」查看校验提示与行高联动；关闭开关后切换为点击单元格编辑，可观察退出编辑态后的行高回退。
+
+::::demo
+
+table/editable-auto-height
+
+::::
+
+## 编辑上下文 context
 
 `fieldProps`、`rules`、`keepEdit`、`editable`、`disabled` 的函数形式接收同一个 context；`onChange` 的 `rest` 最后一项、 `onEdited`、`valueGetter`、`valueSetter` 的参数也是该 context。
 
@@ -257,7 +281,7 @@ table/editable-lifecycle
 
 `disabled` 为 `true` 时编辑器禁用；传函数可按行数据判断。未配置 `disabled` 时仍兼容在 `fieldProps` 里直接传 `disabled`，同时配置时以 `disabled` 为准。
 
-### 自定义编辑器组件（component）
+## 自定义编辑器组件（component）
 
 内置编辑器用 `fieldType` 即可；只有**自定义 Vue 组件**或**按行动态选择编辑器**时才用 `editable.component`。想知道怎么写、看哪个示例，按需求对照下表：
 
@@ -396,7 +420,7 @@ table/editable-column-advanced
 | ---------- | -------------------------- | ---------------------------------------------------------- |
 | required   | `boolean`                  | 是否必填                                                   |
 | message    | `string`                   | 校验失败提示                                               |
-| type       | `'error' \| 'warning'`     | 提示类型，默认 `error`                                     |
+| type       | `'error' \| 'warning'`     | 提示类型，默认 `error`；仅 `warning` 时不阻止保存，显示为橙色告警提示                  |
 | number     | `boolean`                  | 校验是否为数字                                             |
 | boolean    | `boolean`                  | 校验是否为布尔值                                           |
 | enum       | `string[]`                 | 校验值是否属于枚举                                         |
@@ -407,7 +431,7 @@ table/editable-column-advanced
 | telnumber  | `boolean`                  | 手机号校验                                                 |
 | validator  | `(value, rule) => boolean \| Promise<boolean>` | 自定义校验函数                    |
 
-校验结果 `TablePromiseErrorData` 结构为 `{ errors: ErrorListObjectType[], errorMap: TableErrorListMap, data?: DefaultRecordType[] }`，其中 `errors` 为失败单元格列表，`errorMap` 以单元格 key 为键存放错误列表。以下情况会跳过校验：值与原值相同且原值非空；非必填的空值（空数组且 `min > 0` 仍会校验）。中文按 2 个字符计算长度。
+一条规则可同时组合多个约束（如 `{ required: true, number: true, min: 0, max: 120, message: '...' }`），逐一校验，任一约束不满足即失败。校验结果 `TablePromiseErrorData` 结构为 `{ errors: ErrorListObjectType[], errorMap: TableErrorListMap, data?: DefaultRecordType[] }`，其中 `errors` 为失败单元格列表，`errorMap` 以单元格 key 为键存放错误列表。以下情况会跳过校验：值与原值相同且原值非空；非必填的空值（空数组且 `min > 0` 仍会校验）。中文按 2 个字符计算长度。
 
 下例演示 `whitespace` / `enum` / `len` / `telnumber` / `idcard` / `validator` 异步校验 / `type: 'warning'` 等规则，并输出 `errors` 与 `errorMap`。
 
@@ -448,7 +472,7 @@ table/editable-validation
 
 可编辑状态主要通过表格级 `editable` 的回调获取；同时表格提供以下事件与插槽参数：
 
-### 事件
+## 事件
 
 | 事件                | 参数                                | 说明                                                                 |
 | ------------------- | ----------------------------------- | -------------------------------------------------------------------- |
@@ -457,7 +481,7 @@ table/editable-validation
 
 校验行、保存、取消等生命周期事件请使用表格级 `editable.onChange` / `onValidate` / `onSave` / `onCancel`。
 
-### 插槽与 customRender 参数
+## 插槽与 customRender 参数
 
 `bodyCell` 插槽参数与 `customRender` 参数均包含以下编辑相关字段：
 
