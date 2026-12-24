@@ -33,7 +33,6 @@ import eagerComputed from '../../utils/eagerComputed'
 import Sorter from './Sorter.vue'
 import DragHandle from './DragHandle.vue'
 import FilterDropdown from '../Filter/FilterDropdown.vue'
-import FilterItems from '../Filter/FilterItems.vue'
 
 export default defineComponent({
   name: 'TableHeaderCell',
@@ -44,7 +43,6 @@ export default defineComponent({
     FilterDropdown,
     MenuOutlined,
     RenderVNode,
-    FilterItems,
   },
   props: {
     component: { type: String, default: 'div' },
@@ -117,14 +115,7 @@ export default defineComponent({
         sortDirections,
         nextSortOrder,
         tip,
-        showFilter:
-          !!(
-            column.filters ||
-            column.filter ||
-            column.filterDropdown ||
-            (column.slots && column.slots.filterDropdown) ||
-            column.customFilterDropdown
-          ) && false !== column.showFilter,
+        showFilter: !!(column.filter || column.customFilterDropdown) && false !== column.showFilter,
         wrapText: props.column.wrapText === undefined ? props.wrapText : props.column.wrapText,
       }
     })
@@ -283,7 +274,6 @@ export default defineComponent({
       selectedKeysRef,
       confirm,
       clearFilters,
-      filters: props.column.filters,
     }))
 
     const getPopupContainer = () => {
@@ -317,7 +307,6 @@ export default defineComponent({
       tableSlotsContext,
       cellBoxClass,
       showPopupContent,
-      FilterItems,
       h,
 
       hasIcon,

@@ -41,30 +41,6 @@ test('sticky:false 只关表头栈，分页与滚动条仍吸底', () => {
   assert.equal(n.scrollbar, true)
 })
 
-test('新字段优先于旧字段', () => {
-  const n = normalizeSticky({
-    sticky: { offsetTop: 10, offsetHeader: 99, pagination: false },
-    paginationSticky: true,
-  })
-  assert.equal(n.offsetTop, 10)
-  assert.equal(n.pagination, false)
-})
-
-test('旧 offsetHeader 作为 offsetTop 别名', () => {
-  assert.equal(normalizeSticky({ sticky: { offsetHeader: 64 } }).offsetTop, 64)
-})
-
-test('旧 paginationSticky.offsetBottom 映射为 paginationOffset', () => {
-  const n = normalizeSticky({ sticky: true, paginationSticky: { offsetBottom: 20 } })
-  assert.equal(n.pagination, true)
-  assert.equal(n.paginationOffset, 20)
-})
-
-test('旧 horizontalScrollSticky.offsetBottom 映射为 offsetBottom', () => {
-  const n = normalizeSticky({ sticky: true, horizontalScrollSticky: { offsetBottom: 30 } })
-  assert.equal(n.offsetBottom, 30)
-})
-
 test('全局配置低于实例配置', () => {
   assert.equal(normalizeSticky({ globalSticky: { offsetTop: 50 } }).offsetTop, 50)
   assert.equal(
@@ -194,12 +170,9 @@ test('offsetBottom 与 paginationOffset 叠加', () => {
 })
 
 test('scrollbar 关闭时底部总结栏不叠加滚动条高', () => {
-  const viaNew = resolveSticky({ sticky: { scrollbar: false } }, env())
-  assert.equal(viaNew.scrollbar.enabled, false)
-  assert.equal(viaNew.bottomSummary.bottom, 55)
-  const viaLegacy = resolveSticky({ sticky: true, horizontalScrollSticky: false }, env())
-  assert.equal(viaLegacy.scrollbar.enabled, false)
-  assert.equal(viaLegacy.bottomSummary.bottom, 55)
+  const r = resolveSticky({ sticky: { scrollbar: false } }, env())
+  assert.equal(r.scrollbar.enabled, false)
+  assert.equal(r.bottomSummary.bottom, 55)
 })
 
 test('降级阈值恰好相等时不降级', () => {
@@ -208,16 +181,4 @@ test('降级阈值恰好相等时不降级', () => {
   assert.equal(r.bottomSummary.enabled, true)
   assert.equal(r.scrollbar.enabled, true)
   assert.equal(r.pagination.enabled, true)
-})
-
-test('全局新字段不得压过实例旧 prop', () => {
-  // spec 7：新字段 > 旧字段 > 全局配置。实例显式写了旧 prop 就该赢过全局默认，
-  // 迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景
-  const n = normalizeSticky({
-    globalSticky: { pagination: false, scrollbar: false },
-    paginationSticky: true,
-    horizontalScrollSticky: true,
-  })
-  assert.equal(n.pagination, true)
-  assert.equal(n.scrollbar, true)
 })

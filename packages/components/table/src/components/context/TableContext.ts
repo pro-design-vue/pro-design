@@ -25,10 +25,9 @@ import type {
   ExpandType,
   GetPopupContainer,
   GetRowKey,
-  HeaderSticky,
   Key,
   Position,
-  SummaryFixed,
+  SummaryPosition,
   ProTableProps,
   TableLocale,
   TableRowSelection,
@@ -57,8 +56,8 @@ export interface TableContextProps
   props: ProTableProps
   /** 存在内部纵向滚动（固定表头）时为 true，此时页面级吸顶/吸底不生效 */
   hasScrollY: ComputedRef<boolean>
-  /** 合并后的表头吸顶配置，固定表头时为 false */
-  sticky: ComputedRef<boolean | HeaderSticky>
+  /** 合并后的表头吸顶状态，固定表头时为 false */
+  sticky: ComputedRef<boolean>
   /** 页面级吸附唯一计算源，五个元素的启用状态与偏移都已算好 */
   resolvedSticky: ComputedRef<ResolvedSticky>
   bodyWidth: Ref<number>
@@ -108,7 +107,7 @@ export interface TableContextProps
   prefixCls: ComputedRef<string>
   columnDrag: ComputedRef<boolean | undefined>
   columnResizable: ComputedRef<boolean | undefined>
-  summaryFixed: ComputedRef<SummaryFixed>
+  summaryFixed: ComputedRef<SummaryPosition | false>
   realHeaderHeight: Ref<number>
   bottomPaginationHeight: Ref<number>
   pos: ComputedRef<PaginationPos>

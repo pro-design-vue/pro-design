@@ -39,14 +39,14 @@ const dataSource = [
 ]
 
 const filters = ref<Record<string, any>>({})
-const sorters = ref({ age: 'ascend' } as Record<string, any>)
+const sorters = ref({ age: 'asc' } as Record<string, any>)
 
 function setFilters() {
   filters.value = { status: ['active'] }
 }
 
 function setSorters() {
-  sorters.value = { name: 'ascend' }
+  sorters.value = { name: 'asc' }
 }
 </script>
 

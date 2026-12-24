@@ -18,7 +18,6 @@ import ColGroup from './ColGroup'
 import HeaderRow from './HeaderRow.vue'
 
 import type { PropType, CSSProperties } from 'vue'
-import type { HeaderSticky } from '../interface'
 
 export default defineComponent({
   name: 'TableHeader',
@@ -28,7 +27,7 @@ export default defineComponent({
   props: {
     prefixCls: String,
     wrapText: { type: Boolean, default: false },
-    sticky: { type: [Boolean, Object] as PropType<boolean | HeaderSticky>, default: false },
+    sticky: { type: Boolean as PropType<boolean>, default: false },
   },
   emits: ['scrollLeft', 'resizeheight'],
   setup(props, { emit }) {

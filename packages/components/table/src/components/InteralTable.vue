@@ -156,23 +156,10 @@ export default defineComponent({
     const insertToRowKey = ref<Key | null>(null)
     const dragColumnsHandle = new Map<Key, Set<HTMLDivElement>>()
     const draggingColumnKey = ref<Key>('')
-    const mergedSummaryPosition = computed(() => {
-      const raw =
-        props.summaryPosition ??
-        props.summaryFixed ??
-        table?.value?.summaryPosition ??
-        table?.value?.summaryFixed
-      return raw === true || raw === ('' as any) ? 'bottom' : (raw ?? false)
-    })
+    const mergedSummaryPosition = computed(
+      () => props.summaryPosition ?? table?.value?.summaryPosition ?? false,
+    )
     const realHeaderHeight = ref(0)
-
-    watchEffect(() => {
-      devWarning(
-        !(typeof rowKey.value == 'function' && rowKey.value.length > 1),
-        'table',
-        '`index` parameter of `rowKey` function is deprecated. There is no guarantee that it will work as expected.',
-      )
-    })
 
     const localeData: any = inject('localeData', {
       antLocale: {
@@ -774,8 +761,6 @@ export default defineComponent({
       resolveSticky(
         {
           sticky: props.sticky,
-          paginationSticky: props.paginationSticky,
-          horizontalScrollSticky: props.horizontalScrollSticky,
           globalSticky: table?.value?.sticky,
         },
         {
@@ -792,8 +777,6 @@ export default defineComponent({
       ),
     )
 
-    // 对外仍只暴露布尔：Header 的 sticky prop 类型是 boolean | HeaderSticky，
-    // context 的 sticky 字段类型不变，避免波及未改造的消费方
     const mergedSticky = computed(() => resolvedSticky.value.header.enabled)
 
     const bottomPaginationStyle = computed<CSSProperties>(() => {

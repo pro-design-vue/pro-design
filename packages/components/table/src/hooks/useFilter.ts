@@ -12,11 +12,9 @@ import type {
   ColumnsType,
   ProTableProps,
   ColumnFilterValue,
-  FilterValue,
   TableFilters,
   FinallyColumnType,
   DefaultRecordType,
-  ColumnFilterItem,
   DataIndex,
   FilterState,
   ProTableDateFormatter,
@@ -63,21 +61,9 @@ function formatFilterValueForOutput(
 
 export type { FilterState } from '../components/interface'
 
-export function flattenKeys(filters?: ColumnFilterItem[]) {
-  let keys: FilterValue = []
-  ;(filters || []).forEach(({ value, children }) => {
-    keys.push(value)
-    if (children) {
-      keys = [...keys, ...flattenKeys(children)]
-    }
-  })
-  return keys
-}
-
 /**
  * 汇总各列过滤值，键为 columnKey：
- * - 新版 `filter` 配置 / 自定义 filterDropdown：控件原始值（单值为基础类型，区间 / 多选为数组）
- * - 旧版 `filters` 列表：选中 key 映射回原始 filter value 后的数组
+ * - `filter` 配置 / 自定义下拉：控件原始值（单值为基础类型，区间 / 多选为数组）
  * - 未过滤或已清除：`null`
  */
 export function generateFilterInfo<RecordType>(
@@ -87,9 +73,7 @@ export function generateFilterInfo<RecordType>(
   const currentFilters: TableFilters = {}
 
   filterStates.forEach(({ key, filteredKeys, column }) => {
-    const hasFilterDropdown =
-      column.filterDropdown || column?.slots?.filterDropdown || column.customFilterDropdown
-    const { filters } = column
+    const hasFilterDropdown = column.customFilterDropdown
     let outputValue: ColumnFilterValue = null
     if (column.filter || hasFilterDropdown) {
       // `0` / `false` 也是合法的过滤值，不能用 `||` 判断
@@ -101,9 +85,6 @@ export function generateFilterInfo<RecordType>(
         value !== null && DATE_FILTER_FIELD_TYPES.includes(resolveFilterFieldType(column))
           ? formatFilterValueForOutput(value, column, effectiveFormatter)
           : value
-    } else if (Array.isArray(filteredKeys)) {
-      const keys = flattenKeys(filters)
-      outputValue = keys.filter((originKey) => filteredKeys.includes(String(originKey)))
     } else {
       outputValue = null
     }
@@ -404,17 +385,7 @@ export function getFilterData<RecordType>(
 ): RecordType[] {
   return filterStates.reduce((currentData, filterState) => {
     const { column, filteredKeys } = filterState
-    const { onFilter, filters, filter: columnFilter, dataIndex } = column
-    // 旧版 filters 列表 + onFilter：按选中的每个 key 调用，与 antd 行为一致
-    if (!columnFilter && onFilter && Array.isArray(filteredKeys) && filteredKeys.length) {
-      // 选中 key 到原始 filter value 的映射与记录无关，只解析一次，避免每条记录重复查找
-      const keys = flattenKeys(filters)
-      const realKeys = filteredKeys.map((key) => {
-        const keyIndex = keys.findIndex((k) => String(k) === String(key))
-        return keyIndex !== -1 ? keys[keyIndex] : key
-      })
-      return currentData.filter((record) => realKeys.some((realKey) => onFilter(realKey!, record)))
-    }
+    const { filter: columnFilter, dataIndex } = column
     // filter: true 与 filter 对象配置均走前端默认过滤规则，过滤值为控件原始值
     if (columnFilter) {
       if (isEmptyFilterValue(filteredKeys)) return currentData
@@ -448,10 +419,9 @@ function collectFilterStates<RecordType = DefaultRecordType>(
   let filterStates: FilterState<RecordType>[] = []
 
   ;(columns || []).forEach((column) => {
-    const hasFilterDropdown =
-      column.filterDropdown || column?.slots?.filterDropdown || column.customFilterDropdown
-    if (column.filters || hasFilterDropdown || 'onFilter' in column || column.filter) {
-      // 新版 filter 配置的过滤值统一归一为控件原始值
+    const hasFilterDropdown = column.customFilterDropdown
+    if (hasFilterDropdown || column.filter) {
+      // filter 配置的过滤值统一归一为控件原始值
       let filteredKeys: ColumnFilterValue | undefined = undefined
       if (init && defaultFilters && column.columnKey in defaultFilters) {
         filteredKeys = normalizeFilterValue(column, defaultFilters[column.columnKey])

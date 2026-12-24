@@ -26,7 +26,6 @@ import {
   ProTable,
   ProTableColumn,
   ProTableColumnGroup,
-  ProTableSummary,
   ProTableSummaryRow,
   ProTableSummaryCell,
 } from '@pro-design-vue/components/table'
@@ -57,7 +56,6 @@ export default [
   ProTable,
   ProTableColumn,
   ProTableColumnGroup,
-  ProTableSummary,
   ProTableSummaryRow,
   ProTableSummaryCell,
 ] as Plugin[]

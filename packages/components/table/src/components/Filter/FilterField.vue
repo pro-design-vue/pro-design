@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 import type { PropType } from 'vue'
-import type { FilterFieldType, ColumnFilterItem, ValueEnumType } from '../interface'
+import type { FilterFieldType, ValueEnumType } from '../interface'
 
 import { defineComponent, ref, watch, computed } from 'vue'
 import {
@@ -44,8 +44,10 @@ export default defineComponent({
     fieldType: { type: String as PropType<FilterFieldType>, required: true },
     value: { type: [String, Number, Array, Object, Boolean] as PropType<any>, default: undefined },
     fieldProps: { type: Object as PropType<Record<string, any>>, default: () => ({}) },
-    filters: { type: Array as PropType<ColumnFilterItem[]>, default: undefined },
-    valueEnum: { type: [Object, Array] as PropType<Record<string, ValueEnumType> | ValueEnumType[]>, default: undefined },
+    valueEnum: {
+      type: [Object, Array] as PropType<Record<string, ValueEnumType> | ValueEnumType[]>,
+      default: undefined,
+    },
   },
   emits: ['change', 'confirm'],
   setup(props, { emit }) {
@@ -74,17 +76,6 @@ export default defineComponent({
       handleChange(next)
     }
 
-    const normalizedFilters = computed(() => {
-      const list = props.filters || []
-      const mapNode = (item: ColumnFilterItem): any => ({
-        label: item.text,
-        value: item.value,
-        title: item.text,
-        children: item.children?.map(mapNode),
-      })
-      return list.map(mapNode)
-    })
-
     const options = computed(() => {
       const raw = props.valueEnum
       if (!raw) return undefined
@@ -96,25 +87,21 @@ export default defineComponent({
         }))
       }
       return Object.entries(raw).map(([key, item]) => ({
-        label: typeof item === 'object' ? item.label ?? item.text : item,
-        value: typeof item === 'object' ? item.value ?? key : key,
+        label: typeof item === 'object' ? (item.label ?? item.text) : item,
+        value: typeof item === 'object' ? (item.value ?? key) : key,
         disabled: typeof item === 'object' ? item.disabled : undefined,
       }))
     })
 
     const treeData = computed(() => {
       return (
-        props.fieldProps?.treeData ??
-        (Array.isArray(props.valueEnum) ? props.valueEnum : undefined) ??
-        normalizedFilters.value
+        props.fieldProps?.treeData ?? (Array.isArray(props.valueEnum) ? props.valueEnum : undefined)
       )
     })
 
     const cascaderOptions = computed(() => {
       return (
-        props.fieldProps?.options ??
-        (Array.isArray(props.valueEnum) ? props.valueEnum : undefined) ??
-        normalizedFilters.value
+        props.fieldProps?.options ?? (Array.isArray(props.valueEnum) ? props.valueEnum : undefined)
       )
     })
 
@@ -123,7 +110,6 @@ export default defineComponent({
       rangeValue,
       handleChange,
       updateRange,
-      normalizedFilters,
       options,
       treeData,
       cascaderOptions,
@@ -158,16 +144,24 @@ export default defineComponent({
     <template v-if="fieldType === 'digitRange'">
       <div style="display: flex; gap: 8px; align-items: center">
         <AInputNumber
-          :placeholder="Array.isArray(fieldProps.placeholder) ? fieldProps.placeholder[0] : (fieldProps.placeholder ?? '最小值')"
+          :placeholder="
+            Array.isArray(fieldProps.placeholder)
+              ? fieldProps.placeholder[0]
+              : (fieldProps.placeholder ?? '最小值')
+          "
           :value="rangeValue[0]"
-          style="width: 0; flex: 1"
+          style="flex: 1; width: 0"
           @change="(val: any) => updateRange(0, val)"
         />
         <span>~</span>
         <AInputNumber
-          :placeholder="Array.isArray(fieldProps.placeholder) ? fieldProps.placeholder[1] : (fieldProps.placeholder ?? '最大值')"
+          :placeholder="
+            Array.isArray(fieldProps.placeholder)
+              ? fieldProps.placeholder[1]
+              : (fieldProps.placeholder ?? '最大值')
+          "
           :value="rangeValue[1]"
-          style="width: 0; flex: 1"
+          style="flex: 1; width: 0"
           @change="(val: any) => updateRange(1, val)"
         />
       </div>
@@ -245,11 +239,7 @@ export default defineComponent({
     </template>
 
     <template v-if="fieldType === 'switch'">
-      <ASwitch
-        v-bind="fieldProps"
-        :checked="innerValue"
-        @change="handleChange"
-      />
+      <ASwitch v-bind="fieldProps" :checked="innerValue" @change="handleChange" />
     </template>
 
     <template v-if="fieldType === 'treeSelect'">

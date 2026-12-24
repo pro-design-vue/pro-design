@@ -127,7 +127,6 @@ export interface EditableColumnConfig<T = Record<string, any>> {
   onChange?: (value: any, ...args: [...any[], context: EditableContext<T>]) => void
   trigger?: EditableTrigger | EditableTrigger[]
   keepEdit?: boolean | ((context: EditableContext<T>) => boolean)
-  inlineError?: boolean
   required?: boolean
   disabled?: boolean | ((context: EditableContext<T>) => boolean)
   editErrorDisplay?: EditErrorDisplay

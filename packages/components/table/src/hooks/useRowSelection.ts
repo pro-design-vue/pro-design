@@ -23,7 +23,6 @@ import type { KeyEntities } from './useFlattenRecords'
 import { computed, shallowRef, ref, watch, watchEffect } from 'vue'
 import { conductCheck } from '../utils/conductUtil'
 import { toggleRowSelectionByClick as toggleRowSelection } from '../utils/rowSelection'
-import devWarning from '../utils/devWarning'
 import { useMergedState, useState } from '@pro-design-vue/hooks'
 
 export const SELECTION_ALL = 'SELECT_ALL'
@@ -215,7 +214,7 @@ export default function useSelection<RecordType = DefaultRecordType>(
   }
 
   const mergedSelections = computed(() => {
-    const { onSelectInvert, onSelectNone, selections, hideSelectAll } = mergedRowSelection.value!
+    const { onSelectNone, selections, hideSelectAll } = mergedRowSelection.value!
     const { pageData, getRowKey, locale } = configRef
     if (!selections || hideSelectAll) {
       return null
@@ -238,20 +237,11 @@ export default function useSelection<RecordType = DefaultRecordType>(
           text: locale.value.selectInvert,
           onSelect() {
             const keySet = new Set(derivedSelectedKeySet.value)
-            pageData.value.forEach((record, index) => {
-              const key = getRowKey.value(record, index)
+            pageData.value.forEach((record) => {
+              const key = getRowKey.value(record)
               keySet.has(key) ? keySet.delete(key) : keySet.add(key)
             })
-            const keys = Array.from(keySet)
-            if (onSelectInvert) {
-              devWarning(
-                false,
-                'Table',
-                '`onSelectInvert` will be removed in future. Please use `onChange` instead.',
-              )
-              onSelectInvert(keys)
-            }
-            setSelectedKeys(keys)
+            setSelectedKeys(Array.from(keySet))
           },
         }
       }

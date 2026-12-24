@@ -1,11 +1,7 @@
-import type { BottomSticky, TableStickyConfig } from '../components/interface'
+import type { TableStickyConfig } from '../components/interface'
 
 export interface StickyInput {
   sticky?: boolean | TableStickyConfig
-  /** @deprecated 旧分页吸底 */
-  paginationSticky?: boolean | BottomSticky
-  /** @deprecated 旧横向滚动条吸底 */
-  horizontalScrollSticky?: boolean | BottomSticky
   /** 全局默认，优先级低于实例 */
   globalSticky?: boolean | TableStickyConfig
 }
@@ -54,50 +50,32 @@ const off: StickyLayer = Object.freeze({ enabled: false, top: 0, bottom: 0 })
 /** spec 4.1：底部栈高超过可视高 50% 即逐层降级 */
 const STICKY_DEGRADE_RATIO = 0.5
 
-/**
- * undefined 视为默认开启；对象形式视为开启。
- * 必须接受 BottomSticky：scrollbar 收窄为 boolean 后，scrollbarRaw 的类型是
- * boolean | BottomSticky | undefined，而 BottomSticky 只有 offsetBottom 没有 offset，
- * 若签名只写 { offset?: number } 会触发 TS 弱类型检查报错。
- */
-const enabledOf = (v: boolean | { offset?: number } | BottomSticky | undefined): boolean =>
+/** undefined 视为默认开启；对象形式视为开启 */
+const enabledOf = (v: boolean | { offset?: number } | undefined): boolean =>
   v === undefined ? true : v !== false
 
 const asConfig = (v: boolean | TableStickyConfig | undefined): TableStickyConfig =>
   typeof v === 'object' && v !== null ? v : {}
 
-/**
- * 同时兼容新形态 { offset } 与旧形态 BottomSticky { offsetBottom }。
- * 必须两种都读：paginationRaw 可能来自新 cfg.pagination，也可能来自旧 paginationSticky，
- * 只读 offset 会让旧 offsetBottom 静默失效。
- * 返回 undefined 而非 0，以便调用方继续向全局配置回退。
- */
-const offsetOf = (
-  v: boolean | { offset?: number } | BottomSticky | undefined,
-): number | undefined => {
+const offsetOf = (v: boolean | { offset?: number } | undefined): number | undefined => {
   if (typeof v !== 'object' || v === null) return undefined
-  return (v as { offset?: number }).offset ?? (v as BottomSticky).offsetBottom
+  return v.offset
 }
 
-/**
- * 新旧 API 归一化。优先级：实例新字段 > 实例旧 prop > 全局配置 > 默认值（spec 7）。
- * 实例与全局必须分开取值：若先折叠成一个 cfg，全局新字段会压过实例旧 prop，
- * 违反「实例优先于全局」——迁移期正是「全局用新 API、个别表格仍写旧 prop」的场景。
- */
+/** 归一化。优先级：实例 > 全局配置 > 默认值 */
 export const normalizeSticky = (input: StickyInput): NormalizedSticky => {
   const raw = input.sticky ?? input.globalSticky
   const inst = asConfig(input.sticky)
   const glob = asConfig(input.globalSticky)
-  // sticky:false 只关表头栈，分页与滚动条保持各自开关，避免破坏存量用法
+  // sticky:false 只关表头栈，分页与滚动条保持各自开关
   const headerStack = raw !== false
-  const paginationRaw = inst.pagination ?? input.paginationSticky ?? glob.pagination
-  const scrollbarRaw = inst.scrollbar ?? input.horizontalScrollSticky ?? glob.scrollbar
+  const paginationRaw = inst.pagination ?? glob.pagination
+  const scrollbarRaw = inst.scrollbar ?? glob.scrollbar
 
   return {
     container: inst.container ?? glob.container,
-    offsetTop: inst.offsetTop ?? inst.offsetHeader ?? glob.offsetTop ?? glob.offsetHeader ?? 0,
-    offsetBottom:
-      inst.offsetBottom ?? offsetOf(input.horizontalScrollSticky) ?? glob.offsetBottom ?? 0,
+    offsetTop: inst.offsetTop ?? glob.offsetTop ?? 0,
+    offsetBottom: inst.offsetBottom ?? glob.offsetBottom ?? 0,
     header: headerStack && (inst.header ?? glob.header ?? true),
     topSummary: headerStack && (inst.topSummary ?? glob.topSummary ?? true),
     bottomSummary: headerStack && (inst.bottomSummary ?? glob.bottomSummary ?? true),

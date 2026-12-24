@@ -16,7 +16,6 @@ import type {
   TableStickyConfig,
   DensitySize,
   ExpandIconType,
-  SummaryFixed,
   SummaryPosition,
   ProTableDateFormatter,
 } from '@pro-design-vue/components/table/src/components/interface'
@@ -47,8 +46,6 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     editErrorDisplay?: 'inline' | 'tooltip'
     expandIconType?: ExpandIconType
     rowHover?: boolean
-    /** @deprecated 使用 `summaryPosition` */
-    summaryFixed?: SummaryFixed
     /** 总结栏在表体内的位置 */
     summaryPosition?: SummaryPosition
     /** 页面级吸附全局默认，实例配置优先 */

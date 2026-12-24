@@ -7,7 +7,6 @@
 -->
 <script lang="ts">
 import type { PropType, CSSProperties } from 'vue'
-import type { HeaderSticky } from '../interface'
 
 import { defineComponent, ref, provide, computed, onMounted, onBeforeUnmount } from 'vue'
 import { VIEWPORT_REF } from '../../utils/constant'
@@ -25,7 +24,7 @@ export default defineComponent({
   props: {
     prefixCls: String,
     wrapText: { type: Boolean, default: false },
-    sticky: { type: [Boolean, Object] as PropType<boolean | HeaderSticky>, default: false },
+    sticky: { type: Boolean as PropType<boolean>, default: false },
   },
   emits: ['scrollLeft', 'resizeheight'],
   setup(props, { emit }) {

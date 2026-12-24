@@ -534,7 +534,7 @@ export const useProvideEditable = (
       rejectOnlyOne()
       return false
     }
-    const rowKey = getRowKey.value(record, -1)
+    const rowKey = getRowKey.value(record)
     if (rowKey === undefined || rowKey === null) return false
 
     const nextRecord = cloneDeep(record)

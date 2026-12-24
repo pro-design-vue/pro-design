@@ -23,38 +23,6 @@ function assertWithinBudget<T>(
   return result
 }
 
-test('legacy filters + onFilter resolves selected keys once instead of per record', () => {
-  let calls = 0
-  const column = {
-    columnKey: 'status',
-    dataIndex: 'status',
-    filters: Array.from({ length: 50 }, (_, i) => ({ text: `状态 ${i}`, value: i })),
-    onFilter: (value: any, record: any) => {
-      calls += 1
-      return record.status === value
-    },
-  } as FinallyColumnType
-  const data = Array.from({ length: ROWS }, (_, i) => ({ key: i, status: i % 50 }))
-  const selectedKeys = ['1', '5', '9', '13', '17']
-  const states = [{ column, key: 'status', filteredKeys: selectedKeys }] as any
-
-  const result = assertWithinBudget(
-    'legacy onFilter',
-    200,
-    () => getFilterData(data, states),
-    () => {
-      calls = 0
-    },
-  )
-
-  assert.equal(result.length, ROWS / 10)
-  // 每条记录最多按选中的 key 数调用，命中后短路；不会按全部 filters 数量调用
-  assert.ok(calls <= ROWS * selectedKeys.length, `onFilter 调用 ${calls} 次`)
-  assert.ok(calls >= ROWS, `onFilter 调用 ${calls} 次`)
-  // 选中的 key 会映射回原始 filter value，而不是字符串 key
-  assert.ok(selectedKeys.every((key) => result.some((item: any) => item.status === Number(key))))
-})
-
 test('filter.onFilter is called exactly once per record', () => {
   let calls = 0
   const column = {

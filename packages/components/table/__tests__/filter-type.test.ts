@@ -368,16 +368,15 @@ test('table-level controlled filters overrides column filter state', async () =>
   assert.equal(filterData.value[0]!.status, 1)
 })
 
-test('legacy filters + onFilter matches string keys against original values', async () => {
+test('filter.onFilter matches raw filter value against records', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     {
       columnKey: 'status',
       dataIndex: 'status',
-      filters: [
-        { text: '启用', value: 1 },
-        { text: '禁用', value: 0 },
-      ],
-      onFilter: (value: any, record: any) => record.status === value,
+      filter: {
+        fieldType: 'select',
+        onFilter: (value: any, record: any) => record.status === value,
+      },
     } as FinallyColumnType,
   ])
   const allData = computed<DefaultRecordType[]>(() => [
@@ -389,7 +388,7 @@ test('legacy filters + onFilter matches string keys against original values', as
   const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
   await nextTick()
 
-  changeFilter({ column: allColumns.value[0]!, key: 'status', filteredKeys: ['1'] })
+  changeFilter({ column: allColumns.value[0]!, key: 'status', filteredKeys: 1 })
   await nextTick()
 
   assert.deepEqual(
@@ -403,11 +402,7 @@ test('resetting filteredKeys restores all data', async () => {
     {
       columnKey: 'status',
       dataIndex: 'status',
-      filters: [
-        { text: '启用', value: 1 },
-        { text: '禁用', value: 0 },
-      ],
-      onFilter: (value: any, record: any) => record.status === value,
+      filter: { fieldType: 'select' },
     } as FinallyColumnType,
   ])
   const allData = computed<DefaultRecordType[]>(() => [
@@ -418,7 +413,7 @@ test('resetting filteredKeys restores all data', async () => {
   const { filterData, changeFilter } = useFilter({} as any, allData, allColumns, () => {})
   await nextTick()
 
-  changeFilter({ column: allColumns.value[0]!, key: 'status', filteredKeys: ['1'] })
+  changeFilter({ column: allColumns.value[0]!, key: 'status', filteredKeys: 1 })
   await nextTick()
   assert.equal(filterData.value.length, 1)
 
@@ -464,23 +459,19 @@ test('multiple column filters combine with AND semantics', async () => {
   )
 })
 
-test('generateFilterInfo maps keys back to original filter values', () => {
-  const filters = [
-    { text: '启用', value: 1 },
-    { text: '禁用', value: 0 },
-  ]
+test('generateFilterInfo outputs raw filter values and null for unset columns', () => {
   const info = generateFilterInfo([
-    { column: { filters }, key: 'status', filteredKeys: ['1'] },
-    { column: { filters }, key: 'unset', filteredKeys: undefined },
+    { column: { filter: { fieldType: 'select' } }, key: 'status', filteredKeys: 1 },
+    { column: { filter: { fieldType: 'text' } }, key: 'unset', filteredKeys: undefined },
     {
-      column: { filterDropdown: () => null },
+      column: { customFilterDropdown: true },
       key: 'custom',
       filteredKeys: ['raw'],
     },
   ] as any)
 
   assert.deepEqual(info, {
-    status: [1],
+    status: 1,
     unset: null,
     custom: ['raw'],
   })
@@ -954,8 +945,8 @@ test('normalizeFilterValue unwraps legacy shapes only for single / range control
     [1],
   )
   assert.deepEqual(normalizeFilterValue(column({ fieldType: 'cascader' }), ['zj']), ['zj'])
-  // 旧版 filters 列表的 key 数组保持不变
-  assert.deepEqual(normalizeFilterValue({ filters: [] } as any, ['1']), ['1'])
+  // 无 filter 配置的列（如自定义下拉）保持数组原值
+  assert.deepEqual(normalizeFilterValue({ customFilterDropdown: true } as any, ['1']), ['1'])
   assert.equal(normalizeFilterValue(column({ fieldType: 'text' }), null), null)
 })
 

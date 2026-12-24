@@ -47,7 +47,6 @@ import Column from './src/components/Column.vue'
 import ColumnGroup from './src/components/ColumnGroup.vue'
 import SummaryCell from './src/components/Summary/Cell.vue'
 import SummaryRow from './src/components/Summary/Row.vue'
-import Summary from './src/components/Summary/Summary.vue'
 
 export type {
   RowHeight,
@@ -97,7 +96,6 @@ export type {
 export {
   Column as ProTableColumn,
   ColumnGroup as ProTableColumnGroup,
-  Summary as ProTableSummary,
   SummaryRow as ProTableSummaryRow,
   SummaryCell as ProTableSummaryCell,
   SELECTION_ALL,
@@ -110,13 +108,11 @@ export {
 export const ProTable: SFCWithInstall<typeof Table> & {
   Column: typeof Column
   ColumnGroup: typeof ColumnGroup
-  Summary: typeof Summary
   SummaryRow: typeof SummaryRow
   SummaryCell: typeof SummaryCell
 } = withInstall(Table, {
   Column,
   ColumnGroup,
-  Summary,
   SummaryRow,
   SummaryCell,
 })

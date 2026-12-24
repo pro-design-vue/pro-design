@@ -74,7 +74,7 @@ export default function useFlattenRecords<RecordType = DefaultRecordType>(
         const newRecords: FlatRecord<RecordType>[] = []
         const getCheckboxPropsFn = getCheckboxProps.value
         records.forEach((record, index) => {
-          const rowKey = getRowKey(record, index)
+          const rowKey = getRowKey(record)
           const checkboxProps = getCheckboxPropsFn?.(record)
           const pos = getPosition(keyEntitie ? keyEntitie.pos : '0', index)
           const isRoot = root && expandedKeys?.has(rowKey)
@@ -159,7 +159,7 @@ export default function useFlattenRecords<RecordType = DefaultRecordType>(
 
       let record = keyEntities.value[childrenKey]
       let isOwnChildren = false
-      for (; record && !isOwnChildren; ) {
+      for (; record && !isOwnChildren;) {
         if (record.parent?.rowKey === parentKey) {
           isOwnChildren = true
           break

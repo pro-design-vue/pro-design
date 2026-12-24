@@ -29,7 +29,6 @@ declare module 'vue' {
     ProTable: (typeof import('pro-design-vue'))['ProTable']
     ProTableColumn: (typeof import('pro-design-vue'))['ProTableColumn']
     ProTableColumnGroup: (typeof import('pro-design-vue'))['ProTableColumnGroup']
-    ProTableSummary: (typeof import('pro-design-vue'))['ProTableSummary']
     ProTableSummaryRow: (typeof import('pro-design-vue'))['ProTableSummaryRow']
     ProTableSummaryCell: (typeof import('pro-design-vue'))['ProTableSummaryCell']
   }

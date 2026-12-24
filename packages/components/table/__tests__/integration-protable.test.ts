@@ -156,7 +156,6 @@ describe('ProTable 组件级集成测试', () => {
       assert.equal(typeof mod.ProTable.install, 'function')
       assert.equal(typeof mod.ProTableColumn, 'object')
       assert.equal(typeof mod.ProTableColumnGroup, 'object')
-      assert.equal(typeof mod.ProTableSummary, 'object')
       assert.equal(typeof mod.ProTableSummaryRow, 'object')
       assert.equal(typeof mod.ProTableSummaryCell, 'object')
       assert.equal(typeof mod.createProTableValidator, 'function')

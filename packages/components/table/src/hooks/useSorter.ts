@@ -24,13 +24,8 @@ export type { SortState } from '../components/interface'
 export const ASCEND = 'asc'
 export const DESCEND = 'desc'
 
-/**
- * 统一排序方向：内部状态、sorter.order、compareFn 入参以及 update:sortOrder 均使用 'asc' | 'desc'，
- * 'ascend' | 'descend' 仅作为兼容 antd 的输入写法
- */
+/** 统一排序方向：内部状态、sorter.order、compareFn 入参以及 update:sortOrder 均使用 'asc' | 'desc' */
 export function normalizeSortOrder(order: SortOrder | undefined | null): SortOrder {
-  if (order === 'ascend') return ASCEND
-  if (order === 'descend') return DESCEND
   return order ?? null
 }
 

@@ -176,24 +176,6 @@ test('controlled filters with dayjs values are exported as strings and internal 
   assert.equal(filterData.value.length, 1)
 })
 
-test('legacy filters list values are not converted', () => {
-  const states = [
-    {
-      column: {
-        columnKey: 'name',
-        dataIndex: 'name',
-        filters: [
-          { text: 'Alice', value: 'a' },
-          { text: 'Bob', value: 'b' },
-        ],
-      },
-      key: 'name',
-      filteredKeys: ['a'],
-    },
-  ] as any
-  assert.deepEqual(generateFilterInfo(states), { name: ['a'] })
-})
-
 test('onFiltersChange fires on external controlled prop change, not only on user action', async () => {
   const allColumns = shallowRef<FinallyColumnType[]>([
     { columnKey: 'name', dataIndex: 'name', filter: { fieldType: 'text' } } as FinallyColumnType,

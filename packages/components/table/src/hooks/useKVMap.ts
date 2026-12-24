@@ -44,7 +44,7 @@ export default function useKVMap<RecordType = DefaultRecordType>(
 
       function deepKvMap(data: readonly RecordType[], originIndexs: number[] = [], isRoot = 0) {
         data.forEach((record: RecordType, index: number) => {
-          const rowKey = getRowKey(record, index)
+          const rowKey = getRowKey(record)
           devWarning(
             !kvMap.get(rowKey),
             'Table',

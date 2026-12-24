@@ -37,7 +37,7 @@ export default defineComponent({
   setup(props) {
     const autoHeight = inject<boolean>(AUTO_HEADER_HEIGHT, false)
     const tableContext = useInjectTable()
-    const { pageDataEnableRowKeys, getRecordByKey, mergedRowSelection } = tableContext
+    const { pageDataEnableRowKeys } = tableContext
     const {
       checkedCurrentAll,
       checkedCurrentSome,
@@ -64,8 +64,6 @@ export default defineComponent({
           ? props.column.title({
               column: props.column.originColumn!,
               sortColumns: sortColumns.value,
-              sortColumn: sortColumns.value[0]?.column,
-              sortOrder: sortColumns.value[0]?.order,
             })
           : props.column.title,
       ])
@@ -151,11 +149,6 @@ export default defineComponent({
         }
 
         const selectedRows: Key[] = Array.from(copyDerivedSelectedKeySet)
-        mergedRowSelection.value.onSelectAll?.(
-          !checkedCurrentAll,
-          selectedRows.map((key: Key) => getRecordByKey(key)),
-          changeRows.map((key: Key) => getRecordByKey(key)),
-        )
         setSelectedKeys(selectedRows)
       },
       checked: eagerComputed(() =>

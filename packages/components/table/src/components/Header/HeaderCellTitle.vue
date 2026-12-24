@@ -55,8 +55,6 @@ export default defineComponent({
                 ? props.column.title({
                     column: props.column.originColumn!,
                     sortColumns: sortColumns.value,
-                    sortColumn: sortColumns.value[0]?.column,
-                    sortOrder: sortColumns.value[0]?.order,
                   })
                 : props.column.title,
             ]

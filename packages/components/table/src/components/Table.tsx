@@ -314,7 +314,7 @@ export default defineComponent({
     watch([() => dataSource.value, getRowKey], () => {
       if (dataSource.value?.length) {
         dataSource.value.forEach((data) => {
-          const dataRowKey = getRowKey.value(data, -1)
+          const dataRowKey = getRowKey.value(data)
           preserveRecordsRef.value.set(dataRowKey, data)
         })
         prunePreserveRecords()
@@ -328,7 +328,7 @@ export default defineComponent({
     const onDataSourceChange = (data: DefaultRecordType[]) => {
       if (data.length) {
         data.forEach((record) => {
-          preserveRecordsRef.value.set(getRowKey.value(record, -1), record)
+          preserveRecordsRef.value.set(getRowKey.value(record), record)
         })
         prunePreserveRecords(data)
       } else {
@@ -354,8 +354,8 @@ export default defineComponent({
     /** 仅保留选中 key 与当前数据对应的记录，避免跨分页累积导致内存无限增长 */
     const prunePreserveRecords = (extraData?: DefaultRecordType[]) => {
       const keepKeys = new Set<any>(selectedRowKeys.value ?? [])
-      dataSource.value?.forEach((data) => keepKeys.add(getRowKey.value(data, -1)))
-      extraData?.forEach((data) => keepKeys.add(getRowKey.value(data, -1)))
+      dataSource.value?.forEach((data) => keepKeys.add(getRowKey.value(data)))
+      extraData?.forEach((data) => keepKeys.add(getRowKey.value(data)))
       pruneRecordMap(preserveRecordsRef.value, keepKeys)
       triggerRef(preserveRecordsRef)
     }
@@ -393,7 +393,7 @@ export default defineComponent({
       if (keys?.length) {
         if (rows?.length) {
           rows.forEach((data) => {
-            const dataRowKey = getRowKey.value(data, -1)
+            const dataRowKey = getRowKey.value(data)
             preserveRecordsRef.value.set(dataRowKey, data)
           })
         }

@@ -15,7 +15,7 @@ import type {
   FilterFieldType,
 } from '../interface'
 
-import { defineComponent, ref, computed, watch, onUnmounted } from 'vue'
+import { defineComponent, ref, computed, watch } from 'vue'
 import { Dropdown } from 'ant-design-vue'
 import { FilterFilled } from '@ant-design/icons-vue'
 import { useInjectTable } from '../context/TableContext'
@@ -25,16 +25,13 @@ import { ProButton } from '../../../../button'
 import eagerComputed from '../../utils/eagerComputed'
 import { normalizeFilterValue, resolveFilterFieldType } from '../../utils/util'
 import FilterWrapper from './FilterWrapper'
-import FilterItems from './FilterItems.vue'
 import FilterField from './FilterField.vue'
-import devWarning from '../../utils/devWarning'
 
 export default defineComponent({
   name: 'FilterDropdown',
   components: {
     FilterFilled,
     Dropdown,
-    FilterItems,
     FilterField,
     ProButton,
     RenderVNode,
@@ -49,30 +46,20 @@ export default defineComponent({
     const tableContext = useInjectTable()
     const tableSlotsContext = useInjectSlots()
 
-    const filteredKeys = ref<any[]>([])
     const filterValue = ref<any>(undefined)
-    const openKeys = ref<string[]>([])
     const confirming = ref(false)
-    const dropdownPrefixCls = computed(() => tableContext.props.dropdownPrefixCls || 'ant-dropdown')
     const columnKey = computed(() => props.column.columnKey)
     const filterStates = computed(() => tableContext.filterStates.value)
     const filterState = computed(() =>
       filterStates.value.find(({ key }) => columnKey.value === key),
     )
 
-    const hasNewFilter = computed(() => !!props.column.filter)
-
     const filterConfig = computed(() => {
       const f = props.column.filter
       return typeof f === 'object' ? f : null
     })
 
-    const fieldType = computed<FilterFieldType>(() => {
-      if (hasNewFilter.value) {
-        return resolveFilterFieldType(props.column)
-      }
-      return 'select'
-    })
+    const fieldType = computed<FilterFieldType>(() => resolveFilterFieldType(props.column))
 
     const valueEnum = computed(() => {
       // filter: true 时 filterConfig 为 null，仍需回退到列级 valueEnum
@@ -86,54 +73,22 @@ export default defineComponent({
       filterState,
       () => {
         const stateValue = filterState.value?.filteredKeys
-        if (hasNewFilter.value) {
-          // 新版 filter 的状态值即控件原始值（单值 / [start, end] / 多选数组）
-          filterValue.value = stateValue ?? undefined
-        } else {
-          filteredKeys.value = (stateValue as any[]) || []
-        }
+        // filter 状态值即控件原始值（单值 / [start, end] / 多选数组）
+        filterValue.value = stateValue ?? undefined
       },
       { immediate: true },
     )
 
     const showFilterDropdown = ref(false)
 
-    devWarning(
-      !('onFilterDropdownVisibleChange' in props.column),
-      '@table',
-      'column.onFilterDropdownVisibleChange is deprecated. Please use column.onFilterDropdownOpenChange instead.',
-    )
-    devWarning(
-      !('filterDropdownVisible' in props.column),
-      '@table',
-      'column.filterDropdownVisible is deprecated. Please use column.filterDropdownOpen instead.',
-    )
-
     const triggerOpen = (open: boolean) => {
       showFilterDropdown.value = open
-      const { onFilterDropdownOpenChange, onFilterDropdownVisibleChange } = props.column || {}
-      const onOpenChange = onFilterDropdownOpenChange || onFilterDropdownVisibleChange
-      onOpenChange?.(open)
+      props.column.onFilterDropdownOpenChange?.(open)
     }
 
     const mergedOpen = eagerComputed(() => {
-      const { filterDropdownVisible, filterDropdownOpen } = props.column || {}
-      const open = filterDropdownOpen ?? filterDropdownVisible
-      return typeof open == 'boolean' ? open : showFilterDropdown.value
-    })
-
-    let openKeysTimer = 0
-    const onOpenChange = (keys: string[]) => {
-      openKeysTimer = window.setTimeout(() => {
-        openKeys.value = keys
-      })
-    }
-    const onMenuClick = () => {
-      window.clearTimeout(openKeysTimer)
-    }
-
-    onUnmounted(() => {
-      window.clearTimeout(openKeysTimer)
+      const { filterDropdownOpen } = props.column || {}
+      return typeof filterDropdownOpen == 'boolean' ? filterDropdownOpen : showFilterDropdown.value
     })
 
     const hasFilterValue = (value: any) => {
@@ -143,12 +98,7 @@ export default defineComponent({
     }
 
     const changeFilter = (value: any) => {
-      let newKeys: any
-      if (hasNewFilter.value) {
-        newKeys = hasFilterValue(value) ? value : null
-      } else {
-        newKeys = value && value.length ? value : null
-      }
+      const newKeys = hasFilterValue(value) ? value : null
       const state = filterState.value
 
       if (!(newKeys !== null || (state && state.filteredKeys))) return null
@@ -159,14 +109,10 @@ export default defineComponent({
     }
 
     const onSelectKeys = ({ selectedKeys }: { selectedKeys?: Key[] }) => {
-      if (hasNewFilter.value) {
-        // 自定义 filterDropdown 以数组形式传递 selectedKeys，单值控件解包为原始值
-        filterValue.value = selectedKeys
-          ? normalizeFilterValue(props.column, selectedKeys)
-          : undefined
-        return
-      }
-      filteredKeys.value = selectedKeys || []
+      // 自定义下拉以数组形式传递 selectedKeys，单值控件解包为原始值
+      filterValue.value = selectedKeys
+        ? normalizeFilterValue(props.column, selectedKeys)
+        : undefined
     }
     const onValueChange = (value: any) => {
       filterValue.value = value
@@ -179,45 +125,26 @@ export default defineComponent({
       if (confirming.value) return
       confirming.value = true
       triggerOpen(false)
-      if (hasNewFilter.value) {
-        changeFilter(filterValue.value)
-      } else {
-        changeFilter(filteredKeys.value)
-      }
+      changeFilter(filterValue.value)
       confirming.value = false
     }
     const onReset = () => {
-      if (hasNewFilter.value) {
-        filterValue.value = undefined
-        triggerOpen(false)
-        changeFilter(undefined)
-      } else {
-        filteredKeys.value = []
-        triggerOpen(false)
-        changeFilter([])
-      }
+      filterValue.value = undefined
+      triggerOpen(false)
+      changeFilter(undefined)
     }
     const doFilter = (param: FilterConfirmProps = { closeDropdown: true }) => {
       triggerOpen(!param.closeDropdown)
-      if (hasNewFilter.value) {
-        changeFilter(filterValue.value)
-      } else {
-        changeFilter(filteredKeys.value)
-      }
+      changeFilter(filterValue.value)
     }
 
     const customFilterDropdown = computed(() => {
-      const { filterDropdown, slots = {}, customFilterDropdown } = props.column
-      return (
-        filterDropdown ||
-        (slots.filterDropdown && tableSlotsContext[slots.filterDropdown]) ||
-        (customFilterDropdown && tableSlotsContext.customFilterDropdown)
-      )
+      const { customFilterDropdown } = props.column
+      return customFilterDropdown && tableSlotsContext.customFilterDropdown
     })
 
-    // 自定义 filterDropdown 按 antd 约定以数组传递 selectedKeys：单值控件为 [value]，区间 / 多选本身即数组
+    // 自定义下拉按 antd 约定以数组传递 selectedKeys：单值控件为 [value]，区间 / 多选本身即数组
     const getSelectedKeys = () => {
-      if (!hasNewFilter.value) return filteredKeys.value
       const value = filterValue.value
       return Array.isArray(value) ? value : [value]
     }
@@ -228,43 +155,15 @@ export default defineComponent({
       selectedKeys: getSelectedKeys(),
       confirm: doFilter,
       clearFilters: onReset,
-      filters: props.column.filters,
       column: props.column.originColumn,
       open: mergedOpen.value,
     }))
 
     const customFilterIcon = computed(() => {
-      return (
-        props.column?.filterIcon ||
-        (props.column?.slots?.filterIcon && tableSlotsContext[props.column?.slots?.filterIcon]) ||
-        tableSlotsContext.customFilterIcon
-      )
+      return props.column?.filterIcon || tableSlotsContext.customFilterIcon
     })
 
-    const filterItemsProps = computed(() => {
-      const { column } = props
-      return {
-        filters: column.filters,
-        prefixCls: props.prefixCls,
-        filteredKeys: filteredKeys.value,
-        filterMultiple:
-          column.filterMultiple === null ||
-          column.filterMultiple === undefined ||
-          column.filterMultiple,
-        locale: tableContext.locale.value,
-        onSelectKeys: onSelectKeys,
-        onOpenChange: onOpenChange,
-        onMenuClick: onMenuClick,
-        openKeys: openKeys.value,
-      }
-    })
-
-    const filtered = eagerComputed(() => {
-      if (hasNewFilter.value) {
-        return hasFilterValue(filterValue.value)
-      }
-      return !!filteredKeys.value?.length
-    })
+    const filtered = eagerComputed(() => hasFilterValue(filterValue.value))
     const getPopupContainer = () => {
       return document.body
     }
@@ -276,7 +175,6 @@ export default defineComponent({
       onConfirm,
       onValueChange,
       fieldType,
-      hasNewFilter,
       filterConfig,
       valueEnum,
       onDropdownOpenChange: (open: boolean) => {
@@ -286,11 +184,8 @@ export default defineComponent({
         }
       },
       doFilter,
-      filterItemsProps,
       onSelectKeys,
-      filteredKeys,
       filterValue,
-      dropdownPrefixCls,
       filtered,
       locale: tableContext.locale,
       customFilterDropdown,
@@ -318,16 +213,7 @@ export default defineComponent({
           :vnode="customFilterDropdown(customFilterDropdownProps)"
         ></RenderVNode>
         <template v-else>
-          <FilterItems
-            v-if="!hasNewFilter"
-            v-bind="filterItemsProps"
-            root
-            :dropdown-prefix-cls="dropdownPrefixCls"
-            :get-popup-container="getPopupContainer"
-            :prefix-cls="prefixCls"
-          />
           <div
-            v-if="hasNewFilter"
             :class="[
               `${prefixCls}-dropdown-field`,
               {

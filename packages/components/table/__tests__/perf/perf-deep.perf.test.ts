@@ -103,7 +103,7 @@ describe('ProTable 深度性能基准', () => {
     const allData = vue.shallowRef(data)
     const host = runInSetup(() =>
       useSorter(
-        { defaultSorters: { score: 'ascend' } } as any,
+        { defaultSorters: { score: 'asc' } } as any,
         allData,
         vue.shallowRef(columns),
         () => {},

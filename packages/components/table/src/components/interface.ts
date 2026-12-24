@@ -93,18 +93,7 @@ export const checkboxProps = () => ({
 
 export type CheckboxProps = Partial<ExtractPropTypes<ReturnType<typeof checkboxProps>>>
 export type RowSelectionType = 'checkbox' | 'radio'
-export type GetRowKey<RecordType = DefaultRecordType> = (record: RecordType, index?: number) => Key
-/** @deprecated 使用 `TableStickyConfig` */
-export interface HeaderSticky {
-  /** @deprecated 使用 `sticky.offsetTop` */
-  offsetHeader?: number
-  topSummary?: boolean
-}
-
-/** @deprecated 使用 `TableStickyConfig` */
-export interface BottomSticky {
-  offsetBottom?: number
-}
+export type GetRowKey<RecordType = DefaultRecordType> = (record: RecordType) => Key
 
 /** 页面级吸附统一配置，统管表头、顶/底总结栏、分页、横向滚动条 */
 export interface TableStickyConfig {
@@ -124,8 +113,6 @@ export interface TableStickyConfig {
   pagination?: boolean | { offset?: number }
   /** 横向滚动条吸底，默认 true。位置由分页栈推导，故不支持独立偏移 */
   scrollbar?: boolean
-  /** @deprecated 使用 `offsetTop` */
-  offsetHeader?: number
 }
 
 export type FlatRecord<T = DefaultRecordType> = {
@@ -210,10 +197,6 @@ export interface TableRowSelection<T = DefaultRecordType> {
   getCheckboxProps?: (record: T) => Partial<Omit<CheckboxProps, 'checked' | 'defaultChecked'>>
   onSelect?: SelectionSelectFn<T>
   onSelectMultiple?: (selected: boolean, selectedRows: T[], changeRows: T[]) => void
-  /** @deprecated This function is meaningless and should use `onChange` instead */
-  onSelectAll?: (selected: boolean, selectedRows: T[], changeRows: T[]) => void
-  /** @deprecated This function is meaningless and should use `onChange` instead */
-  onSelectInvert?: (selectedRowKeys: Key[]) => void
   onSelectNone?: () => void
   selections?: INTERNAL_SELECTION_ITEM[] | boolean
   hideSelectAll?: boolean
@@ -230,7 +213,6 @@ type GetComponentProps<DataType> = (
   style?: CSSProperties
 }
 export type ResizeActionType = 'start' | 'move' | 'end'
-export type SummaryFixed = boolean | 'top' | 'bottom'
 
 /** 仓库内无 VueNode 类型，用 vue 的 VNode 联合原始值 */
 export type SummaryContent = VNode | string | number
@@ -557,11 +539,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
       ) => void
     >,
   },
-  /** @deprecated 使用 `summaryPosition`，`true` 对应 `'bottom'` */
-  summaryFixed: {
-    type: [Boolean, String] as PropType<SummaryFixed>,
-    default: undefined,
-  },
   /** 总结栏在表体内的位置。不设置时总结栏位于表体内部，不吸顶/吸底 */
   summaryPosition: {
     type: String as PropType<SummaryPosition>,
@@ -628,16 +605,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   highlightSelectRow: {
     type: Boolean,
     default: undefined,
-  },
-  /** @deprecated 使用 `sticky.pagination`，旧 `offsetBottom` 对应新 `offset` */
-  paginationSticky: {
-    type: [Boolean, Object] as PropType<boolean | BottomSticky>,
-    default: true,
-  },
-  /** @deprecated 使用 `sticky.scrollbar`；旧 `offsetBottom` 对应 `sticky.offsetBottom` */
-  horizontalScrollSticky: {
-    type: [Boolean, Object] as PropType<boolean | BottomSticky>,
-    default: true,
   },
   'onUpdate:selectedRowKeys': {
     type: Function as PropType<(selectedRowKeys: Key[], selectedRows: T[]) => void>,
@@ -730,10 +697,6 @@ export interface TableLocale {
   cancelSort?: string
 }
 export interface ColumnTitleProps<RecordType> {
-  /** @deprecated Please use `sorterColumns` instead. */
-  sortOrder?: SortOrder
-  /** @deprecated Please use `sorterColumns` instead. */
-  sortColumn?: ColumnType<RecordType>
   column: ColumnType<RecordType>
   sortColumns?: {
     column: ColumnType<RecordType>
@@ -758,11 +721,6 @@ export interface FilterConfirmProps {
   closeDropdown: boolean
 }
 export type AlignType = 'left' | 'center' | 'right'
-export interface ColumnFilterItem {
-  text: string | number
-  value: string | number | boolean
-  children?: ColumnFilterItem[]
-}
 export type FilterFieldType =
   | 'text'
   | 'textarea'
@@ -800,19 +758,15 @@ export interface FilterConfig<RecordType = DefaultRecordType> {
   field?: string
 }
 
-export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
+export type SortOrder = 'desc' | 'asc' | null
 /** 表格级排序状态：键为 columnKey，值为排序方向 */
 export type Sorters = Record<string, SortOrder>
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
-export type FilterValue = any[]
-export type FilterKey = any[] | null
 /**
- * 单列过滤值：
- * - 旧版 `filters` 列表 / `filterDropdown`：选中 key 组成的数组（`FilterKey`），与 antd 保持一致
- * - 新版 `filter` 配置：控件原始值 —— 单值控件为基础类型（日期类为 Dayjs），区间为 `[start, end]`，
- *   多选为数组，清除后为 `null`
+ * 单列过滤值为控件原始值：
+ * - 单值控件为基础类型（日期类为 Dayjs），区间为 `[start, end]`，多选为数组，清除后为 `null`
  */
-export type ColumnFilterValue = FilterKey | string | number | boolean | object
+export type ColumnFilterValue = string | number | boolean | object | null
 /** 表格级过滤值，键为 `columnKey` */
 export type TableFilters = Record<string, ColumnFilterValue>
 export interface SortState<RecordType = DefaultRecordType> {
@@ -830,9 +784,6 @@ export interface FilterDropdownProps {
   prefixCls: string
   confirm: (param?: FilterConfirmProps) => void
   clearFilters?: () => void
-  filters?: ColumnFilterItem[]
-  /** @deprecated Please use `open` instead */
-  visible: boolean
   open: boolean
 }
 export interface CellType {
@@ -880,13 +831,13 @@ export interface ContextmenuPopupArg<RecordT, ColumnT> extends Omit<
   isExpand?: boolean
   hidePopup: () => void
 }
+export type FilterKey = any[] | null
 export type MenuFilterProps = {
   prefixCls: string
   setSelectedKeys: (selectedKeys: Key[]) => void
   selectedKeysRef: Ref<Key[]>
   confirm: () => void
   clearFilters: () => void
-  filters: ColumnFilterItem[]
 }
 export interface MenuPopupArg<ColumnT> {
   column: ColumnT
@@ -979,19 +930,11 @@ export interface ColumnType<RecordType = DefaultRecordType>
         showTooltip?: boolean | TooltipProps
       }
   showCellPopover?: boolean | PopoverProps
-  filters?: ColumnFilterItem[]
-  /** 新 filter 配置，函数写法等价于 { onFilter: fn }，其余属性取默认值；配置后旧的 filters/filterMultiple 等属性失效 */
+  /** 表头过滤配置，函数写法等价于 { onFilter: fn }，其余属性取默认值 */
   filter?: boolean | FilterFn<RecordType> | FilterConfig<RecordType>
   filterIcon?: ({ filtered }: { filtered: boolean }) => any
-  filterDropdown?: (props: FilterDropdownProps) => any
-  filterMultiple?: boolean
-  onFilter?: (value: any, record: RecordType) => boolean
   showFilter?: boolean
   showMenu?: boolean | 'hover'
-  /** @deprecated Please use `filterDropdownOpen` instead */
-  filterDropdownVisible?: boolean
-  /** @deprecated Please use `onFilterDropdownOpenChange` instead */
-  onFilterDropdownVisibleChange?: (open: boolean) => void
   filterDropdownOpen?: boolean
   onFilterDropdownOpenChange?: (open: boolean) => void
   customFilterDropdown?: boolean
@@ -1019,13 +962,6 @@ export interface ColumnType<RecordType = DefaultRecordType>
 
   rowDrag?: boolean | ((arg: { record: RecordType; column: ColumnType<RecordType> }) => boolean)
   drag?: boolean
-  /** @deprecated Please use `v-slot:customFilterIcon` `v-slot:bodyCell` `v-slot:headerCell` instead */
-  slots?: {
-    filterIcon?: string
-    filterDropdown?: string
-    customRender?: string
-    title?: string
-  }
   valueEnum?:
     | ((row: RecordType) => Record<string, ValueEnumType>)
     | Record<string, ValueEnumType>

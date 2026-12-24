@@ -97,22 +97,6 @@ export declare function getNewColumnsByWidth<RecordType>(
   newWidths: Record<string, number>,
   pos?: string,
 ): ColumnsType<RecordType>
-export declare type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
-export interface ColumnTitleProps<RecordType> {
-  /** @deprecated Please use `sorterColumns` instead. */
-  sortOrder?: SortOrder
-  /** @deprecated Please use `sorterColumns` instead. */
-  sortColumn?: ColumnType<RecordType>
-  sortColumns?: {
-    column: ColumnType<RecordType>
-    order: SortOrder
-  }[]
-  filters?: Record<string, string[]>
-}
-export declare function renderColumnTitle<RecordType>(
-  title: any,
-  props: ColumnTitleProps<RecordType>,
-): any
 export function objectToEmpty(obj: Record<string, any>): void {
   for (const key in obj) Object.prototype.hasOwnProperty.call(obj, key) && delete obj[key]
 }
@@ -425,11 +409,8 @@ function isMultiValueFilterField(column: { filter?: unknown }, fieldType: Filter
 }
 
 /**
- * 新版 `filter` 配置的过滤值统一使用控件原始值：单值控件为基础类型（日期类为 Dayjs），
- * 区间控件为 `[start, end]`，多选控件为数组。`defaultValue`、受控 `filters`、`onFilter`、
- * `onChange` / `request` 中的过滤值均为同一形态。
- * 兼容旧的包裹写法：`[value]`、`[[start, end]]` 会被解包。
- * 旧版 `filters` 列表 / `filterDropdown` 的值保持 key 数组不变，与 antd 一致。
+ * 将自定义下拉按 antd 约定传入的 `selectedKeys` 数组解包为控件原始值：
+ * 单值控件为 `[value]`，区间控件为 `[[start, end]]`，多选控件本身即数组。
  */
 export function normalizeFilterValue(column: { filter?: unknown }, value: any): any {
   if (!Array.isArray(value)) return value

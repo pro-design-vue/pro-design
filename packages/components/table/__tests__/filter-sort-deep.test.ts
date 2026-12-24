@@ -293,13 +293,10 @@ test('多列相同 multiple 优先级时保持稳定顺序', async () => {
 
 // ---------- generateFilterInfo 直接断言 ----------
 
-test('generateFilterInfo：旧版 filters key 数组映射回原始值', () => {
+test('generateFilterInfo：filter 列输出控件原始值', () => {
   const col = column({
     columnKey: 'status',
-    filters: [
-      { text: 'Active', value: 'active' },
-      { text: 'Inactive', value: 'inactive' },
-    ],
+    filter: { fieldType: 'select', fieldProps: { mode: 'multiple' } },
   })
   const result = generateFilterInfo([{ key: 'status', filteredKeys: ['active'], column: col }])
   assert.deepEqual(result.status, ['active'])

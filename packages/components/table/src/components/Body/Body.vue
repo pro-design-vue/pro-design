@@ -24,7 +24,7 @@ import BodyRows from './BodyRows.vue'
 import YScroll from '../Scrollbar/YScroll'
 
 import type { PropType, CSSProperties } from 'vue'
-import type { SummaryFixed } from '../interface'
+import type { SummaryPosition } from '../interface'
 import type { CustomSlotsType } from '../../utils/type'
 
 export default defineComponent({
@@ -47,7 +47,7 @@ export default defineComponent({
     bodyHeight: { type: Number as PropType<number> },
     height: { type: [Number, String] as PropType<number | string> },
     scrollX: [Number, String] as PropType<number | string>,
-    summaryFixed: [Boolean, String] as PropType<boolean | SummaryFixed>,
+    summaryFixed: [Boolean, String] as PropType<SummaryPosition | false>,
     emptyText: Function,
     summary: Function,
   },

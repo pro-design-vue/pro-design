@@ -91,11 +91,10 @@ const columns = () => [
     title: '状态',
     dataIndex: 'status',
     key: 'status',
-    filters: [
-      { text: '开启', value: 'open' },
-      { text: '关闭', value: 'closed' },
-    ],
-    onFilter: (value: any, record: any) => record.status === value,
+    filter: {
+      fieldType: 'select',
+      valueEnum: { open: '开启', closed: '关闭' },
+    },
   },
 ]
 
@@ -104,7 +103,7 @@ describe('性能优化后的可编辑 / 过滤 / 排序功能回归', () => {
     const t = mountTable({
       ...base(),
       columns: columns(),
-      defaultSorters: { score: 'descend' },
+      defaultSorters: { score: 'desc' },
       editable: { onSave: async () => true },
     })
     await t.settle()
@@ -124,7 +123,7 @@ describe('性能优化后的可编辑 / 过滤 / 排序功能回归', () => {
     const t = mountTable({
       ...base(),
       columns: columns(),
-      defaultFilters: { status: ['open'] },
+      defaultFilters: { status: 'open' },
       editable: { onSave: async () => true },
     })
     await t.settle()
@@ -142,8 +141,8 @@ describe('性能优化后的可编辑 / 过滤 / 排序功能回归', () => {
     const t = mountTable({
       ...base(),
       columns: columns(),
-      defaultSorters: { score: 'ascend' },
-      defaultFilters: { status: ['open'] },
+      defaultSorters: { score: 'asc' },
+      defaultFilters: { status: 'open' },
       editable: { onSave: async () => true },
     })
     await t.settle()
