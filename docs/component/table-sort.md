@@ -27,22 +27,8 @@ type Sorters = Record<string, SortOrder>
 
 ## 列级配置：sorter
 
-所有与排序有关的列级配置都聚合在 `sorter` 字段里，有三种写法：
+所有与排序有关的列级配置都聚合在 `sorter` 字段里，支持布尔、比较函数与对象三种写法；对象形式可配置多列优先级、方向循环顺序与表头提示，完整写法与字段见下方 [相关 API > 列属性](#列属性)。
 
-| 写法 | 说明 | 是否支持 directions / showTooltip |
-| --- | --- | --- |
-| `sorter: true` | 服务端排序，本地不排序，交给 `request` 处理 | 否 |
-| `sorter: (a, b) => number` | 本地比较函数，点击表头在方向间循环 | 否 |
-| `sorter: { compare?, multiple?, directions?, showTooltip? }` | 对象形式，可配置多列优先级、方向、提示 | 是 |
-
-对象形式的字段：
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `compare` | `(a, b) => number` | 本地比较函数；不传时等价于服务端排序 |
-| `multiple` | `number` | 多列排序优先级，**数字越大优先级越高**；不配置则该列只支持单列排序 |
-| `directions` | `SortOrder[]` | 点击表头时的方向循环顺序，默认 `['asc', 'desc']` |
-| `showTooltip` | `boolean \| TooltipProps` | 表头排序提示；未设置时回退到表格级 `showSorterTooltip` |
 
 ::: warning 注意
 `directions` 和 `showTooltip` 只有在使用**对象形式的 `sorter`** 时才能配置。`sorter: true` 与 `sorter: function` 写法没有地方承载这两个字段。
@@ -73,6 +59,16 @@ table-sort/basic
 table-sort/multiple
 
 :::
+
+## 大数据量虚拟滚动
+
+开启 `virtual` 并设置 `scroll.y` 后，排序在完整数据源上计算，但只渲染可视窗口内的行与列，支持 20,000 / 50,000 行级别的前端排序。下例演示单列排序与多列排序（分数降序 → 年龄升序），并统计每次排序的比较次数与耗时，可直观对比不同数据量下的排序成本。
+
+::::demo
+
+table-sort/virtual-large
+
+::::
 
 ## 受控排序
 
@@ -118,11 +114,7 @@ onSortersChange: (
 
 **只要排序状态发生变化就触发**，包括：
 
-| 触发来源 | `changed` 第 3 参 |
-| --- | --- |
-| 用户点击表头 | `{ columnKey, sortOrder }` |
-| 外部通过 v-model / `sorters` prop 改值 | `undefined`（一次可能改多列，没有单一操作列） |
-| 列配置变化导致生效排序值变化 | `undefined` |
+触发来源与 `changed` 第 3 参的对应关系见文末 [相关 API > 表格事件](#表格事件)。
 
 - 初始渲染设置初始值不算"变化"，不触发。
 - 与 `onFiltersChange` 的触发规则完全一致。
@@ -190,10 +182,35 @@ const onChange = (pagination, filters, sorters, extra) => {
 | sortersChange | 排序状态变化（用户操作 / 外部改值 / 列变化） | `(sorters, sortStates, changed?)` |
 | change | 分页 / 过滤 / 排序变化，或默认值初始化（`extra.action === 'init'`） | `(pagination, filters, sorters, extra)` |
 
+`onSortersChange` 的触发来源与 `changed` 第 3 参：
+
+| 触发来源 | `changed` 第 3 参 |
+| --- | --- |
+| 用户点击表头 | `{ columnKey, sortOrder }` |
+| 外部通过 v-model / `sorters` prop 改值 | `undefined`（一次可能改多列，没有单一操作列） |
+| 列配置变化导致生效排序值变化 | `undefined` |
+
 ### 列属性
 
 | 参数 | 说明 | 类型 |
 | --- | --- | --- |
 | sorter | 排序配置 | `boolean \| CompareFn \| { compare?, multiple?, directions?, showTooltip? }` |
+
+`sorter` 的三种写法：
+
+| 写法 | 说明 | 是否支持 directions / showTooltip |
+| --- | --- | --- |
+| `sorter: true` | 服务端排序，本地不排序，交给 `request` 处理 | 否 |
+| `sorter: (a, b) => number` | 本地比较函数，点击表头在方向间循环 | 否 |
+| `sorter: { compare?, multiple?, directions?, showTooltip? }` | 对象形式，可配置多列优先级、方向、提示 | 是 |
+
+对象形式的字段：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `compare` | `(a, b) => number` | 本地比较函数；不传时等价于服务端排序 |
+| `multiple` | `number` | 多列排序优先级，**数字越大优先级越高**；不配置则该列只支持单列排序 |
+| `directions` | `SortOrder[]` | 点击表头时的方向循环顺序，默认 `['asc', 'desc']` |
+| `showTooltip` | `boolean \| TooltipProps` | 表头排序提示；未设置时回退到表格级 `showSorterTooltip` |
 
 排序列**没有 `defaultValue` 配置**：初始排序只能通过表格级 `defaultSorters` 设置；多列排序的优先级用 `sorter.multiple` 表示，不需要额外的默认值字段。

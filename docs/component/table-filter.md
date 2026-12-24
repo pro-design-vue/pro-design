@@ -70,6 +70,16 @@ table-filter/basic
 
 :::
 
+## 大数据量虚拟滚动
+
+开启 `virtual` 并设置 `scroll.y` 后，过滤在完整数据源上计算，但只渲染可视窗口内的行与列，支持 20,000 / 50,000 行级别的前端过滤。下例提供单值、数字、下拉与区间过滤，可切换数据量、一键设置组合过滤，并展示生成耗时与最近一次过滤响应耗时。
+
+::::demo
+
+table-filter/virtual-large
+
+::::
+
 ## 受控过滤
 
 ## v-model:filters
@@ -117,12 +127,7 @@ onFiltersChange: (
 
 **只要过滤状态发生变化就触发**，包括：
 
-| 触发来源 | `changed` 第 3 参 |
-| --- | --- |
-| 用户在表头筛选控件操作 | `{ columnKey, value }`（本次操作的列） |
-| 外部通过 v-model / `filters` prop 改值 | `undefined`（一次可能改多列，没有单一操作列） |
-| 列配置变化导致生效过滤值变化 | `undefined` |
-
+触发来源与 `changed` 第 3 参的对应关系见文末 [相关 API > 表格事件](#表格事件)。
 - 第 1 参是**全部列**的过滤 map，可直接用于回写或上报。
 - 第 2 参是内部完整状态，含每列的 `column`、`key`、`filteredKeys`。
 - 初始渲染设置初始值不算"变化"，不触发。
@@ -137,12 +142,7 @@ onFiltersChange: (
 
 由表格级 `dateFormatter` 决定输出形态：
 
-| dateFormatter | 输出 | 说明 |
-| --- | --- | --- |
-| `'string'`（默认） | 字符串 | `time` → `HH:mm:ss`；`dateTime` → `YYYY-MM-DD HH:mm:ss`；其余 → `YYYY-MM-DD` |
-| `'number'` | 数字 | dayjs 时间戳（`valueOf()`） |
-| `false` | 原值 | 显式不格式化，保持 dayjs |
-| 函数 | 自定义 | `(value, valueType, record, column) => string \| number` |
+由表格级 `dateFormatter` 决定输出形态，取值与输出格式见文末 [相关 API > 表格属性](#表格属性)。
 
 区间值 `[start, end]` 的每个元素分别转换。内部过滤匹配仍使用原始 dayjs 值，不受 `dateFormatter` 影响；旧版 `filters` 列表（key 数组）也不受影响。
 
@@ -180,6 +180,15 @@ type Request = (
 | dateFormatter | 日期展示与日期过滤值对外格式 | `ProTableDateFormatter` | `'string'` |
 | remoteFilterSort | 强制把过滤、排序交给服务端 | `boolean` | `false` |
 
+`dateFormatter` 对本节日期输出形态的影响：
+
+| dateFormatter | 输出 | 说明 |
+| --- | --- | --- |
+| `'string'`（默认） | 字符串 | `time` → `HH:mm:ss`；`dateTime` → `YYYY-MM-DD HH:mm:ss`；其余 → `YYYY-MM-DD` |
+| `'number'` | 数字 | dayjs 时间戳（`valueOf()`） |
+| `false` | 原值 | 显式不格式化，保持 dayjs |
+| 函数 | 自定义 | `(value, valueType, record, column) => string \| number` |
+
 ### 表格事件
 
 | 事件 | 说明 | 参数 |
@@ -187,6 +196,14 @@ type Request = (
 | update:filters | 受控过滤状态变化（v-model） | `(filters: TableFilters)` |
 | filtersChange | 过滤状态变化（用户操作 / 外部改值 / 列变化） | `(filters, filterStates, changed?)` |
 | change | 分页 / 过滤 / 排序变化，或默认值初始化（`extra.action === 'init'`） | `(pagination, filters, sorters, extra)` |
+
+`filtersChange` 的触发来源与 `changed` 第 3 参：
+
+| 触发来源 | `changed` 第 3 参 |
+| --- | --- |
+| 用户在表头筛选控件操作 | `{ columnKey, value }`（本次操作的列） |
+| 外部通过 v-model / `filters` prop 改值 | `undefined`（一次可能改多列，没有单一操作列） |
+| 列配置变化导致生效过滤值变化 | `undefined` |
 
 ### 列属性
 

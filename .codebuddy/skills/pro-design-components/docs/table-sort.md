@@ -85,3 +85,7 @@ const sorters = ref<ProTableSorters>({ age: 'asc' })
 - 外部改 ref → 覆盖表格排序。
 - `sorters` 存在时 `defaultSorters` 失效，也不会回写到外部 ref；需要初始值时直接初始化 ref，不要混用。
 - 存在初始过滤/排序值（受控 `filters` / `sorters` 或非受控默认值）时触发一次 `onChange`（`extra.action === 'init'`），后端模式首次 `request` 携带归一化后的值；`onSortersChange` / `onFiltersChange` 不因初始化触发。
+
+大数据量虚拟滚动示例（20,000 / 50,000 行前端排序 + `virtual` + `scroll.y`，含比较次数与排序耗时统计）：`docs/examples/table-sort/virtual-large.vue`，完整说明见根目录 `docs/component/table-sort.md`「大数据量虚拟滚动」。
+
+完整表格属性、事件与列属性参考表（含 `sorter` 三种写法、对象字段、`sortersChange` 触发来源）统一收录于根目录 `docs/component/table-sort.md` 文末「相关 API」章节。

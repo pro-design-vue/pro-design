@@ -107,3 +107,7 @@ const filters = ref<ProTableFilters>({ status: 'active' })
 - 只改某列时展开现有对象：`filters.value = { ...filters.value, age: 28 }`，避免覆盖其他列已生效的过滤值。
 - 只要传入 `filters`（含 `v-model:filters`），表格级 `defaultFilters` 和列级 `filter.defaultValue` 就**全部失效**，不会参与过滤，也不会回写到外部 ref；需要初始值时请直接初始化 ref，不要混用。
 - 存在初始过滤/排序值（受控 `filters` / `sorters` 或非受控默认值）时触发一次 `onChange`（`extra.action === 'init'`），后端模式首次 `request` 携带归一化后的值；`onFiltersChange` / `onSortersChange` 不因初始化触发。
+
+大数据量虚拟滚动示例（20,000 / 50,000 行前端过滤 + `virtual` + `scroll.y`，含生成与过滤响应耗时展示）：`docs/examples/table-filter/virtual-large.vue`，完整说明见根目录 `docs/component/table-filter.md`「大数据量虚拟滚动」。
+
+完整表格属性、事件与列属性参考表（含 `dateFormatter` 输出形态、`filtersChange` 触发来源）统一收录于根目录 `docs/component/table-filter.md` 文末「相关 API」章节。
