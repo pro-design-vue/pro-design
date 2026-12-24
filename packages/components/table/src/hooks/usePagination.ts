@@ -105,10 +105,13 @@ export default function usePagination(
   const onPageChange = (current: number, size?: number) => {
     clearTimeout(timer)
     timer = setTimeout(() => {
-      if (!(
-        current === mergedPagination.value.current &&
-        (size || mergedPagination.value?.pageSize) === mergedPagination.value?.pageSize
-      )) {
+      if (
+        !(
+          current === mergedPagination.value.current &&
+          (size || mergedPagination.value?.pageSize) === mergedPagination.value?.pageSize
+        )
+      ) {
+        props.pagination && props.pagination.onChange?.(current, size)
         refreshPagination(current, size)
         onChange?.(current, size || mergedPagination.value?.pageSize || DEFAULT_PAGE_SIZE)
       }

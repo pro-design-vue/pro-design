@@ -37,15 +37,13 @@ export default defineComponent({
       }
       if (props.onFinish) {
         setLoading(true)
-        try {
-          // 如果报错，直接抛出
-          const success = await props.onFinish?.(values)
-          if (success) {
-            next()
-          }
-        } finally {
-          setLoading(false)
+        // 如果报错，直接抛出
+        const success = await props.onFinish?.(values)
+
+        if (success) {
+          next()
         }
+        setLoading(false)
         return
       }
 

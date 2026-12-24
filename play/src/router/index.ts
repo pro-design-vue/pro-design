@@ -2,32 +2,19 @@
  * @Author: shen
  * @Date: 2025-07-17 10:11:59
  * @LastEditors: shen
- * @LastEditTime: 2026-12-02 00:00:00
+ * @LastEditTime: 2025-08-26 21:10:38
  * @Description:
  */
 import { createRouter, createWebHistory } from 'vue-router'
-
-import ComponentHomeView from '../views/ComponentHomeView.vue'
-import NotFoundView from '../views/NotFoundView.vue'
-import { createComponentRoutes, firstComponentPath } from './componentRoutes'
+import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      redirect: firstComponentPath,
-    },
-    {
-      path: '/components',
-      name: 'components',
-      component: ComponentHomeView,
-    },
-    ...createComponentRoutes(),
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: NotFoundView,
+      name: 'home',
+      component: HomeView,
     },
   ],
 })

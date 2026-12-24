@@ -133,9 +133,9 @@ async function calcContentHeight() {
     footerHeight -
     heightOffset
 
-  requestAnimationFrame(() => {
+  setTimeout(() => {
     shouldAutoHeight.value = true
-  })
+  }, 30)
 }
 
 const tabComp = computed(() => {

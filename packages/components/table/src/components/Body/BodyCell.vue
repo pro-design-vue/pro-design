@@ -2,22 +2,18 @@
  * @Author: shen
  * @Date: 2023-11-09 22:29:52
  * @LastEditors: shen
- * @LastEditTime: 2026-11-27 16:00:00
+ * @LastEditTime: 2025-12-04 10:03:58
  * @Description:
 -->
 <script lang="ts">
 import type { PropType } from 'vue'
-import type { FinallyColumnType, RowType } from '../interface'
-import type { EditableTrigger } from '../../utils/editable'
-import { defineComponent, computed } from 'vue'
+import type { EditableTrigger, FinallyColumnType, Key, RowType } from '../interface'
+import { defineComponent, computed, watch, onMounted } from 'vue'
 import { get } from '@pro-design-vue/utils'
 import { useInjectTable } from '../context/TableContext'
-import { useInjectEditable } from '../../hooks/useEditable'
 import { getCellKey } from '../../utils/util'
-import { getColumnDefaultEdit, getColumnEditable } from '../../utils/editable'
 import BodyTextCell from './BodyTextCell'
 import BodyEditCell from './BodyEditCell'
-
 export default defineComponent({
   inheritAttrs: false,
   props: {
@@ -32,9 +28,15 @@ export default defineComponent({
     height: Number as PropType<number>,
     hasAppendNode: Boolean as PropType<boolean>,
     resizeObserver: { type: Object as PropType<ResizeObserver> },
+    editRow: { type: Object as PropType<any> },
     calMaxHeight: Function,
+    editCellKeys: Array as PropType<string[]>,
+    editableKeys: Array as PropType<Key[]>,
+    isRowEdit: Boolean as PropType<boolean>,
     tooltipOpen: Boolean as PropType<boolean>,
     getPopupContainer: Function as PropType<() => HTMLElement>,
+    onOpenEditor: Function,
+    onCloseEditor: Function,
     onCellLeave: Function,
     onMouseenter: Function,
   },
@@ -42,63 +44,91 @@ export default defineComponent({
   components: { BodyTextCell, BodyEditCell },
   setup(props) {
     const tableContext = useInjectTable()
-    const editableCtx = useInjectEditable()
-    const config = computed(() => getColumnEditable(props.column?.editable))
-    const isRowEdit = computed(() => editableCtx.mode.value === 'row')
+    const isKeepEditMode = computed(() => props.column.edit?.keepEditMode)
     const cellValue = computed(() =>
       props.column!.dataIndex ? get(props.item, props.column!.dataIndex) : undefined,
     )
+
     const key = computed(() => getCellKey(props.rowKey!, props.column.columnKey))
-    const editRow = computed(() => editableCtx.editRowsMap.value[props.rowKey!] ?? props.item)
 
     const cellParams = computed(() => ({
       column: props.column,
-      record: isRowEdit.value ? editRow.value : props.item,
+      record: props.isRowEdit ? props.editRow : props.item,
       recordIndexs: tableContext.getIndexsByKey(props.rowKey!),
       value: cellValue.value,
-      updateValue: () => {},
     }))
 
     const editable = computed(() => {
-      if (!editableCtx.enabled.value || !config.value) return false
-      if (config.value.editable) return !!config.value.editable(cellParams.value)
-      return true
+      if (!props.column.edit?.component) {
+        return false
+      }
+      if (props.isRowEdit && !props.editableKeys?.includes(props.rowKey!)) {
+        return false
+      }
+      if (!props.column.edit?.editable) {
+        return true
+      }
+      const cellEditable = props.column.edit?.editable(cellParams.value)
+      return cellEditable
     })
-
-    const triggers = computed<EditableTrigger[]>(() => {
-      const trigger = config.value?.trigger ?? editableCtx.trigger.value
-      return Array.isArray(trigger) ? trigger : [trigger]
-    })
-
-    const defaultEdit = computed(() => getColumnDefaultEdit(config.value, cellParams.value))
 
     const isEditing = computed(() => {
-      if (!editable.value) return false
-      if (isRowEdit.value) return editableCtx.editKeys.value.includes(props.rowKey!)
-      if (config.value?.keepEdit || defaultEdit.value) return true
-      return editableCtx.isEditing(props.rowKey!, props.column.columnKey)
+      if (props.isRowEdit) {
+        return editable.value && props.editableKeys?.includes(props.rowKey!)
+      }
+      if (!editable.value) {
+        return false
+      }
+      if (isKeepEditMode.value) {
+        return true
+      }
+      if (props.editCellKeys?.includes(key.value)) {
+        return true
+      }
+      return false
+    })
+
+    const editableTrigger = computed(() => {
+      let { editableTrigger = ['click'] } = props.column!.edit ?? {}
+      editableTrigger = Array.isArray(editableTrigger) ? editableTrigger : [editableTrigger]
+      return editableTrigger
     })
 
     const onCellEvent = (e: MouseEvent, trigger: EditableTrigger) => {
-      if (!editable.value || !triggers.value.includes(trigger)) return
-      if (isRowEdit.value) {
-        if (!editableCtx.editKeys.value.includes(props.rowKey!)) {
-          editableCtx.startEdit(props.rowKey!)
-        }
-      } else {
-        editableCtx.startEdit(props.rowKey!, props.column.columnKey)
+      if (editable.value && editableTrigger.value?.includes(trigger) && !props.isRowEdit) {
+        openEditor()
+        closeEditor()
+        e.stopPropagation()
+        e.preventDefault()
       }
-      e.stopPropagation()
-      e.preventDefault()
     }
+
+    const openEditor = () => {
+      const oldValue = props.column.edit?.valueGetter?.(cellParams.value) ?? cellValue.value
+      props.onOpenEditor?.(key.value, { [key.value]: oldValue })
+    }
+
+    const closeEditor = () => {
+      props.onCloseEditor?.(key.value)
+    }
+
+    watch(key, () => {
+      if (props.column.edit?.defaultEditable && !props.isRowEdit) {
+        openEditor()
+      }
+    })
+
+    onMounted(() => {
+      if (props.column.edit?.defaultEditable && !props.isRowEdit) {
+        openEditor()
+      }
+    })
 
     return {
       props,
       key,
       isEditing,
       editable,
-      editRow,
-      isRowEdit,
       onCellEvent,
     }
   },
@@ -109,20 +139,24 @@ export default defineComponent({
   <template v-if="isEditing">
     <BodyEditCell
       :key="key"
-      :prefix-cls="prefixCls"
-      :row-index="rowIndex"
-      :flatten-row-index="flattenRowIndex"
-      :row-key="rowKey"
+      :prefixCls="prefixCls"
+      :rowIndex="rowIndex"
+      :flattenRowIndex="flattenRowIndex"
+      :rowKey="rowKey"
       :column="column"
       :item="item"
+      :edit-row="editRow"
+      :editable-keys="editableKeys"
+      :is-row-edit="isRowEdit"
     />
   </template>
   <template v-else>
     <BodyTextCell
       v-bind="props"
-      :style="{ cursor: editable ? 'pointer' : '' }"
+      :style="{ cursor: editable ? 'poiner' : '' }"
       @click="onCellEvent($event, 'click')"
-      @dblClick="onCellEvent($event, 'dblclick')"
+      @dblClick="onCellEvent($event, 'dblClick')"
+      @contextmenu="onCellEvent($event, 'contextmenu')"
     >
       <template #appendNode>
         <slot name="appendNode" />

@@ -14,7 +14,6 @@ import { useMergedState, usePrefixCls, useState } from '@pro-design-vue/hooks'
 import { Col, Row, Steps, Space, type StepProps } from 'ant-design-vue'
 import { cloneElement, merge, omit, omitUndefined } from '@pro-design-vue/utils'
 import { useProvideStepsForm } from '../context/StepsFormContext'
-import { useFormExpose } from '../hooks/useFormExpose'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import StepForm from '../base/StepForm'
 import ProButton from '@pro-design-vue/components/button'
@@ -102,9 +101,6 @@ export default defineComponent({
       onChange: props.onCurrentChange,
     })
 
-    const activeFormRef = computed(() => formArrayRef.value[step.value])
-    const formExpose = useFormExpose(activeFormRef as any)
-
     const regForm = (formRef: Ref<FormInstance | undefined>, index: number) => {
       formArrayRef.value[index] = formRef.value
     }
@@ -124,7 +120,6 @@ export default defineComponent({
         if (success) {
           setStep(0)
           formArrayRef.value.forEach((form) => form?.reset())
-          formDataRef.clear()
         }
       } catch (error) {
         console.log(error)
@@ -285,7 +280,6 @@ export default defineComponent({
     })
 
     expose({
-      ...formExpose,
       formArrayRef,
     })
     return () => <div class={prefixCls}>{stepsFormDom.value}</div>

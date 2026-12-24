@@ -6,11 +6,11 @@
  * @Description:
  */
 import type { FlatRecord, Key, ProTableProps } from '../components/interface'
-import type { Ref } from 'vue'
+import type { Ref, ShallowRef } from 'vue'
+import type { RangeCell } from './RangeInterface'
 
 import { shallowRef, watch } from 'vue'
 import { findIndex } from '@pro-design-vue/utils'
-import { getTableSliceEndIndex } from '../utils/virtual'
 
 export default function useData(
   _props: ProTableProps,
@@ -21,6 +21,7 @@ export default function useData(
   draggingRowKey: Ref<Key | null>,
   useAnimate: Ref<boolean>,
   getRowFlattenIndexByKey: (key: Key) => number | undefined,
+  latestRangeStartCell: ShallowRef<RangeCell | null>,
 ): {
   data: Ref<any[]>
   pos: Ref<number[]>
@@ -40,7 +41,7 @@ export default function useData(
       const newPos: number[] = []
       const recordPositionArr: [FlatRecord, number][] = []
       const newRowKeyIndexMap: Record<Key, number> = {}
-      const lastIndex = getTableSliceEndIndex(_props, startIndex.value, endIndex.value)
+      const lastIndex = Math.min(startIndex.value + 2e3, endIndex.value + 1)
       const sliceData = flattenData.value?.slice(startIndex.value, lastIndex) || []
       const sliceRowPosition = rowPosition.value.slice(startIndex.value, lastIndex) || []
       const flattenIndex = getRowFlattenIndexByKey(draggingRowKey.value as Key) as number
@@ -53,6 +54,13 @@ export default function useData(
         sliceRowPosition.push(rowPosition.value[flattenIndex]!)
       }
 
+      if (latestRangeStartCell.value) {
+        const rowIndex = latestRangeStartCell.value.rowIndex
+        if (flattenData.value[rowIndex] && (rowIndex < startIndex.value || rowIndex >= lastIndex)) {
+          sliceData.push(flattenData.value[rowIndex])
+          sliceRowPosition.push(rowPosition.value[rowIndex]!)
+        }
+      }
       sliceData.forEach((record, index) => {
         const rowKeyIndex = rowKeyIndexMap[record.rowKey]
         if (rowKeyIndex !== undefined) {

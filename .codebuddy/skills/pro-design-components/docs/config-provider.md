@@ -24,6 +24,7 @@
 | intl                     | Pro 组件国际化类型配置                          | `{ locale: string, getMessage: (id, defaultMessage) => string }`                                                                                                                                                                                                            | -                     |
 | locale                   | 语言包配置                                      | `object`                                                                                                                                                                                                                                                                    | -                     |
 | page                     | Page 组件通用属性                               | `{ contentClass?, pageStyle?, contentStyle?, autoContentHeight?, headerClass?, footerClass?, heightOffset?, contentPadding? }`                                                                                                                                              | -                     |
+| pageHeader               | 统一设置 pageHeader 的 ghost                    | `{ ghost: boolean }`                                                                                                                                                                                                                                                        | `true`                |
 | prefixCls                | 设置 antd 统一样式前缀                          | `string`                                                                                                                                                                                                                                                                    | `'ant'`               |
 | proPrefixCls             | 设置 Pro 组件统一样式前缀                       | `string`                                                                                                                                                                                                                                                                    | `'pro'`               |
 | space                    | Space 的 size                                   | `{ size: 'small' \| 'middle' \| 'large' \| number }`                                                                                                                                                                                                                        | -                     |
@@ -40,9 +41,3 @@
 | 插槽名  | 说明   |
 | ------- | ------ |
 | default | 子内容 |
-
-## 全局配置
-
-ProConfigProvider 按组件分组提供全局配置：table、form、modal、drawer、page、app。按钮通过顶层 `accessCodes` 控制权限。
-
-配置字段以 `packages/components/config-provider/src/typing.ts` 为准。完整说明见官网文档 `docs/component/config-provider.md`。

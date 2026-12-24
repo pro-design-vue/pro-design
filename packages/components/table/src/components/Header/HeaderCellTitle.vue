@@ -16,7 +16,6 @@ import { useInjectSlots } from '../context/TableSlotsContext'
 import { useInjectTable } from '../context/TableContext'
 import { AUTO_HEADER_HEIGHT } from '../../utils/constant'
 import { ensureValidVNode } from '../../utils/util'
-import { isColumnRequired } from '../../utils/editable'
 import { RenderVNode } from '@pro-design-vue/utils'
 
 export default defineComponent({
@@ -31,7 +30,6 @@ export default defineComponent({
     const tableSlotsContext = useInjectSlots()
     const tableContext = useInjectTable()
     const autoHeight = inject<boolean>(AUTO_HEADER_HEIGHT, false)
-    const required = computed(() => isColumnRequired(props.column.originColumn))
 
     const sortColumns = computed(() =>
       tableContext.sorterStates.value.map(({ column, sortOrder }) => ({
@@ -95,7 +93,6 @@ export default defineComponent({
       tableSlotsContext,
       title,
       autoHeight,
-      required,
       popoverProps,
       showCellPopover,
       altTitle: computed(() =>
@@ -121,13 +118,11 @@ export default defineComponent({
         [`${prefixCls}-cell-text-ellipsis`]: column.ellipsis !== false && !autoHeight,
       }"
     >
-      <span v-if="required" :class="`${prefixCls}-required-mark`">*</span>
       <component :is="title"></component>
     </span>
     <template v-if="showCellPopover">
       <Popover v-bind="popoverProps" :getPopupContainer>
         <template #title v-if="!popoverProps?.title">
-          <span v-if="required" :class="`${prefixCls}-required-mark`">*</span>
           <component :is="title"></component>
         </template>
         <template #content>

@@ -5,21 +5,8 @@
  * @LastEditTime: 2025-07-28 09:23:08
  * @Description:
  */
-import { computed, onUnmounted, type Ref } from 'vue'
-
-interface AutoScrollParams {
-  scrollContainer: Ref<HTMLDivElement | undefined>
-  scrollAxis: string | string[]
-  scrollByTick?: Ref<number>
-  onScrollCallback?: () => void
-  getVerticalPosition: () => number
-  setVerticalPosition: (pos: number) => void
-  getHorizontalPosition: () => number
-  setHorizontalPosition: (pos: number) => void
-  showVerticalScrollbar: Ref<boolean>
-  showHorizontalScrollbar: Ref<boolean>
-}
-
+import { computed } from 'vue'
+import type { AutoScrollParams } from './RangeInterface'
 export const useAutoScroll = (params: AutoScrollParams) => {
   const {
     scrollContainer,
@@ -51,13 +38,13 @@ export const useAutoScroll = (params: AutoScrollParams) => {
     const boundary = i > 20 ? 200 : i > 10 ? 80 : 40
     if (isYAxis) {
       const position = params.getVerticalPosition()
-      ;(hasTop && params.setVerticalPosition(position - boundary),
-        hasBottom && params.setVerticalPosition(position + boundary))
+      hasTop && params.setVerticalPosition(position - boundary),
+        hasBottom && params.setVerticalPosition(position + boundary)
     }
     if (isXAxis) {
       const position = params.getHorizontalPosition()
-      ;(hasLeft && params.setHorizontalPosition(position - boundary),
-        hasRight && params.setHorizontalPosition(position + boundary))
+      hasLeft && params.setHorizontalPosition(position - boundary),
+        hasRight && params.setHorizontalPosition(position + boundary)
     }
     onScrollCallback()
   }
@@ -67,7 +54,6 @@ export const useAutoScroll = (params: AutoScrollParams) => {
       timer = null
     }
   }
-  onUnmounted(clear)
   return {
     check: (mouseEvent: MouseEvent | Touch, forceSkipVerticalScroll: boolean = false) => {
       const hasVerticalScroll = forceSkipVerticalScroll || !showVerticalScrollbar.value

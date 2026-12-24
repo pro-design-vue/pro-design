@@ -8,7 +8,6 @@
 import type { SFCWithInstall } from '@pro-design-vue/utils'
 
 import { setConfig } from './src/components/config'
-import { createProTableValidator } from './src/utils/formValidator'
 import type {
   ValueEnumType,
   CellRenderArgs,
@@ -38,8 +37,6 @@ import SummaryRow from './src/components/Summary/Row.vue'
 import Summary from './src/components/Summary/Summary.vue'
 
 export type { RowHeight } from './src/components/interface'
-export type { EditableSaveError, EditableValidateScope } from './src/utils/editable'
-export type { ProTableValidateRef, ProTableValidationError } from './src/utils/formValidator'
 export type {
   ProTableProps,
   TablePaginationConfig as ProTablePaginationConfig,
@@ -68,7 +65,6 @@ export {
   SELECTION_ALL,
   SELECTION_INVERT,
   SELECTION_NONE,
-  createProTableValidator,
   setLicenseKey,
   setConfig,
 }

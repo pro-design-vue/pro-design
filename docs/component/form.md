@@ -56,19 +56,18 @@ form/grid
 
 表单联动是及其常用的功能，由于场景非常多，实现时比较复杂，组件内部支持了各种联动方式，可以满足大多数业务场景。大多数情况下，你不再需要使用`onChange`事件手动处理表单联动。
 
-1. 使用表单项`linkage`配置，支持`clear`、`disabled`、`hidden`、`request`四种配置，还支持函数方式使用，例如：`{hidden: ['name'], clear: ['name'], disabled: ['name'], request: ['city']}`。其中`request`用于主动触发目标表单项重新请求远程 options，目标项通过`key`指定。
-2. 使用函数，表单项很多配置都支持函数类型，如：`title`、`options`、`valueEnum`、`formItemProps`、`readonly`、`disabled`、`rules`、`fieldProps`、`render`、`renderFormItem`。在`FormList`内这些函数会收到当前行`rowData`。
-3. 使用表单项`dependencies`配置，此配置只针对使用request请求的Field有效，会根据dependencies配置的`namePath`值变化重新请求，非常适合下拉多级联动功能。在`FormList`内依赖路径会自动补全为行内路径，请求参数会按完整路径注入，例如`users[0].status`。`null`/`undefined`不会注入，`0`、`false`、空字符串会保留。`dependencies` 只接受`NamePath[]`，不是函数；如果需要按当前行计算展示或参数，请使用`valueEnum`、`options`、`params`等函数，或在`request(params, index)`中使用行索引。
+1. 使用表单项`linkage`配置，支持`clear`、`disabled`、`hidden`三种配置，还支持函数方式使用，例如：`{hidden: ['name'], clear: ['name'], disabled: ['name']}`。
+2. 使用函数，表单项很多配置都支持函数类型，如：`title`、`options`、`formItemProps`、`readonly`、`disabled`、`rules`、`fieldProps`、`render`、`renderFormItem`。
+3. 使用表单项`dependencies`配置，此配置只针对使用request请求的Field有效，会根据dependencies配置的`namePath`值变化重新请求，非常适合下拉多级联动功能。
 
 ::: details 表单项部分配置类型
 
 ```ts
 {
   linkage?: {
-    disabled?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
-    hidden?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
-    clear?: NamePath[] | ((value: any, formData: any, rowData?: Entity) => NamePath[])
-    request?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
+    disabled?: Key[] | ((value: any, formData: any) => Key[])
+    hidden?: Key[] | ((value: any, formData: any) => Key[])
+    clear?: NamePath[] | ((value: any, formData: any) => NamePath[])
   };
   title?: ProVNode | ((formData: T) => ProVNode);
   options?:
@@ -100,33 +99,19 @@ form/grid
 
 :::
 
-::: tip linkage.request 与 dependencies 的区别
-`dependencies` 通过字段值变化触发目标字段重新请求，并把依赖值注入 `request.params`；`linkage.request` 由源字段主动指定要刷新的目标字段 `key`，不注入额外参数，目标字段仍可使用自己的 `params` 读取表单数据。若目标字段在 `FormList` 中，目标 `key` 会自动带上行前缀。
-:::
-
 :::demo
 
 form/linkage
 
 :::
 
-### 动态表单列表
-
-`formList` 用于动态增减表单项列表。增删复制配置放在对应表单项的 `fieldProps` 中，子项通过 `children` 配置。行内字段可通过 `options`、`valueEnum` 等函数拿到当前行 `rowData`；`params` 收到完整 `formData`，`request(params, index)` 的第二个参数是行索引。
-
-:::demo
-
-form/list
-
-:::
-
 ### 表单方法调用
 
-你可以通过 `formRef` 获取到表单实例的引用，通过引用可以调用表单方法实现表单重置，设置表单，获取表单值等功能。标准模式、`ProQueryFilter`、`ProModalForm` 和 `ProDrawerForm` 均支持。
+你可以通过 `formRef` 获取到表单实例的引用，通过引用可以调用表单方法实现表单重置，设置表单，获取表单值等功能。仅在 `ProForm标准模式下`和`ProQueryFilter` 中支持。
 
-`ProModalForm` / `ProDrawerForm` 会代理内部表单方法；浮层未打开时内部表单尚未渲染，可通过 `init` 事件的第二个参数 `action` 调用表单方法。
+在`ProModalForm|ProDrawerForm` 浮层表单中，由于默认浮层内部的Form是不渲染的，只有打开后才渲染，关闭后销毁，所以无法直接获取到表单实例，可以通过`init` 自定义事件的第二个参数 `action` 调用表单方法。
 
-`ProStepsForm` 暴露 `formArrayRef`，可通过 `formRef.value.formArrayRef[current]` 获取当前步骤表单实例。
+在`ProStepsForm` 分步表单中，无法直接获取内部表单实例，通过`formRef.value.formArrayRef[current]`方式获取当前步骤表单实例。
 
 表单项配置`onChange`事件最后一个参数都是`action`，可以在`onChange`事件内直接使用表单方法，不需要使用`formRef`，这个所有布局都支持。
 
@@ -406,7 +391,7 @@ const onConfirm = () => {
 | colon             | 配置 Form.Item 的 colon 的默认值 (只有在属性 layout 为 horizontal 时有效)                                                                                                | `boolean`                                                                                                    | `true`                               |
 | disabled          | 设置全部表单项禁用，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
 | required-mark    | 是否展示必选标记，支持 `optional` 表示可选                                                                                                                               | `boolean \| 'optional'`                                                                                       | -                                    |
-| label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | -                                    |
+| label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | `'right'`                            |
 | label-col         | label 标签布局，[Antv Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}` | `ColProps`                                                                                                   | -                                    |
 | label-wrap        | label 标签的文本换行方式                                                                                                                                                 | `boolean`                                                                                                    | `false`                              |
 | layout            | 表单布局                                                                                                                                                                 | `horizontal`\|`vertical`                                                                                     | `'horizontal'`                       |
@@ -437,22 +422,22 @@ const onConfirm = () => {
 | omit-nil           | 提交和重置时是否删除值为 `null`/`undefined` 的字段                                              | `boolean`                                                                                                    | `true`                               |
 | is-key-press-submit | 是否支持回车键提交表单                                                                         | `boolean`                                                                                                    | -                                    |
 | close-on-finish    | 提交成功后是否自动关闭（Modal/Drawer 表单时有效）                                               | `boolean`                                                                                                    | `true`                               |
+| auto-focus         | 是否自动聚焦第一个表单项                                                                        | `boolean`                                                                                                    | `false`                              |
 | preserve           | 表单卸载后是否保留字段值                                                                        | `boolean`                                                                                                    | `true`（QueryFilter）                |
 | layout-type       | 使用的表单布局模式                                                                                                                                                       | `Form` \| `DrawerForm` \| `ModalForm` \| `QueryFilter` \| `StepForm`                                         | `'Form'`                             |
-| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'custom'`                                                                                                   | `'custom'`                           |
-| date-formatter    | 日期格式化模式                                                                                                                                                          | `'string'` \| `'number'` \| `false`                                                                          | `'string'`                           |
+| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'default'` \| `'custom'`                                                                                    | `'default'`                          |
+| date-formatter    | 日期格式化字符串，与 dayjs 的 format 格式一致                                                                                                                            | `string`                                                                                                     | `'YYYY-MM-DD'`                       |
 
 ### Events
 
 | 事件名         | 说明                             | 类型                                    |
 | -------------- | -------------------------------- | --------------------------------------- |
 | init           | 表单初始化后回调事件             | `(values: any, action: ProFormActionType) => void` |
-| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>`          |
-| reset          | 点击重置按钮的回调               | `(formData: T) => void`                 |
-| finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`               |
-| values-change  | 表单字段值变化时的回调，200ms 防抖后返回一次全量值 | `(values: any) => void`                 |
+| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void \| void>`   |
+| reset          | 点击重置按钮的回调               | `() => void`                            |
+| finish-failed  | 提交表单且数据验证失败后回调事件 | `({ values, errorFields }) => void`     |
+| values-change  | 表单字段值变化时的回调           | `(values: any) => void`                 |
 | loading-change | 加载动画变化后的回调事件         | `(loading: boolean) => void`            |
-| open-change    | 浮层打开关闭后的回调（模态/抽屉表单有效） | `(open: boolean) => void`         |
 
 ### Slots
 
@@ -484,8 +469,8 @@ const onConfirm = () => {
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | key            | 确定这个列的唯一值，一般用于 name 重复的情况                                                                                                 | `string \| number`                                                                                                                                                                           | -                                    |
 | originKey      | 保持原始 key，用于 FormList 等组件中追踪表单项                                                                                              | `string \| number`                                                                                                                                                                           | -                                    |
-| name           | 与实体映射的 key，数组会被转化 [a,b] => Entity.a.b，支持数字索引                                                                             | `string \| number \| (string \| number)[]`                                                                                                                                                  | -                                    |
-| originName     | 保持原始 name，不会被转化 name，用于 FormList 等组件中                                                                                       | `string \| number \| (string \| number)[]`                                                                                                                                                  | -                                    |
+| name           | 与实体映射的 key，数组会被转化 [a,b] => Entity.a.b                                                                                           | `string \| string[]`                                                                                                                                                                         | -                                    |
+| originName     | 保持原始 name，不会被转化 name，用于 FormList 等组件中                                                                                       | `string \| string[]`                                                                                                                                                                         | -                                    |
 | fieldType      | 表单项渲染方式，我们自带了一部分，你也可以自定义 fieldType                                                                                   | [`ProFieldType`](#fieldtype-列表)                                                                                                                                                            | `ProFieldType.TEXT`                  |
 | title          | 标题的内容，是 form 中的 label                                                                                                               | `ProVNode \| ((params: { formData: T; readonly?: boolean; rowData?: Entity }) => ProVNode)`                                                                                                  | -                                    |
 | tooltip        | 会在 title 旁边展示一个 icon，鼠标浮动之后展示                                                                                               | `string`                                                                                                                                                                                     | -                                    |
@@ -516,53 +501,14 @@ const onConfirm = () => {
 | transform      | 提交时转化，发生在提交的时候，一般来说都是吐给后端的存在数据库里的数据                                                                       | `(value: any,namePath: NamePath,allValues: any) => string \| Record<string, any>`                                                                                                           | -                                    |
 | options        | 部分表单项支持，select、checkboxGroud、radioGroup、treeSelect等                                                                              | `(string \| number \| RequestOptionsType)[] \| ((formData: T, rowData?: Entity) => (string \| number \| RequestOptionsType)[])`                                                              | -                                    |
 | request        | 部分表单项支持，从网络获取`options`数据                                                                                                      | `(params: U,index?: number) => Promise<(string \| number \| RequestOptionsType)[] \| { success: true; total: number; data: (string \| number \| RequestOptionsType)[] }>`                      | -                                    |
-| params         | 用于 request 查询的额外参数，改变了会触发重新加载；函数中收到完整`formData`，不直接收到`rowData`                                                | `((formData: T) => Record<string, any>) \| Record<string, any>`                                                                                                                                | -                                    |
+| params         | 用于 request 查询的额外参数，改变了会触发重新加载，变化会自动注入到 request 的 params 中                                                       | `((record: T) => Record<string, any>) \| Record<string, any>`                                                                                                                                 | -                                    |
 | dependencies   | 所依赖的 values 变化后，触发 request 重新执行，并把 values 注入到 params 里                                                                  | `NamePath[]`                                                                                                                                                                                 | -                                    |
-| linkage        | 联动功能，可以`清空、禁用、隐藏`其他表单项，也支持触发其他表单项的`request`请求                                                               | `{ disabled?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); hidden?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); clear?: NamePath[] \| ((value: any, formData: any, rowData?: Entity) => NamePath[]); request?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]) }` | -                                    |
+| linkage        | 联动功能，可以`清空、禁用、隐藏`其他表单项，也支持触发其他表单项的`request`请求                                                               | `{ disabled?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); hidden?: Key[] \| ((value: any, formData: any, rowData?: Entity) => Key[]); clear?: NamePath[] \| ((value: any, formData: any, rowData?: Entity) => NamePath[]); request?: Key[] \| ((value: any) => Key[]) }` | -                                    |
 | renderFormItem | 自定义渲染表单项的Field，支持`jsx、插槽`等多种渲染方式                                                                                       | `string \| (({value: any; onChange: <T = any>(value: T, ...args: any[]) => void;defaultDom: VNode; formData: T; rowData?: Entity; action: ProFormActionType }) => VNode \| string)`        | -                                    |
 | render         | 自定义渲染表单项，包含label                                                                                                                  | `ProVNode \| ((params: { formData: T; defaultDom: VNode; rowData?: Entity }) => ProVNode)`                                                                                                    | -                                    |
 | onChange       | 表单项value变化时的回调，在强大`linkage`下，基本使用不到                                                                                     | `(...args: any[]) => void`                                                                                                                                                                   | -                                    |
 | onInit         | 表单项初始化时的回调，此处可以回去到Field的ref                                                                                               | `(ref: any) => void`                                                                                                                                                                         | -                                    |
 | children       | 表单控件，`group、formList、formSet` 下有效                                                                                                  | `ProFormItemType<T, FieldType>[] \| ((formData: T, rowData?: Entity) => ProFormItemType<T, FieldType>[])`                                                                                    | -                                    |
-
-#### FormList fieldProps 配置
-
-`fieldType: 'formList'` 时，以下配置放在该表单项的 `fieldProps` 中，子项放在 `children` 中。
-
-| 参数                        | 说明                                             | 类型                                                                                                              | 默认值                                    |
-| --------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| min                         | 最少行数，达到后隐藏删除图标                     | `number`                                                                                                          | `0`                                       |
-| max                         | 最多行数，达到后隐藏添加按钮和复制图标           | `number`                                                                                                          | 无限制                                    |
-| creatorRecord               | 新增行的初始值                                   | `Entity \| (() => Entity)`                                                                                        | `{}`                                      |
-| creatorButtonProps          | 添加按钮配置，传 `false` 隐藏添加按钮            | `false \| (ButtonProps & { creatorButtonText?: string; position?: 'top' \| 'bottom' })`                             | `{ position: 'bottom', creatorButtonText: '添加一行数据' }` |
-| copyIconProps               | 复制图标配置，传 `false` 隐藏                    | `false \| { icon?: string \| VNode; tooltipText?: string }`                                                        | -                                         |
-| deleteIconProps             | 删除图标配置，传 `false` 隐藏                    | `false \| { icon?: string \| VNode; tooltipText?: string }`                                                        | -                                         |
-| actionGuard                 | 增删前置守卫，返回 `false` 阻止操作              | `{ beforeAddRow?: (record, index?, count?) => boolean \| Promise<boolean>; beforeRemoveRow?: (index, count) => boolean \| Promise<boolean> }` | -                                         |
-| onAfterAdd                  | 添加完成后的回调                                 | `(record, insertIndex, count) => void`                                                                            | -                                         |
-| onAfterRemove               | 删除完成后的回调                                 | `(deleteIndex: number \| number[], count) => void`                                                                 | -                                         |
-| rowTitle / rowTitleStyle    | 行标题及其样式                                   | `string` / `CSSProperties`                                                                                        | -                                         |
-| alwaysShowRowTitle          | 是否每行都显示行标题                             | `boolean`                                                                                                         | `true`                                    |
-| alwaysShowItemLabel         | 是否每行都显示子表单项 label                     | `boolean`                                                                                                         | `false`                                   |
-| isValidateList              | 是否校验列表非空                                 | `boolean`                                                                                                         | `false`                                   |
-| emptyListMessage            | 列表为空时的校验提示                             | `string`                                                                                                          | `'列表不能为空'`                          |
-| actionRender / creatorRender / itemRender | 自定义操作区/添加按钮/整行内容，值为 ProForm 插槽名或 VNode | `string \| VNode`                                                                                        | -                                         |
-
-`min` 只限制删除按钮，不会自动创建初始行；如果需要初始行，请通过 `initialValues` 提供。
-
-通过 `action` 插槽暴露的实例方法：
-
-```ts
-interface ListOperations {
-  add: (defaultValue: Entity, index?: number) => Promise<boolean>
-  remove: (index: number | number[]) => Promise<boolean>
-}
-```
-
-插槽参数：
-
-- `creator`：`{ defaultDom, add, count }`
-- `action`：`{ index, action, defaultDom, record }`
-- `item`：`{ listDom, actionDom, record }`
 
 ### fieldType 列表
 
@@ -571,7 +517,6 @@ fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不�
 | fieldType           | 枚举                               | 说明             |
 | ------------------- | ---------------------------------- | ---------------- |
 | `text`              | `ProFieldType.TEXT`                | 文本框           |
-| `color`             | `ProFieldType.COLOR`               | 颜色选择器       |
 | `password`          | `ProFieldType.PASSWORD`            | 密码输入框       |
 | `digit`             | `ProFieldType.DIGIT`               | 数字输入框       |
 | `digitRange`        | `ProFieldType.DIGIT_RANGE`         | 数字区间输入框   |
@@ -596,21 +541,3 @@ fieldType 是 ProForm 的灵魂， ProForm 会根据 fieldType 来映射成不�
 | `group`             | `ProFieldType.GROUP`               | 分组             |
 | `formSet`           | `ProFieldType.FORM_SET`            | 表单集合         |
 | `formList`          | `ProFieldType.FORM_LIST`           | 表单列表         |
-
-## 全局配置
-
-ProForm 的标签和校验提示可以通过 `ProConfigProvider` 的 `form` 字段统一设置。`searchText`、`resetText`、`resetOnSubmit`、`labelWidth` 只在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效。
-
-:::demo 表单全局配置
-form/global-config
-:::
-
-| 配置 | 作用 |
-| --- | --- |
-| labelWidth / labelAlign / labelCol / wrapperCol | 标签和栅格布局 |
-| requiredMark / colon | 必填标记与冒号 |
-| resetOnSubmit | 提交后是否重置 |
-| searchText / resetText | 查询、重置按钮文案 |
-| validateMessages | 校验提示文案 |
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#form)。

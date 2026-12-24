@@ -54,7 +54,7 @@ const dataSource = ref(
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ProFieldType, ProTable, type ProTableColumnType } from 'pro-design-vue'
+import { ProTable, type ProTableColumnType } from 'pro-design-vue'
 import type { ProTableExposeType } from 'pro-design-vue'
 
 const tableRef = ref<ProTableExposeType>()
@@ -63,7 +63,7 @@ const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
   { title: '年龄', dataIndex: 'age', sorter: true },
   { title: '邮箱', dataIndex: 'email' },
-  { title: '创建时间', dataIndex: 'createTime', fieldType: ProFieldType.DATE },
+  { title: '创建时间', dataIndex: 'createTime', valueType: 'dateTime' },
 ]
 
 const request = async (params: any, sorters: any, filter: any) => {
@@ -132,14 +132,12 @@ const columns: ProTableColumnType[] = [
 
 ```vue
 <script setup lang="ts">
-import { ProButton, ProTable, type ProTableColumnType } from 'pro-design-vue'
+import type { ProTableColumnType } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
   { title: '年龄', dataIndex: 'age' },
 ]
-
-const request = async () => ({ data: [], success: true, total: 0 })
 
 const options = {
   density: true, // 显示密度切换
@@ -162,14 +160,7 @@ const options = {
 
 ```vue
 <script setup lang="ts">
-import { ProTable, type ProTableColumnType } from 'pro-design-vue'
-
-const largeDataSet = Array.from({ length: 10000 }, (_, index) => ({
-  id: index,
-  index,
-  col1: `列1-${index}`,
-  col2: `列2-${index}`,
-}))
+import type { ProTableColumnType } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
   { title: '序号', dataIndex: 'index', width: 80 },
@@ -234,11 +225,7 @@ const dataSource = [
 
 ```vue
 <script setup lang="ts">
-import { ProButton, ProTable, type ProTableColumnType } from 'pro-design-vue'
-
-const dataSource = [{ id: 1, name: '张三', age: 18 }]
-
-const batchDelete = (keys: (string | number)[]) => console.log(keys)
+import type { ProTableColumnType } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
   { title: '姓名', dataIndex: 'name' },
@@ -257,7 +244,6 @@ const rowSelection = {
     :dataSource
     :rowSelection
     :tool-bar="false"
-    select-row-by-click
     highlight-select-row
     always-show-alert
   >
@@ -287,29 +273,3 @@ const rowSelection = {
   />
 </template>
 ```
-
-## 表格全局配置
-
-```vue
-<script setup lang="ts">
-import { ProConfigProvider, ProTable } from 'pro-design-vue'
-
-const tableConfig = {
-  bordered: true,
-  rowKey: 'id',
-  columnDrag: true,
-  columnResizable: true,
-  pagination: {
-    pageSize: 10,
-  },
-}
-</script>
-
-<template>
-  <ProConfigProvider :table="tableConfig">
-    <ProTable :columns :data-source="dataSource" />
-  </ProConfigProvider>
-</template>
-```
-
-注意：`pagination.fieldNames` 会改变 `request` 收到的分页参数名。

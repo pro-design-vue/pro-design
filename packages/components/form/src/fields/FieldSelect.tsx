@@ -131,15 +131,16 @@ export default defineComponent({
         return props.filterOption
       }
       return (input: string, option: any) => {
-        return (
-          String(option.label ?? '')
-            .toLowerCase()
-            .indexOf(input.toLowerCase()) >= 0
-        )
+        return option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
       }
     })
 
-    const value = computed(() => props.value)
+    const value = computed(() => {
+      if (props.request && loading.value) {
+        return undefined
+      }
+      return props.value
+    })
 
     const readValue = computed(() => {
       if (!value.value) {
@@ -202,6 +203,10 @@ export default defineComponent({
           current: 1,
           pageSize: mergePaginationConfig.value.pageSize,
         })
+        const isExist = Array.isArray(value.value) ? value.value?.length : !!value.value
+        if (isExist) {
+          props.onChange?.(formatValue())
+        }
       }
     }
 

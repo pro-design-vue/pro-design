@@ -1,6 +1,12 @@
 import type { TooltipProps } from 'ant-design-vue/es/tooltip'
 import type { SpinProps } from 'ant-design-vue/es/spin'
 import type { CSSProperties, ExtractPropTypes, HTMLAttributes, PropType, Ref, VNode } from 'vue'
+import type {
+  AppendCellRange,
+  FormatRangeCellTextParams,
+  KeydownPayload,
+  SelectedRangeItem,
+} from '../hooks/RangeInterface'
 import type { INTERNAL_SELECTION_ITEM } from '../hooks/useRowSelection'
 import type { DOWN, LEFT, RIGHT, UP } from './Drag/constant'
 import type { TablePaginationConfig, TablePaginationPosition } from './PaginationConfig'
@@ -12,13 +18,6 @@ import type {
   ProFormItemType,
   ProQueryFilterProps,
 } from '@pro-design-vue/components/form'
-import type {
-  EditableChange,
-  EditableColumnConfig,
-  EditableSaveError,
-  EditableValidateScope,
-  TableEditableConfig,
-} from '../utils/editable'
 export type DefaultRecordType = Record<string, any>
 export interface TooltipAlignConfig {
   points?: [string, string]
@@ -52,7 +51,8 @@ export type CellEllipsisType =
   | boolean
 export type FixedType = 'left' | 'right' | boolean
 export type RowHeight =
-  ((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number | undefined) | number
+  | ((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number | undefined)
+  | number
 export type HeaderHeight = number[] | number
 export interface RowsRefsItem {
   left?: any
@@ -68,6 +68,18 @@ export interface StickyOffsets {
   right: readonly number[]
   isSticky?: boolean
 }
+export interface CellEditorArgs {
+  modelValue: Ref<any>
+  save: () => void
+  onInput: (event: Event, value: any) => void
+  closeEditor: () => void
+  column: ColumnType
+  editorRef: Ref<any>
+  getPopupContainer: () => HTMLElement
+  recordIndexs: number[]
+  record: any
+}
+
 export const checkboxProps = () => ({
   prefixCls: String as PropType<string>,
   disabled: Boolean as PropType<boolean>,
@@ -198,6 +210,66 @@ type GetComponentProps<DataType> = (
 }
 export type ResizeActionType = 'start' | 'move' | 'end'
 export type SummaryFixed = boolean | 'top' | 'bottom'
+export interface ValueParserParams<RecordType = DefaultRecordType, TValue = any> {
+  newValue: TValue
+  oldValue: TValue
+  record: RecordType
+  recordIndexs: number[]
+  column: ColumnType<RecordType>
+}
+export interface EditableValueParams<RecordType = DefaultRecordType, TValue = any> {
+  value: TValue
+  record: RecordType
+  recordIndexs: number[]
+  column: ColumnType<RecordType>
+  updateEditedCellValue?: (key: DataIndex, value: any) => void
+}
+
+export interface ValueParserFunc<T = any, TValue = any> {
+  (params: EditableValueParams<T, TValue>): TValue | null | undefined
+}
+export interface ValueGetterFunc<T = any, TValue = any> {
+  (params: EditableValueParams<T, TValue>): string | null | undefined
+}
+export type EditableTrigger = 'click' | 'dblClick' | 'contextmenu'
+
+export interface PlainObject {
+  [key: string]: any
+}
+export type EditableCellProps<T> = PlainObject | ((params: EditableValueParams<T>) => PlainObject)
+
+export type EditableCellRules<T> = EditRule[] | ((params: EditableValueParams<T>) => EditRule[])
+
+export type EditableCellType<T> = (params: EditableValueParams<T>) => boolean
+
+export type RowEditableType = 'single' | 'multiple'
+export type RowEditableConfig<DataType> = {
+  /**
+   * @type single | multiple
+   * @name 编辑的类型，支持单选和多选
+   */
+  type?: RowEditableType
+  /** @name 正在编辑的列 */
+  editableKeys?: Key[]
+  /** 只能编辑一行的的提示 */
+  onlyOneLineEditorAlertMessage?: string
+  /** 同时只能新增一行的提示 */
+  onlyAddOneLineAlertMessage?: string | false
+  /** 正在编辑的列修改的时候 */
+  onChange?: (editableKeys: Key[], editableRows: DataType[] | DataType) => void
+  // /** 正在编辑的列修改的时候 */
+  // onValuesChange?: (record: DataType, dataSource: DataType[]) => void
+  /** 行保存的时候 */
+  onSave?: (
+    /** 行 id，一般是唯一id */
+    key: Key,
+    /** 当前修改的行的值 */
+    record: DataType & { index?: number },
+    /** 原始值，可以用于判断是否修改 */
+    originRow: DataType & { index?: number },
+  ) => Promise<any | void> | any | void
+}
+
 export const baseTableProps = <T = DefaultRecordType>() => ({
   ignoreCellKey: Boolean,
   showHeaderScrollbar: Boolean,
@@ -227,10 +299,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   },
   virtual: {
     type: Boolean,
-    default: undefined,
-  },
-  virtualMaxCount: {
-    type: Number,
     default: undefined,
   },
   xVirtual: {
@@ -396,8 +464,12 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     >,
     default: () => ({}),
   },
-  editable: {
-    type: [Boolean, Object] as PropType<boolean | TableEditableConfig<T>>,
+  editableKeys: {
+    type: Array as PropType<Key[]>,
+    default: undefined,
+  },
+  rowEditable: {
+    type: Object as PropType<RowEditableConfig<T>>,
     default: undefined,
   },
   showHeader: {
@@ -426,6 +498,14 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: [Boolean, Function] as PropType<boolean | ((autoHeight: number) => number)>,
     default: false,
   },
+  rangeSelection: {
+    type: [String, Boolean] as PropType<boolean | 'single'>,
+    default: false,
+  },
+  copyDelimiter: {
+    type: String,
+    default: '',
+  },
   rowDrag: {
     type: [Boolean],
   },
@@ -437,6 +517,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   hasContextmenuPopup: Boolean,
+  formatRangeCellText: {
+    type: Function as PropType<(params: FormatRangeCellTextParams) => string>,
+  },
+
   columnEmptyText: {
     type: [String, Boolean] as PropType<string | false>,
     default: undefined,
@@ -487,6 +571,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Boolean,
     default: undefined,
   },
+  editableCellState: {
+    type: Function as PropType<EditableCellType<T>>,
+  },
+
   paginationSticky: {
     type: [Boolean, Object] as PropType<boolean | BottomSticky>,
     default: true,
@@ -518,17 +606,43 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Function as PropType<(opt: DragColumnEventInfo) => boolean | Promise<any> | void>,
     default: undefined,
   },
+  onCellKeydown: {
+    type: Function as PropType<(e: KeyboardEvent, opt: KeydownPayload) => boolean | void>,
+    default: undefined,
+  },
   onCellClick: {
     type: Function as PropType<(e: MouseEvent, opt: CellRenderArgs) => void>,
     default: undefined,
+  },
+  onBeforeOpenEditor: {
+    type: Function as PropType<(opt: CellRenderArgs) => boolean | Promise<boolean> | void>,
+    default: undefined,
+  },
+  onOpenEditor: {
+    type: Function as PropType<(opt: CellRenderArgs) => void>,
+    default: undefined,
+  },
+  onBeforeCloseEditor: {
+    type: Function as PropType<(opt: CellRenderArgs) => boolean | Promise<boolean> | void>,
+    default: undefined,
+  },
+  onCloseEditor: {
+    type: Function as PropType<(opt: CellRenderArgs) => void>,
+    default: undefined,
+  },
+  onDataChange: {
+    type: Function as PropType<(dataSource: T[]) => void>,
+  },
+  onRowValidate: {
+    type: Function as PropType<(TablePromiseErrorData) => void>,
+  },
+  onValidate: {
+    type: Function as PropType<(TablePromiseErrorData) => void>,
   },
   'onUpdate:pagination': {
     type: Function as PropType<(info: TablePaginationConfig) => void>,
   },
   'onUpdate:dataSource': {
-    type: Function as PropType<(dataSource: T[]) => void>,
-  },
-  onDataChange: {
     type: Function as PropType<(dataSource: T[]) => void>,
   },
   'onUpdate:columns': {
@@ -598,7 +712,10 @@ export interface ColumnTitleProps<RecordType> {
   filters?: Record<string, string[]>
 }
 export type ColumnTitle<RecordType = DefaultRecordType> =
-  string | number | object | ((props: ColumnTitleProps<RecordType>) => any)
+  | string
+  | number
+  | object
+  | ((props: ColumnTitleProps<RecordType>) => any)
 interface ColumnSharedType {
   title?: ColumnTitle
   key?: Key
@@ -619,7 +736,7 @@ export interface ColumnFilterItem {
   value: string | number | boolean
   children?: ColumnFilterItem[]
 }
-export type SortOrder = 'desc' | 'asc' | 'descend' | 'ascend' | null
+export type SortOrder = 'desc' | 'asc' | null
 export type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 export type FilterValue = (Key | boolean)[]
 export type FilterKey = Key[] | null
@@ -662,14 +779,11 @@ export type CellRenderArgs = {
   index: number
   oldValue?: any
   recordIndexs: number[]
-  startEdit: () => void
-  stopEdit: () => void
-  isEditing: () => boolean
+  openEditor: () => void
+  closeEditor: () => void
 }
-export interface ContextmenuPopupArg<RecordT, ColumnT> extends Omit<
-  Partial<CellRenderArgs>,
-  'column' | 'record'
-> {
+export interface ContextmenuPopupArg<RecordT, ColumnT>
+  extends Omit<Partial<CellRenderArgs>, 'column' | 'record'> {
   column?: ColumnT
   record?: RecordT
   event: MouseEvent
@@ -715,9 +829,65 @@ export interface CellTooltip {
   allowEnter?: boolean
 }
 
+export interface EditableCellConfig<T = DefaultRecordType> {
+  /**
+   * 触发编辑的事件
+   */
+  editableTrigger?: EditableTrigger | EditableTrigger[]
+  /**
+   * 组件定义，如：`Input` `Select`。对于完全自定义的组件（非组件库内的组件），组件需要支持 `value` 和 `onChange` ；如果还需要支持校验规则，则组件还需实现 `tips` 和 `status` 两个 API，实现规则可参考 `Input` 组件
+   */
+  component?: any
+  /**
+   * 单元格默认状态是否为编辑态
+   * @default false
+   */
+  defaultEditable?: boolean
+  /**
+   * 设置当前列的单元格始终保持为编辑态
+   * @default false
+   */
+  keepEditMode?: boolean
+
+  /**
+   * 行内错误提示
+   * @default false
+   */
+  inlineError?: boolean
+  /**
+   * 是否可以编辑
+   */
+  editable?: (context: EditableValueParams<T>) => boolean
+  valueParser?: ValueParserFunc<T>
+  valueGetter?: ValueGetterFunc<T>
+  valueSetter?: (params: EditableValueParams<T>) => boolean | Promise<any>
+  /**
+   * 透传给编辑组件的事件，参数有({ row, rowIndex, col, colIndex, editedRow, updateEditedCellValue })。可以使用参数 `updateEditedCellValue` 更新当前单元格（或当前行任意编辑状态单元格）的值。<br/>更新当前单元格数据示例：`updateEditedCellValue(value)`；<br/>更新当前行编辑态数据示例：`updateEditedCellValue({ isUpdateCurrentRow: true, column_key: 'test'  })`；<br/>更新其他行编辑态数据示例：`updateEditedCellValue({ rowValue: '124', column_key: 'test' })`
+   */
+  on?: (context: EditableValueParams<T>) => { [eventName: string]: Function }
+  /**
+   * 编辑完成后，退出编辑模式时触发
+   */
+  onEdited?: (context: EditableValueParams<T>) => void
+  /**
+   * 透传给组件 `edit.component` 的属性，可以使用 `updateEditedCellValue` 更新当前行任意编辑状态单元格的值
+   */
+  props?: EditableCellProps<T>
+  /**
+   * 校验规则
+   */
+  rules?: EditableCellRules<T>
+  /**
+   * 是否显示编辑图标
+   * @default true
+   */
+  request?: (params: Record<string, any>) => Promise<Record<string, any>[]>
+  /** @name 依赖字段的name，暂时只在拥有 request 的项目中生效，会自动注入到 params 中 */
+  dependencies?: DataIndex[]
+}
+
 export interface ColumnType<RecordType = DefaultRecordType>
-  extends
-    ColumnSharedType,
+  extends ColumnSharedType,
     Omit<
       ProFormItemType,
       | 'key'
@@ -745,8 +915,6 @@ export interface ColumnType<RecordType = DefaultRecordType>
   minWidth?: number
   maxWidth?: number
   resizable?: boolean
-  /** @internal 初始是否参与自动列宽分配，避免首次拖拽时分配池成员变化 */
-  __initialAutoWidth__?: boolean
   flex?: number
   autoHeight?: boolean
   tooltip?: true | CellTooltip
@@ -795,14 +963,20 @@ export interface ColumnType<RecordType = DefaultRecordType>
     record: RecordType
     index: number
     column: ColumnType<RecordType>
-    startEdit: (recordKey: Key) => boolean
-    stopEdit: (recordKey: Key) => boolean
-    saveEdit: (recordKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
-    isEditing: (recordKey: Key) => boolean
+    cancelEditable: (recordKey: Key) => boolean
+    startEditable: (recordKey: Key, recordValue?: any) => boolean
+    saveEditable: (recordKey: Key) => Promise<boolean>
+    isEditable: (recordKey: Key) => boolean
   }) => any | RenderedCell
-  /** 可编辑单元格配置，布尔值表示使用默认编辑器 */
-  editable?: boolean | EditableColumnConfig<RecordType>
+  /**
+   * 可编辑单元格配置项，具体属性参考文档 `EditableCellConfig` 描述
+   */
+  edit?: EditableCellConfig<RecordType>
 
+  valueParser?: ValueParserFunc<RecordType>
+  valueGetter?: ValueGetterFunc<RecordType>
+  valueSetter?: (params: ValueParserParams<RecordType>) => boolean | Promise<any>
+  valueChange?: (e: Event, params: ValueParserParams<RecordType>) => void
   rowDrag?: boolean | ((arg: { record: RecordType; column: ColumnType<RecordType> }) => boolean)
   drag?: boolean
   /** @deprecated Please use `v-slot:customFilterIcon` `v-slot:bodyCell` `v-slot:headerCell` instead */
@@ -814,7 +988,8 @@ export interface ColumnType<RecordType = DefaultRecordType>
   }
   valueEnum?: ((row: RecordType) => Record<string, ValueEnumType>) | Record<string, ValueEnumType>
   valueStatus?:
-    ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus) | ValueStatus
+    | ((value: any, row: RecordType, valueEnum?: ValueEnumType) => ValueStatus)
+    | ValueStatus
   renderText?: (
     text: any,
     record: RecordType,
@@ -842,7 +1017,8 @@ export interface ColumnGroupType<RecordType = DefaultRecordType> extends ColumnT
   children?: ColumnsType<RecordType>
 }
 export type ColumnsType<RecordType = DefaultRecordType> = (
-  ColumnGroupType<RecordType> | ColumnType<RecordType>
+  | ColumnGroupType<RecordType>
+  | ColumnType<RecordType>
 )[]
 export interface FinallyColumnType<RecordType = DefaultRecordType> extends ColumnType<RecordType> {
   finallyWidth?: number
@@ -859,6 +1035,10 @@ export interface FinallyColumnType<RecordType = DefaultRecordType> extends Colum
   showTitle: boolean
   fixed?: 'left' | 'right'
 }
+type CellInfo = {
+  columnKey: Key
+  rowKey: Key
+}
 export interface TableExposeType {
   scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => void
   scrollLeft?: number
@@ -867,25 +1047,24 @@ export interface TableExposeType {
   rootRef: HTMLDivElement
   paginationRef: HTMLDivElement
   formAction: ProFormActionType
+  getSelectedRange: () => SelectedRangeItem[]
+  clearAllSelectedRange: () => void
   clearDataSource: () => void
+  copySelectedRange: () => void
+  appendCellToSelectedRange: (cell: AppendCellRange) => void
+  openEditor: (cellInfos: CellInfo[]) => void
+  closeEditor: (cellInfos?: CellInfo[]) => void
   reload: (resetPageIndex?: boolean) => Promise<void>
   reset: () => void
   calcTableHeight: () => Promise<void>
   formSearchSubmit: () => void
   getSearchParams: () => Record<string, any>
-  startEdit: (rowKey: Key, columnKey?: Key) => boolean
-  stopEdit: (rowKey: Key, columnKey?: Key) => boolean
-  startEditRow: (rowKey: Key) => boolean
-  stopEditRow: (rowKey: Key) => boolean
-  saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
-  saveEditRow: (rowKey: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType]>
-  validateEdit: (scope?: EditableValidateScope) => Promise<TablePromiseErrorData>
-  validateAll: () => Promise<TablePromiseErrorData>
-  clearValidate: (scope?: EditableValidateScope) => void
-  getEditData: (rowKey?: Key) => EditableChange[]
-  clearEdit: () => void
-  addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean
-  removeEditRow: (rowKey: Key) => boolean
+  validateRowData: (rowValue: any) => Promise<TablePromiseErrorData>
+  validateTableData: () => Promise<TablePromiseErrorData>
+  addEditRecord: (recordValue?: any, options?: AddLineOptions) => false | undefined
+  startEditable: (recordKey: Key, recordValue?: any) => boolean
+  cancelEditable: (recordKey: Key) => boolean
+  saveEditable: (recordKey: Key) => Promise<boolean>
   cleanSelected: (keys?: Key[]) => void
 }
 export interface DragRowsHandleInfo {
@@ -1059,6 +1238,11 @@ export interface CustomValidateObj {
   type?: 'error' | 'warning' | 'success'
 }
 
+export type AddLineOptions = {
+  position?: 'top' | 'bottom'
+  newRecordType?: 'dataSource' | 'cache'
+}
+
 export type TableEditingCell<RecordType = DefaultRecordType> = {
   recordIndexs: number[]
   column: ColumnType<RecordType>
@@ -1066,7 +1250,6 @@ export type TableEditingCell<RecordType = DefaultRecordType> = {
   originRecord: RecordType
   rowIndex: number
   columnKey: Key
-  persistent?: boolean
   validateEdit: () => Promise<true | AllValidateResult[]>
 }
 export type AllValidateResult = CustomValidateObj | ValidateResultType

@@ -305,6 +305,7 @@ export default defineComponent({
     )
     const bodyClass = computed(() => ({
       [`${props.prefixCls}-body`]: true,
+      [`${props.prefixCls}-unselectable`]: false !== tableContext.props.rangeSelection,
     }))
     const fixLeftClass = computed(() => ({
       [`${props.prefixCls}-fix-left`]: true,

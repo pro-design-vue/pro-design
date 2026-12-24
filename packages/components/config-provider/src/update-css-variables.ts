@@ -31,9 +31,11 @@ function updateCSSVariables(
   // 将样式文本赋值给内联样式表
   styleElement.textContent = cssText
 
-  // 将内联样式表添加到文档头部（同步执行，避免与主题 class 切换之间出现闪烁）
+  // 将内联样式表添加到文档头部
   if (!document.querySelector(`#${id}`)) {
-    document.head.append(styleElement)
+    setTimeout(() => {
+      document.head.append(styleElement)
+    })
   }
 }
 

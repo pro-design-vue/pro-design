@@ -5,6 +5,7 @@
  * @LastEditTime: 2026-07-09 16:33:39
  * @Description:
  */
+import type { RangeCell } from '../../hooks/RangeInterface'
 import type { PropType, ExtractPropTypes, FunctionalComponent, VNode } from 'vue'
 import type { FinallyColumnType, RowType } from '../interface'
 
@@ -40,6 +41,7 @@ const cellProps = {
   tooltipOpen: Boolean as PropType<boolean>,
   getPopupContainer: Function as PropType<() => HTMLElement>,
   onCellLeave: Function,
+  onClick: Function as PropType<(e: MouseEvent, cellPosition: RangeCell) => void>,
 }
 
 type CellProps = Partial<ExtractPropTypes<typeof cellProps>>
@@ -142,10 +144,10 @@ const BodyCell: FunctionalComponent<CellProps> = (props, { slots, emit }) => {
     recordIndexs: tableContext.getIndexsByKey(rowKey!),
     key,
     valueStatus,
-    startEdit: tableContext.startEdit,
-    stopEdit: tableContext.stopEdit,
-    saveEdit: tableContext.saveEdit,
-    isEditing: tableContext.isEditing,
+    cancelEditable: tableContext.cancelEditable,
+    startEditable: tableContext.startEditable,
+    saveEditable: tableContext.saveEditable,
+    isEditable: tableContext.isEditable,
   }
 
   let bodyCell: VNode[] = (recordIndexs && tableSlotsContext.bodyCell?.(cellRenderArgs)) || []

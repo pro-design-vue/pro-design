@@ -74,14 +74,12 @@ export default defineComponent({
     onMounted(() => {
       watch(
         scrollViewportRef,
-        (dom, oldDom) => {
-          if (oldDom) {
-            removeVScrollDom(oldDom)
-            oldDom.removeEventListener('scroll', onScroll)
-          }
-          if (dom) {
-            addVScrollDom(dom, true)
-            dom.addEventListener('scroll', onScroll, { passive: true })
+        () => {
+          if (scrollViewportRef.value) {
+            removeVScrollDom(scrollViewportRef.value)
+            scrollViewportRef.value.removeEventListener('scroll', onScroll)
+            addVScrollDom(scrollViewportRef.value, true)
+            scrollViewportRef.value.addEventListener('scroll', onScroll, { passive: true })
           }
         },
         { immediate: true },

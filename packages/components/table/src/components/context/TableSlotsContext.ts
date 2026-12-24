@@ -11,6 +11,7 @@ import { objectToEmpty } from '../../utils/util'
 
 import type { InjectionKey, PropType } from 'vue'
 import type {
+  CellEditorArgs,
   CellRenderArgs,
   ColumnDragGhostArg,
   ColumnType,
@@ -38,6 +39,7 @@ export type ContextSlots = {
   contextmenuPopup?: (arg: ContextmenuPopupArg<DefaultRecordType, ColumnType>) => any
   menuPopup?: (arg: MenuPopupArg<ColumnType>) => any
   menuIcon?: (arg: { column: ColumnType; filtered: boolean }) => any
+  cellEditor?: (arg: CellEditorArgs) => any
   expandedRowRender?: ExpandedRowRender<DefaultRecordType>
   [key: string]: ((...args: any[]) => any) | undefined
 }

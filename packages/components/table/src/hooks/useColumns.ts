@@ -16,6 +16,7 @@ import type {
   ColumnType,
   FixedType,
 } from '../components/interface'
+import type { RangeCell } from './RangeInterface'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 
 import { shallowRef, watchEffect, computed, watch, ref } from 'vue'
@@ -29,18 +30,6 @@ import devWarning from '../utils/devWarning'
 
 export const CheckboxColumnKey = '__Internal__Checkbox__Columnkey'
 export const ExpandColumnKey = '__Internal__Expand__Columnkey'
-
-function getInitialAutoWidth(column: ColumnType): boolean {
-  if (!('__initialAutoWidth__' in column)) {
-    Object.defineProperty(column, '__initialAutoWidth__', {
-      value: column.width === undefined,
-      enumerable: false,
-      configurable: true,
-      writable: true,
-    })
-  }
-  return !!column.__initialAutoWidth__
-}
 export interface UseColumnsType {
   leftColumns: ShallowRef<FinallyColumnType[]>
   rightColumns: ShallowRef<FinallyColumnType[]>
@@ -136,6 +125,7 @@ export default function useColumns({
   bodyWidth,
   xVirtual,
   draggingColumnKey,
+  latestRangeStartCell,
 }: {
   props: ProTableProps
   rawColumns: Ref<ColumnsType>
@@ -150,6 +140,7 @@ export default function useColumns({
   bodyWidth: Ref<number>
   xVirtual: Ref<boolean>
   draggingColumnKey: Ref<Key>
+  latestRangeStartCell: ShallowRef<RangeCell | null>
 }): UseColumnsType {
   const leftColumns = shallowRef<FinallyColumnType[]>([])
   const rightColumns = shallowRef<FinallyColumnType[]>([])
@@ -300,7 +291,6 @@ export default function useColumns({
             minWidth,
             maxWidth,
           } = originColumn
-          const initialAutoWidth = getInitialAutoWidth(originColumn)
           const columnWidth = columnWidthByString(
             measureWidthRef.value,
             bodyScrollWidth.value,
@@ -322,7 +312,6 @@ export default function useColumns({
             finallyWidth,
             columnKey,
             originColumn,
-            __initialAutoWidth__: initialAutoWidth,
             showTitle:
               !tooltip &&
               (ellipsis === true ||
@@ -354,7 +343,7 @@ export default function useColumns({
               parseFiexed,
             )
           } else {
-            if (finallyColumn.__initialAutoWidth__) {
+            if (finallyColumn.width === undefined) {
               autoWidthColumns.push(finallyColumn)
             }
             finallyWidthTotal += finallyColumn.finallyWidth
@@ -383,24 +372,33 @@ export default function useColumns({
         1,
         '__S_TABLE_COLUMN_Key__',
       )
-      if (autoWidthColumns.length) {
-        const autoWidthTotal = autoWidthColumns.reduce(
-          (total, column) => total + (column.finallyWidth ?? 0),
-          0,
-        )
-        let availableWidth = bodyScrollWidth.value - (finallyWidthTotal - autoWidthTotal)
-        let remainingCount = autoWidthColumns.length
-        autoWidthColumns.forEach((column, index) => {
-          let targetWidth = Math.floor(availableWidth / remainingCount)
-          if (index === autoWidthColumns.length - 1) targetWidth = availableWidth
-          targetWidth = Math.max(
-            Math.min(targetWidth, column.maxWidth ?? Number.POSITIVE_INFINITY),
-            column.minWidth ?? 50,
-          )
-          column.finallyWidth = targetWidth
-          availableWidth -= targetWidth
-          remainingCount -= 1
-        })
+      let differenceWidth = bodyScrollWidth.value - finallyWidthTotal
+      const nonResizableColumns = autoWidthColumns.length
+        ? autoWidthColumns
+        : newLeftColumns
+            .concat(newCenterColumns, newRightColumns)
+            .filter((column) => !column.resizable || !column.__Internal__Column__)
+      const widthDiffAverage = Math.floor(differenceWidth / nonResizableColumns.length)
+      if (differenceWidth > 0) {
+        for (let i = 0, len = nonResizableColumns.length; i < len; i++) {
+          const column = nonResizableColumns[i]!
+          let finallyWidth = 0
+          if (i == len - 1 && differenceWidth > widthDiffAverage) {
+            finallyWidth = column.finallyWidth! + differenceWidth
+          } else {
+            finallyWidth = Math.max(
+              Math.min(column.finallyWidth! + widthDiffAverage, column.maxWidth ?? 1 / 0),
+              column.minWidth ?? 50,
+            )
+          }
+          differenceWidth -= finallyWidth - column.finallyWidth!
+          column.finallyWidth = finallyWidth
+        }
+      } else {
+        for (let i = 0, len = autoWidthColumns.length; i < len; i++) {
+          const column = autoWidthColumns[i]!
+          column.finallyWidth = Math.min(column.minWidth ?? 50, column.maxWidth ?? 1 / 0)
+        }
       }
       if (props.headerHeight !== undefined) {
         if (Array.isArray(props.headerHeight)) {
@@ -597,6 +595,16 @@ export default function useColumns({
         ([] as FinallyColumnType[]).concat(autoHeightVisibleColumns, visibleColumns),
       )
 
+      if (latestRangeStartCell.value?.column) {
+        const column = keyColumnMap.value.get(latestRangeStartCell.value?.column.columnKey)
+        if (
+          column &&
+          !column.fixed &&
+          !visibleCenterColumns.value.find((col) => col.columnKey === column.columnKey)
+        ) {
+          visibleCenterColumns.value.splice(0, 0, column)
+        }
+      }
       visibleColumnsRefresh.value = !visibleColumnsRefresh.value
     },
   )

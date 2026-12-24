@@ -97,15 +97,13 @@ export default function onClickOutside<T extends OnClickOutsideOptions>(
       handler(e as any)
   }
 
-  const clickOptions = { passive: true, capture }
-  window.addEventListener('click', listener as any, clickOptions)
+  window.addEventListener('click', listener as any, { passive: true, capture })
   window.addEventListener('pointerdown', pointerdownListener, { passive: true })
   window.addEventListener('pointerup', pointerupListener, { passive: true })
   detectIframe && window.addEventListener('blur', blurListener as any)
 
   const clear = () => {
-    window.clearTimeout(fallback)
-    window.removeEventListener('click', listener as any, clickOptions)
+    window.removeEventListener('click', listener as any)
     window.removeEventListener('pointerdown', pointerdownListener)
     window.removeEventListener('pointerup', pointerupListener)
     window.removeEventListener('blur', blurListener as any)
