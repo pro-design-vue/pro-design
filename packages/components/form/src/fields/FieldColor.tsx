@@ -1,8 +1,9 @@
 import { computed, defineComponent, ref } from 'vue'
-import { Form } from 'ant-design-vue'
+import { Form, theme } from 'ant-design-vue'
 import { FormItemInputContext } from 'ant-design-vue/es/form/FormItemContext'
 import { useInjectForm } from '../context/FormContext'
 import { commonFieldProps } from '../props'
+import { useIntl } from '@pro-design-vue/components/config-provider'
 import { CloseCircleFilled } from '@ant-design/icons-vue'
 import { TinyColor } from '@ctrl/tinycolor'
 
@@ -22,10 +23,15 @@ export default defineComponent({
     placeholder: { type: String },
   },
   setup(props, { attrs }) {
+    const intl = useIntl()
+    const { token } = theme.useToken()
     const { prefixCls } = useInjectForm()
     const formItemContext = Form.useInjectFormItemContext()
     const formItemInputContext = FormItemInputContext.useInject()
     const colorInputRef = ref<HTMLInputElement>()
+    const placeholderText = computed(
+      () => props.placeholder || intl.getMessage('form.selectPlaceholder', '请选择'),
+    )
 
     const isDisabled = computed(() => props.disabled)
 
@@ -91,7 +97,12 @@ export default defineComponent({
             { [`${prefixCls}-field-color-error`]: isError },
             { [`${prefixCls}-field-color-disabled`]: isDisabled.value },
           ]}
-          style={attrs.style as any}
+          style={
+            {
+              '--pro-color-placeholder': token.value.colorTextPlaceholder,
+              ...(attrs.style as any),
+            } as any
+          }
           onClick={() => {
             if (isDisabled.value) return
             colorInputRef.value?.click()
@@ -116,9 +127,7 @@ export default defineComponent({
             {internalValue.value ? (
               <span class={`${prefixCls}-field-color-value`}>{internalValue.value}</span>
             ) : (
-              <span class={`${prefixCls}-field-color-placeholder`}>
-                {props.placeholder ?? '选择颜色'}
-              </span>
+              <span class={`${prefixCls}-field-color-placeholder`}>{placeholderText.value}</span>
             )}
           </div>
           {showClear.value && (

@@ -445,10 +445,14 @@ function formatWithValueTypeInternal(
   if (normalized === 'color') {
     return createVNode(
       'span',
-      { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
+      { style: { position: 'relative', display: 'inline-block', paddingInlineStart: '26px' } },
       [
         createVNode('span', {
           style: {
+            position: 'absolute',
+            insetInlineStart: 0,
+            top: '50%',
+            transform: 'translateY(-50%)',
             display: 'inline-block',
             width: '18px',
             height: '18px',

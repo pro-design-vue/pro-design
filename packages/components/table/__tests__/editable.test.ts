@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
 
+import EditableColor from '../src/components/Body/EditableColor'
 import {
   getColumnEditable,
   getColumnEditableFlag,
@@ -145,11 +146,14 @@ test('withDefaultEditProps enables allowClear by default for clearable component
     'ATextarea',
     'AInputPassword',
     'AInputNumber',
+    'EditableColor',
+    'color',
   ]
 
   clearableNames.forEach((name) => {
     assert.deepEqual(withDefaultEditProps({ name }, {}), { allowClear: true }, `default ${name}`)
   })
+  assert.deepEqual(withDefaultEditProps(EditableColor, {}), { allowClear: true })
 })
 
 test('withDefaultEditProps lets users override allowClear', () => {
@@ -177,6 +181,7 @@ test('getEditPlaceholderKind classifies antd components', () => {
   assert.equal(getEditPlaceholderKind({ name: 'ARangePicker' }), 'range')
   assert.equal(getEditPlaceholderKind({ name: 'ATimeRangePicker' }), 'range')
   assert.equal(getEditPlaceholderKind({ name: 'EditableDigitRange' }), 'range')
+  assert.equal(getEditPlaceholderKind({ name: 'EditableColor' }), 'select')
   assert.equal(getEditPlaceholderKind({ name: 'ASwitch' }), undefined)
 })
 

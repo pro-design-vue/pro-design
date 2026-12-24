@@ -42,7 +42,7 @@
 | `fromNow`       | 相对时间                                    | `date`               | `date`             | `date`             | 只读展示为相对时间，其余回退 `date`               |
 | `time`          | `HH:mm:ss`                                  | `time`               | `time`             | `time`             |                                                   |
 | `timeRange`     | `HH:mm:ss ~ HH:mm:ss`                       | `timeRange`          | `timeRange`        | `timeRange`        |                                                   |
-| `color`         | 18×18 色块 + 色值                           | `color`              | `color`            | `text`             | 列头筛选无 color 控件，回退 `text`                |
+| `color`         | 18×18 色块 + 色值，不撑高单元格行高         | `color`              | `color`            | `text`             | 列头筛选无 color 控件，回退 `text`                |
 | `rate`          | 紧凑只读星级，支持半星                      | `rate`               | `rate`             | `text`             | 列头筛选回退 `text`                               |
 | `slider`        | 只读进度条 + 数值                           | `slider`             | `slider`           | `text`             | 列头筛选回退 `text`                               |
 | `index`         | 当前行序号，跨页连续                        | `text`               | `text`             | `text`             | 展示型，通常配 `hideInSearch: true`               |

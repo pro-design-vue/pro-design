@@ -328,8 +328,7 @@
         border-color: hsl(var(--pro-border));
       }
 
-      .@{pro-prefix}-form-field-color-value,
-      .@{pro-prefix}-form-field-color-placeholder {
+      .@{pro-prefix}-form-field-color-value {
         color: hsl(var(--pro-foreground) / 45%);
       }
 
@@ -381,7 +380,7 @@
       margin-inline-start: 8px;
       font-size: 13px;
       line-height: 1;
-      color: hsl(var(--pro-muted-foreground));
+      color: var(--pro-color-placeholder, hsl(var(--pro-muted-foreground)));
     }
 
     &-readonly {

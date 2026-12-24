@@ -200,7 +200,16 @@ const columns = computed<ProTableColumnType[]>(() => [
   { title: 'switch', dataIndex: 'switch', width: 100, valueType: 'switch', editable: true },
   { title: 'slider', dataIndex: 'slider', width: 160, valueType: 'slider', editable: true },
   { title: 'rate', dataIndex: 'rate', width: 160, valueType: 'rate', editable: true },
-  { title: 'color', dataIndex: 'color', width: 120, valueType: 'color', editable: true },
+  {
+    title: 'color',
+    dataIndex: 'color',
+    width: 120,
+    valueType: 'color',
+    editable: {
+      required: true,
+      rules: [{ required: true, message: '请选择颜色' }],
+    },
+  },
   {
     title: 'date',
     dataIndex: 'date',
@@ -356,6 +365,7 @@ const clearAndValidate = async () => {
     autoComplete: '',
     checkboxGroup: [],
     radioGroup: undefined,
+    color: undefined,
     date: undefined,
     dateRange: [],
     time: undefined,
@@ -369,6 +379,8 @@ const clearAndValidate = async () => {
   alwaysEdit.value = false
   dataSource.value = cleared
   await nextTick()
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  tableRef.value?.clearEdit()
   alwaysEdit.value = true
   await nextTick()
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -393,7 +405,7 @@ const resetData = () => {
       select、checkboxGroup、radioGroup）容器自动撑高、组件顶部对齐；未开启的列容器高度跟随表格
       <code>size</code>、组件垂直居中。带
       <code>*</code>
-      的输入、数字/区间、选择、日期时间与选项组列配置了必填及范围/最少选项等校验规则，可点击「清空必填项并校验」查看校验提示与行高联动。关闭开关后改为点击单元格进入编辑态，可查看退出编辑态行高回退。
+      的输入、数字/区间、颜色、选择、日期时间与选项组列配置了必填及范围/最少选项等校验规则，可点击「清空必填项并校验」查看校验提示与行高联动。关闭开关后改为点击单元格进入编辑态，可查看退出编辑态行高回退。
     </p>
     <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px">
       <ASwitch v-model:checked="alwaysEdit" />
