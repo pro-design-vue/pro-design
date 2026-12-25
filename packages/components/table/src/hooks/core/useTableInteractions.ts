@@ -163,9 +163,7 @@ export const useTableInteractions = (options: UseTableInteractionsOptions) => {
 
     const handler = () => {
       if (column === targetColumn || column.key === targetColumn.key) return
-      const index = rawColumns.value.findIndex(
-        (col) => col === column || col.key === column.key,
-      )
+      const index = rawColumns.value.findIndex((col) => col === column || col.key === column.key)
       const targetIndex = rawColumns.value.findIndex(
         (col) => col === targetColumn || col.key === targetColumn.key,
       )

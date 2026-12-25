@@ -110,8 +110,7 @@ export type TableActionsContext = Pick<
 export const TableDataContextKey: InjectionKey<TableDataContext> = Symbol('TableDataContext')
 export const TableColumnsContextKey: InjectionKey<TableColumnsContext> =
   Symbol('TableColumnsContext')
-export const TableLayoutContextKey: InjectionKey<TableLayoutContext> =
-  Symbol('TableLayoutContext')
+export const TableLayoutContextKey: InjectionKey<TableLayoutContext> = Symbol('TableLayoutContext')
 export const TableSelectionContextKey: InjectionKey<TableSelectionContext> =
   Symbol('TableSelectionContext')
 export const TableActionsContextKey: InjectionKey<TableActionsContext> =
@@ -127,10 +126,8 @@ export const useProvideTableDomains = (ctx: TableContextProps) => {
 }
 
 export const useInjectTableData = () => inject(TableDataContextKey, {} as TableDataContext)
-export const useInjectTableColumns = () =>
-  inject(TableColumnsContextKey, {} as TableColumnsContext)
+export const useInjectTableColumns = () => inject(TableColumnsContextKey, {} as TableColumnsContext)
 export const useInjectTableLayout = () => inject(TableLayoutContextKey, {} as TableLayoutContext)
 export const useInjectTableSelection = () =>
   inject(TableSelectionContextKey, {} as TableSelectionContext)
-export const useInjectTableActions = () =>
-  inject(TableActionsContextKey, {} as TableActionsContext)
+export const useInjectTableActions = () => inject(TableActionsContextKey, {} as TableActionsContext)

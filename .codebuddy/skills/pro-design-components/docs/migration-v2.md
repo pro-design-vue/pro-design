@@ -8,13 +8,13 @@ outline: deep
 
 ## 排序 API 收敛
 
-| 1.x | 2.0 |
-|---|---|
-| `sortOrder` / `defaultSortOrder` | `sorters` / `defaultSorters`（`Sorters = Record<string, SortOrder>`） |
-| `v-model:sortOrder` / `update:sortOrder` | `v-model:sorters` / `update:sorters` |
-| `onSorterChange` | `onSortersChange(sorters, sortStates, changed)` |
-| `onChange` / `request` 第 2 参 `SorterResult[]` | `Sorters` 映射 |
-| 列级 `sortDirections` / `showSorterTooltip` | `sorter.directions` / `sorter.showTooltip` |
+| 1.x                                             | 2.0                                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| `sortOrder` / `defaultSortOrder`                | `sorters` / `defaultSorters`（`Sorters = Record<string, SortOrder>`） |
+| `v-model:sortOrder` / `update:sortOrder`        | `v-model:sorters` / `update:sorters`                                  |
+| `onSorterChange`                                | `onSortersChange(sorters, sortStates, changed)`                       |
+| `onChange` / `request` 第 2 参 `SorterResult[]` | `Sorters` 映射                                                        |
+| 列级 `sortDirections` / `showSorterTooltip`     | `sorter.directions` / `sorter.showTooltip`                            |
 
 `SortOrder` 统一为 `'desc' | 'asc' | null`。表级 `showSorterTooltip` 保留作为兜底。
 

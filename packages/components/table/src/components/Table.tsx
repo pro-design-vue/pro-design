@@ -11,7 +11,12 @@ import { Card } from 'ant-design-vue'
 import { useProvideHover } from '../hooks/useHover'
 import { useProvideLevel } from '../hooks/useLevel'
 import { usePrefixCls, useState } from '@pro-design-vue/hooks'
-import { convertChildrenToColumns, getOptionSearchName, invokeOptionSearch, isBordered } from '../utils/util'
+import {
+  convertChildrenToColumns,
+  getOptionSearchName,
+  invokeOptionSearch,
+  isBordered,
+} from '../utils/util'
 import { tableProps } from './interface'
 import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
@@ -465,7 +470,9 @@ export default defineComponent({
             <FormRender
               prefixCls={mergedPrefixCls.value}
               items={formItems.value}
-              cardBordered={props.cardBordered ?? table?.value?.cardBordered ?? dark?.value ?? false}
+              cardBordered={
+                props.cardBordered ?? table?.value?.cardBordered ?? dark?.value ?? false
+              }
               search={props.search}
               tableShowCard={showTableCard.value}
               loading={formSubmitLoading.value}

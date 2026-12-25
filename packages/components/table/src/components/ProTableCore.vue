@@ -1,5 +1,4 @@
 <script lang="ts">
-
 import { defineComponent } from 'vue'
 import type { DefineComponent } from 'vue'
 import { Spin, Pagination } from 'ant-design-vue'

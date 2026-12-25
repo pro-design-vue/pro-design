@@ -34,11 +34,13 @@ const DATA = [
   { id: 3, name: 'Carol' },
 ]
 
-function mountWithProvider(options: {
-  provider?: Record<string, any>
-  props?: Record<string, any>
-  slots?: Record<string, any>
-} = {}) {
+function mountWithProvider(
+  options: {
+    provider?: Record<string, any>
+    props?: Record<string, any>
+    slots?: Record<string, any>
+  } = {},
+) {
   const { createApp, h, defineComponent, ref } = vue
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -47,8 +49,7 @@ function mountWithProvider(options: {
   const slots = options.slots ?? {}
   const Inner = defineComponent({
     setup() {
-      return () =>
-        h(ProTable, { ...tableProps.value, ref: (r: any) => (api = r) }, slots)
+      return () => h(ProTable, { ...tableProps.value, ref: (r: any) => (api = r) }, slots)
     },
   })
   const Root = defineComponent({
@@ -108,7 +109,9 @@ const baseProps = () => ({
 
 describe('ProTable × ProConfigProvider 基线（S0）', () => {
   it('无 Provider 时按默认配置正常渲染', async () => {
-    const t = mountWithProvider({ props: { ...baseProps(), pagination: undefined, options: undefined } })
+    const t = mountWithProvider({
+      props: { ...baseProps(), pagination: undefined, options: undefined },
+    })
     await t.settle()
     assert.ok(t.root.textContent?.includes('Alice'))
     assert.ok(t.root.textContent?.includes('名称'))

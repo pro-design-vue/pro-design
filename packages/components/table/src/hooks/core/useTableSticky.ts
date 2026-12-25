@@ -5,11 +5,7 @@ import type { CSSProperties, ComputedRef, Ref } from 'vue'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
-import {
-  findStickyBlockerIndex,
-  normalizeSticky,
-  resolveSticky,
-} from '../../utils/resolveSticky'
+import { findStickyBlockerIndex, normalizeSticky, resolveSticky } from '../../utils/resolveSticky'
 import devWarning from '../../utils/devWarning'
 
 export interface UseTableStickyOptions {

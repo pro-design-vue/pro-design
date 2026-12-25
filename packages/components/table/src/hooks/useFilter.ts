@@ -515,7 +515,10 @@ export default function useFilter<RecordType = DefaultRecordType>(
       })
       // 受控时同步内部状态：changeFilter 以内部状态为基准生成 update:filters，
       // 否则其他列已生效的受控值会在事件载荷中丢失
-      if (!(filtStates.value === newFilterStates || isSameFilterStates(filtStates.value, newFilterStates))) {
+      if (!(
+        filtStates.value === newFilterStates ||
+        isSameFilterStates(filtStates.value, newFilterStates)
+      )) {
         filtStates.value = newFilterStates
       }
     } else {
@@ -526,7 +529,10 @@ export default function useFilter<RecordType = DefaultRecordType>(
         return existing ? existing : state
       })
     }
-    if (!(filterStates.value === newFilterStates || isSameFilterStates(filterStates.value, newFilterStates))) {
+    if (!(
+      filterStates.value === newFilterStates ||
+      isSameFilterStates(filterStates.value, newFilterStates)
+    )) {
       filterStates.value = newFilterStates
     }
 
