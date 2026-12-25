@@ -1,5 +1,5 @@
 ---
-'@pro-design-vue/components': major
+'pro-design-vue': major
 ---
 
 BREAKING CHANGE(table): unify sorting API. Table props `sortOrder` / `defaultSortOrder` are renamed to `sorters` / `defaultSorters` (`Sorters = Record<string, SortOrder>`), with `v-model:sorters` / `update:sorters` replacing `v-model:sortOrder` / `update:sortOrder`. `onSorterChange` is renamed to `onSortersChange` with signature `(sorters, sortStates, changed)` where `sorters` is the full column-key map and `changed` is the column just operated. The 3rd arg of `onChange` and the 2nd arg of `request` are now `Sorters` maps instead of `SorterResult[]`.

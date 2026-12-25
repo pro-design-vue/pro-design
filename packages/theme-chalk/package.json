@@ -1,7 +1,9 @@
 {
   "name": "@pro-design-vue/theme-chalk",
-  "main": "index.css",
-  "style": "index.css",
+  "version": "2.0.0",
+  "private": true,
+  "main": "dist/index.css",
+  "style": "dist/index.css",
   "scripts": {
     "clean": "rimraf dist",
     "build": "gulp --require tsx/dist/loader.cjs"

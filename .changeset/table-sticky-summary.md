@@ -1,5 +1,5 @@
 ---
-'@pro-design-vue/components': major
+'pro-design-vue': major
 ---
 
 feat(table): unify page-level sticky config into a single `sticky` object and add declarative summary via `column.summary` / `summary` prop. Also fixes summary cell `align` being ignored and sum silently dropping rows after a non-numeric value.

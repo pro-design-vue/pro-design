@@ -127,6 +127,9 @@ export async function main(): Promise<void> {
     return
   }
 
+  // 发布前同步 version.ts，保证运行时 banner 与 package.json 版本一致
+  run('pnpm', ['gen:version'])
+
   run('pnpm', ['build'], {
     env: {
       NODE_OPTIONS: '--max-old-space-size=4096',

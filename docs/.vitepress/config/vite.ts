@@ -43,18 +43,16 @@ const alias: AliasOptions = [
     find: '~/',
     replacement: `${path.resolve(__dirname, '../vitepress')}/`,
   },
-  ...(process.env.DOC_ENV === 'production'
-    ? []
-    : [
-        {
-          find: /^pro-design-vue(\/(es|lib))?$/,
-          replacement: path.resolve(projRoot, 'packages/pro-design-vue/index.ts'),
-        },
-        {
-          find: /^pro-design-vue\/theme-chalk\/src\/index.less$/,
-          replacement: `${path.resolve(projRoot, 'packages/theme-chalk')}/src/index.less`,
-        },
-      ]),
+  // 开发与生产统一走本地源码，确保文档示例始终对应当次 2.0 breaking API，
+  // 不依赖已发布的 npm 版本（避免 breaking 变更在文档构建时静默回退到旧版）。
+  {
+    find: /^pro-design-vue(\/(es|lib))?$/,
+    replacement: path.resolve(projRoot, 'packages/pro-design-vue/index.ts'),
+  },
+  {
+    find: /^pro-design-vue\/theme-chalk\/src\/index.less$/,
+    replacement: `${path.resolve(projRoot, 'packages/theme-chalk')}/src/index.less`,
+  },
 ]
 
 export const getViteConfig = ({ mode }: { mode: string }): ViteConfig => {

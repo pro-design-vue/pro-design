@@ -126,10 +126,10 @@ test('package repository url matches the GitHub repository', () => {
   assert.equal(pkg.repository.url, 'git+https://github.com/pro-design-vue/pro-design.git')
 })
 
-test('docs dependency uses a stable published version', () => {
+test('docs dependency uses the local workspace package for 2.0 breaking APIs', () => {
   const docs = JSON.parse(read('docs/package.json'))
 
-  assert.match(docs.dependencies['pro-design-vue'], /^\d+\.\d+\.\d+$/)
+  assert.equal(docs.dependencies['pro-design-vue'], 'workspace:*')
 })
 
 test('formatAlreadyPublishedMessage does not emit a new tag line', () => {

@@ -1,6 +1,7 @@
 {
   "name": "@pro-design-vue/build-constants",
   "version": "0.0.1",
+  "private": true,
   "description": "Build constants for Pro Design Uue",
   "keywords": [
     "pro-design-vue"
