@@ -49,7 +49,7 @@ export function MarkdownTransform(): Plugin {
       const append: Append = {
         headers: [],
         footers: [],
-        scriptSetups: isComponentDoc ? getExampleImports(componentId) : [],
+        scriptSetups: isComponentDoc ? getDemoImports(code) : [],
       }
 
       code = transformVpScriptSetup(code, append)
@@ -145,19 +145,23 @@ ${linksText}`
   return code
 }
 
-const getExampleImports = (componentId: string) => {
-  const examplePath = path.resolve(docRoot, 'examples', componentId)
-  if (!fs.existsSync(examplePath)) return []
-  const files = fs.readdirSync(examplePath)
-  const imports: string[] = []
-
-  for (const item of files) {
-    if (!/\.vue$/.test(item)) continue
-    const file = item.replace(/\.vue$/, '')
-    const name = camelize(`Pd-${componentId}-${file}`)
-
-    imports.push(`import ${name} from '../examples/${componentId}/${file}.vue'`)
+// 按文档中实际引用的 demo 路径导入示例，支持子文档跨目录引用（如 table-summary.md 引用 table/summary）
+const getDemoImports = (code: string) => {
+  // 排除 <vp-script setup> 中已手动导入的示例，避免重复声明
+  const imported = new Set<string>()
+  for (const match of code.matchAll(/from\s+['"]\.\.\/examples\/([\w./-]+)\.vue['"]/g)) {
+    imported.add(match[1])
   }
-
-  return imports
+  const imports = new Set<string>()
+  const demoRE = /:::+\s*demo[^\n]*\n\s*([\w./-]+)\s*\n\s*:::/g
+  for (const match of code.matchAll(demoRE)) {
+    const sourceFile = match[1].trim()
+    if (!/^[\w-]+\/[\w-]+$/.test(sourceFile) || imported.has(sourceFile)) continue
+    const examplePath = path.resolve(docRoot, 'examples', `${sourceFile}.vue`)
+    if (!fs.existsSync(examplePath)) continue
+    imported.add(sourceFile)
+    const name = camelize(`Pd-${sourceFile.replaceAll('/', '-')}`)
+    imports.add(`import ${name} from '../examples/${sourceFile}.vue'`)
+  }
+  return Array.from(imports)
 }
