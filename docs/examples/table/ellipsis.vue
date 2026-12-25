@@ -70,7 +70,8 @@ for (let i = 0; i < 20; i++) {
       '吉林省长春市高新区某某大街某某街道1008号',
       '黑龙江省哈尔滨香坊区某某大街某某街道1008号',
       '辽宁省沈阳市某某大街某某街道1008号',
-    ][i % 3],
+      '北京', // 短文本未超出 2 行，悬停不应弹出 tooltip
+    ][i % 4],
     detail: {
       email: ['wwwwww.cezkdudy@qq.com', 'rrrrrrr.nmgw@qq.com', 'p.cumx@qq.com'][i % 3],
     },

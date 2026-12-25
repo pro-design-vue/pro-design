@@ -98,6 +98,14 @@ table/grouping-columns
 
 你可以全量开启 tooltip，不用担心性能问题。本示例，姓名、邮箱 两列开启了 tooltip。
 
+**自动 tooltip**：配置 `tooltip: true` 后，仅在单元格内容**实际被省略**时悬停弹出完整内容，未溢出不弹出；同时支持单行横向省略与多行省略（`ellipsis: { line: n }`，按 `-webkit-line-clamp` 纵向裁切判定）。多行省略示例见「单元格超出省略」中的地址列：
+
+```ts
+{ title: '地址', dataIndex: 'address', ellipsis: { line: 2, showTitle: false }, tooltip: true }
+```
+
+若需要改变触发条件，可用 `tooltip.shouldOpen(isEllipsis, args)`，例如始终弹出传 `() => true`；提示内容可用 `tooltip.title` 或 `tooltipTitle` 插槽自定义。
+
 :::demo
 
 table/tooltip
@@ -193,7 +201,7 @@ table/copy-ellipsis
 
 使用 `ellipsis` 设置列文本超出省略显示；只要 ellipsis 为真，无论是何种数据类型都会出现超出省略。
 
-使用 `ellipsis: { line: 2 }` 设置列文本多行超出省略显示。
+使用 `ellipsis: { line: 2 }` 设置列文本多行超出省略显示。配合 `tooltip: true` 即可实现「自动 tooltip」：仅当文本超出指定行数被裁切时悬停弹出完整内容，未超出时不弹出（下方示例的地址列中「北京」一行不弹，其余长地址弹）。
 
 :::demo
 

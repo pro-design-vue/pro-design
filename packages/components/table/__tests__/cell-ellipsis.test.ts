@@ -7,6 +7,7 @@ type FakeElement = Record<string, any>
 
 // 浏览器环境里由 Range / getComputedStyle 提供的数据，这里用假元素模拟
 let rangeWidth = 0
+let rangeHeight = 0
 const computedStyles = new Map<FakeElement, Record<string, string>>()
 
 const createElement = (props: FakeElement = {}): FakeElement => {
@@ -15,13 +16,20 @@ const createElement = (props: FakeElement = {}): FakeElement => {
     offsetWidth: 148,
     scrollWidth: 148,
     clientWidth: 148,
+    offsetHeight: 44,
+    scrollHeight: 44,
+    clientHeight: 44,
     ...props,
   }
   computedStyles.set(element, {
     paddingLeft: element.paddingLeft ?? '8px',
     paddingRight: element.paddingRight ?? '8px',
+    paddingTop: element.paddingTop ?? '0px',
+    paddingBottom: element.paddingBottom ?? '0px',
     overflowX: element.overflowX ?? 'visible',
+    overflowY: element.overflowY ?? 'visible',
     textOverflow: element.textOverflow ?? 'ellipsis',
+    webkitLineClamp: element.webkitLineClamp ?? 'none',
   })
   element.querySelectorAll = () => element.children ?? []
   return element
@@ -32,12 +40,16 @@ test.before(() => {
     createRange: () => ({
       setStart() {},
       setEnd() {},
-      getBoundingClientRect: () => ({ width: rangeWidth }),
+      getBoundingClientRect: () => ({ width: rangeWidth, height: rangeHeight }),
     }),
   }
   ;(globalThis as any).window = {
     getComputedStyle: (element: FakeElement) => computedStyles.get(element),
   }
+})
+
+test.beforeEach(() => {
+  rangeHeight = 0
 })
 
 test('文本横向溢出时判定为省略', () => {
@@ -107,6 +119,57 @@ test('子元素仅溢出 1px 以内时视为未裁切，避免小数像素取整
   rangeWidth = 98
   const cell = createElement({
     children: [createElement({ clientWidth: 97, scrollWidth: 98, overflowX: 'hidden' })],
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('多行省略文本纵向溢出时判定为省略', () => {
+  rangeWidth = 98
+  rangeHeight = 90
+  const cell = createElement({
+    webkitLineClamp: '2',
+    overflowY: 'hidden',
+    scrollHeight: 90,
+    clientHeight: 44,
+  })
+  assert.equal(hasCellEllipsis(cell as any), true)
+})
+
+test('多行省略文本未超出行数时不判定为省略', () => {
+  rangeWidth = 98
+  rangeHeight = 40
+  const cell = createElement({
+    webkitLineClamp: '2',
+    overflowY: 'hidden',
+    scrollHeight: 44,
+    clientHeight: 44,
+  })
+  assert.equal(hasCellEllipsis(cell as any), false)
+})
+
+test('图标复制场景下多行省略发生在文本子容器时判定为省略', () => {
+  rangeWidth = 98
+  rangeHeight = 40
+  const cell = createElement({
+    children: [
+      createElement({
+        webkitLineClamp: '2',
+        overflowY: 'hidden',
+        scrollHeight: 90,
+        clientHeight: 44,
+      }),
+    ],
+  })
+  assert.equal(hasCellEllipsis(cell as any), true)
+})
+
+test('普通自动换行纵向溢出但无 line-clamp 时不判定为省略', () => {
+  rangeWidth = 98
+  rangeHeight = 90
+  const cell = createElement({
+    overflowY: 'visible',
+    scrollHeight: 90,
+    clientHeight: 44,
   })
   assert.equal(hasCellEllipsis(cell as any), false)
 })
