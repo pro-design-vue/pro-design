@@ -341,4 +341,58 @@ describe('ProTable × ProConfigProvider 基线（S0）', () => {
     assert.deepEqual(changes.at(-1), [1], '实例开启后点击行应选中')
     instanceOn.unmount()
   })
+
+  it('响应式切换全局 table.bordered 仅更新样式，不重建表格或重复请求', async () => {
+    const { createApp, h, defineComponent, ref, computed } = vue
+    const root = document.createElement('div')
+    document.body.appendChild(root)
+    const bordered = ref(true)
+    let requestCount = 0
+    const request = async () => {
+      requestCount++
+      return { success: true, data: DATA, total: DATA.length }
+    }
+    const Root = defineComponent({
+      setup() {
+        useProConfigProvide({
+          table: computed(() => ({ bordered: bordered.value, rowKey: 'id' })),
+        })
+        return () =>
+          h(ProTable, {
+            columns: COLUMNS,
+            request,
+            options: false,
+            search: false,
+            virtual: false,
+          })
+      },
+    })
+    const app = createApp(Root)
+    app.config.warnHandler = () => {}
+    app.mount(root)
+    await sleep(120)
+    for (let i = 0; i < 5; i++) {
+      await vue.nextTick()
+      flushFrames(2)
+    }
+    await vue.nextTick()
+    const tableEl = root.querySelector('.pro-table') as HTMLElement
+    assert.ok(tableEl, '表格应渲染')
+    assert.ok(tableEl.classList.contains('pro-table-bordered'))
+    assert.equal(requestCount, 1)
+
+    bordered.value = false
+    await sleep(120)
+    for (let i = 0; i < 5; i++) {
+      await vue.nextTick()
+      flushFrames(2)
+    }
+    await vue.nextTick()
+    assert.equal(root.querySelector('.pro-table'), tableEl, '表格根 DOM 节点应保持不变（未重建）')
+    assert.ok(!tableEl.classList.contains('pro-table-bordered'), '边框 class 应被移除')
+    assert.equal(requestCount, 1, '切换全局边框不应重新发起 request')
+
+    app.unmount()
+    root.remove()
+  })
 })

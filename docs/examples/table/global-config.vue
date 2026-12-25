@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { ProButton, ProConfigProvider, ProTable, type ProTableColumnType } from 'pro-design-vue'
 
-const version = ref(0)
 const bordered = ref(true)
 
 const tableConfig = computed(() => ({
@@ -67,12 +66,11 @@ const request = async (params: any) => {
 
 const toggleBordered = () => {
   bordered.value = !bordered.value
-  version.value += 1
 }
 </script>
 
 <template>
-  <ProConfigProvider :key="version" :table="tableConfig">
+  <ProConfigProvider :table="tableConfig">
     <ProButton type="primary" @click="toggleBordered">
       {{ bordered ? '关闭全局边框' : '开启全局边框' }}
     </ProButton>
