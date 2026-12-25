@@ -12,6 +12,19 @@ outline: deep
 - 次版本号：每月发布一个带有新特性的向下兼容的版本。
 - 主版本号：含有破坏性更新和新特性，不在发布周期内。
 
+### 2.0.0
+
+`2026-12-25`
+
+- 💥 破坏性变更：移除 1.x 排序、吸顶、汇总与表单的废弃兼容 API，完整迁移步骤见 [从 1.x 迁移到 2.0](/advanced/migration-v2)。
+- ✨ ProTable 统一 `sorters` / `defaultSorters` / `v-model:sorters` / `onSortersChange`，排序方向归一为 `'asc' | 'desc' | null`。
+- ✨ 统一 `sticky` 对象配置与声明式 `column.summary` / `summaryPosition`。
+- ✨ ConfigProvider 与实例配置合并统一为「实例显式值 > 全局 > 默认值」，`sticky: false` 全局配置生效；新增 [ProTable 受控状态矩阵](/advanced/table-controlled-state)。
+- ✨ 重构 ProTable 内核：拆分 `Table.tsx` / `ProTableCore.vue` 为域 composable 与域 Context，解除 form ↔ table 运行时循环依赖，消除 `any` 类型逃逸兜底。
+- 🐞 修复 `useSorter` 树排序硬编码 `'children'`、`useRowSelection` 逐行响应式写入、`useCellProps` 缓存死分支、拖拽定时器与防抖卸载未清理。
+- ⚡ 数据源默认浅拷贝数组替代全表 `cloneDeep`；过滤状态比较剔除 column 对象引用。
+- 🔒 通过 overrides 清零 2 个 critical 安全告警；发布包补齐 `files` 与 `sideEffects`，CI 增加 perf / changeset / audit / publint 门禁。
+
 ### 1.5.5
 
 `2025-10-15`

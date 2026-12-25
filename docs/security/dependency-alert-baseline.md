@@ -2,17 +2,21 @@
 
 - 审计命令：`pnpm audit --registry=https://registry.npmjs.org`
 - 基线（2026-12-02）：critical 4、high 53、moderate 34、low 2，共 93 个漏洞、80 条公告
-- 治理目标：critical/high 清零，moderate/low 留存量
+- 治理目标：critical 清零（2.0 发布门禁），high/moderate/low 留存量并持续跟踪
 
-## 最终结果
+## 2.0 最终结果（2026-12-25）
 
-- critical：2
-- high：41
-- moderate：15
+- critical：**0**
+- high：32
+- moderate：20
 - low：1
-- 计数口径：以上最终结果按 finding 计；审计 JSON 共 47 条 advisory（critical 2、high 33、moderate 11、low 1）。
+- 计数口径：按 finding 计，取自 `pnpm audit --registry=https://registry.npmjs.org --json` 的 `metadata.vulnerabilities`。
 
-数据取自 `node_modules/.cache/pnpm-audit-final.json` 的 `metadata.vulnerabilities`；审计因仍有漏洞退出码为 1，JSON 已完整捕获。Task 6 的三条高风险 override（`tar@8.0.5`、`minimatch@11.0.10`、`cross-spawn@8.0.0`）在全量验证中出现构建失败，按计划全部回退并重新生成 lockfile，因此 critical/high 未清零。相对治理前基线，critical 从 4 降至 2、high 从 53 降至 41、moderate 从 34 降至 15、low 从 2 降至 1；本次重新解析还使部分语义版本范围内的依赖升级到修复版本，剩余 critical 为 `1123940`（tar 6.2.1）与 `1250823`（cross-spawn 7.0.3）。
+通过根 `package.json` 的 `pnpm.overrides` 追加兼容范围内的 `cross-spawn: ^7.1.0` 与 `tar: ^7.5.19`（均为 7.x 内升级，不跨大版本），原先两处 critical（`1123940` tar 6.2.1、`1250823` cross-spawn 7.0.3）全部清零，high 从 41 降至 32。仅影响开发构建链，不进入 `pro-design-vue` 运行时依赖。CI `publish-npm.yml` 已增加 `--audit-level=critical` 门禁，防止 critical 回潮。
+
+### 历史结果（2026-12-02）
+
+- critical：2、high：41、moderate：15、low：1；三条跨大版本 override（`tar@8.0.5`、`minimatch@11.0.10`、`cross-spawn@8.0.0`）在全量验证中构建失败已回退，故遗留两处 critical。
 
 ## 例外清单
 

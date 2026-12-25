@@ -511,6 +511,6 @@ true, text: (text) => text?.replace(/^https?:\/\//, '') } }
 
 ## 全局配置
 
-ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列拖拽、列宽调整、工具栏和分页。组件 props 优先级更高。
+ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列拖拽、列宽调整、工具栏、分页和吸顶。合并规则统一为「实例显式值 > 全局 > 默认值」，仅 `pagination` 做深合并，`options` 与 `sticky` 各字段浅覆盖；`sticky`、`pagination` 实例默认为 `undefined`，全局配置（如 `sticky: false`）可正常生效。受控状态口径见 `docs/guide/advanced/table-controlled-state.md`。
 
 注意 `pagination.fieldNames` 会改变 `request` 收到的分页参数名。完整说明见 `docs/component/config-provider.md#table`。

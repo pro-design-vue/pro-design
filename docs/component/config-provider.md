@@ -63,7 +63,7 @@ const token = ref({
 | childrenColumnName | 树形数据子节点字段名 | `string` |
 | expandRowByClick | 点击行展开 | `boolean` |
 | selectRowByClick | 点击行选择 | `boolean` |
-| rowKey | 默认行 key | `string` |
+| rowKey | 默认行 key | `string \| GetRowKey` |
 | cardProps | 卡片容器 | `boolean` |
 | size | 表格尺寸 | `DensitySize` |
 | columnDrag | 列拖拽 | `boolean` |
@@ -71,12 +71,14 @@ const token = ref({
 | editErrorDisplay | 编辑错误展示方式 | `'inline' \| 'tooltip'` |
 | expandIconType | 展开图标类型 | `ExpandIconType` |
 | rowHover | 行 hover 高亮 | `boolean` |
-| columnEmptyText | 空单元格文本 | `string` |
+| columnEmptyText | 空单元格文本，设为 `false` 关闭空值占位 | `string \| false` |
 | highlightSelectRow | 选中行高亮 | `boolean` |
 | options | 工具栏配置 | `OptionConfig \| false` |
 | pagination | 分页配置 | `TablePaginationConfig` |
 
-详细示例见 [ProTable 全局配置](./table.md#全局配置)。
+**合并规则（2.0 统一）**：`实例显式值（!== undefined）> 全局 table 配置 > 默认值`。其中 `pagination` 是唯一对全局与实例做深合并的字段，`options`（含 `options.search`）与 `sticky` 各字段均按浅覆盖合并；`sticky`、`pagination` 的实例默认值为 `undefined`，因此全局配置（如 `sticky: false`）可正常生效。
+
+详细示例见 [ProTable 全局配置](./table.md#全局配置)，受控状态口径见 [受控状态矩阵](../guide/advanced/table-controlled-state.md)。
 
 ### form
 

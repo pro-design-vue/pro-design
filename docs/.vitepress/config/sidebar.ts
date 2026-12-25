@@ -27,6 +27,8 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
         { text: '暗黑模式', link: '/advanced/dark-mode' },
         { text: '自定义命名空间', link: '/advanced/namespace' },
         { text: 'TSX / JSX 使用指南', link: '/advanced/tsx-jsx' },
+        { text: 'ProTable 受控状态矩阵', link: '/advanced/table-controlled-state' },
+        { text: '从 1.x 迁移到 2.0', link: '/advanced/migration-v2' },
       ],
     },
     {
