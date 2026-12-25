@@ -30,7 +30,7 @@ type Sorters = Record<string, SortOrder>
 所有与排序有关的列级配置都聚合在 `sorter` 字段里，支持布尔、比较函数与对象三种写法；对象形式可配置多列优先级、方向循环顺序与表头提示，完整写法与字段见下方 [相关 API > 列属性](#列属性)。
 
 
-::: warning 注意
+::: tip 注意
 `directions` 和 `showTooltip` 只有在使用**对象形式的 `sorter`** 时才能配置。`sorter: true` 与 `sorter: function` 写法没有地方承载这两个字段。
 :::
 
@@ -88,7 +88,7 @@ table-sort/virtual-large
 <ProTable :columns="columns" :data-source="dataSource" :default-sorters="{ age: 'asc' }" />
 ```
 
-::: warning `sorters` 存在时 `defaultSorters` 失效
+::: tip `sorters` 存在时 `defaultSorters` 失效
 `sorters`（含 `v-model:sorters`）是受控值，优先级高于 `defaultSorters`。两者同时传入时 `defaultSorters` 被忽略，也不会通过 `update:sorters` 回写到外部 ref。需要初始值时请直接初始化绑定的 ref，不要混用。
 :::
 

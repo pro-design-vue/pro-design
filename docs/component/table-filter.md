@@ -95,7 +95,7 @@ table-filter/virtual-large
 <ProTable :columns="columns" :data-source="dataSource" :default-filters="{ status: 'active' }" />
 ```
 
-::: warning `filters` 存在时 `defaultFilters` 与 `defaultValue` 失效
+::: tip `filters` 存在时 `defaultFilters` 与 `defaultValue` 失效
 `filters`（含 `v-model:filters`）是受控值。只要传入 `filters`，表格级 `defaultFilters` 和列级 `filter.defaultValue` 就**全部失效**，不会参与过滤，也不会通过 `update:filters` 回写到外部 ref。需要初始值时请直接初始化绑定的 ref，例如 `const filters = ref<ProTableFilters>({ status: 'active' })`，不要混用。
 :::
 
@@ -128,7 +128,7 @@ onFiltersChange: (
 - 第 2 参是内部完整状态，含每列的 `column`、`key`、`filteredKeys`。
 - 初始渲染设置初始值不算"变化"，不触发。
 
-::: warning 与排序一致
+::: tip 与排序一致
 `onSortersChange` 的触发规则完全相同：用户点表头、外部 v-model/prop 改值、列变化都会触发；用户操作时第 3 参 `changed = { columnKey, sortOrder }`，外部改值/列变化时 `changed` 为 `undefined`。
 :::
 

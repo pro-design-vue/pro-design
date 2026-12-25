@@ -108,7 +108,7 @@ const customHeaderCell = (column) => {
     :columns
     bordered
     :custom-header-cell="customHeaderCell"
-    summary-fixed
+    summary-position="bottom"
   >
     <template #summary>
       <ProTableSummaryRow>
