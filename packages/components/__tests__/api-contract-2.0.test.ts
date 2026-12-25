@@ -4,9 +4,17 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { installPerfEnv } from '../table/__tests__/perf/perf-env'
+import { installPerfEnv, flushFrames } from '../table/__tests__/perf/perf-env'
 
 installPerfEnv()
+
+async function settle(vue: any, times = 4) {
+  for (let i = 0; i < times; i++) {
+    await vue.nextTick()
+    flushFrames(2)
+  }
+  await vue.nextTick()
+}
 
 function mount(vue: any, component: any, props: Record<string, any> = {}) {
   const root = document.createElement('div')
@@ -174,5 +182,49 @@ describe('2.0 API 契约修复', () => {
     const { ProTable } = await import('../table')
     assert.ok((ProTable.emits as string[]).includes('data-change'))
     assert.ok((ProTable.props as any).onDataChange)
+  })
+
+  it('ProTable 选中 API：setSelectedRowKeys 覆盖式、selectRowByClick 收敛进 rowSelection', async () => {
+    const { default: ProTable } = await import('../table')
+    const vue = await import('vue')
+    const changes: any[] = []
+    const tableRef = vue.ref<any>()
+    const instance = mount(vue, ProTable, {
+      ref: tableRef,
+      columns: [{ title: 'ID', dataIndex: 'id' }],
+      dataSource: [{ id: 1 }, { id: 2 }, { id: 3 }],
+      pagination: false,
+      options: false,
+      search: false,
+      virtual: false,
+      rowSelection: {
+        selectRowByClick: true,
+        onChange: (keys: any[]) => changes.push(keys),
+      },
+    })
+    await settle(vue)
+    assert.equal(typeof tableRef.value?.setSelectedRowKeys, 'function')
+    assert.equal(tableRef.value?.setSelected, undefined, '不再暴露语义模糊的 setSelected')
+    assert.equal(
+      (ProTable.props as any).selectRowByClick,
+      undefined,
+      '不再声明顶层 select-row-by-click',
+    )
+
+    tableRef.value.setSelectedRowKeys([1, 2])
+    await settle(vue)
+    assert.deepEqual(changes.at(-1), [1, 2])
+    tableRef.value.setSelectedRowKeys([3])
+    await settle(vue)
+    assert.deepEqual(changes.at(-1), [3], 'setSelectedRowKeys 应覆盖而非追加')
+
+    tableRef.value.cleanSelected()
+    await settle(vue)
+    const row = instance.root.querySelector('[data-row-key="1"]')
+    assert.ok(row, '应渲染行元素')
+    row.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+    await settle(vue)
+    assert.deepEqual(changes.at(-1), [1], 'rowSelection.selectRowByClick 开启后点击整行可切换选中')
+    instance.unmount()
   })
 })

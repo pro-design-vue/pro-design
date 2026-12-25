@@ -176,7 +176,7 @@ describe('ProTable 组件级集成测试', () => {
         'formSearchSubmit',
         'calcTableHeight',
         'cleanSelected',
-        'setSelected',
+        'setSelectedRowKeys',
         'scrollTo',
         'startEdit',
         'stopEdit',
@@ -346,7 +346,7 @@ describe('ProTable 组件级集成测试', () => {
   })
 
   describe('行选择与 Alert', () => {
-    it('rowSelection.onChange / onUpdate:selectedRowKeys 与 setSelected / cleanSelected', async () => {
+    it('rowSelection.onChange / onUpdate:selectedRowKeys 与 setSelectedRowKeys / cleanSelected', async () => {
       const changes: any[] = []
       const updates: any[] = []
       const t = mountTable({
@@ -360,16 +360,16 @@ describe('ProTable 组件级集成测试', () => {
       })
       await t.settle()
 
-      t.api.setSelected([1], [BASE_DATA[0]])
+      t.api.setSelectedRowKeys([1], [BASE_DATA[0]])
       await t.settle()
       assert.equal(changes.at(-1)?.keys.length, 1)
       assert.equal(changes.at(-1)?.rows[0]?.name, 'Alice')
       assert.equal(updates.at(-1)?.keys[0], 1)
       assert.ok(t.root.textContent?.includes('已选择'), '应展示 Alert 选中提示')
 
-      t.api.setSelected([2, 3])
+      t.api.setSelectedRowKeys([2, 3])
       await t.settle()
-      assert.deepEqual(changes.at(-1)?.keys, [1, 2, 3])
+      assert.deepEqual(changes.at(-1)?.keys, [2, 3], 'setSelectedRowKeys 应为覆盖式设置')
 
       t.api.cleanSelected([1])
       await t.settle()

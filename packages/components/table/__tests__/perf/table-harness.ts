@@ -180,7 +180,6 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         dateFormatter: 'string',
         ignoreCellKey: false,
         hasContextmenuPopup: false,
-        selectRowByClick: false,
         highlightSelectRow: false,
         expandRowByClick: false,
         autoHeight: false,

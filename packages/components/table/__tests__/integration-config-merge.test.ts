@@ -218,10 +218,10 @@ describe('ProTable × ProConfigProvider 基线（S0）', () => {
     })
     await t.settle()
     assert.equal(typeof t.api.reload, 'function')
-    assert.equal(typeof t.api.setSelected, 'function')
+    assert.equal(typeof t.api.setSelectedRowKeys, 'function')
     assert.equal(typeof t.api.scrollTo, 'function')
     assert.equal(typeof t.api.clearDataSource, 'function')
-    t.api.setSelected([1], [DATA[0]])
+    t.api.setSelectedRowKeys([1], [DATA[0]])
     await t.settle()
     assert.equal(changes.at(-1)?.[0], 1)
     assert.ok(t.root.textContent?.includes('已选择'))
@@ -275,9 +275,70 @@ describe('ProTable × ProConfigProvider 基线（S0）', () => {
     })
     await t.settle()
     assert.ok(t.root.textContent?.includes('Bob'))
-    t.api.setSelected(['k-2'], [DATA[1]])
+    t.api.setSelectedRowKeys(['k-2'], [DATA[1]])
     await t.settle()
     assert.equal(changes.at(-1)?.[0], 'k-2')
     t.unmount()
+  })
+
+  it('rowSelection.selectRowByClick 默认关闭，实例 > 全局 > 默认', async () => {
+    const clickRow = async (t: ReturnType<typeof mountWithProvider>) => {
+      const row = t.query('[data-row-key="1"]')
+      assert.ok(row, '应渲染带 data-row-key 的行')
+      row.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+      await t.settle()
+    }
+    const changes: any[] = []
+
+    // 1. 默认不开启：点击行不选中
+    const off = mountWithProvider({
+      props: {
+        ...baseProps(),
+        rowSelection: { onChange: (keys: any[]) => changes.push(keys) },
+      },
+    })
+    await off.settle()
+    await clickRow(off)
+    assert.equal(changes.length, 0, '未开启 selectRowByClick 时点击行不应选中')
+    off.unmount()
+
+    // 2. 全局 selectRowByClick: true 提供兜底
+    const globalOn = mountWithProvider({
+      provider: { table: { selectRowByClick: true } },
+      props: {
+        ...baseProps(),
+        rowSelection: { onChange: (keys: any[]) => changes.push(keys) },
+      },
+    })
+    await globalOn.settle()
+    await clickRow(globalOn)
+    assert.deepEqual(changes.at(-1), [1], '全局开启后点击行应选中')
+    globalOn.unmount()
+
+    // 3. 实例显式 false 覆盖全局 true
+    const instanceOff = mountWithProvider({
+      provider: { table: { selectRowByClick: true } },
+      props: {
+        ...baseProps(),
+        rowSelection: { selectRowByClick: false, onChange: (keys: any[]) => changes.push(keys) },
+      },
+    })
+    await instanceOff.settle()
+    const before = changes.length
+    await clickRow(instanceOff)
+    assert.equal(changes.length, before, '实例显式 false 应覆盖全局 true')
+    instanceOff.unmount()
+
+    // 4. 实例显式 true 开启
+    const instanceOn = mountWithProvider({
+      props: {
+        ...baseProps(),
+        rowSelection: { selectRowByClick: true, onChange: (keys: any[]) => changes.push(keys) },
+      },
+    })
+    await instanceOn.settle()
+    await clickRow(instanceOn)
+    assert.deepEqual(changes.at(-1), [1], '实例开启后点击行应选中')
+    instanceOn.unmount()
   })
 })
