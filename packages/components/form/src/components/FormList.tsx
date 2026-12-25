@@ -174,7 +174,7 @@ export default defineComponent({
       default: undefined,
     },
   },
-  emits: ['after-add', 'after-remvoe', 'after-remove'],
+  emits: ['after-add', 'after-remove'],
   setup(props, { slots }) {
     const { formatItems, formData, prefixCls, readonly } = useInjectForm()
     const listContext = useInjectFormList()

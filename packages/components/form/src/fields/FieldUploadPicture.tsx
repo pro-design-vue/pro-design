@@ -134,7 +134,7 @@ export default defineComponent({
           }
         }
       } catch (error) {
-        console.log('🚀 ~ customRequest ~ error:', error)
+        console.error('[ProFieldUploadPicture] customRequest failed:', error)
       }
       loading.value = false
     }

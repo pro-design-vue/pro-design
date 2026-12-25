@@ -205,7 +205,7 @@ export default defineComponent({
         await props.onFinish(finalValues)
       } catch (error) {
         submitError = error
-        console.log('🚀 ~ onFinish ~ error:', error)
+        console.error('[ProForm] onFinish failed:', error)
       } finally {
         if (props.submitOnLoading) {
           setLoading(false)

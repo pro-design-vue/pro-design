@@ -52,15 +52,14 @@ const props = withDefaults(defineProps<Props>(), {
   mask: true,
   keyboard: true,
   maskClosable: true,
-  open: false,
   showFullscreen: undefined,
   draggable: undefined,
   top: 100,
 })
+const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ cancel: [e: Event]; fullScreen: [value: boolean] }>()
 const attrs = useAttrs()
 const prefixCls = usePrefixCls('modal')
-// const open = defineModel<boolean>('open')
 const isDrag = ref(false)
 const fullscreen = ref(props.defaultFullscreen)
 const { isMobile } = useIsMobile()
@@ -69,7 +68,7 @@ const bodyWidth = ref(0)
 const modalHeaderEl = useTemplateRef<HTMLElement>('modalHeaderRef')
 const { width } = useElementBounding(modalHeaderEl)
 useResizeObserver(document.body, (entries) => {
-  if (!props.open) return
+  if (!open.value) return
   const entry = entries[0]
   const { width } = entry?.contentRect || ({} as DOMRectReadOnly)
   bodyWidth.value = width
@@ -82,7 +81,7 @@ const hasFullscreen = computed(() => isMobile.value || fullscreen.value)
 const hasDraggable = computed(() => mergeDraggable.value && !hasFullscreen.value)
 
 const { style } = useDraggable(modalHeaderEl, {
-  disabled: computed(() => !hasDraggable.value || !props.open),
+  disabled: computed(() => !hasDraggable.value || !open.value),
   onMove() {
     isDrag.value = true
   },
@@ -123,7 +122,7 @@ const modalWidth = computed(() => {
 
 const handleClose = (e: Event) => {
   fullscreen.value = props.defaultFullscreen
-  props['onUpdate:open']?.(false)
+  open.value = false
   emit('cancel', e)
 }
 

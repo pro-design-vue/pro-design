@@ -29,13 +29,13 @@ const props = withDefaults(defineProps<Props>(), {
   autofocus: false,
   closable: true,
   destroyOnClose: true,
-  getContainer: 'body',
+  getContainer: () => document.body,
   mask: true,
   maskClosable: true,
-  open: false,
   showFullscreen: undefined,
 })
 
+const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ close: [e: Event]; fullScreen: [value: boolean] }>()
 
 const prefixCls = usePrefixCls('drawer')
@@ -73,7 +73,7 @@ const height = computed(() => {
 
 const handleClose = (e: Event) => {
   fullscreen.value = props.defaultFullscreen
-  props['onUpdate:open']?.(false)
+  open.value = false
   emit('close', e)
 }
 

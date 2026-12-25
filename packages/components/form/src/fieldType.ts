@@ -41,7 +41,6 @@ export enum ProFieldType {
   UPLOAD_DRAGGER = 'uploadDragger',
   UPLOAD_PICTURE = 'uploadPicture',
   UPLOAD_PICTURE_LIST = 'uploadPictureList',
-  EDITOR = 'editor',
   COLOR = 'color',
   /** 可编辑表格 */
   EDITABLE_TABLE = 'editableTable',

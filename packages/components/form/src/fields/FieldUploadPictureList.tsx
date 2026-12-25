@@ -117,7 +117,6 @@ export default defineComponent({
 
     watch(fileList, () => {
       props.onChange?.(fileList.value)
-      console.log(fileList.value)
       formItemContext.onFieldChange()
     })
 

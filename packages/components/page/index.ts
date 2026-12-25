@@ -10,4 +10,5 @@ import Page from './src/page.vue'
 import type { SFCWithInstall } from '@pro-design-vue/utils'
 
 export const ProPage: SFCWithInstall<typeof Page> = withInstall(Page)
+export * from './src/types'
 export default ProPage

@@ -16,9 +16,10 @@ import type {
   TableStickyConfig,
   DensitySize,
   ExpandIconType,
+  GetRowKey,
   SummaryPosition,
   ProTableDateFormatter,
-} from '@pro-design-vue/components/table/src/components/interface'
+} from '@pro-design-vue/components/table'
 import type { CSSProperties } from 'vue'
 
 interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
@@ -38,7 +39,8 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     childrenColumnName?: string
     expandRowByClick?: boolean
     selectRowByClick?: boolean
-    rowKey?: string
+    /** 与实例 ProTableProps.rowKey 对齐，支持字段名或取值函数 */
+    rowKey?: string | GetRowKey
     cardProps?: boolean
     size?: DensitySize
     columnDrag?: boolean
@@ -50,7 +52,7 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     summaryPosition?: SummaryPosition
     /** 页面级吸附全局默认，实例配置优先 */
     sticky?: boolean | TableStickyConfig
-    columnEmptyText?: string
+    columnEmptyText?: string | false
     highlightSelectRow?: boolean
     options?: OptionConfig | false
     pagination?: TablePaginationConfig

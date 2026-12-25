@@ -127,7 +127,7 @@ export default defineComponent({
           formDataRef.clear()
         }
       } catch (error) {
-        console.log(error)
+        console.error('[ProStepsForm] submit failed:', error)
       } finally {
         setLoading(false)
       }

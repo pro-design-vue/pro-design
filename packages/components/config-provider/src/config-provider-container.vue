@@ -24,7 +24,8 @@ const contentOffsetTop = ref(props.contentOffsetTop)
 useCssVariables()
 
 useProConfigProvide({
-  table: computed(() => props.table),
+  // 统一提供空对象兜底，避免下游 `table?.value?.X` 在未提供全局配置时反复判空
+  table: computed(() => props.table ?? {}),
   page: computed(() => props.page),
   form: computed(() => props.form),
   modal: computed(() => props.modal),

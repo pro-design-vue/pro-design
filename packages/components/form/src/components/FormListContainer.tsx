@@ -140,7 +140,7 @@ export default defineComponent({
       default: undefined,
     },
   },
-  emits: ['after-add', 'after-remvoe', 'after-remove'],
+  emits: ['after-add', 'after-remove'],
   setup(props, { slots }) {
     const loading = ref(false)
     const { prefixCls, formData, formDataVersion } = useInjectForm()
