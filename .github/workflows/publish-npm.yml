@@ -58,6 +58,12 @@ jobs:
       - name: Performance tests
         run: pnpm test:perf
 
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: pnpm test:e2e
+
       - name: Changeset status
         run: pnpm changeset status
 
