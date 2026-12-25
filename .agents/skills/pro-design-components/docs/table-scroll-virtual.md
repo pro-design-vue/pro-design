@@ -14,12 +14,13 @@
 
 ## 表头吸顶 / 分页吸底
 
-- 页面级吸附默认开启，由 `sticky` 统管表头吸顶、总结栏吸附、分页器与横向滚动条吸底；`sticky: false` 全部关闭，对象形式可按需关闭某层。
-- 偏移仅保留 `offsetTop` / `offsetBottom` 两个基准，层间偏移自动叠加：`sticky: { offsetTop: 80, offsetBottom: 60 }`。
-- 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效；全屏时同样不生效。
+- 页面级吸附默认开启，由 `sticky` 统管表头吸顶、总结栏吸附、分页器与横向滚动条吸底；`sticky` 为 `boolean | TableStickyConfig`，`false` 全关、`true`/不设置全开，对象形式可按需关闭某层（如 `sticky: { pagination: false }`）。
+- 偏移仅保留 `offsetTop` / `offsetBottom` 两个基准，同侧多层位置由层高自动叠加：`sticky: { offsetTop: 80, offsetBottom: 60 }`。总结栏是否吸附由 `sticky.summary` 控制，吸顶/吸底由 `summaryPosition` 决定。
+- 五层吸附均为原生 CSS `position: sticky`，**参考系是祖先链上最近的滚动容器，而非固定相对 `window`**：相对 `window` 吸附需表格到 `body` 之间所有祖先 `overflow: visible`（任意祖先 `overflow: hidden/auto/scroll/clip` 都会截断或劫持吸附）；相对容器吸附需用固定高度 + `overflow: auto` 的容器包裹表格。
+- 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，五层吸附整体失效；全屏时用户偏移归零但层间栈高仍叠加，不重叠。
 
-::: tip 注意
-吸顶和吸底使用 `position: sticky` 实现，若未生效请排查 table 父元素是否有元素设置了 `overflow`。
+::: tip 排查吸附不生效
+依次检查：是否设了 `scroll.y` / `height` / `maxHeight` / `auto-height`（会让吸附关闭）；`sticky` 是否为 `false` 或目标层开关为 `false`；祖先链 `overflow`（相对 `window` 需全部 `visible`，相对容器需固定高度 + `overflow: auto` 并移除中间多余的 `overflow: hidden`）。
 :::
 
 ## 自动高度
@@ -46,24 +47,24 @@
 
 ### 表格属性
 
-| 名称                   | 说明                                                                                                                              | 类型                                                                   | 默认值                  |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------- |
-| scroll                 | 表格是否可滚动及滚动区域宽高，[配置项](table.md#scroll)                                                                           | `object`                                                               | -                       |
-| virtual                | 是否虚拟滚动，包括横向和竖向                                                                                                      | `boolean`                                                              | `false`                 |
-| x-virtual              | 横向是否虚拟滚动                                                                                                                  | `boolean`                                                              | -                       |
-| height                 | 表格高度                                                                                                                          | `number \| string`                                                     | -                       |
-| min-height             | 表格最小高度                                                                                                                      | `number \| string`                                                     | -                       |
-| max-height             | 表格最大高度                                                                                                                      | `number \| string`                                                     | -                       |
-| auto-height            | 表格高度自适应剩余视口，开启后自动进入虚拟滚动；函数形式可修正高度                                                                | `boolean \| ((height: number) => number)`                              | `false`                 |
-| auto-header-height     | 是否自动表头高度，开启后全量加载表头部分，有一定性能损耗                                                                          | `boolean`                                                              | `false`                 |
-| header-height          | 自定义表头行高，数组按表头行依次设置                                                                                              | `number \| number[]`                                                   | -                       |
-| row-height             | 配置行高，默认按 size 自动调整                                                                                                    | `number \| ((record, isExpandRow, baseHeight) => number \| undefined)` | `undefined`             |
-| show-header-scrollbar  | 是否在表头也显示滚动条                                                                                                            | `boolean`                                                              | `false`                 |
+| 名称                   | 说明                                                                                                                                                         | 类型                                                                   | 默认值                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ----------------------- |
+| scroll                 | 表格是否可滚动及滚动区域宽高，[配置项](table.md#scroll)                                                                                                      | `object`                                                               | -                       |
+| virtual                | 是否虚拟滚动，包括横向和竖向                                                                                                                                 | `boolean`                                                              | `false`                 |
+| x-virtual              | 横向是否虚拟滚动                                                                                                                                             | `boolean`                                                              | -                       |
+| height                 | 表格高度                                                                                                                                                     | `number \| string`                                                     | -                       |
+| min-height             | 表格最小高度                                                                                                                                                 | `number \| string`                                                     | -                       |
+| max-height             | 表格最大高度                                                                                                                                                 | `number \| string`                                                     | -                       |
+| auto-height            | 表格高度自适应剩余视口，开启后自动进入虚拟滚动；函数形式可修正高度                                                                                           | `boolean \| ((height: number) => number)`                              | `false`                 |
+| auto-header-height     | 是否自动表头高度，开启后全量加载表头部分，有一定性能损耗                                                                                                     | `boolean`                                                              | `false`                 |
+| header-height          | 自定义表头行高，数组按表头行依次设置                                                                                                                         | `number \| number[]`                                                   | -                       |
+| row-height             | 配置行高，默认按 size 自动调整                                                                                                                               | `number \| ((record, isExpandRow, baseHeight) => number \| undefined)` | `undefined`             |
+| show-header-scrollbar  | 是否在表头也显示滚动条                                                                                                                                       | `boolean`                                                              | `false`                 |
 | sticky                 | 页面级吸附，`false` 全关；`offsetTop` / `offsetBottom` 控制偏移，`header` / `summary` / `pagination` / `scrollbar` 控制各层；[配置项](table.md#stickyconfig) | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
-| animate-rows           | 是否开启动画                                                                                                                      | `boolean`                                                              | -                       |
-| ignore-cell-key        | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数                                                            | `boolean`                                                              | `false`                 |
-| deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗                                                                                    | `boolean`                                                              | `false`                 |
-| deep-watch-columns     | 是否深度监听 `columns` 变化，有一定性能损耗                                                                                       | `boolean`                                                              | `false`                 |
+| animate-rows           | 是否开启动画                                                                                                                                                 | `boolean`                                                              | -                       |
+| ignore-cell-key        | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数                                                                                       | `boolean`                                                              | `false`                 |
+| deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗                                                                                                               | `boolean`                                                              | `false`                 |
+| deep-watch-columns     | 是否深度监听 `columns` 变化，有一定性能损耗                                                                                                                  | `boolean`                                                              | `false`                 |
 
 ### 事件
 

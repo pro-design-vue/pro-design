@@ -514,7 +514,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | pagination   | 分页器是否吸底                                                              | `boolean` | `true` |
 | scrollbar    | 横向滚动条是否吸底，位置由分页栈推导，不支持独立偏移                        | `boolean` | `true` |
 
-表体内部纵向滚动（`scroll.y`）时整组吸附失效，表头常驻于表体顶部；全屏时用户的 `offsetTop` / `offsetBottom` 归零但层间栈高仍叠加，避免重叠。
+吸附采用原生 CSS `position: sticky`，**吸附参考系是祖先链上最近的滚动容器，而非固定相对 `window`**：相对 `window` 吸附需保证表格到 `body` 之间所有祖先 `overflow: visible`；相对某容器吸附则需用固定高度 + `overflow: auto` 的容器包裹表格。表体内部纵向滚动（`scroll.y` / `height` / `maxHeight` / `auto-height`）时整组吸附失效，表头常驻于表体顶部；全屏时用户的 `offsetTop` / `offsetBottom` 归零但层间栈高仍叠加，避免重叠。详细用法与排查见 [表头吸顶 / 分页吸底](/component/table-scroll-virtual#表头吸顶-分页吸底)。
 
 ### Scroll
 

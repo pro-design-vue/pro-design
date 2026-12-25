@@ -23,12 +23,46 @@ table/fixed
 
 ## 表头吸顶 / 分页吸底
 
-- 页面级吸附默认开启，由 `sticky` 统管表头吸顶、总结栏吸附、分页器与横向滚动条吸底；`sticky: false` 全部关闭，对象形式可按需关闭某层（如 `sticky: { pagination: false }`）。
-- 需要调整偏移时使用 `offsetTop` / `offsetBottom` 两个基准，层间偏移自动叠加：`sticky: { offsetTop: 80, offsetBottom: 60 }`。
-- 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸附自动失效；全屏时偏移归零但层间栈高仍叠加，不重叠。
+页面级滚动时，表头吸顶、总结栏吸附、分页器与横向滚动条吸底由 `sticky` 统一控制，默认开启。
 
-::: tip 注意
-吸顶和吸底使用 `position: sticky` 实现，若未生效请排查 table 父元素是否有元素设置了 `overflow`。
+### 用法
+
+```vue
+<ProTable
+  :columns="columns"
+  :request="request"
+  :sticky="{
+    offsetTop: 64,     // 顶部基准偏移（如顶部导航高度），表头与顶部总结栏依次叠加
+    offsetBottom: 16,  // 底部基准偏移，分页器 → 横向滚动条 → 底部总结栏依次叠加
+    header: true,      // 表头吸顶，默认 true
+    summary: true,     // 总结栏吸附，默认 true
+    pagination: true,  // 分页器吸底，默认 true
+    scrollbar: true,   // 横向滚动条吸底，默认 true
+  }"
+  summary-position="bottom"
+/>
+```
+
+- `sticky` 为 `boolean | TableStickyConfig`，布尔与对象严格等价：`false` 关闭全部吸附层，`true` / 不设置开启全部；对象形式可只关某层，如 `sticky: { pagination: false }`。
+- 偏移只需给 `offsetTop` / `offsetBottom` 两个基准，同侧多层的位置由层高自动叠加，无需手工累加。
+- 总结栏是否吸附由 `sticky.summary` 控制（默认 `true`），吸顶还是吸底由 `summaryPosition`（`'top'` / `'bottom'`）决定；不设置 `summaryPosition` 时总结栏常驻表体底部、不参与吸附，详见 [总结栏](/component/table-summary)。
+- 完整配置项见 [StickyConfig](/component/table#stickyconfig)。
+
+### 吸附参考系与容器要求
+
+五层吸附均使用原生 CSS `position: sticky` 实现，**吸附到哪个容器取决于表格祖先链上最近的滚动容器，而不是固定相对 `window`**：
+
+| 期望效果 | 容器要求 |
+| --- | --- |
+| 相对 `window` 吸附（页面整体滚动） | 从表格到 `body` 之间**所有祖先都不能设置 `overflow`**（须为 `visible`）。任意祖先出现 `overflow: hidden` / `auto` / `scroll` / `clip` 都会成为 sticky 的参考容器，导致吸附失效或贴到错误的容器 |
+| 相对某个容器吸附（容器内滚动） | 用一个设置了**固定高度 + `overflow: auto`（或 `scroll`）**的容器包裹表格，滚动发生在该容器内，表头/分页等吸附到该容器的上下边缘，与 `window` 滚动无关 |
+
+另外，表格自身不能开启表体内部纵向滚动：设置 `scroll.y`、`height`、`maxHeight` 或 `auto-height` 时，表头已常驻表体顶部，五层页面级吸附会整体关闭。全屏时用户的 `offsetTop` / `offsetBottom` 归零，但层间栈高仍叠加以避免重叠。
+
+::: tip 排查吸附不生效
+1. 检查是否设置了 `scroll.y` / `height` / `maxHeight` / `auto-height`，这些会让吸附关闭（此时应使用固定表头，无需页面级吸附）。
+2. 检查 `sticky` 是否被设为 `false`，或目标层开关是否为 `false`。
+3. 逐级检查表格祖先元素的 `overflow`：想相对 `window` 吸附就要让祖先链保持 `overflow: visible`；想相对容器吸附就给容器固定高度与 `overflow: auto`，并移除中间多余的 `overflow: hidden`。
 :::
 
 :::demo
