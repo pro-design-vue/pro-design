@@ -137,8 +137,11 @@ export default function useCal(
         }
       })
       for (const [rowKey, height] of Object.entries(autoRowHeights)) {
-        if (rowHeights[rowKey] !== height) {
-          rowHeights[rowKey] = height
+        // autoHeight 列只应按内容撑开行高，不应把行高压到低于 size 默认行高；
+        // 否则同行未开启 autoHeight 的编辑容器会超出单元格被裁切上下边框
+        const finalHeight = Math.max(currentSizeHeight.value, height)
+        if (rowHeights[rowKey] !== finalHeight) {
+          rowHeights[rowKey] = finalHeight
           isUpdateRowHeights = true
         }
       }

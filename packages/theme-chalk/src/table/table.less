@@ -568,9 +568,10 @@
 
   &-cell-editing {
     // 容器高度跟随表格 size（由 --@{table-prefix-cls}-base-row-height 注入），
+    // 减去行与单元格的底边框，避免容器超出单元格被裁切上下边框；
     // 同行被 autoHeight 列撑高时不跟着拉伸，内部组件垂直居中
     align-items: center;
-    height: var(@base-row-height-var, 47px);
+    height: calc(var(@base-row-height-var, 47px) - 2px);
     padding: 1px !important;
 
     .@{ant-prefix}-select,
@@ -765,16 +766,18 @@
       .@{ant-prefix}-picker-input,
       .@{ant-prefix}-cascader-picker {
         height: auto;
-        min-height: calc(var(@base-row-height-var, 47px) - 2px);
+        min-height: calc(var(@base-row-height-var, 47px) - 6px);
       }
     }
 
-    .@{ant-prefix}-input-number {
-      .@{ant-prefix}-input-number-input-wrap,
-      .@{ant-prefix}-input-number-input,
-      .@{ant-prefix}-input-number-handler-wrap {
-        height: auto;
-      }
+    // 固定单行高度的控件不随容器 height:auto 塌缩，内部元素保持与控件等高
+    .@{ant-prefix}-input-number,
+    .@{ant-prefix}-space-compact > .@{ant-prefix}-input {
+      height: calc(var(@base-row-height-var, 47px) - 6px);
+    }
+
+    .@{table-prefix-cls}-editable-color {
+      height: calc(var(@base-row-height-var, 47px) - 6px);
     }
 
     .@{ant-prefix}-select-auto-complete .@{ant-prefix}-select-selector input {
@@ -783,7 +786,7 @@
 
     textarea {
       height: auto;
-      min-height: calc(var(@base-row-height-var, 47px) - 4px);
+      min-height: calc(var(@base-row-height-var, 47px) - 6px);
     }
 
     .@{ant-prefix}-checkbox-group,
