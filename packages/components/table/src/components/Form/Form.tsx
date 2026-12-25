@@ -101,7 +101,6 @@ export default defineComponent({
         'onFinish',
         'onValuesChange',
         'onInit',
-        'onCollapse',
       ]),
     )
 

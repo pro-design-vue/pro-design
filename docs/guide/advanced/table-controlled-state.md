@@ -25,7 +25,7 @@ outline: deep
 | 分页 | `pagination` | — | `v-model:pagination` | `pagination.onChange(page, pageSize)` | 设为 `false` 显式关闭分页；未传时回退全局 `table.pagination`，再回退默认 `pageSize: 10` |
 | 列配置 | `columns` | — | `v-model:columns` | `onUpdate:columns` | 列显隐、排序、列宽拖拽、列拖拽的结果回写；可配合 `columnsState` 持久化 |
 | 数据源 | `dataSource` | `defaultData` | `onUpdate:dataSource` | `onDataChange` | `request` 模式下数据源由请求结果驱动，优先于 `dataSource` |
-| 提示栏 | `showAlert` | `alwaysShowAlert` | `v-model:showAlert` | `onUpdate:showAlert` | 多选行时的选中提示栏显隐 |
+| 提示栏 | `showAlert` | — | `v-model:showAlert` | `onUpdate:showAlert` | 多选行时的选中提示栏显隐；`alwaysShowAlert="false"` 可全局禁用提示栏（默认 `true`），非默认键 |
 
 ## 与 `request` 的初始化语义
 

@@ -832,7 +832,7 @@ table/table-level-state
 
 设置表格属性 `select-row-by-click` 后，点击整行即可切换选中状态；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
 
-多选模式下，设置表格属性 `alwaysShowAlert`，是否显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`。
+多选模式下，选中行时默认显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`；设置 `always-show-alert="false"` 可关闭提示栏。
 
 设置表格属性 `highlightSelectRow`，启用高亮选中行。
 
@@ -963,7 +963,7 @@ table/context-menu
 | height                    | 表格高度                                                                                                                                          | `number \| string`                                                                        | -                                                               |
 | min-height                | 表格最小高度                                                                                                                                      | `number \| string`                                                                        | -                                                               |
 | max-height                | 表格最大高度                                                                                                                                      | `number \| string`                                                                        | -                                                               |
-| always-show-alert         | 总是展示 `alert`，默认无选择不展示（`rowSelection` 内置属性）                                                                                      | `boolean`                                                                                 | `true`                                                          |
+| always-show-alert         | 是否启用选中提示栏，设为 `false` 时始终不展示                                                                                                     | `boolean`                                                                                 | `true`                                                          |
 | highlight-select-row      | 单选或多选时是否高亮选中行                                                                                                                        | `boolean`                                                                                 | `false`                                                         |
 | card-props                | 表格外层 Card 的属性，设为 `false` 时不包裹 Card                                                                                                  | `CardProps` \\| `boolean`                                                                 | -                                                               |
 | card-bordered             | Card 是否有边框，可分别控制查询表单与表格                                                                                                         | `boolean \| { search?: boolean, table?: boolean }`                                        | -                                                               |
@@ -1460,7 +1460,7 @@ type Sorters = Record<string, SortOrder>
 type CompareFn<T> = (a: T, b: T, sortOrder?: SortOrder) => number
 
 // 单元格状态色
-type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | string | undefined
+type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | (string & {}) | undefined
 ```
 
 `SorterResult`（含 `order` 字段）、`SortState.sortOrder`、`normalizeSortOrder` 为内部实现，不对外暴露为参数结构；对外排序状态统一使用 `Sorters`。

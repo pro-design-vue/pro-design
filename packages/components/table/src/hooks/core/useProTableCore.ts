@@ -421,7 +421,12 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     if (!isAnimate) {
       updateAnimate()
     }
-    const mergeOptions = typeof options == 'number' ? { top: options } : options
+    const mergeOptions =
+      typeof options === 'number'
+        ? { top: options }
+        : typeof options === 'object' && options !== null
+          ? options
+          : {}
     let left, top
     if ('left' in mergeOptions) {
       left = mergeOptions.left || 0

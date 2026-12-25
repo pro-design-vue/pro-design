@@ -1,5 +1,13 @@
 import type { TooltipProps, SpinProps } from 'ant-design-vue'
-import type { CSSProperties, ExtractPropTypes, HTMLAttributes, PropType, Ref, VNode } from 'vue'
+import type {
+  CSSProperties,
+  ExtractPropTypes,
+  HTMLAttributes,
+  PropType,
+  Ref,
+  VNode,
+  VNodeChild,
+} from 'vue'
 import type { INTERNAL_SELECTION_ITEM } from '../hooks/useRowSelection'
 import type { DOWN, LEFT, RIGHT, UP } from './Drag/constant'
 import type { TablePaginationConfig, TablePaginationPosition } from './PaginationConfig'
@@ -39,7 +47,7 @@ export type ProTableDateFormatter =
   | 'number'
   | false
   | ((value: dayjs.Dayjs, valueType: string, record?: any, column?: any) => string | number)
-export type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | string | undefined
+export type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | (string & {}) | undefined
 export type Key = string | number
 export interface Position {
   left?: number
@@ -60,6 +68,7 @@ export type FixedType = 'left' | 'right' | boolean
 export type RowHeight =
   ((p: Record<any, any>, isExpandRow: boolean, baseHeight: number) => number | undefined) | number
 export type HeaderHeight = number[] | number
+/** @internal 内部行引用缓存项 */
 export interface RowsRefsItem {
   left?: any
   right?: any
@@ -136,13 +145,13 @@ export interface TableCurrentDataSource<RecordType = DefaultRecordType> {
   currentDataSource: RecordType[]
   action: TableAction
 }
-type ChangeEvent<RecordType> = (
+export type ChangeEvent<RecordType> = (
   pagination: TablePaginationConfig,
   filters: TableFilters,
   sorters: Sorters,
   extra: TableCurrentDataSource<RecordType>,
 ) => void
-type Scroll = {
+export type Scroll = {
   x?: number | string
   y?: number | string
   scrollToFirstRowOnChange?: boolean
@@ -282,7 +291,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Boolean,
     default: undefined,
   },
-  dropdownPrefixCls: { type: String },
   columns: {
     type: Array as PropType<ColumnsType<T>>,
     default: () => [],
@@ -293,10 +301,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   },
   virtual: {
     type: Boolean,
-    default: undefined,
-  },
-  virtualMaxCount: {
-    type: Number,
     default: undefined,
   },
   xVirtual: {
@@ -833,6 +837,7 @@ export interface ContextmenuPopupArg<RecordT, ColumnT> extends Omit<
   isExpand?: boolean
   hidePopup: () => void
 }
+/** @internal 内部筛选键集合，对外统一使用 TableFilters */
 export type FilterKey = any[] | null
 export type MenuFilterProps = {
   prefixCls: string
@@ -934,7 +939,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
   showCellPopover?: boolean | PopoverProps
   /** 表头过滤配置，函数写法等价于 { onFilter: fn }，其余属性取默认值 */
   filter?: boolean | FilterFn<RecordType> | FilterConfig<RecordType>
-  filterIcon?: ({ filtered }: { filtered: boolean }) => any
+  filterIcon?: (opt: { filtered: boolean; column?: ColumnType<RecordType> }) => VNodeChild
   showFilter?: boolean
   showMenu?: boolean | 'hover'
   filterDropdownOpen?: boolean
@@ -958,7 +963,7 @@ export interface ColumnType<RecordType = DefaultRecordType>
     saveEdit: (rowKey?: Key) => Promise<[EditableSaveError | undefined, DefaultRecordType[]]>
     isEditing: boolean
     saving: boolean
-  }) => any | RenderedCell
+  }) => VNodeChild | RenderedCell
   /** 可编辑单元格配置，布尔值表示使用默认编辑器 */
   editable?: boolean | EditableColumnConfig<RecordType>
 
@@ -1006,6 +1011,7 @@ export interface ColumnGroupType<RecordType = DefaultRecordType> extends ColumnT
 export type ColumnsType<RecordType = DefaultRecordType> = (
   ColumnGroupType<RecordType> | ColumnType<RecordType>
 )[]
+/** @internal 内部归一化列结构，对外统一使用 ColumnType */
 export interface FinallyColumnType<RecordType = DefaultRecordType> extends ColumnType<RecordType> {
   finallyWidth?: number
   rowSpan?: number
@@ -1022,13 +1028,13 @@ export interface FinallyColumnType<RecordType = DefaultRecordType> extends Colum
   fixed?: 'left' | 'right'
 }
 export interface TableExposeType {
-  scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => void
+  scrollTo: (pos: Position | number, behavior?: 'auto' | 'smooth') => void
   scrollLeft?: number
   scrollTop?: number
   bodyRef?: HTMLDivElement
   rootRef?: HTMLDivElement
   paginationRef?: HTMLDivElement
-  formAction: ProFormActionType
+  formAction?: ProFormActionType
   clearDataSource: () => void
   reload: (resetPageIndex?: boolean) => Promise<void>
   reset: () => void
@@ -1049,7 +1055,7 @@ export interface TableExposeType {
   addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean
   removeEditRow: (rowKey: Key) => boolean
   cleanSelected: (keys?: Key[]) => void
-  setSelected: (keys: Key[], rows?: []) => void
+  setSelected: (keys: Key[], rows?: Record<string, any>[]) => void
 }
 export interface DragRowsHandleInfo {
   y: number

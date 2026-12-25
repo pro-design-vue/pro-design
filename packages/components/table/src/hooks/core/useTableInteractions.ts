@@ -198,14 +198,13 @@ export const useTableInteractions = (options: UseTableInteractionsOptions) => {
     } else {
       keys = [...expandedRowKeys.value, key]
     }
-    defaultExpandedRowKeys.value = keys
+    // 受控模式下不改写内部默认态，由父组件通过 expandedRowKeys 回写
+    if (props.expandedRowKeys === undefined) {
+      defaultExpandedRowKeys.value = keys
+    }
     emit('update:expandedRowKeys', keys)
     emit('expand', !hasKey, record)
     emit('expandedRowsChange', keys)
-  }
-
-  const updateSelectedRowKeys = (keys: any[]) => {
-    emit('update:selectedRowKeys', keys)
   }
 
   return {
@@ -213,6 +212,5 @@ export const useTableInteractions = (options: UseTableInteractionsOptions) => {
     onRowDragEnd,
     onColumnDragEnd,
     onTriggerExpand,
-    updateSelectedRowKeys,
   }
 }

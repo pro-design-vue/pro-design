@@ -38,6 +38,10 @@ import type {
   TableFilters,
   ProTableDateFormatter,
   Sorters,
+  ColumnsState,
+  ChangeEvent,
+  Scroll,
+  ValueStatus,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
@@ -85,6 +89,11 @@ export type {
   TableRowSelection as ProTableRowSelection,
   TableExposeType as ProTableExposeType,
   ColumnStateType as ProColumnStateType,
+  ColumnStateType as ProColumnsStateType,
+  ColumnsState as ProColumnsState,
+  ChangeEvent as ProTableChangeEvent,
+  Scroll as ProTableScroll,
+  ValueStatus as ProTableValueStatus,
   Key as ProTableKey,
   DensitySize as ProTableDensitySize,
   OptionConfig as ProTableOptionConfig,

@@ -76,7 +76,6 @@ export interface TableContextProps
   changeSorter: (sortState: SortState<any>) => void
   changeFilter: (filterState: FilterState<any>) => void
   filterStates: Ref<FilterState<any>[]>
-  updateSelectedRowKeys: (keys: Key[]) => void
   baseHeight: Ref<number>
   expandedRowKeys: Ref<Set<Key>>
   indentSize: Ref<number>

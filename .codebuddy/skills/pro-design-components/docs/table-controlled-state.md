@@ -11,16 +11,16 @@
 
 ### 状态矩阵
 
-| 状态   | 受控键            | 默认键                                            | 双向绑定                  | 专属变更回调                                       |
-| ------ | ----------------- | ------------------------------------------------- | ------------------------- | -------------------------------------------------- |
-| 筛选   | `filters`         | `defaultFilters`                                  | `v-model:filters`         | `onFiltersChange(filters, filterStates, changed?)` |
-| 排序   | `sorters`         | `defaultSorters`                                  | `v-model:sorters`         | `onSortersChange(sorters, sortStates, changed?)`   |
-| 选中行 | `selectedRowKeys` | `defaultSelectedRowKeys`（`rowSelection` 内）     | `v-model:selectedRowKeys` | `rowSelection.onChange(keys, rows)`                |
-| 展开行 | `expandedRowKeys` | `defaultExpandedRowKeys` / `defaultExpandAllRows` | `v-model:expandedRowKeys` | `onExpand` / `onExpandedRowsChange`                |
-| 分页   | `pagination`      | —                                                 | `v-model:pagination`      | `pagination.onChange(page, pageSize)`              |
-| 列配置 | `columns`         | —                                                 | `v-model:columns`         | `onUpdate:columns`                                 |
-| 数据源 | `dataSource`      | `defaultData`                                     | `onUpdate:dataSource`     | `onDataChange`                                     |
-| 提示栏 | `showAlert`       | `alwaysShowAlert`                                 | `v-model:showAlert`       | `onUpdate:showAlert`                               |
+| 状态   | 受控键            | 默认键                                            | 双向绑定                  | 专属变更回调                                             |
+| ------ | ----------------- | ------------------------------------------------- | ------------------------- | -------------------------------------------------------- |
+| 筛选   | `filters`         | `defaultFilters`                                  | `v-model:filters`         | `onFiltersChange(filters, filterStates, changed?)`       |
+| 排序   | `sorters`         | `defaultSorters`                                  | `v-model:sorters`         | `onSortersChange(sorters, sortStates, changed?)`         |
+| 选中行 | `selectedRowKeys` | `defaultSelectedRowKeys`（`rowSelection` 内）     | `v-model:selectedRowKeys` | `rowSelection.onChange(keys, rows)`                      |
+| 展开行 | `expandedRowKeys` | `defaultExpandedRowKeys` / `defaultExpandAllRows` | `v-model:expandedRowKeys` | `onExpand` / `onExpandedRowsChange`                      |
+| 分页   | `pagination`      | —                                                 | `v-model:pagination`      | `pagination.onChange(page, pageSize)`                    |
+| 列配置 | `columns`         | —                                                 | `v-model:columns`         | `onUpdate:columns`                                       |
+| 数据源 | `dataSource`      | `defaultData`                                     | `onUpdate:dataSource`     | `onDataChange`                                           |
+| 提示栏 | `showAlert`       | —                                                 | `v-model:showAlert`       | `onUpdate:showAlert`（`alwaysShowAlert="false"` 可禁用） |
 
 ### 与 request 的初始化语义
 

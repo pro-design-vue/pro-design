@@ -88,10 +88,7 @@ export type TableLayoutContext = Pick<
   | 'prefixCls'
 >
 
-export type TableSelectionContext = Pick<
-  TableContextProps,
-  'selection' | 'mergedRowSelection' | 'updateSelectedRowKeys'
->
+export type TableSelectionContext = Pick<TableContextProps, 'selection' | 'mergedRowSelection'>
 
 export type TableActionsContext = Pick<
   TableContextProps,

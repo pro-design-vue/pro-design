@@ -43,6 +43,9 @@ const INTERNAL_TABLE_OMIT_KEYS = [
   'onUpdate:pagination',
   'onUpdate:selectedRowKeys',
   'onUpdate:columns',
+  'showAlert',
+  'alwaysShowAlert',
+  'onUpdate:showAlert',
 ] as const
 
 export default defineComponent({
@@ -50,7 +53,7 @@ export default defineComponent({
   inheritAttrs: false,
   props: tableProps(),
   slots: {} as CustomSlotsType<ContextSlots>,
-  emits: ['keydown'],
+  emits: ['keydown', 'data-change'],
   setup(props, { expose, slots, attrs, emit }) {
     const tableRef = ref()
     const { table, dark } = useProConfigInject()
@@ -283,7 +286,7 @@ export default defineComponent({
     }
 
     expose({
-      scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => {
+      scrollTo: (pos: Position | number, behavior: 'auto' | 'smooth' = 'auto') => {
         tableRef.value?.scrollTo(pos, behavior)
       },
       startEdit: (rowKey: Key, columnKey?: Key) => {
@@ -427,7 +430,10 @@ export default defineComponent({
             expandedRowRender={expandedRowRender}
             hasContextmenuPopup={!!slots.contextmenuPopup}
             onChange={onTableChange}
-            onDataChange={onDataSourceChange}
+            onDataChange={(data: any) => {
+              onDataSourceChange(data)
+              emit('data-change', data)
+            }}
             onUpdate:columns={onColumnsChange}
             v-slots={{
               ...slots,

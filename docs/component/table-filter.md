@@ -207,6 +207,6 @@ type Request = (
 | --- | --- | --- |
 | filter | 过滤配置，函数写法等价于 `{ onFilter: fn }` | `boolean \| ((value, record) => boolean) \| FilterConfig` |
 | filter.field | 自定义对外输出字段名：单值为单个字段名，区间为 `'start\|end'` | `string` |
-| filterIcon | 自定义表头过滤图标 | `({ filtered }: { filtered: boolean }) => any` |
+| filterIcon | 自定义表头过滤图标 | `({ filtered, column }: { filtered: boolean; column?: ColumnType }) => VNodeChild` |
 | filterDropdownOpen / onFilterDropdownOpenChange | 受控筛选下拉展开状态 / 回调 | `boolean` / `(open: boolean) => void` |
 | customFilterDropdown | 启用 `#customFilterDropdown` 插槽自定义下拉 | `boolean` |

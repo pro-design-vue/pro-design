@@ -88,9 +88,9 @@ export const useProTableSelection = ({
   }
 
   const rowSelection = computed<TableRowSelection>(() => ({
+    ...props.rowSelection,
     selectedRowKeys: selectedRowKeys.value,
     preserveSelectedRowKeys: true,
-    ...props.rowSelection,
     onChange: (keys: Key[], rows: any[]) => {
       props.rowSelection?.onChange?.(keys, rows)
       props['onUpdate:selectedRowKeys']?.(keys, rows)
@@ -98,7 +98,7 @@ export const useProTableSelection = ({
     },
   }))
 
-  const setRowSelected = (keys: Key[], rows?: []) => {
+  const setRowSelected = (keys: Key[], rows?: any[]) => {
     if (keys?.length) {
       if (rows?.length) {
         rows.forEach((data) => {
