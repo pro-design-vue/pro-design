@@ -49,6 +49,21 @@ const sorters = ref<Record<string, 'asc' | 'desc' | null>>({ age: 'asc' })
 - form 侧不再在运行时导入 table：`ProForm` 的 `editableTable` 字段由引入主包时自动注册；若采用细粒度按需引入，需一并引入 `ProTable`。
 - 发布包新增 `files` 清单与修正后的 `sideEffects`；`unpkg` / `jsdelivr` 指向压缩产物 `dist/index.full.min.js`。
 
+## API 契约与一致性修复
+
+2.0 同时将审查报告中「声明了但从未生效」的 API 一次性修齐，不再留待后续小版本：
+
+- **全局注册与指令**：`ProIcon` 补 `defineOptions({ name: 'ProIcon' })`，全局名由 `<Icon>` 修正为 `<ProIcon>`；`app.use(ProDesign)` 自动注册 `v-resize` / `v-cellResize`。
+- **事件通道统一为 emit**：
+  - `ProButton` 的 `onClick` / `onConfirm` / `onCancel` / `onMenuClick` 改为标准 emit，模板使用 `@click` / `@confirm` / `@cancel` / `@menu-click`；`menu-click` 归一为 `menuClick`。
+  - `ProModal`、`ProDrawer` 关闭事件统一为 `@close`（`ProModal` 的 `@cancel` 保留为兼容别名），全屏事件统一为 `@full-screen` / `@fullScreen`，不再出现二次触发；两者新增 `open()` / `close()` / `toggleFullscreen()` 实例方法。
+  - `ProTable` 补声明 `@data-change`，`ProTableCore` 移除从未 emit 的空声明（如 `update:filters` / `update:sorters` / `update:pagination` / `update:selectedRowKeys`）。
+  - `FormList` / `FormListContainer` 的 `after-add`、`after-remove` 同时支持 prop 回调与 emit；删除 `FormListItem` 的 `remove` / `copy`、`FieldDigitRange` 的 `update:value` / `change`、`FieldCheckbox` 的 `change` 等死声明。
+- **删除死 prop**：`QueryFilter` 的 `onCollapse` / `onResize`，`ProTable` 的 `dropdownPrefixCls` / `virtualMaxCount`；`ProModal` / `ProDrawer` 自定义 props 与 `update:open` 不再泄漏到 antd 组件，`class` / `extra` 等透传与插槽恢复正常。
+- **表单字段机制**：`registerField` 改为同类型覆盖注册并新增 `unregisterField` / `getEditableTableComponent`；未知 `fieldType` 在开发态告警并回退 `text`；`ProFieldType.DIVIDER` 现渲染为 `Divider`；`ProStepsForm` 支持 `submitter.render` 与 `#submitter` 插槽；`Form` 默认 `layout` 对齐为 `'vertical'`；`FieldSwitch` 只读态文案修正为未选中「关闭」/ 选中「打开」；`FormItem` 链式调用字段级与表单级 `onPressEnter`。
+- **类型与工具链**：`TableExposeType.scrollTo` 支持 `Position | number` 且对非法入参做保护，`scrollLeft` / `scrollTop` / `bodyRef` / `formAction` 等标注与实现对齐；`filterIcon` 参数与运行时一致、`customRender` 返回 `VNodeChild | RenderedCell`、`ValueStatus` 保留内置字面量提示；补齐 `ProTableChangeEvent` / `ProTableScroll` / `ProTableValueStatus` / `ProColumnsState` / `ProColumnsStateType` 类型导出。
+- **全局副作用与默认值**：`ConfigProvider` 修正 `dayjs.locale` 调用；`ProPage` 合并规则统一为 `??` 并显式合并全局 `pageStyle`；`ProLayout` 的 `ThemeModeType.auto` 按系统偏好解析且 JSDoc `@default` 与运行时值对齐；`ProCropper` / `ProLoading` / `ProSpinner` 补齐卸载清理并避免原地修改 props；`BaseForm` 默认 `formKey` 改用 `useId()`，`QueryFilter` 不再在模块求值时读取 DOM。
+
 ## 按需引入与组件级样式
 
 2.0 恢复了组件级样式构建，10 个带独立样式的组件（cropper / drawer / form / icon / layout / loading / modal / page / spinner / table）各自输出 `theme-chalk/pro-<name>.css` 与 `es|lib/components/<name>/style` 入口。

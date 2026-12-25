@@ -12,7 +12,7 @@ Pro Design Vue 的组件 `class` 前缀统一为 `pro`，在一些业务场景�
 
 ## 在 main.ts 中引入 Less 样式
 
-一定要使用 Less 样式源文件，方便修改 Less 变量
+一定要使用 Less 样式源文件，方便修改 Less 变量。预编译的 `pro-*.css` 将 `pro` 前缀与 CSS 变量写死，仅适合默认命名空间；自定义 `proPrefixCls` 必须基于 Less 源码构建。
 
 ```ts
 import { createApp } from 'vue'

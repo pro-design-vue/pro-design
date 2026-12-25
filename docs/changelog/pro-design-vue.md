@@ -24,6 +24,9 @@ outline: deep
 - 🐞 修复 `useSorter` 树排序硬编码 `'children'`、`useRowSelection` 逐行响应式写入、`useCellProps` 缓存死分支、拖拽定时器与防抖卸载未清理。
 - ⚡ 数据源默认浅拷贝数组替代全表 `cloneDeep`；过滤状态比较剔除 column 对象引用。
 - 🔒 通过 overrides 清零 2 个 critical 安全告警；发布包补齐 `files` 与 `sideEffects`，CI 增加 perf / changeset / audit / publint 门禁。
+- 💥 API 契约全量修复：`ProIcon` 全局注册名、`ProButton` emit 通道、`ProModal`/`ProDrawer` 统一 `close` / `fullScreen` 与命令式 expose、删除 14 处死 emits/死 prop、注册 `v-resize`/`v-cellResize` 指令；详见 [迁移指南](/advanced/migration-v2)。
+- ✨ Form 字段机制完善：`registerField` 支持覆盖与 `unregisterField`、未知 `fieldType` 开发态告警、`ProFieldType.DIVIDER` 渲染、`ProStepsForm` 支持 `submitter.render` / `#submitter` 插槽、`FieldSwitch` 只读文案与 `onPressEnter` 链式调用。
+- 🐞 修复 `ProPage` `??` 合并与全局 `pageStyle`、`ProLayout` `auto` 主题与 JSDoc 默认值、`ConfigProvider` `dayjs.locale`、浮层自定义 props 泄漏与 `extra` 插槽吞没、`ProCropper`/`ProLoading`/`ProSpinner` 生命周期清理与 `Table.scrollTo` 非法入参崩溃。
 
 ### 1.5.5
 
