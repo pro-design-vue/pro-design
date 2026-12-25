@@ -27,6 +27,16 @@ drawer/fullscreen
 
 :::
 
+## 全局配置
+
+ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏按钮。
+
+:::demo 抽屉全局配置
+drawer/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#drawer)。
+
 ## API
 
 ### Props
@@ -89,13 +99,3 @@ drawer/fullscreen
 - `show-fullscreen` 未设置时回退全局配置 `drawer.showFullscreen`。
 - 移动端下抽屉高度强制全屏，且不显示全屏切换按钮。
 - 关闭抽屉时全屏状态重置为 `default-fullscreen`。
-
-## 全局配置
-
-ProDrawer 可以通过 `ProConfigProvider` 的 `drawer` 字段统一开启全屏按钮。
-
-:::demo 抽屉全局配置
-drawer/global-config
-:::
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#drawer)。

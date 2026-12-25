@@ -1,3 +1,7 @@
+## 全局配置
+
+ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、校验文案和提交行为。`searchText`、`resetText`、`resetOnSubmit`、`labelWidth` 仅在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效。完整说明见 `docs/component/config-provider.md#form`。
+
 ## API
 
 ### ProForm
@@ -186,7 +190,3 @@ interface ListOperations {
 | min | 最少保留的行数，达到下限后删除按钮置为禁用 | `number` | - |
 
 可编辑列默认常驻编辑态（无需额外配置），单元格校验写在列的 `editable.rules` 上。提交时若存在未通过的单元格，表单项会提示「表格中有 N 项未通过校验」并阻止提交，错误只标记在对应单元格上，不会让整张表格变红。
-
-## 全局配置
-
-ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、校验文案和提交行为。`searchText`、`resetText`、`resetOnSubmit`、`labelWidth` 仅在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效。完整说明见 `docs/component/config-provider.md#form`。

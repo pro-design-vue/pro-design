@@ -27,6 +27,16 @@ modal/draggable-fullscreen
 
 :::
 
+## 全局配置
+
+ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽和全屏按钮。
+
+:::demo 弹窗全局配置
+modal/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#modal)。
+
 ## API
 
 ### Props
@@ -91,13 +101,3 @@ modal/draggable-fullscreen
 - 全屏状态下拖拽自动禁用；`top` 控制弹窗距页面顶部距离（拖拽模式下为初始位置）。
 - 关闭弹窗时全屏状态重置为 `default-fullscreen`。
 - 仅支持 `v-model:open`（不支持 antd 旧版 `visible`）。
-
-## 全局配置
-
-ProModal 可以通过 `ProConfigProvider` 的 `modal` 字段统一开启拖拽和全屏按钮。
-
-:::demo 弹窗全局配置
-modal/global-config
-:::
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#modal)。

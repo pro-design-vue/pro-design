@@ -37,6 +37,16 @@ button/access
 
 :::
 
+## 全局配置
+
+ProButton 通过 `ProConfigProvider` 顶层的 `accessCodes` 控制权限码，没有独立配置分组。
+
+:::demo 按钮权限码全局配置
+button/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#button)。
+
 ## API
 
 ### Props
@@ -93,13 +103,3 @@ button/access
 - `items` 的 `hidden`/`disabled` 支持函数 `(data) => boolean`，参数为 `data` prop；菜单项 `accessCode` 同样受全局权限码控制。
 - `stop` 为 `true` 时点击会 `stopPropagation`。
 - `menu-click` 回调签名为 `(info: MenuInfo, data?: any)`，`data` 为 `data` prop。
-
-## 全局配置
-
-ProButton 通过 `ProConfigProvider` 顶层的 `accessCodes` 控制权限码，没有独立配置分组。
-
-:::demo 按钮权限码全局配置
-button/global-config
-:::
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#button)。

@@ -27,22 +27,6 @@ table/basic
 
 :::
 
-## 远程数据加载
-
-详见 [ProTable - 远程数据加载](/component/table-request)。
-
-## 查询表单与工具栏
-
-详见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
-
-## 可编辑表格
-
-详见 [ProTable - 可编辑表格](/component/table-editable)。
-
-## 固定、滚动与虚拟滚动
-
-详见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
-
 ## 合并表头/单元格
 
 根据数据结构，可以将表格中的行列进行合并。
@@ -209,14 +193,6 @@ table/ellipsis
 
 :::
 
-## 列宽、拖拽与列状态
-
-详见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
-
-## 总结栏
-
-详见 [ProTable - 总结栏](/component/table-summary)。
-
 ## 自定义样式
 
 自定义 `Header、Body、Summary、Row、Cell` 的样式。由于有固定列、固定行等功能，没有办法简单地改变样式。
@@ -226,10 +202,6 @@ table/ellipsis
 table/custom-style
 
 :::
-
-## 值类型
-
-详见 [ProTable - valueType 展示类型](/component/table-value-type)。
 
 ## 自定义表头/单元格
 
@@ -273,18 +245,6 @@ table/pagination
 
 :::
 
-## 排序与过滤
-
-详见 [ProTable - 排序表格](/component/table-sort) 与 [ProTable - 过滤表格](/component/table-filter)。
-
-## 选择与提示栏
-
-详见 [ProTable - 选择与提示栏](/component/table-selection)。
-
-## 展开与树形
-
-详见 [ProTable - 展开与树形表格](/component/table-expand)。
-
 ## 上下文菜单
 
 > 通过 `contextmenuPopup` 插槽即可开启，参数见 [ContextmenuPopupArg](#contextmenupopuparg)。
@@ -296,6 +256,86 @@ table/pagination
 table/context-menu
 
 :::
+
+## 全局配置
+
+ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
+
+`table` 配置是响应式的：修改全局配置（如 `bordered`）只会更新对应的样式或逻辑，不会重建表格或重新发起 `request`，无需通过给 `ProConfigProvider` 加 `:key` 来强制刷新。
+
+:::demo 表格全局配置
+table/global-config
+:::
+
+| 配置                           | 作用                                                       |
+| ------------------------------ | ---------------------------------------------------------- |
+| animateRows                    | 行动画                                                     |
+| bordered / cardBordered        | 表格与卡片边框                                             |
+| cardProps                      | 外层卡片属性，`false` 时不包裹卡片                         |
+| childrenColumnName             | 树形数据子节点字段名                                       |
+| expandRowByClick               | 点击整行展开                                               |
+| selectRowByClick               | 点击整行切换选中的全局默认（`rowSelection.selectRowByClick` 优先） |
+| rowKey                         | 默认行 key                                                 |
+| size                           | 表格密度                                                   |
+| columnDrag / columnResizable   | 列拖拽与列宽调整                                           |
+| editErrorDisplay               | 编辑校验错误展示方式：`inline` / `tooltip`                 |
+| expandIconType                 | 展开图标样式                                               |
+| rowHover                       | 行悬浮高亮                                                 |
+| sticky                         | 页面级吸附默认配置，支持 `offsetTop` / `offsetBottom` / `header` / `summary` / `pagination` / `scrollbar`；`false` 全关 |
+| summaryPosition                  | 总结栏默认位置（`'top'` / `'bottom'`） |
+| columnEmptyText                | 空值占位文本                                               |
+| highlightSelectRow             | 选中行高亮                                                 |
+| options                        | 工具栏按钮配置                                             |
+| pagination                     | 分页默认配置                                               |
+| pagination.fieldNames          | 修改 request 收到的分页参数名                              |
+
+`pagination.fieldNames` 会让 `request` 的参数名发生变化，例如改成 `pageNum` 后，`params.current` 就拿不到页码。
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#table)。
+
+## 专题文档
+
+以下主题已拆分为独立文档，包含完整示例与「相关 API」：
+
+### 远程数据加载
+
+详见 [ProTable - 远程数据加载](/component/table-request)。
+
+### 查询表单与工具栏
+
+详见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
+
+### 可编辑表格
+
+详见 [ProTable - 可编辑表格](/component/table-editable)。
+
+### 固定、滚动与虚拟滚动
+
+详见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
+
+### 列宽、拖拽与列状态
+
+详见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
+
+### 总结栏
+
+详见 [ProTable - 总结栏](/component/table-summary)。
+
+### 值类型
+
+详见 [ProTable - valueType 展示类型](/component/table-value-type)。
+
+### 排序与过滤
+
+详见 [ProTable - 排序表格](/component/table-sort) 与 [ProTable - 过滤表格](/component/table-filter)。
+
+### 选择与提示栏
+
+详见 [ProTable - 选择与提示栏](/component/table-selection)。
+
+### 展开与树形
+
+详见 [ProTable - 展开与树形表格](/component/table-expand)。
 
 ## API
 
@@ -577,12 +617,61 @@ type ValueEnumType = {
 - 传函数时会在每次渲染该行时调用，可按行数据返回不同枚举。
 - `valueEnum` 同时作用于表格展示与查询表单的下拉选项。
 
-## 类型声明
+## 类型声明 {#types}
+
+本节类型主要面向 **TypeScript 项目**。可直接从 `pro-design-vue` 导入的类型在下表列出，用 `import type` 引入；代码块中标注「仅作结构说明」的类型未在包入口导出，只用于描述参数形态，请勿直接 `import`。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import type {
+  ProTableColumnType,
+  ProTableFilters,
+  ProTableSorters,
+  ProTableInstance,
+} from 'pro-design-vue'
+
+const tableRef = ref<ProTableInstance>()
+const filters = ref<ProTableFilters>({ status: 'active' })
+const sorters = ref<ProTableSorters>({ age: 'asc' })
+const columns: ProTableColumnType[] = [{ title: '姓名', dataIndex: 'name' }]
+</script>
+
+<template>
+  <ProTable ref="tableRef" v-model:filters="filters" v-model:sorters="sorters" :columns="columns" />
+</template>
+```
+
+### 可从 `pro-design-vue` 导入的类型
+
+| 导出名 | 说明 |
+| --- | --- |
+| `ProTableInstance` | `ref` 绑定模板实例的类型，含 [Exposes](#exposes) 方法与 `ProTableExposeType` |
+| `ProTableExposeType` | 表格实例暴露的方法签名 |
+| `ProTableProps` | 表格全部 props 类型 |
+| `ProTableColumnType` / `ProTableColumnProps` | 单列配置类型（别名） |
+| `ProTableColumnGroupType` / `ProTableColumnsType` | 表头分组 / 列数组类型 |
+| `ProTableRowSelection` | 选择功能配置，含 `selectRowByClick` |
+| `ProTablePaginationConfig` / `ProTableScroll` / `ProTableStickyConfig` | 分页、滚动、吸顶配置 |
+| `ProTableFilters` | 表格级过滤状态 map，对应 [TableFilters](#tablefilters) |
+| `ProTableSorters` | 表格级排序状态 map，对应 [Sorters](#sortorder) |
+| `ProTableValueStatus` | 单元格状态色，对应 [ValueStatus](#sortorder) |
+| `ProTableDateFormatter` | 日期展示与日期过滤值输出格式 |
+| `ProTableFilterConfig` / `ProTableFilterFieldType` | 列级过滤配置 / 控件类型 |
+| `ProTableValueEnumType` | 枚举项类型，见 [ValueEnum](#valueenum) |
+| `ProTableOptionConfig` / `OptionConfig` | 工具栏按钮配置 |
+| `ProColumnsState` / `ProColumnStateType` | 列状态缓存配置，对应 [ColumnsState](#columnsstate) |
+| `ProTableSummaryConfig` / `ProTableSummaryCellConfig` / `ProTableColumnSummaryConfig` | 总结栏配置，见 [总结栏](/component/table-summary) |
+| `CellRenderArgs` / `ContextmenuPopupArg` | 单元格渲染参数 / 右键菜单参数 |
+| `EditableColumnConfig` / `TableEditableConfig` | 可编辑表格配置，见 [可编辑表格](/component/table-editable) |
+| `ProTableChangeEvent` / `ProTableRequest` | 表格 change 事件参数 / request 函数签名 |
 
 ### CellTooltip
 
+仅作结构说明，未从包入口导出。
+
 ```ts
-export interface CellTooltip {
+interface CellTooltip {
   placement?:
     | 'top'
     | 'left'
@@ -612,6 +701,8 @@ export interface CellTooltip {
 
 ### CellRenderArgs
 
+直接导出：`import type { CellRenderArgs } from 'pro-design-vue'`。
+
 ```ts
 export type CellRenderArgs = {
   record: any
@@ -630,6 +721,8 @@ export type CellRenderArgs = {
 
 ### RowDragGhostArg
 
+仅作结构说明，未从包入口导出。
+
 ```ts
 interface DragRowsHandleInfo {
   y: number
@@ -641,7 +734,7 @@ interface DragRowsHandleInfo {
   indexs: number[] // 这是一个索引数组，用以支持树形结构
 }
 
-export interface RowDragGhostArg<RecordT, ColumnT> {
+interface RowDragGhostArg<RecordT, ColumnT> {
   record: RecordT
   column: ColumnT
   icon: VNode
@@ -655,8 +748,10 @@ export interface RowDragGhostArg<RecordT, ColumnT> {
 
 ### DragRowEventInfo
 
+仅作结构说明，未从包入口导出。
+
 ```ts
-export interface DragRowEventInfo {
+interface DragRowEventInfo {
   top: number
   height: number
   record: DefaultRecordType
@@ -673,8 +768,10 @@ export interface DragRowEventInfo {
 
 ### DragColumnEventInfo
 
+仅作结构说明，未从包入口导出。
+
 ```ts
-export interface DragColumnEventInfo {
+interface DragColumnEventInfo {
   event: MouseEvent | Touch
   column: ColumnType
   targetColumn: ColumnType
@@ -684,8 +781,10 @@ export interface DragColumnEventInfo {
 
 ### ColumnDragGhostArg
 
+仅作结构说明，未从包入口导出。
+
 ```ts
-export interface ColumnDragGhostArg<ColumnT> {
+interface ColumnDragGhostArg<ColumnT> {
   column: ColumnT
   icon: VNode
   allowed: boolean
@@ -695,9 +794,9 @@ export interface ColumnDragGhostArg<ColumnT> {
 }
 ```
 
-```
-
 ### FilterDropdownProps
+
+仅作结构说明，未从包入口导出。
 
 ```ts
 interface FilterDropdownProps {
@@ -715,9 +814,11 @@ interface FilterConfirmProps {
 }
 ```
 
-## 其它类型 {#other-types}
+**其它类型**：以下类型在文档中用于说明参数结构，包入口导出名见各行说明。
 
 ### SortOrder / Sorters / ValueStatus {#sortorder}
+
+排序状态对外导出为 `ProTableSorters`，状态色对外导出为 `ProTableValueStatus`：`import type { ProTableSorters, ProTableValueStatus } from 'pro-design-vue'`。`SortOrder`、`Sorters`、`CompareFn`、`ValueStatus` 为内部名称，未从包入口导出。
 
 ```ts
 // 排序方向：'asc' | 'desc'（sorters、update:sorters 均按此输出）
@@ -734,6 +835,8 @@ type ValueStatus = 'success' | 'processing' | 'error' | 'warning' | (string & {}
 
 ### ColumnFilterValue / TableFilters / ProTableFilters {#tablefilters}
 
+对外导出为 `ProTableFilters`：`import type { ProTableFilters } from 'pro-design-vue'`；`ColumnFilterValue`、`TableFilters` 为内部名称，未从包入口导出。
+
 ```ts
 // 单列过滤值：控件值
 type ColumnFilterValue = string | number | boolean | object | null
@@ -746,6 +849,8 @@ type ProTableFilters = TableFilters
 `ColumnFilterValue` 的形态：单值基础类型（字符串 / 数字 / 布尔）、区间 `[start, end]` 或多选数组，日期类对外按 `dateFormatter` 转为字符串或数字，未过滤为 `null`。
 
 ### TableLocale
+
+仅作结构说明，未从包入口导出。
 
 ```ts
 interface TableLocale {
@@ -769,6 +874,8 @@ interface TableLocale {
 
 ### OptionConfig
 
+直接导出：`import type { OptionConfig, ProTableOptionConfig } from 'pro-design-vue'`。
+
 ```ts
 type OptionsType = boolean | ((e: any, action?: UseFetchDataAction) => void)
 
@@ -791,7 +898,7 @@ type SettingOptionType = {
 
 ### ColumnsState
 
-`columns-state` 属性类型：
+`columns-state` 属性类型；对外导出为 `ProColumnsState` / `ProColumnStateType`（`import type { ProColumnsState } from 'pro-design-vue'`），`ColumnStateType`、`ColumnsState` 为内部名称。
 
 ```ts
 type ColumnStateType = {
@@ -813,7 +920,7 @@ type ColumnsState = {
 
 ### SearchConfig
 
-`search` 属性为 `false` 或 `ProQueryFilterProps` 加下列字段：
+仅作结构说明，未从包入口导出。`search` 属性为 `false` 或 `ProQueryFilterProps` 加下列字段：
 
 ```ts
 type SearchConfig = ProQueryFilterProps & {
@@ -822,37 +929,3 @@ type SearchConfig = ProQueryFilterProps & {
   style?: CSSProperties
 }
 ```
-
-## 全局配置
-
-ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
-
-:::demo 表格全局配置
-table/global-config
-:::
-
-| 配置                           | 作用                                                       |
-| ------------------------------ | ---------------------------------------------------------- |
-| animateRows                    | 行动画                                                     |
-| bordered / cardBordered        | 表格与卡片边框                                             |
-| cardProps                      | 外层卡片属性，`false` 时不包裹卡片                         |
-| childrenColumnName             | 树形数据子节点字段名                                       |
-| expandRowByClick               | 点击整行展开                                               |
-| selectRowByClick               | 点击整行切换选中的全局默认（`rowSelection.selectRowByClick` 优先） |
-| rowKey                         | 默认行 key                                                 |
-| size                           | 表格密度                                                   |
-| columnDrag / columnResizable   | 列拖拽与列宽调整                                           |
-| editErrorDisplay               | 编辑校验错误展示方式：`inline` / `tooltip`                 |
-| expandIconType                 | 展开图标样式                                               |
-| rowHover                       | 行悬浮高亮                                                 |
-| sticky                         | 页面级吸附默认配置，支持 `offsetTop` / `offsetBottom` / `topSummary` / `bottomSummary` |
-| summaryPosition                  | 总结栏默认位置（`'top'` / `'bottom'`） |
-| columnEmptyText                | 空值占位文本                                               |
-| highlightSelectRow             | 选中行高亮                                                 |
-| options                        | 工具栏按钮配置                                             |
-| pagination                     | 分页默认配置                                               |
-| pagination.fieldNames          | 修改 request 收到的分页参数名                              |
-
-`pagination.fieldNames` 会让 `request` 的参数名发生变化，例如改成 `pageNum` 后，`params.current` 就拿不到页码。
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#table)。

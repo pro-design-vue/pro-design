@@ -1,3 +1,7 @@
+## 全局配置
+
+ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮。完整说明见 `docs/component/config-provider.md#modal`。
+
 ## API
 
 ### ProModal
@@ -56,7 +60,3 @@
 | description | 对话框的描述     |
 | extra       | 右上角的操作区域 |
 | footer      | 对话框的页脚     |
-
-## 全局配置
-
-ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮。完整说明见 `docs/component/config-provider.md#modal`。

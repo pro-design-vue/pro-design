@@ -27,6 +27,16 @@ page/tabs
 
 :::
 
+## 全局配置
+
+ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `page` 字段统一设置。
+
+:::demo 页面容器全局配置
+page/global-config
+:::
+
+完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。
+
 ## API
 
 ### Props
@@ -69,13 +79,3 @@ page/tabs
 - `offset` 插槽参数：开启 `auto-content-height` 时为 `{ top: -contentPadding, bottom: -contentPadding }`（用于抵消内容内边距）；否则为 `{ top: contentOffsetTop, bottom: 0 }`（`contentOffsetTop` 由 ProLayout/ProConfigProvider 注入）。
 - `auto-content-height` 按视口高度自动计算内容区高度并开启纵向滚动，`height-offset` 可额外扣减高度（未设置时回退全局配置 `page.heightOffset`）。
 - 头部区域仅在设置了 `title`/`description`/`extra` 或对应插槽时渲染。
-
-## 全局配置
-
-ProPage 的样式、class 和高度计算可以通过 `ProConfigProvider` 的 `page` 字段统一设置。
-
-:::demo 页面容器全局配置
-page/global-config
-:::
-
-完整字段请参考 [ProConfigProvider 全局化配置](./config-provider.md#page)。
