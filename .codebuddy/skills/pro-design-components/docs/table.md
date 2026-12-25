@@ -53,8 +53,7 @@
 | show-sorter-tooltip      | 表头是否显示下一次排序的 tooltip 提示；列未设置 `sorter.showTooltip` 时以此为准                                                                | `boolean \| TooltipProps`                                                                                         | `true`          |
 | tool-bar                 | 是否显示工具栏                                                                                                                                 | `boolean`                                                                                                         | `true`          |
 | options                  | 工具栏选项控制                                                                                                                                 | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search）                                        | -               |
-| row-selection            | 列表项是否可选择                                                                                                                               | `RowSelectionProps`                                                                                               | -               |
-| select-row-by-click      | 是否点击整行切换选中状态                                                                                                                       | `boolean`                                                                                                         | `false`         |
+| row-selection            | 列表项是否可选择，含 `selectRowByClick`（点击整行切换选中，默认 `false`，可由 ConfigProvider 全局兜底）                                        | `RowSelectionProps`                                                                                               | -               |
 | children-column-name     | 树形结构的列名                                                                                                                                 | `string`                                                                                                          | `'children'`    |
 | indent-size              | 树形数据每层缩进宽度                                                                                                                           | `number`                                                                                                          | `15`            |
 | expand-row-by-click      | 通过点击行来展开子行                                                                                                                           | `boolean`                                                                                                         | `false`         |
@@ -156,30 +155,31 @@
 
 ### Exposes (TableExposeType)
 
-| 方法             | 说明                                                                                           | 类型                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| reload           | 重新加载数据（可传 resetPageIndex）                                                            | `(resetPageIndex?: boolean) => Promise<void>`                         |
-| reset            | 重置查询表单并刷新                                                                             | `() => void`                                                          |
-| formSearchSubmit | 提交查询表单                                                                                   | `() => void`                                                          |
-| getSearchParams  | 获取查询表单参数                                                                               | `() => Record<string, any>`                                           |
-| scrollTo         | 滚动到指定位置                                                                                 | `(pos: string \| Position, behavior: 'auto' \| 'smooth') => void`     |
-| cleanSelected    | 清空选中                                                                                       | `(keys?: Key[]) => void`                                              |
-| clearDataSource  | 清空数据源                                                                                     | `() => void`                                                          |
-| calcTableHeight  | 重新计算表格高度                                                                               | `() => Promise<void>`                                                 |
-| startEdit        | 进入行或单元格编辑态                                                                           | `(rowKey: Key, columnKey?: Key) => boolean`                           |
-| stopEdit         | 退出行或单元格编辑态                                                                           | `(rowKey: Key, columnKey?: Key) => boolean`                           |
-| startEditRow     | 开始行编辑，仅 row 模式生效                                                                    | `(rowKey: Key) => boolean`                                            |
-| stopEditRow      | 停止行编辑，仅 row 模式生效                                                                    | `(rowKey: Key) => boolean`                                            |
-| saveEdit         | 校验并保存，返回内部完整数据源                                                                 | `(rowKey?: Key) => Promise<[err, dataSource]>`                        |
-| saveEditRow      | 校验并保存指定行，返回该行数据                                                                 | `(rowKey: Key) => Promise<[err, rowData]>`                            |
-| validateEdit     | 按 scope 校验编辑数据（省略校验全部；指定时需包含 `rowKey`，`columnKey` 可进一步限定到单元格） | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
-| validateAll      | 校验全部编辑单元格                                                                             | `() => Promise<TablePromiseErrorData>`                                |
-| clearValidate    | 清空校验错误                                                                                   | `(scope?: { rowKey?, columnKey? }) => void`                           |
-| getEditData      | 获取编辑数据                                                                                   | `(rowKey?: Key) => EditableChange[]`                                  |
-| clearEdit        | 清空编辑态                                                                                     | `() => void`                                                          |
-| addEditRow       | 新增记录并进入编辑态                                                                           | `(record, position?: 'top' \| 'bottom') => boolean`                   |
-| removeEditRow    | 从内部数据源删除行，并清除该行单元格的编辑与校验状态                                           | `(rowKey: Key) => boolean`                                            |
-| formAction       | 获取表单 action（可操作查询表单）                                                              | `ProFormActionType`                                                   |
+| 方法               | 说明                                                                                           | 类型                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| reload             | 重新加载数据（可传 resetPageIndex）                                                            | `(resetPageIndex?: boolean) => Promise<void>`                         |
+| reset              | 重置查询表单并刷新                                                                             | `() => void`                                                          |
+| formSearchSubmit   | 提交查询表单                                                                                   | `() => void`                                                          |
+| getSearchParams    | 获取查询表单参数                                                                               | `() => Record<string, any>`                                           |
+| scrollTo           | 滚动到指定位置                                                                                 | `(pos: Position \| number, behavior?: 'auto' \| 'smooth') => void`    |
+| setSelectedRowKeys | 覆盖式设置选中项，可传 rows 用于跨分页回显                                                     | `(keys: Key[], rows?: Record<string, any>[]) => void`                 |
+| cleanSelected      | 清空选中（可传 keys 移除指定项）                                                               | `(keys?: Key[]) => void`                                              |
+| clearDataSource    | 清空数据源                                                                                     | `() => void`                                                          |
+| calcTableHeight    | 重新计算表格高度                                                                               | `() => Promise<void>`                                                 |
+| startEdit          | 进入行或单元格编辑态                                                                           | `(rowKey: Key, columnKey?: Key) => boolean`                           |
+| stopEdit           | 退出行或单元格编辑态                                                                           | `(rowKey: Key, columnKey?: Key) => boolean`                           |
+| startEditRow       | 开始行编辑，仅 row 模式生效                                                                    | `(rowKey: Key) => boolean`                                            |
+| stopEditRow        | 停止行编辑，仅 row 模式生效                                                                    | `(rowKey: Key) => boolean`                                            |
+| saveEdit           | 校验并保存，返回内部完整数据源                                                                 | `(rowKey?: Key) => Promise<[err, dataSource]>`                        |
+| saveEditRow        | 校验并保存指定行，返回该行数据                                                                 | `(rowKey: Key) => Promise<[err, rowData]>`                            |
+| validateEdit       | 按 scope 校验编辑数据（省略校验全部；指定时需包含 `rowKey`，`columnKey` 可进一步限定到单元格） | `(scope?: { rowKey?, columnKey? }) => Promise<TablePromiseErrorData>` |
+| validateAll        | 校验全部编辑单元格                                                                             | `() => Promise<TablePromiseErrorData>`                                |
+| clearValidate      | 清空校验错误                                                                                   | `(scope?: { rowKey?, columnKey? }) => void`                           |
+| getEditData        | 获取编辑数据                                                                                   | `(rowKey?: Key) => EditableChange[]`                                  |
+| clearEdit          | 清空编辑态                                                                                     | `() => void`                                                          |
+| addEditRow         | 新增记录并进入编辑态                                                                           | `(record, position?: 'top' \| 'bottom') => boolean`                   |
+| removeEditRow      | 从内部数据源删除行，并清除该行单元格的编辑与校验状态                                           | `(rowKey: Key) => boolean`                                            |
+| formAction         | 获取表单 action（可操作查询表单）                                                              | `ProFormActionType`                                                   |
 
 ### Slots
 

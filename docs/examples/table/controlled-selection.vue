@@ -36,7 +36,9 @@ const rowSelection: ProTableProps['rowSelection'] = {
 <template>
   <Space direction="vertical" style="display: flex">
     <Space>
-      <Button size="small" @click="tableRef?.setSelected([5, 6])">追加选中 5、6</Button>
+      <Button size="small" @click="tableRef?.setSelectedRowKeys([...selectedRowKeys, 5, 6])">
+        选中并追加 5、6
+      </Button>
       <Button size="small" @click="tableRef?.cleanSelected()">清空选中</Button>
       <Checkbox v-model:checked="showAlert">显示选择提示栏</Checkbox>
     </Space>

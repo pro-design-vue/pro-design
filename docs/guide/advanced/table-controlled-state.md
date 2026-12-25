@@ -20,7 +20,7 @@ outline: deep
 | --- | --- | --- | --- | --- | --- |
 | 筛选 | `filters` | `defaultFilters` | `v-model:filters` | `onFiltersChange(filters, filterStates, changed?)` | 列级过滤配置统一在 `column.filter`；`filters` 为 `{ [columnKey]: value }` |
 | 排序 | `sorters` | `defaultSorters` | `v-model:sorters` | `onSortersChange(sorters, sortStates, changed?)` | `Sorters = Record<string, 'asc' \| 'desc'>`；多列排序需各列 `sorter.multiple` |
-| 选中行 | `selectedRowKeys` | `defaultSelectedRowKeys`（`rowSelection` 内） | `v-model:selectedRowKeys` | `rowSelection.onChange(keys, rows)` | 组件强制开启 `preserveSelectedRowKeys`；实例 `setSelected` / `cleanSelected` 也会触发上述回调 |
+| 选中行 | `selectedRowKeys` | `defaultSelectedRowKeys`（`rowSelection` 内） | `v-model:selectedRowKeys` | `rowSelection.onChange(keys, rows)` | 组件强制开启 `preserveSelectedRowKeys`；实例 `setSelectedRowKeys`（覆盖式）/ `cleanSelected` 也会触发上述回调 |
 | 展开行 | `expandedRowKeys` | `defaultExpandedRowKeys` / `defaultExpandAllRows` | `v-model:expandedRowKeys` | `onExpand` / `onExpandedRowsChange` | 树形展开键值集合 |
 | 分页 | `pagination` | — | `v-model:pagination` | `pagination.onChange(page, pageSize)` | 设为 `false` 显式关闭分页；未传时回退全局 `table.pagination`，再回退默认 `pageSize: 10` |
 | 列配置 | `columns` | — | `v-model:columns` | `onUpdate:columns` | 列显隐、排序、列宽拖拽、列拖拽的结果回写；可配合 `columnsState` 持久化 |

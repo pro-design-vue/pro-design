@@ -830,7 +830,7 @@ table/table-level-state
 
 根据 HTML 标准规范，Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
 
-设置表格属性 `select-row-by-click` 后，点击整行即可切换选中状态；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
+在 `rowSelection` 中配置 `selectRowByClick: true` 后，点击整行即可切换选中状态（默认不开启；也可由 `ProConfigProvider.table.selectRowByClick` 提供全局默认，实例显式值优先）；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
 
 多选模式下，选中行时默认显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`；设置 `always-show-alert="false"` 可关闭提示栏。
 
@@ -846,7 +846,7 @@ table/selection
 
 选中项支持 `v-model:selectedRowKeys`（优先级高于 `rowSelection.selectedRowKeys`），提示栏显隐支持 `v-model:showAlert`。
 
-实例方法 `setSelected(keys, rows?)` 会把新 key 追加到已有选中项中并去重，传入 `rows` 可用于跨分页回显；`cleanSelected()` 清空选中。两者都会触发 `update:selectedRowKeys` 与 `rowSelection.onChange`，因此受控用法同样生效。
+实例方法 `setSelectedRowKeys(keys, rows?)` 以**覆盖**方式设置选中项（与 `v-model:selectedRowKeys` 语义一致），传入 `rows` 可用于跨分页回显；需要追加时应由调用方自行合并 keys，例如 `setSelectedRowKeys([...selectedRowKeys, ...extraKeys])`。`cleanSelected(keys?)` 清空全部或移除指定 key。两者都会触发 `update:selectedRowKeys` 与 `rowSelection.onChange`，因此受控用法同样生效。
 
 选中项由空变为非空时，内部会自动把 `showAlert` 置为 `true`；清空选中时置为 `false`。也可以手动关闭提示栏，此时保留选中项但不展示提示栏。
 
@@ -926,7 +926,6 @@ table/context-menu
 | row-class-name            | 表格行的类名                                                                                                                                      | `string \| (record, index, indent?) => string`                                            | -                                                               |
 | row-key                   | 表格行 key 的取值，可以是字符串或一个函数                                                                                                         | `string` \| `(record) => string`                                                          | `'id'`                                                          |
 | row-selection             | 列表项是否可选择，[配置项](#rowselection)                                                                                                         | `object`                                                                                  | `null`                                                          |
-| select-row-by-click       | 是否允许点击整行切换选中状态                                                                                                                      | `boolean`                                                                                 | `false`                                                         |
 | scroll                    | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll)                                                                                     | `object `                                                                                 | -                                                               |
 | show-header               | 是否显示表头                                                                                                                                      | `boolean`                                                                                 | `true`                                                          |
 | show-sorter-tooltip       | 表头是否显示下一次排序的 tooltip 提示。当参数类型为对象时，将被设置为 Tooltip 的属性；列未设置 `sorter.showTooltip` 时以此为准                    | `boolean` \| [TooltipProps](#tooltip)                                                     | `true`                                                          |
@@ -1050,7 +1049,7 @@ table/context-menu
 | rootRef          | 表格根容器 ref                                                     | `Ref<HTMLElement>`                                                                                                                   |
 | paginationRef    | 分页组件 ref                                                       | `Ref<any>`                                                                                                                           |
 | cleanSelected    | 清空选中项                                                         | `(keys?: Key[]) => void`                                                                                                             |
-| setSelected      | 追加选中项（与已有选中项合并去重），可一并传入行数据用于跨分页回显 | `(keys: Key[], rows?: RecordType[]) => void`                                                                                         |
+| setSelectedRowKeys | 覆盖式设置选中项，可一并传入行数据用于跨分页回显 | `(keys: Key[], rows?: RecordType[]) => void`                                                                                         |
 | calcTableHeight  | 重新计算表格高度                                                   | `() => Promise<void>`                                                                                                                |
 | formAction       | 查询表单 action                                                    | `ProFormActionType`                                                                                                                  |
 | formSearchSubmit | 提交查询表单                                                       | `() => void`                                                                                                                         |
@@ -1228,6 +1227,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | 参数                    | 说明                                                                                  | 类型                                                                                | 默认值     |
 | ----------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------- |
 | checkStrictly           | checkable 状态下节点选择完全受控（父子数据选中状态不再关联）                          | `boolean`                                                                           | `true`     |
+| selectRowByClick        | 点击整行切换选中状态；可由 `ProConfigProvider.table.selectRowByClick` 提供全局默认      | `boolean`                                                                           | `false`    |
 | columnWidth             | 自定义列表选择框宽度                                                                  | `string \| number`                                                                  | -          |
 | columnTitle             | 自定义列表选择框标题                                                                  | `string \| VNode \| (() => VNode)`                                                  | -          |
 | fixed                   | 把选择框列固定在左边                                                                  | boolean                                                                             | -          |
@@ -1571,7 +1571,7 @@ table/global-config
 | cardProps                      | 外层卡片属性，`false` 时不包裹卡片                         |
 | childrenColumnName             | 树形数据子节点字段名                                       |
 | expandRowByClick               | 点击整行展开                                               |
-| selectRowByClick               | 点击整行切换选中                                           |
+| selectRowByClick               | 点击整行切换选中的全局默认（`rowSelection.selectRowByClick` 优先） |
 | rowKey                         | 默认行 key                                                 |
 | size                           | 表格密度                                                   |
 | columnDrag / columnResizable   | 列拖拽与列宽调整                                           |

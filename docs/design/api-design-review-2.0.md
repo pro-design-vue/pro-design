@@ -114,7 +114,7 @@
 | P0-2 | `Table.tsx` 补 `emits: ['keydown', 'data-change']`，`onDataChange` 同时回调门面与 `emit('data-change')` |
 | P0-3 | `ProTableCore.vue` 移除 `update:pagination` / `update:selectedRowKeys` / `update:filters` / `update:sorters` / `resizeColumn` 空声明；`Table.tsx` 的 `INTERNAL_TABLE_OMIT_KEYS` 补齐 `showAlert` 系列；`useProTableSelection` 消费全部渲染所需状态 |
 | P0-4 | 接通 `FormList` / `FormListContainer` 的 `after-add` / `after-remove` emit；删除 `FormListItem`、`FieldDigitRange`、`FieldCheckbox`、`QueryFilter.onCollapse/onResize`、`Button.onClick`、`Table.dropdownPrefixCls/virtualMaxCount` 死声明；`hasContextmenuPopup` 保留（内核 `Body.vue` 实际消费且由 `contextmenuPopup` 插槽自动开启） |
-| P0-5 | `TableExposeType.scrollTo` 支持 `Position \| number` + 非法入参保护；`formAction`、`setSelected(keys, rows?)`、`scrollLeft/Top/bodyRef` 签名与实现对齐；`ProTableCore` 断言去 `[key:string]:any` 兜底 |
+| P0-5 | `TableExposeType.scrollTo` 支持 `Position \| number` + 非法入参保护；`formAction`、`setSelected(keys, rows?)`、`scrollLeft/Top/bodyRef` 签名与实现对齐；`ProTableCore` 断言去 `[key:string]:any` 兜底；后续进一步把语义不匹配的 `setSelected` 改为覆盖式 `setSelectedRowKeys`，并把 `select-row-by-click` 收敛进 `rowSelection.selectRowByClick` |
 | P0-6 | `Spinner` 删除 `class` prop，改用 `useAttrs()` 合并 `class` 与其余 attrs |
 | P0-7 | `Button` 删除 `onClick`/`onConfirm`/`onCancel`/`onMenuClick` prop 并改用统一 emit（`menu-click` 归一为 `menuClick`） |
 

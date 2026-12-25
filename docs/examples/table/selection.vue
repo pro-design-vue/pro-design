@@ -69,6 +69,7 @@ const dataSource = ref(data)
 
 const rowSelection: ProTableProps['rowSelection'] = {
   // type: 'radio',
+  selectRowByClick: true,
   onChange: (selectedRowKeys: ProTableKey[], selectedRows) => {
     console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows)
   },
@@ -89,7 +90,6 @@ const rowSelection: ProTableProps['rowSelection'] = {
     :dataSource
     :columns
     :rowSelection
-    select-row-by-click
     highlightSelectRow
   >
     <template #alertInfo="{ selectedRowKeys, onCleanSelected }">

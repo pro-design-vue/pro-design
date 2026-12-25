@@ -62,7 +62,7 @@ const token = ref({
 | cardBordered | 卡片边框 | `Bordered` |
 | childrenColumnName | 树形数据子节点字段名 | `string` |
 | expandRowByClick | 点击行展开 | `boolean` |
-| selectRowByClick | 点击行选择 | `boolean` |
+| selectRowByClick | 点击行选择的全局默认（`rowSelection.selectRowByClick` 优先） | `boolean` |
 | rowKey | 默认行 key | `string \| GetRowKey` |
 | cardProps | 卡片容器 | `boolean` |
 | size | 表格尺寸 | `DensitySize` |
