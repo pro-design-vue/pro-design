@@ -326,9 +326,10 @@ table 侧 6 处 `ant-design-vue/es/*` 导入中，5 处为纯类型且公开入�
 | **E 安全债** | 根 `package.json` `pnpm.overrides` 追加 `cross-spawn: ^7.1.0`、`tar: ^7.5.19`（7.x 内兼容升级） | critical 2→0，high 41→32 |
 | **F 测试补全** | 新增 `component-exports.test.ts`（15 目录/23 注册/静态属性/版本/注册表/自定义 children 排序 6 例）与 `components-behavior.test.ts`（button/counter/spinner/slot/config-provider 5 例）；`test:unit` 覆盖新增目录；更新 `releaseAutomation.test.ts` 适配 workspace 依赖 | **562/562 单测、21/21 perf** |
 
-### 仍未纳入 2.0 的明确边界（如实声明）
+| **G 按需样式** | 新增 `theme-chalk/src/table.less`；10 个组件 `style/index.ts` 入口；恢复 `buildModulesStyles`；主包 `exports`/`sideEffects` 对齐；导出 `ProDesignVueResolver`；迁移文档同步两处 skill | `build:theme` 产出 10 个 `pro-*.css`，564 单测 |
+| **H v-model 统一** | `ProModal` / `ProDrawer` 改用 `defineModel('open')`，`drawer.getContainer` 与 `modal` 统一为 `() => document.body` | typecheck 3/3、lint 0 告警、E2E 通过 |
+| **I Playwright E2E** | 新增 `playwright.config.ts` 与 `e2e/table.spec.ts`、`e2e/modal.spec.ts`（列设置弹窗、列宽拖拽、真实滚动 sticky、defineModel 关闭）；接入 `test:e2e` 与 CI | **4/4 E2E 通过** |
 
-- **存量中低危漏洞**：32 high / 20 moderate / 1 low 全部位于开发构建链（`@pnpm/* > node-gyp > tar`、`@yarnpkg/shell > cross-spawn` 等），不进入 `pro-design-vue` 发布包；跨大版本 override 已证实会破坏 `build:theme`，故以 critical 清零为门禁（详见 `docs/security/dependency-alert-baseline.md`）。
-- **按需组件级样式**：`theme-chalk` 未按组件拆分 CSS，`buildModulesStyles` 保持注释；发布包支持 `es/*` 与 `lib/*` 组件 JS 按需引入 + `dist/index.css` 全量样式，`sideEffects` 已与真实产物对齐，不启用半成品样式入口。
-- **v-model 写法统一**：受控状态矩阵已文档化锁定契约；三套内部 v-model 写法（`defineModel` / `update:open` / `onUpdate:*`）的逐组件统一将在按需样式落地时一并推进，2.0 公开行为不受影响。
-- **Playwright E2E**：拖拽视觉、列设置弹窗、真实浏览器 sticky 仍需补 E2E；当前由 562 项单测 + 21 项 perf 护栏 + 手工回归清单覆盖。
+### 唯一保留的边界（如实声明）
+
+- **存量中低危漏洞**：32 high / 20 moderate / 1 low 全部位于开发构建链（`@pnpm/* > node-gyp > tar` 等，其中 20 个 high 需 `tar >= 8.0.0` 才能修复），不进入 `pro-design-vue` 发布包；跨大版本 override 已证实破坏 `node-gyp` 与 `pnpm build:theme`，故以 critical 清零为门禁（详见 `docs/security/dependency-alert-baseline.md`）。

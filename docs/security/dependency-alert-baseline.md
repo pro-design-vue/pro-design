@@ -14,6 +14,8 @@
 
 通过根 `package.json` 的 `pnpm.overrides` 追加兼容范围内的 `cross-spawn: ^7.1.0` 与 `tar: ^7.5.19`（均为 7.x 内升级，不跨大版本），原先两处 critical（`1123940` tar 6.2.1、`1250823` cross-spawn 7.0.3）全部清零，high 从 41 降至 32。仅影响开发构建链，不进入 `pro-design-vue` 运行时依赖。CI `publish-npm.yml` 已增加 `--audit-level=critical` 门禁，防止 critical 回潮。
 
+剩余 32 high 中 20 项来自 `tar`（修复版本均要求 `>=8.0.0`，跨大版本会破坏 `node-gyp` 与 `pnpm build:theme`，参见下方例外清单），其余 12 项来自 `minimatch` / `domutils` / `braces` / `lodash` / `tmp` / `parse5` / `decode-uri-component` 等开发链传递依赖；这些均不在 `packages/pro-design-vue/package.json` 的 `dependencies` / `peerDependencies` 中，不随 2.0 发布包分发。
+
 ### 历史结果（2026-12-02）
 
 - critical：2、high：41、moderate：15、low：1；三条跨大版本 override（`tar@8.0.5`、`minimatch@11.0.10`、`cross-spawn@8.0.0`）在全量验证中构建失败已回退，故遗留两处 critical。
