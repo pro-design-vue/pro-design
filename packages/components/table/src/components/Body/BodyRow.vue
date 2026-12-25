@@ -223,7 +223,10 @@ export default defineComponent({
     })
 
     const selectRowByClick = computed(
-      () => tableContext.props.selectRowByClick ?? table?.value?.selectRowByClick ?? false,
+      () =>
+        tableContext.mergedRowSelection.value?.selectRowByClick ??
+        table?.value?.selectRowByClick ??
+        false,
     )
 
     const isExpanded = ref(false)

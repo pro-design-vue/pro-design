@@ -198,7 +198,7 @@ export default defineComponent({
       selectedRows,
       onCleanSelected,
       onDataSourceChange,
-      setRowSelected,
+      setSelectedRowKeys,
       mergeShowAlert,
     } = useProTableSelection({ props, dataSource, getRowKey })
 
@@ -352,7 +352,7 @@ export default defineComponent({
         dataSource.value = []
       },
       cleanSelected: onCleanSelected,
-      setSelected: setRowSelected,
+      setSelectedRowKeys,
       reload,
       reset: () => {
         reset()

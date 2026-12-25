@@ -27,7 +27,9 @@ export const useProTableSelection = ({
 }: UseProTableSelectionOptions) => {
   const preserveRecordsRef = shallowRef(new Map<any, any>())
 
-  const [selectedRowKeys, setSelectedRowKeys] = useMergedState<(string | number)[] | undefined>(
+  const [selectedRowKeys, setMergedSelectedRowKeys] = useMergedState<
+    (string | number)[] | undefined
+  >(
     props.selectedRowKeys ||
       (props.rowSelection ? props.rowSelection?.defaultSelectedRowKeys || [] : undefined),
     {
@@ -58,7 +60,7 @@ export const useProTableSelection = ({
     }
     props.rowSelection?.onChange?.(nextKeys, selectedRows.value ?? [])
     props['onUpdate:selectedRowKeys']?.(nextKeys, selectedRows.value ?? [])
-    setSelectedRowKeys(nextKeys)
+    setMergedSelectedRowKeys(nextKeys)
   }
 
   watch([() => dataSource.value, getRowKey], () => {
@@ -94,23 +96,22 @@ export const useProTableSelection = ({
     onChange: (keys: Key[], rows: any[]) => {
       props.rowSelection?.onChange?.(keys, rows)
       props['onUpdate:selectedRowKeys']?.(keys, rows)
-      setSelectedRowKeys(keys)
+      setMergedSelectedRowKeys(keys)
     },
   }))
 
-  const setRowSelected = (keys: Key[], rows?: any[]) => {
-    if (keys?.length) {
-      if (rows?.length) {
-        rows.forEach((data) => {
-          preserveRecordsRef.value.set(getRowKey.value(data), data)
-        })
-      }
-      const newKeys = Array.from(new Set([...(selectedRowKeys.value ?? []), ...keys]))
-      const newRows = newKeys.map((key) => preserveRecordsRef.value?.get(key))
-      props.rowSelection?.onChange?.(newKeys, newRows)
-      props['onUpdate:selectedRowKeys']?.(newKeys, newRows)
-      setSelectedRowKeys(newKeys)
+  /** 覆盖式设置选中项；rows 可选，用于跨分页回显时补充缓存行数据 */
+  const setSelectedRowKeys = (keys: Key[], rows?: any[]) => {
+    const newKeys = Array.from(new Set(keys ?? []))
+    if (rows?.length) {
+      rows.forEach((data) => {
+        preserveRecordsRef.value.set(getRowKey.value(data), data)
+      })
     }
+    const newRows = newKeys.map((key) => preserveRecordsRef.value?.get(key))
+    props.rowSelection?.onChange?.(newKeys, newRows)
+    props['onUpdate:selectedRowKeys']?.(newKeys, newRows)
+    setMergedSelectedRowKeys(newKeys)
   }
 
   const [mergeShowAlert, setMergeShowAlert] = useMergedState<boolean>(
@@ -135,7 +136,7 @@ export const useProTableSelection = ({
     selectedRows,
     onCleanSelected,
     onDataSourceChange,
-    setRowSelected,
+    setSelectedRowKeys,
     mergeShowAlert,
     prunePreserveRecords,
   }

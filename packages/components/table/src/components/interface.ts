@@ -212,6 +212,8 @@ export interface TableRowSelection<T = DefaultRecordType> {
   columnWidth?: string | number
   columnTitle?: any
   checkStrictly?: boolean
+  /** 点击整行切换选中，默认不开启；可由 ConfigProvider.table.selectRowByClick 提供全局默认 */
+  selectRowByClick?: boolean
   renderCell?: (value: boolean, record: T, index: number, originNode: any) => any
 }
 type GetComponentProps<DataType> = (
@@ -391,10 +393,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   expandRowByClick: {
-    type: Boolean,
-    default: undefined,
-  },
-  selectRowByClick: {
     type: Boolean,
     default: undefined,
   },
@@ -1055,7 +1053,7 @@ export interface TableExposeType {
   addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean
   removeEditRow: (rowKey: Key) => boolean
   cleanSelected: (keys?: Key[]) => void
-  setSelected: (keys: Key[], rows?: Record<string, any>[]) => void
+  setSelectedRowKeys: (keys: Key[], rows?: Record<string, any>[]) => void
 }
 export interface DragRowsHandleInfo {
   y: number
