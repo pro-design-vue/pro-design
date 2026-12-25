@@ -56,8 +56,8 @@ const props = withDefaults(defineProps<Props>(), {
   draggable: undefined,
   top: 100,
 })
-const open = defineModel<boolean>('open', { default: false })
-const emit = defineEmits<{ cancel: [e: Event]; fullScreen: [value: boolean] }>()
+const openModel = defineModel<boolean>('open', { default: false })
+const emit = defineEmits<{ close: [e: Event]; fullScreen: [value: boolean] }>()
 const attrs = useAttrs()
 const prefixCls = usePrefixCls('modal')
 const isDrag = ref(false)
@@ -68,7 +68,7 @@ const bodyWidth = ref(0)
 const modalHeaderEl = useTemplateRef<HTMLElement>('modalHeaderRef')
 const { width } = useElementBounding(modalHeaderEl)
 useResizeObserver(document.body, (entries) => {
-  if (!open.value) return
+  if (!openModel.value) return
   const entry = entries[0]
   const { width } = entry?.contentRect || ({} as DOMRectReadOnly)
   bodyWidth.value = width
@@ -81,14 +81,25 @@ const hasFullscreen = computed(() => isMobile.value || fullscreen.value)
 const hasDraggable = computed(() => mergeDraggable.value && !hasFullscreen.value)
 
 const { style } = useDraggable(modalHeaderEl, {
-  disabled: computed(() => !hasDraggable.value || !open.value),
+  disabled: computed(() => !hasDraggable.value || !openModel.value),
   onMove() {
     isDrag.value = true
   },
 })
 
 const modalProps = computed(() =>
-  omitKeysAndUndefined(props, ['closable', 'onCancel', 'title', 'width', 'height']),
+  omitKeysAndUndefined(props, [
+    'closable',
+    'onCancel',
+    'title',
+    'width',
+    'height',
+    'description',
+    'showFullscreen',
+    'defaultFullscreen',
+    'draggable',
+    'onUpdate:open',
+  ]),
 )
 
 const modalClass = computed(() => ({
@@ -121,9 +132,11 @@ const modalWidth = computed(() => {
 })
 
 const handleClose = (e: Event) => {
+  isDrag.value = false
   fullscreen.value = props.defaultFullscreen
-  open.value = false
-  emit('cancel', e)
+  openModel.value = false
+  emit('close', e)
+  props.onCancel?.(e as MouseEvent)
 }
 
 const handleBtnClose = (e: Event) => {
@@ -135,18 +148,26 @@ const handleFullScreen = () => {
   fullscreen.value = !fullscreen.value
   emit('fullScreen', fullscreen.value)
 }
+
+defineExpose({
+  open: () => {
+    openModel.value = true
+  },
+  close: (e: Event = new Event('close')) => handleClose(e),
+  toggleFullscreen: handleFullScreen,
+})
 </script>
 
 <template>
   <Modal
-    v-bind="modalProps"
+    v-bind="{ ...attrs, ...modalProps, class: undefined }"
     :class="modalClass"
     :closable="false"
     :width="modalWidth"
     :style="modalStyle"
     @cancel="handleClose"
   >
-    <template #title v-if="title || $slots.title">
+    <template #title v-if="title || description || $slots.title || $slots.description">
       <div ref="modalHeaderRef" :class="`${prefixCls}-header`">
         <slot name="title">
           <div :class="`${prefixCls}-title`">{{ title }}</div>

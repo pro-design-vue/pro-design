@@ -22,27 +22,27 @@ interface ProLayoutProps {
   contentCompactWidth?: number
   /**
    * padding
-   * @default 16
+   * @default 0
    */
   contentPadding?: number
   /**
    * paddingBottom
-   * @default 16
+   * @default 0
    */
   contentPaddingBottom?: number
   /**
    * paddingLeft
-   * @default 16
+   * @default 0
    */
   contentPaddingLeft?: number
   /**
    * paddingRight
-   * @default 16
+   * @default 0
    */
   contentPaddingRight?: number
   /**
    * paddingTop
-   * @default 16
+   * @default 0
    */
   contentPaddingTop?: number
   /**
@@ -63,7 +63,7 @@ interface ProLayoutProps {
 
   /**
    * header高度
-   * @default 48
+   * @default 50
    */
   headerHeight?: number
   /**
@@ -77,12 +77,13 @@ interface ProLayoutProps {
    */
   headerMode?: LayoutHeaderModeType
   /**
-   * header 顶栏主题
+   * header 顶栏主题（auto 跟随系统偏好）
+   * @default undefined
    */
   headerTheme?: ThemeModeType
   /**
    * 是否显示header切换侧边栏按钮
-   * @default
+   * @default true
    */
   headerToggleSidebarButton?: boolean
   /**
@@ -119,7 +120,7 @@ interface ProLayoutProps {
   sidebarCollapsedButton?: boolean
   /**
    * 侧边菜单是否折叠时，是否显示title
-   * @default true
+   * @default false
    */
   sidebarCollapseShowTitle?: boolean
   /**
@@ -129,7 +130,7 @@ interface ProLayoutProps {
   sidebarEnable?: boolean
   /**
    * 侧边菜单折叠额外宽度
-   * @default 48
+   * @default 60
    */
   sidebarExtraCollapsedWidth?: number
   /**
@@ -148,24 +149,24 @@ interface ProLayoutProps {
    */
   sidebarMixedWidth?: number
   /**
-   * 侧边栏
-   * @default dark
+   * 侧边栏主题（auto 跟随系统偏好）
+   * @default 'light'
    */
   sidebarTheme?: ThemeModeType
   /**
    * 侧边栏宽度
-   * @default 210
+   * @default 200
    */
   sidebarWidth?: number
   /**
    *  侧边菜单折叠宽度
-   * @default 48
+   * @default 60
    */
   sideCollapseWidth?: number
 
   /**
    * 侧边栏是否固定
-   * @default false
+   * @default true
    */
   sidebarFixed?: boolean
   /**
@@ -175,12 +176,12 @@ interface ProLayoutProps {
   tabbarEnable?: boolean
   /**
    * tab高度
-   * @default 30
+   * @default 40
    */
   tabbarHeight?: number
   /**
    * zIndex
-   * @default 100
+   * @default 200
    */
   zIndex?: number
 }

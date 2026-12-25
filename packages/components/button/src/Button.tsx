@@ -36,10 +36,6 @@ const BUTTON_OMIT_KEYS = [
   'tooltipProps',
   'tooltip',
   'mode',
-  'onConfirm',
-  'onClick',
-  'onCancel',
-  'onMenuClick',
 ] as const
 
 type ConfirmType = 'danger' | 'warning'
@@ -114,13 +110,8 @@ export default defineComponent({
       type: Array as PropType<ButtonItemType[]>,
       default: () => [],
     },
-    onClick: Function as PropType<(e: MouseEvent, data?: any) => void>,
-    // onMousedown: Function as PropType<(e: MouseEvent) => void>,
-    onConfirm: Function as PropType<(...args: any[]) => void>,
-    onCancel: Function as PropType<(...args: any[]) => void>,
-    onMenuClick: Function as PropType<(...args: any[]) => void>,
   },
-  emits: ['confirm', 'click', 'cancel', 'menu-click'],
+  emits: ['confirm', 'click', 'cancel', 'menuClick'],
   setup(props, { attrs, slots, emit }) {
     const prefixCls = usePrefixCls('button')
     const { accessCodes } = useProConfigInject()
@@ -152,10 +143,10 @@ export default defineComponent({
           title:
             renderConfirmContent(props.confirmProps?.title as string) || props.confirmProps?.title,
           onCancel() {
-            return props.onCancel?.(props.data)
+            return emit('cancel', props.data)
           },
           onOk() {
-            return props.onConfirm?.(props.data)
+            return emit('confirm', props.data)
           },
         })
       }
@@ -235,8 +226,8 @@ export default defineComponent({
         return (
           <Popconfirm
             {...props.popconfirmProps}
-            onConfirm={() => props.onConfirm?.(props.data)}
-            onCancel={() => props.onCancel?.(props.data)}
+            onConfirm={() => emit('confirm', props.data)}
+            onCancel={() => emit('cancel', props.data)}
           >
             {defaultDom}
           </Popconfirm>
@@ -254,7 +245,7 @@ export default defineComponent({
                 <Menu
                   {...props.menuProps}
                   items={items}
-                  onClick={(...args) => props.onMenuClick?.(...args, props.data)}
+                  onClick={(...args) => emit('menuClick', ...args, props.data)}
                 />
               ),
             }}

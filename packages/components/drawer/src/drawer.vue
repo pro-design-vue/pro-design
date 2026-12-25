@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import type { DrawerProps } from 'ant-design-vue'
 
-import { computed, ref } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { Drawer } from 'ant-design-vue'
 import { CloseOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons-vue'
 import { ProButton } from '@pro-design-vue/components/button'
@@ -16,13 +16,14 @@ import { omitKeysAndUndefined } from '@pro-design-vue/utils'
 import { useIsMobile, usePrefixCls } from '@pro-design-vue/hooks'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 
-export interface Props extends DrawerProps {
+export interface Props extends Omit<DrawerProps, 'visible'> {
   description?: string
   showFullscreen?: boolean
   defaultFullscreen?: boolean
 }
 defineOptions({
   name: 'ProDrawer',
+  inheritAttrs: false,
 })
 
 const props = withDefaults(defineProps<Props>(), {
@@ -35,8 +36,9 @@ const props = withDefaults(defineProps<Props>(), {
   showFullscreen: undefined,
 })
 
-const open = defineModel<boolean>('open', { default: false })
+const openModel = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ close: [e: Event]; fullScreen: [value: boolean] }>()
+const attrs = useAttrs()
 
 const prefixCls = usePrefixCls('drawer')
 const { isMobile } = useIsMobile()
@@ -54,6 +56,10 @@ const drawerProps = computed(() =>
     'width',
     'height',
     'bodyStyle',
+    'description',
+    'showFullscreen',
+    'defaultFullscreen',
+    'onUpdate:open',
   ]),
 )
 
@@ -71,13 +77,16 @@ const height = computed(() => {
   return props.height
 })
 
+const drawerClass = computed(() => `${prefixCls} ${props.rootClassName || ''} ${attrs.class || ''}`)
+
 const handleClose = (e: Event) => {
   fullscreen.value = props.defaultFullscreen
-  open.value = false
+  openModel.value = false
   emit('close', e)
 }
 
 const handleBtnClose = (e: Event) => {
+  e.stopPropagation()
   handleClose(e)
 }
 
@@ -85,18 +94,26 @@ const handleFullScreen = () => {
   fullscreen.value = !fullscreen.value
   emit('fullScreen', fullscreen.value)
 }
+
+defineExpose({
+  open: () => {
+    openModel.value = true
+  },
+  close: (e: Event = new Event('close')) => handleClose(e),
+  toggleFullscreen: handleFullScreen,
+})
 </script>
 
 <template>
   <Drawer
-    v-bind="drawerProps"
-    :root-class-name="`${prefixCls} ${rootClassName || ''}`"
+    v-bind="{ ...attrs, ...drawerProps, class: undefined }"
+    :root-class-name="drawerClass"
     :closable="false"
     :width
     :height
     @close="handleClose"
   >
-    <template #title v-if="title || $slots.title">
+    <template #title v-if="title || description || $slots.title || $slots.description">
       <slot name="title">
         <div :class="`${prefixCls}-title`">{{ title }}</div>
       </slot>
@@ -104,7 +121,10 @@ const handleFullScreen = () => {
         <div :class="`${prefixCls}-description`">{{ description }}</div>
       </slot>
     </template>
-    <template #extra v-if="title || $slots.title">
+    <template
+      #extra
+      v-if="title || description || $slots.title || $slots.description || $slots.extra"
+    >
       <slot name="extra" />
       <ProButton
         v-if="mergeShowFullscreen && !isMobile"

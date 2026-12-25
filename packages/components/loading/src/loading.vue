@@ -6,7 +6,7 @@
  * @Description:
 -->
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 
 import { usePrefixCls } from '@pro-design-vue/hooks'
 
@@ -72,6 +72,8 @@ function onTransitionEnd() {
     renderSpinner.value = false
   }
 }
+
+onBeforeUnmount(() => clearTimeout(timer.value))
 </script>
 
 <template>

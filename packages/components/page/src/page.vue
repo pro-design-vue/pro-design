@@ -45,9 +45,10 @@ const tabList = computed(() =>
     return true
   }),
 )
-const mergeContentPadding = computed(() => contentPadding || page?.value?.contentPadding || 16)
+const mergePageStyle = computed<StyleValue>(() => [page?.value?.pageStyle, pageStyle])
+const mergeContentPadding = computed(() => contentPadding ?? page?.value?.contentPadding ?? 16)
 const mergeAutoContentHeight = computed(
-  () => autoContentHeight || page?.value?.autoContentHeight || false,
+  () => autoContentHeight ?? page?.value?.autoContentHeight ?? false,
 )
 
 const headerCls = computed(() => ({
@@ -121,7 +122,7 @@ const mergeTabsProps = computed(() =>
 )
 
 async function calcContentHeight() {
-  if (!autoContentHeight) {
+  if (!mergeAutoContentHeight.value) {
     return
   }
   await nextTick()
@@ -133,7 +134,7 @@ async function calcContentHeight() {
     (contentRef.value?.getBoundingClientRect()?.top || 0) -
     rootBottomPadding -
     footerHeight -
-    (heightOffset || page?.value?.heightOffset || 0)
+    (heightOffset ?? page?.value?.heightOffset ?? 0)
 
   requestAnimationFrame(() => {
     shouldAutoHeight.value = true
@@ -156,11 +157,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div
-    ref="root"
-    :class="[prefixCls, tabList?.length ? `is-tabs` : '']"
-    :style="[page?.pageStyle, pageStyle]"
-  >
+  <div ref="root" :class="[prefixCls, tabList?.length ? `is-tabs` : '']" :style="mergePageStyle">
     <Spin v-bind="loadingProps">
       <div
         v-if="

@@ -70,6 +70,8 @@ drawer/fullscreen
 | after-open-change | 切换抽屉时动画结束后的回调           | `(open: boolean)=>void`       |
 | full-screen       | 点击标题右侧全屏按钮的回调           | `(fullscreen: boolean)=>void` |
 
+实例方法：`open()` / `close()` / `toggleFullscreen()`，可在不改动 `v-model:open` 的情况下命令式控制。
+
 ### Slots
 
 | 插槽名      | 说明                 | 类型 |
@@ -80,7 +82,7 @@ drawer/fullscreen
 | extra       | 抽屉右上角的操作区域 | -    |
 | footer      | 抽屉的页脚           | -    |
 
-`description` 与 `extra` 依赖标题区域渲染：只有设置了 `title` 或 `title` 插槽时才会显示。
+`description` 与 `extra` 依赖标题区域渲染：设置了 `title`、`description`、`title` / `description` / `extra` 插槽任一即会显示。
 
 ### 行为说明
 

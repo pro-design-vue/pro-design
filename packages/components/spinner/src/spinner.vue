@@ -6,15 +6,14 @@
  * @Description:
 -->
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
 import { usePrefixCls } from '@pro-design-vue/hooks'
 
 interface Props {
-  class?: string
   /**
-   * @zh_CN 最小加载时间
-   * @en_US Minimum loading time
+   * @zh_CN 延迟显示时间（毫秒）
+   * @en_US Delay before showing spinner (ms)
    */
   minLoadingTime?: number
   /**
@@ -25,12 +24,14 @@ interface Props {
 
 defineOptions({
   name: 'ProSpinner',
+  inheritAttrs: false,
 })
 
 const props = withDefaults(defineProps<Props>(), {
   minLoadingTime: 50,
+  spinning: false,
 })
-// const startTime = ref(0);
+const attrs = useAttrs()
 const prefixCls = usePrefixCls('spinner')
 
 const showSpinner = ref(false)
@@ -66,16 +67,20 @@ function onTransitionEnd() {
     renderSpinner.value = false
   }
 }
+
+onBeforeUnmount(() => clearTimeout(timer.value))
 </script>
 
 <template>
   <div
     :class="[
       prefixCls,
+      attrs.class,
       {
         [`${prefixCls}--hidden`]: !showSpinner,
       },
     ]"
+    v-bind="{ ...attrs, class: undefined }"
     @transitionend="onTransitionEnd"
   >
     <div

@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import type { PropType } from 'vue'
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Slider } from 'ant-design-vue'
 import { usePrefixCls } from '@pro-design-vue/hooks'
 import Cropper from 'cropperjs'
@@ -16,7 +16,7 @@ defineOptions({
   name: 'ProCropper',
 })
 
-let cropper: Cropper
+let cropper: Cropper | undefined
 const prefixCls = usePrefixCls('cropper')
 
 const props = defineProps({
@@ -61,16 +61,20 @@ const getCroppedCanvas = (file: File, options?: Cropper.GetCroppedCanvasOptions)
 }
 
 watch(scale, (newValue, oldValue) => {
-  cropper.zoom(newValue - oldValue)
+  cropper?.zoom(newValue - oldValue)
 })
 onMounted(() => {
   if (imgRef.value) {
-    const cropperProps = props.cropperProps ?? {}
+    const cropperProps = { ...props.cropperProps }
     if (props.cropperWidth && props.cropperHeight) {
       cropperProps.aspectRatio = props.cropperWidth / props.cropperHeight
     }
     cropper = new Cropper(imgRef.value, cropperProps)
   }
+})
+onBeforeUnmount(() => {
+  cropper?.destroy()
+  cropper = undefined
 })
 
 defineExpose({

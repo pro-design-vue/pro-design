@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
-import type { ProLayoutProps } from './typing'
+import type { ProLayoutProps, ThemeModeType } from './typing'
 
 import { computed, ref, watch, h } from 'vue'
 import { useLayoutFooterStyle, useLayoutHeaderStyle } from './hooks/use-layout-style'
@@ -15,7 +15,7 @@ import { Button } from 'ant-design-vue'
 import { ELEMENT_ID_MAIN_CONTENT, SCROLL_FIXED_CLASS } from '@pro-design-vue/constants'
 import { MenuIcon } from './components/icons'
 
-import { useMouse, useScroll, useThrottleFn } from '@vueuse/core'
+import { useMouse, usePreferredDark, useScroll, useThrottleFn } from '@vueuse/core'
 
 import {
   LayoutContent,
@@ -71,6 +71,9 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{ sideMouseLeave: []; toggleSidebar: [] }>()
 
 const prefixCls = usePrefixCls('layout')
+const preferredDark = usePreferredDark()
+const resolveTheme = (theme?: ThemeModeType): 'dark' | 'light' =>
+  theme === 'dark' || (theme === 'auto' && preferredDark.value) ? 'dark' : 'light'
 const sidebarCollapse = defineModel<boolean>('sidebarCollapse', {
   default: false,
 })
@@ -517,7 +520,7 @@ useProLayoutProvide({
       :mixed-width="sidebarMixedWidth"
       :show="showSidebar"
       :fixed="sidebarFixed"
-      :theme="sidebarTheme"
+      :theme="resolveTheme(sidebarTheme)"
       :width="getSidebarWidth"
       :z-index="sidebarZIndex"
       @leave="() => emit('sideMouseLeave')"
@@ -558,7 +561,7 @@ useProLayoutProvide({
           :is-mobile="isMobile"
           :show="!isFullContent && !headerHidden"
           :sidebar-width="sidebarWidth"
-          :theme="headerTheme"
+          :theme="resolveTheme(headerTheme)"
           :width="mainStyle.width"
           :z-index="headerZIndex"
         >

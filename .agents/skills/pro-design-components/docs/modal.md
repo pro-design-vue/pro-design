@@ -40,9 +40,12 @@
 
 | 事件名      | 说明                       | 类型                            |
 | ----------- | -------------------------- | ------------------------------- |
-| cancel      | 点击遮罩层或关闭按钮的回调 | `(e: MouseEvent) => void`       |
+| close       | 点击遮罩层或关闭按钮的回调 | `(e: Event) => void`            |
+| cancel      | `close` 的兼容别名         | `(e: Event) => void`            |
 | ok          | 点击确定回调               | `(e: MouseEvent) => void`       |
 | full-screen | 点击全屏按钮的回调         | `(fullscreen: boolean) => void` |
+
+实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` / `extra` 在设置 `title` / `description` 或对应插槽时渲染。
 
 ### Slots
 

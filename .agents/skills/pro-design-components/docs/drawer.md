@@ -43,6 +43,8 @@
 | after-open-change | 切换抽屉时动画结束后的回调 | `(open: boolean) => void`       |
 | full-screen       | 点击全屏按钮的回调         | `(fullscreen: boolean) => void` |
 
+实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` / `extra` 在设置 `title` / `description` 或对应插槽时渲染。
+
 ### Slots
 
 | 插槽名      | 说明             |

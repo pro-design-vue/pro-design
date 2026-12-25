@@ -46,10 +46,10 @@ const {
   accessCodes,
   ...rest
 } = defineProps<Props>()
-// 默认国际化为zh-cn
+// 默认国际化为 zh-cn：传入 locale 名称而非模块命名空间对象，避免污染全局 dayjs
 if (locale.locale === DEFAULT_LOCALE.toLocaleLowerCase()) {
   import('dayjs/locale/zh-cn.js').then((value) => {
-    dayjs.locale(value)
+    dayjs.locale(value.default?.name ?? 'zh-cn')
   })
 }
 

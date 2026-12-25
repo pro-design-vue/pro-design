@@ -9,8 +9,13 @@
 import type { Component } from 'vue'
 
 import { computed } from 'vue'
+import { usePrefixCls } from '@pro-design-vue/hooks'
 import { isFunction, isHttpUrl, isObject, isString } from '@pro-design-vue/utils'
 import Icon from '@ant-design/icons-vue'
+
+defineOptions({ name: 'ProIcon' })
+
+const iconPrefixCls = usePrefixCls('icon')
 
 const props = defineProps<{
   // 没有是否显示默认图标
@@ -31,7 +36,7 @@ const isComponent = computed(() => {
 <template>
   <component :is="icon as Component" v-if="isComponent" v-bind="$attrs" />
   <img v-else-if="isRemoteIcon" :src="icon as string" v-bind="$attrs" />
-  <i v-else-if="icon" :class="`pro-icon pro-icon-${icon}`" v-bind="$attrs"></i>
+  <i v-else-if="icon" :class="`${iconPrefixCls} ${iconPrefixCls}-${icon}`" v-bind="$attrs"></i>
   <Icon v-else-if="$slots.component" v-bind="$attrs">
     <template #component="svgProps">
       <slot name="component" v-bind="svgProps" />
