@@ -8,7 +8,7 @@
 | --------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
 | items                 | 表单配置项列表（JSON Schema），**必要参数**    | `ProFormItemType[]`                                                        | -                                    |
 | layout-type           | 表单布局类型                                   | `'Form' \| 'ModalForm' \| 'DrawerForm' \| 'QueryFilter' \| 'StepForm'`     | `'Form'`                             |
-| layout                | 表单布局方式                                   | `'horizontal' \| 'vertical'`                                               | `'horizontal'`                       |
+| layout                | 表单布局方式                                   | `'horizontal' \| 'vertical'`                                               | `'vertical'`                         |
 | title                 | 表单标题                                       | `string`                                                                   | -                                    |
 | request               | 请求数据源，返回表单初始值                     | `(params) => Promise<T>`                                                   | -                                    |
 | params                | request 请求参数                               | `Record<string, any>`                                                      | -                                    |

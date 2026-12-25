@@ -100,7 +100,7 @@ export default defineComponent({
 
     const modalSlots = computed(() => {
       return {
-        ...omitUndefined(pickKeys(slots, ['closeIcon', 'title'])),
+        ...omitUndefined(pickKeys(slots, ['closeIcon', 'title', 'extra'])),
       }
     })
 

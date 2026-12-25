@@ -141,7 +141,7 @@ export default defineComponent({
     },
   },
   emits: ['after-add', 'after-remove'],
-  setup(props, { slots }) {
+  setup(props, { slots, emit }) {
     const loading = ref(false)
     const { prefixCls, formData, formDataVersion } = useInjectForm()
     const formItemContext = Form.useInjectFormItemContext()
@@ -191,6 +191,7 @@ export default defineComponent({
         formItemContext.onFieldChange()
         Promise.resolve().then(() => {
           props.onAfterAdd?.(defaultValue, index ?? insertIndex, count.value)
+          emit('after-add', defaultValue, index ?? insertIndex, count.value)
         })
         return true
       },
@@ -221,6 +222,7 @@ export default defineComponent({
         formItemContext.onFieldChange()
         Promise.resolve().then(() => {
           props.onAfterRemove?.(index, count.value)
+          emit('after-remove', index, count.value)
         })
         return true
       },

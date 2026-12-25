@@ -111,7 +111,6 @@ const flatMapItems = (items: ProFormItemType[], ignoreRules?: boolean): ProFormI
     })
 }
 
-const defaultWidth = isBrowser() ? document?.body?.clientWidth : 1024
 export default defineComponent({
   name: 'ProQueryFilter',
   inheritAttrs: false,
@@ -125,7 +124,9 @@ export default defineComponent({
     const prefixCls = usePrefixCls('query-filter')
     const wrapEl = useTemplateRef<HTMLDivElement>('wrapper')
     const formRef = ref<InstanceType<typeof BaseForm> & ProFormActionType>()
-    const [width, setWidth] = useMergedState(defaultWidth)
+    const [width, setWidth] = useMergedState(() =>
+      isBrowser() ? document?.body?.clientWidth || 1024 : 1024,
+    )
     const formExpose = useFormExpose(formRef)
     useResizeObserver(
       wrapEl,

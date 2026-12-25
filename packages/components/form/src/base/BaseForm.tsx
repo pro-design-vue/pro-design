@@ -23,6 +23,7 @@ import {
   defineComponent,
   Teleport,
   shallowRef,
+  useId,
 } from 'vue'
 import { Col, Form, FormItem, Spin } from 'ant-design-vue'
 import { cloneDeep, debounce, isEqual, isObject, omit, omitUndefined } from '@pro-design-vue/utils'
@@ -41,8 +42,6 @@ import FormRowWrapper from '../components/FormRowWrapper'
 import FormItems from '../components/FormItems'
 import FormSubmitter from '../components/FormSubmitter'
 import transformer from '../utils/transformer'
-
-let requestFormCacheId = 0
 
 const FORM_PROPS_EXCLUDE_KEYS = [
   'colProps',
@@ -96,8 +95,9 @@ export default defineComponent({
     const formData = ref<Entity>({})
     const formDataVersion = ref(0)
     const formItems = ref<ProFormItemType[]>([])
+    const uid = useId()
     const formKey = computed(() => {
-      return props.formKey ?? requestFormCacheId.toString()
+      return props.formKey ?? uid
     })
 
     const [loading, setLoading] = useMergedState<boolean | undefined>(false, {
@@ -286,7 +286,6 @@ export default defineComponent({
 
     onMounted(() => {
       mountedRef.value = true
-      requestFormCacheId += 1
       Promise.resolve().then(() => {
         const finalValues = formRef.value?.getFieldsValue?.(true) ?? {}
         props.onInit?.(

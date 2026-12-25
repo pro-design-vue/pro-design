@@ -150,6 +150,7 @@ export default defineComponent({
           {...attrs}
           style={{
             minWidth: '100px',
+            ...(attrs.style as Record<string, any>),
           }}
           multiple={props.multiple}
           fieldNames={fieldNames.value}

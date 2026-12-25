@@ -68,6 +68,7 @@ export default defineComponent({
           {...attrs}
           style={{
             minWidth: '120px',
+            ...(attrs.style as Record<string, any>),
           }}
           v-slots={slotsGetter.value}
           onChange={onChange}

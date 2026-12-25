@@ -36,12 +36,12 @@ export default defineComponent({
     const { rowData } = useInjectFormList()
 
     const readValue = computed(() => {
-      if (!props.value || props.value === attrs.unCheckedValue) {
-        return props.unCheckedChildren || intl.getMessage('switch.open', '打开')
+      if (props.value === attrs.unCheckedValue || (!props.value && props.value !== undefined)) {
+        return props.unCheckedChildren || intl.getMessage('switch.close', '关闭')
       }
 
       if (props.value || props.value === attrs.checkedValue) {
-        return props.checkedChildren || intl.getMessage('switch.close', '关闭')
+        return props.checkedChildren || intl.getMessage('switch.open', '打开')
       }
       return ''
     })

@@ -20,7 +20,7 @@ import type { StepsProps, StepProps, FormProps } from 'ant-design-vue'
 export const antFormProps = () => ({
   layout: {
     type: String as PropType<FormProps['layout']>,
-    default: 'horizontal',
+    default: 'vertical',
   },
   labelCol: {
     type: Object as PropType<FormProps['labelCol']>,
@@ -264,14 +264,6 @@ export const queryFilterProps = () => ({
   ignoreRules: Boolean,
   resetOnSubmit: {
     type: Boolean,
-    default: undefined,
-  },
-  onCollapse: {
-    type: Function as PropType<(val: boolean) => void>,
-    default: undefined,
-  },
-  onResize: {
-    type: Function as PropType<(width: number, height: number) => void>,
     default: undefined,
   },
 })

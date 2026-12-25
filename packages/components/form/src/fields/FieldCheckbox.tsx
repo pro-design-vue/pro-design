@@ -15,7 +15,6 @@ export default defineComponent({
   props: {
     ...commonFieldProps(),
   },
-  emits: ['change'],
   setup(props, { attrs }) {
     const readValue = computed(() => {
       if (!props.value) {

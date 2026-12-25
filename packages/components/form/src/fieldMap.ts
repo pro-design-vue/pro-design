@@ -5,7 +5,6 @@
  * @LastEditTime: 2025-09-01 13:32:24
  * @Description:
  */
-import { ProFieldType } from './fieldType'
 import FieldText from './fields/FieldText'
 import FieldDigit from './fields/FieldDigit'
 import FieldDigitRange from './fields/FieldDigitRange'
@@ -30,9 +29,10 @@ import FieldUploadPicture from './fields/FieldUploadPicture'
 import FieldUploadPictureList from './fields/FieldUploadPictureList'
 import FieldColor from './fields/FieldColor'
 import FieldEditableTable from './fields/FieldEditableTable'
-// import FieldEditor from './fields/FieldEditor'
 
-export const fieldComponentMap: Partial<Record<`${ProFieldType}`, any>> = {
+import type { Component } from 'vue'
+
+export const fieldComponentMap: Record<string, Component> = {
   text: FieldText,
   digit: FieldDigit,
   digitRange: FieldDigitRange,
@@ -57,5 +57,4 @@ export const fieldComponentMap: Partial<Record<`${ProFieldType}`, any>> = {
   uploadPictureList: FieldUploadPictureList,
   color: FieldColor,
   editableTable: FieldEditableTable,
-  // editor: FieldEditor
 }

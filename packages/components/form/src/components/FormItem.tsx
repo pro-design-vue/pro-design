@@ -235,7 +235,7 @@ export default defineComponent({
           props.item.onChange?.(value, ...args, action)
         },
         ...(fieldPropsMap[fieldType.value]
-          ? pickKeys(mergeProps, fieldPropsMap[fieldType.value]!)
+          ? pickKeys(mergeProps, [...fieldPropsMap[fieldType.value]!, 'style', 'class'])
           : mergeProps),
       })
     })
@@ -371,15 +371,22 @@ export default defineComponent({
     return () => {
       const renderFormItem = getSlot(props.item.renderFormItem, formSlotsContext)
       const extraRender = getSlot(props.item.extra?.item, formSlotsContext)
-      const FieldComponent = fieldComponentMap[fieldType.value] ?? fieldComponentMap['text']
+      const FieldComponent: any = fieldComponentMap[fieldType.value]
+      if (!FieldComponent && process.env.NODE_ENV !== 'production') {
+        console.warn(`[ProForm] 未注册的 fieldType: "${fieldType.value}"，已回退为 text`)
+      }
+      const ResolvedFieldComponent: any = FieldComponent ?? fieldComponentMap['text']
       let defaultDom = (
-        <FieldComponent
+        <ResolvedFieldComponent
           ref={fieldRef}
           value={fieldValue.value}
           {...fieldProps.value}
           style={fieldStyle.value}
           class={fieldClassName.value}
-          onPressEnter={onPressEnter}
+          onPressEnter={(e: KeyboardEvent) => {
+            fieldProps.value.onPressEnter?.(e)
+            onPressEnter?.(e)
+          }}
         />
       )
       if (renderFormItem) {

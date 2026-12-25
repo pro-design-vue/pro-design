@@ -73,7 +73,7 @@ ProStepsForm 提供了与 [ProForm](./form.md) 相同的 API，以下的是 ProS
 
 ### Slots
 
-ProStepsForm 自身不提供插槽，字段级插槽会透传给每一步的表单。注意：`submitter` 插槽与 `submitter.render` 不生效，按钮区仅支持 `submitter.submitButtonProps` / `resetButtonProps` / `teleport` 配置。
+字段级插槽会透传给每一步的表单；`submitter` 插槽与 `submitter.render` 均支持自定义按钮区（参数为 `{ props, action, defaultDoms }`），`submitter.render === false` 可隐藏内置按钮。其余按钮区配置支持 `submitter.submitButtonProps` / `resetButtonProps` / `teleport`。
 
 ### Methods
 

@@ -81,7 +81,7 @@ export default defineComponent({
             'onValuesChange',
           ]),
         ),
-        layout: 'vertical',
+        layout: props.layout ?? 'vertical',
       }
     })
 

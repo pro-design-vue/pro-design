@@ -384,7 +384,7 @@ export type ProFormItemType<T = Entity, FieldType = 'text'> = {
   /** Form 的排序 */
   order?: number
   placeholder?: string | string[]
-  fieldType?: FieldType | `${ProFieldType}`
+  fieldType?: FieldType | `${ProFieldType}` | (string & {})
   fieldProps?:
     | ((formData: T, action: ProFormActionType, rowData?: Entity) => Record<string, any>)
     | Record<string, any>

@@ -175,7 +175,7 @@ export default defineComponent({
     },
   },
   emits: ['after-add', 'after-remove'],
-  setup(props, { slots }) {
+  setup(props, { slots, emit }) {
     const { formatItems, formData, prefixCls, readonly } = useInjectForm()
     const listContext = useInjectFormList()
     const mergeReadonly = computed(() =>
@@ -215,10 +215,12 @@ export default defineComponent({
 
     const onAfterAdd = (...args: [Entity, number, number]) => {
       props.onAfterAdd?.(...args)
+      emit('after-add', ...args)
     }
 
     const onAfterRemove = (...args: [number | number[], number]) => {
       props.onAfterRemove?.(...args)
+      emit('after-remove', ...args)
     }
 
     return () => {

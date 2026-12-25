@@ -10,7 +10,7 @@ import type { FormInstance } from './src/base/StepForm'
 import type { SFCWithInstall } from '@pro-design-vue/utils'
 
 import { withInstall, withNoopInstall } from '@pro-design-vue/utils'
-import { registerField } from './src/registerField'
+import { registerField, unregisterField } from './src/registerField'
 import { ProFieldType } from './src/fieldType'
 import Form from './src/Form'
 import DrawerForm from './src/layouts/DrawerForm'
@@ -45,8 +45,8 @@ export const ProDrawerForm: SFCWithInstall<typeof DrawerForm> = withNoopInstall(
 export const ProModalForm: SFCWithInstall<typeof ModalForm> = withNoopInstall(ModalForm)
 export const ProQueryFilter: SFCWithInstall<typeof QueryFilter> = withNoopInstall(QueryFilter)
 export const ProStepsForm: SFCWithInstall<typeof StepsForm> = withNoopInstall(StepsForm)
-export { ProFieldType, FieldReadonly as ProFieldReadonly, registerField }
-export { setEditableTableComponent } from './src/registry/editableTable'
+export { ProFieldType, FieldReadonly as ProFieldReadonly, registerField, unregisterField }
+export { setEditableTableComponent, getEditableTableComponent } from './src/registry/editableTable'
 export type { ProFormProps, ProQueryFilterProps, ProStepsFormProps, ProDrawerOrModalFormProps }
 export type ProFormInstance = InstanceType<typeof ProForm> & ProFormActionType
 export type ProDrawerFormInstance = InstanceType<typeof DrawerForm> & ProFormActionType

@@ -9,7 +9,7 @@ import type { PropType } from 'vue'
 import type { ProFormItemType } from '../type'
 
 import { computed, defineComponent } from 'vue'
-import { Space } from 'ant-design-vue'
+import { Divider, Space } from 'ant-design-vue'
 import { useInjectForm } from '../context/FormContext'
 import { ProFieldType } from '../fieldType'
 import { useInjectSlots } from '../context/FormSlotsContext'
@@ -140,6 +140,15 @@ export default defineComponent({
             {...fieldProps}
             v-slots={{ ...slotsGetter }}
           />
+        )
+      }
+      if (item.fieldType === ProFieldType.DIVIDER) {
+        const dividerProps =
+          typeof item.fieldProps === 'function' ? {} : omitUndefined(item.fieldProps ?? {})
+        return (
+          <Divider key={item.key} {...dividerProps}>
+            {item.title}
+          </Divider>
         )
       }
       return <FormItem key={item.key} item={item} grid={mergeGrid.value} />

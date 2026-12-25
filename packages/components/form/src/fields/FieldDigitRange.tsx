@@ -58,7 +58,6 @@ export default defineComponent({
       default: 30,
     },
   },
-  emits: ['update:value', 'change'],
   setup(props, { attrs }) {
     const intl = useIntl()
     const { formData } = useInjectForm()

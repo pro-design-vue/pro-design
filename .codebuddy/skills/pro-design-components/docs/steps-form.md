@@ -23,3 +23,5 @@
 | finish-failed  | 提交或校验失败后回调，参数为原始错误       | `(error: any) => void`                        |
 | values-change  | 字段值变化时的回调                         | `(values: any) => void`                       |
 | loading-change | 加载动画变化后的回调                       | `(loading: boolean) => void`                  |
+
+`submitter` 插槽与 `submitter.render` 均支持自定义按钮区（参数 `{ props, action, defaultDoms }`），`submitter.render === false` 隐藏内置按钮。

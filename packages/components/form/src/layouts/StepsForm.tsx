@@ -222,6 +222,28 @@ export default defineComponent({
       return buttons
     })
 
+    const renderSubmitter = computed(() => {
+      if (props.submitter === false || props.submitter?.render === false) {
+        return null
+      }
+      const defaultDoms = <Space>{submitterDom.value}</Space>
+      const render = (props.submitter?.render ?? slots.submitter) as any
+      const dom = render
+        ? render({
+            props: { ...props.submitter, submit: onSubmit, reset: () => setStep(0) },
+            action: formExpose,
+            defaultDoms,
+          })
+        : defaultDoms
+      return props.submitter?.teleport ? (
+        <Teleport defer to={props.submitter.teleport}>
+          {dom}
+        </Teleport>
+      ) : (
+        dom
+      )
+    })
+
     const layoutRender = computed(
       () => StepsLayoutStrategy[props.stepsProps?.direction || 'horizontal'],
     )
@@ -254,15 +276,7 @@ export default defineComponent({
             <StepForm items={item} name={name} index={index} {...mergeFormProps} v-slots={slots} />
           )
         })}
-        {props.submitter !== false ? (
-          props.submitter?.teleport ? (
-            <Teleport defer to={props.submitter?.teleport}>
-              <Space>{submitterDom.value}</Space>
-            </Teleport>
-          ) : (
-            <Space>{submitterDom.value}</Space>
-          )
-        ) : null}
+        {renderSubmitter.value}
       </div>
     ))
 

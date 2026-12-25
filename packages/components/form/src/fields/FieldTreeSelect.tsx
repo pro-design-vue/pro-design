@@ -147,6 +147,7 @@ export default defineComponent({
           {...attrs}
           style={{
             minWidth: '160px',
+            ...(attrs.style as Record<string, any>),
           }}
           treeCheckable={props.treeCheckable}
           multiple={props.multiple}

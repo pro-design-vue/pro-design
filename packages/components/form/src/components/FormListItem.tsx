@@ -106,7 +106,6 @@ export default defineComponent({
       required: true,
     },
   },
-  emits: ['remove', 'copy'],
   setup(props, { slots }) {
     const FormItems = useInjectFormItemsRenderer()
     const { formatItems, prefixCls, formData, grid } = useInjectForm()
