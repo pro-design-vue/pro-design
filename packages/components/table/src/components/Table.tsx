@@ -6,62 +6,31 @@
  * @Description:
  */
 
-import {
-  defineComponent,
-  ref,
-  shallowRef,
-  triggerRef,
-  computed,
-  watch,
-  unref,
-  onMounted,
-  nextTick,
-} from 'vue'
+import { defineComponent, ref, computed, watch, unref } from 'vue'
 import { Card } from 'ant-design-vue'
 import { useProvideHover } from '../hooks/useHover'
 import { useProvideLevel } from '../hooks/useLevel'
 import { usePrefixCls, useState } from '@pro-design-vue/hooks'
-import {
-  convertChildrenToColumns,
-  genColumnKey,
-  getOptionSearchName,
-  invokeOptionSearch,
-  isBordered,
-  pruneRecordMap,
-} from '../utils/util'
+import { convertChildrenToColumns, getOptionSearchName, invokeOptionSearch, isBordered } from '../utils/util'
 import { tableProps } from './interface'
 import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
-import { genProColumnToColumn } from '../utils/genProColumnToColumn'
-import { columnSort } from '../utils/columnSort'
-import { flatColumnsHandle } from '../utils/flatColumnsHandle'
-import { isObject, merge, omit, omitKeysAndUndefined } from '@pro-design-vue/utils'
+import { isObject, omit } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { promiseTimeout } from '@vueuse/core'
 import { isMacOsUserAgent, isIOSUserAgent } from '../utils/browser'
-import useMergedState from '../hooks/useMergedState'
-import InteralTable from './InteralTable.vue'
+import ProTableCore from './ProTableCore.vue'
 import ToolBar from './ToolBar/ToolBar.vue'
 import Alert from './Alert.vue'
 import FormRender from './Form/Form'
-import { getEditableFieldTypeFromValueType } from '../utils/editableCore'
+import { useProTableColumns } from '../hooks/pro/useProTableColumns'
+import { useProTableSelection } from '../hooks/pro/useProTableSelection'
+import { useProTableHeight } from '../hooks/pro/useProTableHeight'
 
-import type { ProFormItemType, ProFormActionType } from '@pro-design-vue/components/form'
-import type {
-  ColumnsType,
-  DefaultRecordType,
-  GetRowKey,
-  Key,
-  Position,
-  RequestData,
-  Sorters,
-  TableRowSelection,
-  TableFilters,
-} from './interface'
+import type { ProFormActionType } from '@pro-design-vue/components/form'
+import type { GetRowKey, Key, Position, RequestData, Sorters, TableFilters } from './interface'
 import type { EditableSaveError, EditableValidateScope } from '../utils/editable'
 import type { CustomSlotsType } from '../utils/type'
 import type { ContextSlots } from './context/TableSlotsContext'
-import { OPERATION_COLUMN_KEY, SERIAL_NUMBER_COLUMN_KEY } from '@pro-design-vue/constants'
 
 const INTERNAL_TABLE_OMIT_KEYS = [
   'onChange',
@@ -88,14 +57,30 @@ export default defineComponent({
     })
 
     const mergedPrefixCls = computed(() => props.prefixCls ?? prefixCls)
+    // 统一合并规则：实例显式值 > 全局 > 默认值。options 及其 search 子对象均做浅合并。
     const mergeOptions = computed(() => {
       if (props.options === false) {
         return false
       }
-      if (props.options === undefined) {
-        return table?.value?.options
+      const globalOptions = table?.value?.options
+      if (globalOptions === false) {
+        return props.options === undefined ? false : props.options
       }
-      return { ...table?.value?.options, ...props.options }
+      if (props.options === undefined) {
+        return globalOptions
+      }
+      const merged = { ...globalOptions, ...props.options }
+      const globalSearch = globalOptions?.search
+      const instSearch = props.options?.search
+      if (
+        globalSearch &&
+        instSearch &&
+        typeof globalSearch === 'object' &&
+        typeof instSearch === 'object'
+      ) {
+        merged.search = { ...globalSearch, ...instSearch }
+      }
+      return merged
     })
 
     useProvideLevel()
@@ -187,223 +172,27 @@ export default defineComponent({
 
     const counter = useContainer(props)
 
-    // ---------- 列计算相关 start  -----------------
-    const tableColumn = computed(() => {
-      return genProColumnToColumn({
-        columns: props.columns,
-        counter,
-      }).sort(columnSort(counter.columnsMap.value))
+    const { tableColumn, columns, formItems, onColumnsChange } = useProTableColumns({
+      props,
+      counter,
     })
 
-    watch(
-      tableColumn,
-      () => {
-        if (tableColumn.value && tableColumn.value.length > 0) {
-          // 重新生成key的字符串用于排序
-          const columnKeys = tableColumn.value.map((item) => genColumnKey(item.key, item.index))
-          counter.setSortKeyColumns(columnKeys)
-        }
-      },
-      {
-        immediate: true,
-      },
-    )
-
-    /** 需要遍历一下，不然不支持嵌套表格 */
-    const columns = computed(() => {
-      const loopFilter = (column: any[]): any[] => {
-        return column
-          .map((item) => {
-            // 删掉不应该显示的
-            const columnKey = genColumnKey(item.key, item.index)
-            const config = counter.columnsMap.value[columnKey]
-            if (config && config.show === false) {
-              return false
-            }
-            if (item.children) {
-              return {
-                ...item,
-                children: loopFilter(item.children),
-              }
-            }
-            return item
-          })
-          .filter(Boolean)
-      }
-      return loopFilter(tableColumn.value)
+    const getRowKey = computed<GetRowKey>(() => {
+      const key = props.rowKey ?? table?.value?.rowKey ?? 'id'
+      return typeof key === 'function'
+        ? key
+        : (record: Record<string, any>) => record?.[key as string]
     })
 
-    const onColumnsChange = (rawColumns, action: 'resize' | 'drag') => {
-      const newMap = { ...counter.columnsMap.value }
-      const newColumns = rawColumns.map((item) => genColumnKey(item.key, item.index))
-      if (action === 'resize') {
-        const loopSetWidth = (rawColumns) => {
-          rawColumns.forEach((item) => {
-            const key = genColumnKey(item.key, item.index)
-            const newSetting = { ...newMap[key] }
-            if (item.children?.length) {
-              loopSetWidth(item.children)
-            } else if (item.__initialAutoWidth__ === false) {
-              newSetting.width = item.width
-              newMap[key] = newSetting
-            }
-          })
-        }
-        loopSetWidth(rawColumns)
-      } else {
-        newColumns.forEach((key, order) => {
-          newMap[key] = { ...(newMap[key] || {}), order }
-        })
-      }
-      counter.setColumnsMap(newMap)
-      counter.setSortKeyColumns(newColumns)
-      props['onUpdate:columns']?.(rawColumns as ColumnsType, action)
-    }
-    const formItems = computed(() => {
-      if (props.search === false) {
-        return []
-      }
-      if (props.search?.items?.length) {
-        return props.search?.items
-      }
-      return flatColumnsHandle(props.columns)
-        .filter((item) => {
-          if (item.hideInSearch) {
-            return false
-          }
-          if (item.key === SERIAL_NUMBER_COLUMN_KEY || item.key === OPERATION_COLUMN_KEY) {
-            return false
-          }
-          return true
-        })
-        .map((item) => {
-          const valueType = typeof item.valueType === 'function' ? undefined : item.valueType
-          const searchFieldType =
-            item.search?.fieldType ?? getEditableFieldTypeFromValueType(valueType)
-          const mergeItem = merge(
-            {
-              ...item,
-
-              width: undefined,
-              tooltip: item.headerTooltip,
-              name: item.dataIndex,
-              fieldType: searchFieldType,
-            },
-            item.search,
-          )
-          return omitKeysAndUndefined(mergeItem, [
-            'dataIndex',
-            'width',
-            'headerTooltip',
-            'search',
-          ]) as ProFormItemType
-        })
-    })
-
-    /** SelectedRowKeys受控处理selectRows（浅层响应，避免大数据量下记录被深度代理） */
-    const preserveRecordsRef = shallowRef(new Map<any, any>())
-    // ============================ RowKey ============================
-    const getRowKey = computed<GetRowKey>(() =>
-      typeof props.rowKey == 'function'
-        ? props.rowKey
-        : (record: Record<string, any>) => {
-            return record?.[(props.rowKey ?? (table?.value?.rowKey || 'id')) as string]
-          },
-    )
-
-    watch([() => dataSource.value, getRowKey], () => {
-      if (dataSource.value?.length) {
-        dataSource.value.forEach((data) => {
-          const dataRowKey = getRowKey.value(data)
-          preserveRecordsRef.value.set(dataRowKey, data)
-        })
-        prunePreserveRecords()
-      } else {
-        onCleanSelected()
-        preserveRecordsRef.value.clear()
-        triggerRef(preserveRecordsRef)
-      }
-    })
-
-    const onDataSourceChange = (data: DefaultRecordType[]) => {
-      if (data.length) {
-        data.forEach((record) => {
-          preserveRecordsRef.value.set(getRowKey.value(record), record)
-        })
-        prunePreserveRecords(data)
-      } else {
-        preserveRecordsRef.value.clear()
-        triggerRef(preserveRecordsRef)
-      }
-      props.onDataChange?.(data as any)
-    }
-
-    /** 单选多选的相关逻辑 */
-    const [selectedRowKeys, setSelectedRowKeys] = useMergedState<(string | number)[] | undefined>(
-      props.selectedRowKeys ||
-        (props.rowSelection ? props.rowSelection?.defaultSelectedRowKeys || [] : undefined),
-      {
-        value: computed(
-          () =>
-            props.selectedRowKeys ||
-            (props.rowSelection ? props.rowSelection.selectedRowKeys : undefined),
-        ),
-      },
-    )
-
-    /** 仅保留选中 key 与当前数据对应的记录，避免跨分页累积导致内存无限增长 */
-    const prunePreserveRecords = (extraData?: DefaultRecordType[]) => {
-      const keepKeys = new Set<any>(selectedRowKeys.value ?? [])
-      dataSource.value?.forEach((data) => keepKeys.add(getRowKey.value(data)))
-      extraData?.forEach((data) => keepKeys.add(getRowKey.value(data)))
-      pruneRecordMap(preserveRecordsRef.value, keepKeys)
-      triggerRef(preserveRecordsRef)
-    }
-
-    const rowSelection = computed<TableRowSelection>(() => ({
-      selectedRowKeys: selectedRowKeys.value,
-      preserveSelectedRowKeys: true,
-      ...props.rowSelection,
-      onChange: (selectedRowKeys: Key[], selectedRows: any[]) => {
-        if (props.rowSelection && props.rowSelection.onChange) {
-          props.rowSelection.onChange(selectedRowKeys, selectedRows)
-        }
-        props['onUpdate:selectedRowKeys']?.(selectedRowKeys, selectedRows)
-        setSelectedRowKeys(selectedRowKeys)
-      },
-    }))
-
-    const selectedRows = computed(() =>
-      selectedRowKeys.value?.map((key) => preserveRecordsRef.value?.get(key)),
-    )
-
-    const onCleanSelected = (keys?: Key[]) => {
-      let newSelectedRowKeys: Key[] = []
-      if (keys?.length) {
-        newSelectedRowKeys = selectedRowKeys.value?.filter((key) => !keys.includes(key)) ?? []
-      }
-      if (props.rowSelection && props.rowSelection.onChange) {
-        props.rowSelection.onChange(newSelectedRowKeys, selectedRows.value ?? [])
-      }
-      props['onUpdate:selectedRowKeys']?.(newSelectedRowKeys, selectedRows.value ?? [])
-      setSelectedRowKeys(newSelectedRowKeys)
-    }
-
-    const setRowSelected = (keys: Key[], rows?: []) => {
-      if (keys?.length) {
-        if (rows?.length) {
-          rows.forEach((data) => {
-            const dataRowKey = getRowKey.value(data)
-            preserveRecordsRef.value.set(dataRowKey, data)
-          })
-        }
-        const newKeys = Array.from(new Set([...(selectedRowKeys.value ?? []), ...keys]))
-        const newRows = newKeys.map((key) => preserveRecordsRef.value?.get(key))
-        props.rowSelection?.onChange?.(newKeys, newRows)
-        props['onUpdate:selectedRowKeys']?.(newKeys, newRows)
-        setSelectedRowKeys(newKeys)
-      }
-    }
+    const {
+      selectedRowKeys,
+      rowSelection,
+      selectedRows,
+      onCleanSelected,
+      onDataSourceChange,
+      setRowSelected,
+      mergeShowAlert,
+    } = useProTableSelection({ props, dataSource, getRowKey })
 
     const virtual = computed(() =>
       props.virtual !== undefined
@@ -472,54 +261,11 @@ export default defineComponent({
 
     const [formAction, setFormAction] = useState<ProFormActionType>()
 
-    const [mergeShowAlert, setMergeShowAlert] = useMergedState<boolean>(
-      !!selectedRowKeys.value?.length,
-      {
-        value: computed(() => props.showAlert!),
-        onChange(val) {
-          props['onUpdate:showAlert']?.(val)
-        },
-      },
-    )
-
-    watch(selectedRowKeys, (selectedKeys) => {
-      if (selectedKeys?.length) {
-        setMergeShowAlert(true)
-      } else {
-        setMergeShowAlert(false)
-      }
-      prunePreserveRecords()
-    })
-
-    const tableHeight = ref<number | undefined | string>(props.height)
-    const calcTableHeight = async () => {
-      if (props.autoHeight || counter.hasFullScreen.value) {
-        await nextTick()
-        const height =
-          window.innerHeight -
-          (tableRef.value?.rootRef?.getBoundingClientRect()?.top || 0) -
-          (tableRef.value?.paginationRef?.getBoundingClientRect()?.height || 0) -
-          (!isApple ? counter.scrollViewportHeight.value : 0)
-
-        tableHeight.value =
-          typeof props.autoHeight === 'function' && !counter.hasFullScreen.value
-            ? props.autoHeight?.(height)
-            : height
-      } else {
-        tableHeight.value = props.height
-      }
-    }
-
-    watch(
-      [counter.tableSize, counter.scrollViewportHeight, () => props.height, () => props.autoHeight],
-      () => {
-        calcTableHeight()
-      },
-    )
-
-    onMounted(async () => {
-      await promiseTimeout(0)
-      calcTableHeight()
+    const { tableHeight, calcTableHeight } = useProTableHeight({
+      props,
+      counter,
+      tableRef,
+      isApple,
     })
 
     /** 稳定的 actions 引用，避免每次 render 生成新对象导致工具栏及其插槽整体重渲染 */
@@ -660,7 +406,7 @@ export default defineComponent({
                 onToggle={calcTableHeight}
               />
             )}
-          <InteralTable
+          <ProTableCore
             ref={tableRef}
             {...interalTableProps.value}
             height={tableHeight.value}
@@ -692,7 +438,7 @@ export default defineComponent({
           <Card
             bordered={isBordered(
               'table',
-              props.cardBordered ?? table?.value?.cardBordered ?? dark?.value,
+              props.cardBordered ?? table?.value?.cardBordered ?? dark?.value ?? false,
             )}
             bodyStyle={cardBodyStyle.value}
             {...cardProps}
@@ -719,7 +465,7 @@ export default defineComponent({
             <FormRender
               prefixCls={mergedPrefixCls.value}
               items={formItems.value}
-              cardBordered={props.cardBordered ?? table?.value?.cardBordered ?? dark?.value}
+              cardBordered={props.cardBordered ?? table?.value?.cardBordered ?? dark?.value ?? false}
               search={props.search}
               tableShowCard={showTableCard.value}
               loading={formSubmitLoading.value}

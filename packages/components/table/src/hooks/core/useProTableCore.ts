@@ -1,100 +1,47 @@
-<!--
- * @Author: shen
- * @Date: 2023-11-01 09:29:27
- * @LastEditors: shen
- * @LastEditTime: 2026-07-09 16:15:34
- * @Description:
--->
-<script lang="ts">
-import type { CSSProperties, Ref, WatchStopHandle, DefineComponent, ComputedRef } from 'vue'
-import {
-  computed,
-  defineComponent,
-  h,
-  shallowRef,
-  ref,
-  watchEffect,
-  inject,
-  watch,
-  toRaw,
-  triggerRef,
-  onActivated,
-  onBeforeUnmount,
-  onMounted,
-  isReactive,
-  toRef,
-} from 'vue'
-import { Spin, Pagination } from 'ant-design-vue'
-import { baseTableProps } from './interface'
-import { DOWN, LEFT, UP } from './Drag/constant'
-import { addNestItemData, deleteNestItemData } from '../utils/util'
-import { useProvideEditable } from '../hooks/useEditable'
-import { useProvidePopup } from './context/PopupContext'
-import { useHScrollSyncProvide } from '../hooks/useHScrollSync'
-import { useVScrollSyncProvide } from '../hooks/useVScrollSync'
-import { useProvideTable } from './context/TableContext'
+
+import type { WatchStopHandle } from 'vue'
+import { computed, shallowRef, ref, watchEffect, inject, watch, toRaw, triggerRef, onActivated, onBeforeUnmount, isReactive, toRef } from 'vue'
+
+import { useProvideEditable } from '../../hooks/useEditable'
+import { useProvidePopup } from '../../components/context/PopupContext'
+import { useHScrollSyncProvide } from '../../hooks/useHScrollSync'
+import { useVScrollSyncProvide } from '../../hooks/useVScrollSync'
+import { useProvideTable } from '../../components/context/TableContext'
+import { useProvideTableDomains } from '../../components/context/domains'
+import type { TableContextProps } from '../../components/context/TableContext'
 import { usePrefixCls } from '@pro-design-vue/hooks'
-import { resize } from '@pro-design-vue/directives'
-import { omit, debounce, isPromise, cloneDeep } from '@pro-design-vue/utils'
-import { useResizeObserver } from '@vueuse/core'
+
+import { omit, debounce } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
-import { useInjectContainer } from '../hooks/useContainer'
-import useKVMap from '../hooks/useKVMap'
-import useLicense from '../hooks/useLicense'
-import devWarning from '../utils/devWarning'
-import eagerComputed from '../utils/eagerComputed'
-import getScrollBarSize from '../utils/getScrollBarSize'
-import { clampColumnResizeWidth } from '../utils/columnWidth'
-import useColumns from '../hooks/useColumns'
-import useSorter from '../hooks/useSorter'
-import useFilter from '../hooks/useFilter'
-import useCal from '../hooks/useCal'
-import useFlattenRecords from '../hooks/useFlattenRecords'
-import useSelection from '../hooks/useRowSelection'
-import usePagination, { getPaginationParam } from '../hooks/usePagination'
-import raf from '../utils/raf'
-import easeoutScroll from '../utils/easeoutScroll'
-import useData from '../hooks/useData'
-import supportSticky from '../utils/supportSticky'
-import { resolveSticky, findStickyBlockerIndex } from '../utils/resolveSticky'
-import classNames from '../utils/classNames'
-import useCellProps from '../hooks/useCellProps'
-import TableSlotsContextProvider from './context/TableSlotsContext'
-import MeasureWidth from './MeasureWidth.vue'
-import PopupContainer from './PopupContainer.vue'
-import AutoHeightHeader from './AutoHeightHeader/Header.vue'
-import Header from './Header/Header.vue'
-import Body from './Body/Body.vue'
-import XScroll from './Scrollbar/XScroll'
-import SummaryDeclarative from './Summary/Declarative'
-import {
-  collectColumnSummary,
-  hasColumnSummary,
-  normalizeSummaryRows,
-  pickSummarySource,
-} from '../utils/resolveSummary'
+import { useInjectContainer } from '../../hooks/useContainer'
+import useKVMap from '../../hooks/useKVMap'
+import useLicense from '../../hooks/useLicense'
+import eagerComputed from '../../utils/eagerComputed'
+import getScrollBarSize from '../../utils/getScrollBarSize'
+import useColumns from '../../hooks/useColumns'
+import useSorter from '../../hooks/useSorter'
+import useFilter from '../../hooks/useFilter'
+import useCal from '../../hooks/useCal'
+import useFlattenRecords from '../../hooks/useFlattenRecords'
+import useSelection from '../../hooks/useRowSelection'
+import usePagination, { getPaginationParam } from '../../hooks/usePagination'
+import raf from '../../utils/raf'
+import easeoutScroll from '../../utils/easeoutScroll'
+import useData from '../../hooks/useData'
+import supportSticky from '../../utils/supportSticky'
+import classNames from '../../utils/classNames'
+import useCellProps from '../../hooks/useCellProps'
 
-import type { SpinProps } from 'ant-design-vue/es/spin'
-import type {
-  GetRowKey,
-  Key,
-  Sorters,
-  TableLocale,
-  TableSummaryConfig,
-  ColumnType,
-  ResizeActionType,
-  DragRowEventInfo,
-  DragColumnEventInfo,
-  DefaultRecordType,
-  TableAction,
-  ProTableProps,
-} from './interface'
-import type { CustomSlotsType } from '../utils/type'
-import type { SortState } from './interface'
-import type { FilterState, TableFilters } from './interface'
-import type { ContextSlots } from './context/TableSlotsContext'
+import type { SpinProps } from 'ant-design-vue'
+import type { GetRowKey, Key, Sorters, TableLocale, ColumnType, DefaultRecordType, TableAction } from '../../components/interface'
 
+import type { SortState } from '../../components/interface'
+import type { FilterState, TableFilters } from '../../components/interface'
+
+import { useTableInteractions } from '../../hooks/core/useTableInteractions'
+import { useTableSticky } from '../../hooks/core/useTableSticky'
+import { useTableSummary } from '../../hooks/core/useTableSummary'
 export interface ChangeEventInfo<RecordType> {
   pagination: {
     current?: number
@@ -109,39 +56,7 @@ export interface ChangeEventInfo<RecordType> {
   action: TableAction
 }
 const EMPTY_LIST: any[] = []
-
-export default defineComponent({
-  name: 'ProTable',
-  inheritAttrs: false,
-  directives: { resize },
-  components: {
-    TableSlotsContextProvider,
-    Spin,
-    MeasureWidth,
-    Pagination,
-    PopupContainer,
-    AutoHeightHeader,
-    ProHeader: Header,
-    ProBody: Body,
-    HorizontalScroll: XScroll,
-  },
-  props: baseTableProps(),
-  emits: [
-    'update:pagination',
-    'scroll',
-    'update:selectedRowKeys',
-    'update:expandedRowKeys',
-    'update:columns',
-    'update:filters',
-    'update:sorters',
-    'expand',
-    'expandedRowsChange',
-    'resizeColumn',
-    'update:dataSource',
-    'data-change',
-  ],
-  slots: {} as CustomSlotsType<ContextSlots>,
-  setup(props, { expose, emit, slots }) {
+const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     const { table } = useProConfigInject()
     const counter = useInjectContainer()
     const rowKey = computed(() => props.rowKey ?? table?.value?.rowKey ?? 'id')
@@ -241,14 +156,16 @@ export default defineComponent({
               triggerRef(rawData)
               return
             }
-            rawData.value = cloneDeep(source || EMPTY_LIST)
+            // 浅拷贝数组以隔离外部增删行；行对象在编辑链路中始终按行不可变替换，
+            // 无需全表 cloneDeep（大数据场景下深拷贝成本随行数线性放大）。
+            rawData.value = Array.from(source || EMPTY_LIST)
             triggerRef(rawData)
             clearEditableState.current?.()
           },
           { immediate: true, deep: !!props.deepWatchDataSource },
         )
       },
-      { immediate: true, deep: true },
+      { immediate: true },
     )
 
     watch(
@@ -298,8 +215,8 @@ export default defineComponent({
       return { ...rowSelection, checkStrictly }
     })
 
-    const expandedRowKeys = computed(
-      () => new Set(props.expandedRowKeys || defaultExpandedRowKeys.value || []),
+    const expandedRowKeys = computed<Set<Key>>(
+      () => new Set<Key>(props.expandedRowKeys || defaultExpandedRowKeys.value || []),
     )
 
     const spinProps = computed<SpinProps>(() => {
@@ -620,6 +537,9 @@ export default defineComponent({
     watch([bodyMaxWidth, bodyWidth], () => {
       debounceFn()
     })
+    onBeforeUnmount(() => {
+      debounceFn.cancel()
+    })
 
     const showVerticalScrollbar = eagerComputed(
       () => !!mergedScrollY.value && bodyHeight.value + 0.9 < viewportHeight.value,
@@ -690,160 +610,28 @@ export default defineComponent({
         [`${customUiCls}`]: true,
       }
     })
-    const bottomPaginationHeight = ref(0)
-    // 底部总结栏高度，由 Body 通过 bottomSummaryResize 事件上报。
-    // 底部栈只含底部总结栏，不能用 Body 的 summaryHeight（顶/底共用同一个 ref）
-    const bottomSummaryHeight = ref(0)
-    // 可视高，接入真实测量前恒为 0；为 0 时纯函数不降级
-    const stickyViewportHeight = ref(0)
-
-    // container 与其他新字段一样遵循「实例 > 全局」优先级（spec 7）
-    const stickyContainer = computed(() => {
-      const inst =
-        typeof props.sticky === 'object' && props.sticky !== null
-          ? props.sticky.container
-          : undefined
-      const glob =
-        typeof table?.value?.sticky === 'object' && table?.value?.sticky !== null
-          ? table?.value?.sticky.container
-          : undefined
-      return inst ?? glob
+    const {
+      bottomPaginationHeight,
+      bottomSummaryHeight,
+      resolvedSticky,
+      mergedSticky,
+      bottomPaginationStyle,
+    } = useTableSticky({
+      props,
+      globalTable: computed(() => table?.value),
+      hasFullScreen: computed(() => counter.hasFullScreen.value),
+      hasScrollY: computed(() => !!hasScrollY.value),
+      rootRef,
+      pageData,
+      pos,
+      realHeaderHeight,
+      scrollBarSize,
     })
 
-    const getStickyContainerEl = (): HTMLElement | undefined => {
-      const c = stickyContainer.value
-      if (!c) return undefined
-      if (typeof c === 'string') return (document.querySelector(c) as HTMLElement) ?? undefined
-      if (typeof c === 'function') return c()
-      if (c instanceof HTMLElement) return c
-      return (c as Ref<HTMLElement | undefined>).value
-    }
-
-    const measureStickyViewport = () => {
-      const el = getStickyContainerEl()
-      stickyViewportHeight.value = el ? el.clientHeight : window.innerHeight
-    }
-
-    // container 仅用于校验：声明它是可滚动容器，但不改变 position: sticky 的实现。
-    // 祖先链上的 overflow: hidden / clip 会静默使吸附失效，这里显式告警。
-    const checkStickyContainer = () => {
-      const el = getStickyContainerEl()
-      if (!el) return
-      const overflows: string[] = []
-      let node: HTMLElement | null = rootRef.value ?? null
-      while (node && node !== document.body) {
-        overflows.push(getComputedStyle(node).overflowY)
-        if (node === el) break
-        node = node.parentElement
-      }
-      const idx = findStickyBlockerIndex(overflows)
-      devWarning(
-        idx === -1,
-        'ProTable',
-        `sticky.container 到表格的祖先链上第 ${idx + 1} 层为 overflow: ${overflows[idx]}，页面级吸附不会生效。请移除该层 overflow 或改用可滚动容器。`,
-      )
-    }
-
-    let stopStickyObserve: (() => void) | undefined
-    onMounted(() => {
-      measureStickyViewport()
-      checkStickyContainer()
-      window.addEventListener('resize', measureStickyViewport)
-      const el = getStickyContainerEl()
-      if (el) stopStickyObserve = useResizeObserver(el, measureStickyViewport).stop
-    })
-    onBeforeUnmount(() => {
-      window.removeEventListener('resize', measureStickyViewport)
-      stopStickyObserve?.()
-    })
-
-    const resolvedSticky = computed(() =>
-      resolveSticky(
-        {
-          sticky: props.sticky,
-          globalSticky: table?.value?.sticky,
-        },
-        {
-          hasScrollY: !!hasScrollY.value,
-          hasFullScreen: counter.hasFullScreen.value,
-          isEmpty: !pageData.value?.length,
-          hasBottomPagination: !!(props.pagination && pos.value.bottom),
-          headerHeight: realHeaderHeight.value,
-          paginationHeight: bottomPaginationHeight.value,
-          scrollBarHeight: scrollBarSize.value,
-          summaryHeight: bottomSummaryHeight.value,
-          viewportHeight: stickyViewportHeight.value,
-        },
-      ),
-    )
-
-    const mergedSticky = computed(() => resolvedSticky.value.header.enabled)
-
-    const bottomPaginationStyle = computed<CSSProperties>(() => {
-      if (!props.pagination || !pos.value.bottom) return {}
-      const layer = resolvedSticky.value.pagination
-      if (!layer.enabled) return {}
-      return {
-        position: 'sticky',
-        bottom: `${layer.bottom}px`,
-        zIndex: 9,
-      }
-    })
-
-    const summarySource = computed(() =>
-      pickSummarySource(
-        !!slots.summary,
-        !!props.summary,
-        hasColumnSummary(columns.allColumns.value),
-      ),
-    )
-
-    const summaryRows = computed<TableSummaryConfig[]>(() => {
-      if (summarySource.value === 'prop') return normalizeSummaryRows(props.summary)
-      if (summarySource.value === 'column') {
-        const { cells, skipped } = collectColumnSummary(columns.allColumns.value)
-        devWarning(
-          !skipped.length,
-          'ProTable',
-          `列级 summary 中序号 ${skipped.join(', ')} 的列被前序 colSpan 覆盖，其配置已忽略。`,
-        )
-        return cells.length ? [{ cells }] : []
-      }
-      return []
-    })
-
-    const mergedSummarySlot = computed(() => {
-      if (summarySource.value === 'slot') return slots.summary
-      if (!summaryRows.value.length) return undefined
-      return () =>
-        h(SummaryDeclarative, {
-          rows: summaryRows.value,
-        })
-    })
-
-    // 低优先级配置被忽略时显式告警，避免静默丢弃难以排查
-    watchEffect(() => {
-      const src = summarySource.value
-      const hasProp = !!props.summary
-      const hasCol = hasColumnSummary(columns.allColumns.value)
-      if (src === 'slot') {
-        devWarning(
-          !hasProp,
-          'ProTable',
-          '#summary 插槽已生效，表格级 summary prop 被忽略。三者只能用一个。',
-        )
-        devWarning(
-          !hasCol,
-          'ProTable',
-          '#summary 插槽已生效，列级 column.summary 被忽略。三者只能用一个。',
-        )
-      } else if (src === 'prop') {
-        devWarning(
-          !hasCol,
-          'ProTable',
-          '表格级 summary prop 已生效，列级 column.summary 被忽略。三者只能用一个。',
-        )
-      }
+    const { mergedSummarySlot } = useTableSummary({
+      props,
+      slots,
+      allColumns: columns.allColumns,
     })
 
     const indentSize = computed(() => (typeof props.indentSize == 'number' ? props.indentSize : 15))
@@ -879,7 +667,21 @@ export default defineComponent({
       { flush: 'post' },
     )
 
-    useProvideTable({
+    const interactions = useTableInteractions({
+      props,
+      emit,
+      rawColumns,
+      rawData,
+      childrenColumnName,
+      getRecordByKey,
+      isMyChildren,
+      expandedRowKeys,
+      defaultExpandedRowKeys,
+      emitDataSourceChange,
+    })
+
+    const tableContext: TableContextProps = {
+      ...interactions,
       ...cal,
       ...columns,
       ...cellProps,
@@ -899,115 +701,6 @@ export default defineComponent({
       animateRows,
       expandIconType,
       watermarkMsg,
-      onResizeColumn: (w: number, col: ColumnType, action: ResizeActionType) => {
-        if (action !== 'end') {
-          props.onResizeColumn?.(w, col, action)
-          return
-        }
-        const previousWidth = col.width
-        const width = clampColumnResizeWidth(w, col.minWidth, col.maxWidth)
-        const result = props.onResizeColumn?.(width, col, action)
-        if (result !== false) {
-          if (!(previousWidth === width && col.width === width)) {
-            col.width = width
-            col.__initialAutoWidth__ = false
-            triggerRef(rawColumns)
-          }
-          emit('update:columns', rawColumns.value, 'resize')
-        }
-      },
-      onRowDragEnd: (opt: DragRowEventInfo) => {
-        const { insertToRowKey, record, fromIndexs, rowKey, dir, preTargetInfo, nextTargetInfo } =
-          opt
-        const rawRecord = toRaw(record)
-        const dragEnd = props.onRowDragEnd?.({ ...opt, record: rawRecord, fromIndexs })
-        if (dragEnd === false) {
-          return
-        }
-
-        const handler = () => {
-          if (!isMyChildren(rowKey, preTargetInfo?.rowKey as Key) && insertToRowKey !== rowKey) {
-            if (insertToRowKey !== null) {
-              const parentRecord = getRecordByKey(insertToRowKey)
-              if (
-                insertToRowKey === preTargetInfo?.rowKey ||
-                insertToRowKey === nextTargetInfo?.rowKey
-              ) {
-                if (dir === DOWN) {
-                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                  addNestItemData(
-                    parentRecord[childrenColumnName.value],
-                    [],
-                    childrenColumnName.value,
-                    rawRecord,
-                  )
-                } else {
-                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                  addNestItemData(
-                    parentRecord[childrenColumnName.value],
-                    [],
-                    childrenColumnName.value,
-                    rawRecord,
-                  )
-                }
-              } else {
-                if (dir === DOWN) {
-                  const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
-                  const targetLastIndex = preTargetInfo!.indexs[preTargetInfo!.indexs.length - 1]!
-                  const insertIndexs = [...preTargetInfo!.indexs]
-                  insertIndexs[insertIndexs.length - 1] =
-                    fromLastIndex < targetLastIndex ? targetLastIndex - 1 : targetLastIndex
-                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                  addNestItemData(rawData.value, insertIndexs, childrenColumnName.value, rawRecord)
-                } else {
-                  const fromLastIndex = fromIndexs[fromIndexs.length - 1]!
-                  const preLastIndex = preTargetInfo!.indexs[preTargetInfo!.indexs.length - 1]!
-                  const insertIndexs = [...preTargetInfo!.indexs]
-                  insertIndexs[insertIndexs.length - 1] =
-                    fromLastIndex <= preLastIndex ? preLastIndex - 1 : preLastIndex
-                  deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                  addNestItemData(rawData.value, insertIndexs, childrenColumnName.value, rawRecord)
-                }
-              }
-            } else {
-              if (dir === DOWN && preTargetInfo) {
-                const fromIndex = fromIndexs[0]!
-                const targetIndex = preTargetInfo.indexs[0]!
-                deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                addNestItemData(
-                  rawData.value,
-                  [fromIndex < targetIndex ? targetIndex - 1 : targetIndex],
-                  childrenColumnName.value,
-                  rawRecord,
-                )
-              } else if (dir === UP && nextTargetInfo) {
-                const fromIndex = fromIndexs[0]!
-                const preIndex = preTargetInfo?.indexs?.[0]
-                const insertIndex =
-                  preIndex === undefined ? -1 : fromIndex <= preIndex ? preIndex - 1 : preIndex
-                deleteNestItemData(rawData.value, fromIndexs, childrenColumnName.value)
-                addNestItemData(
-                  rawData.value,
-                  insertIndex === -1 ? [] : [insertIndex],
-                  childrenColumnName.value,
-                  rawRecord,
-                )
-              }
-            }
-            rawData.value = rawData.value.slice()
-            emitDataSourceChange(rawData.value)
-          }
-        }
-        if (isPromise(dragEnd)) {
-          dragEnd
-            .then(() => {
-              handler()
-            })
-            .catch(() => {})
-        } else {
-          handler()
-        }
-      },
       virtual,
       xVirtual,
       dataRowPosition,
@@ -1042,28 +735,11 @@ export default defineComponent({
       showHorizontalScrollbar,
       getRowKey,
       selection,
-      updateSelectedRowKeys: (keys: Key[]) => {
-        emit('update:selectedRowKeys', keys)
-      },
       locale,
       sorterStates,
       changeSorter,
       changeFilter,
       filterStates,
-      onTriggerExpand: (record, key: Key) => {
-        let keys: Key[]
-        const hasKey = expandedRowKeys.value.has(key)
-        if (hasKey) {
-          expandedRowKeys.value.delete(key)
-          keys = [...expandedRowKeys.value]
-        } else {
-          keys = [...expandedRowKeys.value, key]
-        }
-        defaultExpandedRowKeys.value = keys
-        emit('update:expandedRowKeys', keys)
-        emit('expand', !hasKey, record)
-        emit('expandedRowsChange', keys)
-      },
       keyEntities,
       pageDataRowKeys,
       pageDataEnableRowKeys,
@@ -1078,42 +754,6 @@ export default defineComponent({
       getRowByFlattenIndex,
       draggingColumnKey,
       dragColumnsHandle,
-      onColumnDragEnd: (arg: DragColumnEventInfo) => {
-        const { dir, column, targetColumn } = arg
-        const dragEnd = props.onColumnDragEnd?.(arg)
-        if (dragEnd === false) {
-          return
-        }
-
-        const handler = () => {
-          if (column === targetColumn || column.key === targetColumn.key) return
-          const index = rawColumns.value.findIndex(
-            (col) => col === column || col.key === column.key,
-          )
-          const targetIndex = rawColumns.value.findIndex(
-            (col) => col === targetColumn || col.key === targetColumn.key,
-          )
-          if (dir === LEFT) {
-            rawColumns.value.splice(index, 1)
-            rawColumns.value.splice(targetIndex, 0, column)
-          } else {
-            rawColumns.value.splice(targetIndex + 1, 0, column)
-            rawColumns.value.splice(index, 1)
-          }
-          triggerRef(rawColumns)
-          emit('update:columns', rawColumns.value, 'drag')
-        }
-
-        if (isPromise(dragEnd)) {
-          dragEnd
-            .then(() => {
-              handler()
-            })
-            .catch(() => {})
-        } else {
-          handler()
-        }
-      },
       onColumnDrag: () => {},
       columnDrag: computed(() => props.columnDrag ?? table?.value?.columnDrag),
       columnResizable: computed(() => props.columnResizable ?? table?.value?.columnResizable),
@@ -1122,7 +762,10 @@ export default defineComponent({
       bottomPaginationHeight,
       pos,
       paginationInfo: paginationProps,
-    })
+    }
+    useProvideTable(tableContext)
+    // 域 Context 与聚合 Context 指向同一响应式对象，消费者可渐进迁移至窄契约
+    useProvideTableDomains(tableContext)
 
     const tabGuardTopRef = ref()
     const tabGuardBottomRef = ref()
@@ -1219,96 +862,10 @@ export default defineComponent({
       bottomPaginationStyle,
       mergedSticky,
     }
-  },
-  // 显式标注导出类型：组件 props/setup 推断类型过大，超出 TS 声明序列化上限（TS7056）。
-  // 以命名的 DefineComponent 类型替代匿名推断类型；RawBindings 中对模板里做展开/属性访问的
-  // 绑定给出类型，其余绑定仍由 setup 推断类型参与模板校验。
-  // 该断言为有意为之的类型收窄，按 TS 建议经 unknown 中转，避免 TS2352 重叠性误报。
-}) as unknown as DefineComponent<
-  ProTableProps,
-  {
-    pos: ComputedRef<{ top?: 'left' | 'right'; bottom?: 'left' | 'right' }>
-    spinProps: ComputedRef<SpinProps>
-    paginationProps: ComputedRef<Record<string, any>>
-    slots: Readonly<Record<string, any>>
-    [key: string]: any
-  }
->
-</script>
+}
 
-<template>
-  <TableSlotsContextProvider :value="{ ...slots }">
-    <Spin v-bind="spinProps">
-      <Pagination
-        v-if="pos.top"
-        :class="`${prefixCls}-pagination ${prefixCls}-pagination-${pos.top} ${customUiCls}`"
-        v-bind="paginationProps"
-        @change="onPaginationChange"
-        @show-size-change="onShowSizeChange"
-      />
-      <div
-        ref="tabGuardTopRef"
-        role="presentation"
-        tabindex="0"
-        :style="{ position: 'absolute', width: '0', height: '0' }"
-      ></div>
-      <div key="content" ref="rootRef" :class="rootClass" :style="rootStyle">
-        <template v-if="showHeader">
-          <AutoHeightHeader
-            v-if="autoHeaderHeight"
-            :prefix-cls="prefixCls"
-            :sticky="mergedSticky"
-            @resizeheight="handleResize"
-          />
-          <ProHeader
-            v-else
-            :prefix-cls="prefixCls"
-            :sticky="mergedSticky"
-            @resizeheight="handleResize"
-          />
-        </template>
-        <ProBody
-          ref="bodyRef"
-          v-model:bodyScrollWidth="bodyScrollWidth"
-          v-model:bodyWidth="bodyWidth"
-          v-model:bodyHeight="bodyHeight"
-          :prefix-cls="prefixCls"
-          :wrap-text="wrapText"
-          :scroll-x="mergedScrollX"
-          :height="mergedScrollY"
-          :summary-fixed="mergedSummaryPosition"
-          :summary="mergedSummarySlot"
-          :empty-text="$slots.emptyText"
-          @bottom-summary-resize="handleBottomSummaryResize"
-        />
-      </div>
-      <HorizontalScroll />
-      <div
-        ref="tabGuardBottomRef"
-        role="presentation"
-        tabindex="0"
-        :style="{ position: 'absolute', width: '0', height: '0' }"
-      ></div>
-      <div v-if="$slots.footer" key="footer" :class="`${prefixCls}-footer`">
-        <slot name="footer" />
-      </div>
-      <PopupContainer ref="popupContainer" :prefix-cls="prefixCls" />
-      <div
-        v-if="pos.bottom"
-        v-resize:height
-        ref="paginationRef"
-        :style="bottomPaginationStyle"
-        :class="`${prefixCls}-pagination-wrap ${prefixCls}-pagination-wrap-${size}`"
-        @resizeheight="handlePaginationResize"
-      >
-        <Pagination
-          :class="paginationClass"
-          v-bind="paginationProps"
-          @change="onPaginationChange"
-          @show-size-change="onShowSizeChange"
-        />
-      </div>
-    </Spin>
-    <MeasureWidth ref="measureWidthRef" />
-  </TableSlotsContextProvider>
-</template>
+/** 命名的模板绑定类型：避免 SFC 声明序列化触发 TS7056 */
+export type ProTableCoreBindings = ReturnType<typeof buildProTableCore>
+
+export const useProTableCore = (props: any, ctx: any): ProTableCoreBindings =>
+  buildProTableCore(props, ctx)

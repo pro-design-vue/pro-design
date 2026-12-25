@@ -14,7 +14,7 @@ import {
   onBeforeUnmount,
   // withModifiers,
 } from 'vue'
-import { useInjectTable } from '../context/TableContext'
+import { useInjectTableLayout } from '../context/domains'
 import { useHScrollSyncInject } from '../../hooks/useHScrollSync'
 import { isMacOsUserAgent, isIOSUserAgent } from '../../utils/browser'
 import { addClass, removeClass } from '../../utils/class'
@@ -24,9 +24,9 @@ import type { CSSProperties } from 'vue'
 export default defineComponent({
   props: { onlyAutoShow: { type: Boolean }, notShowAuto: { type: Boolean } },
   setup: (props) => {
-    const tableContext = useInjectTable()
+    const tableContext = useInjectTableLayout()
     const counter = useInjectContainer()
-    const prefixCls = computed(() => `${tableContext.props.prefixCls}`)
+    const prefixCls = computed(() => `${tableContext.prefixCls.value}`)
     const scrollViewportRef = ref<HTMLDivElement>()
     const rootRef = ref<HTMLDivElement>()
     const isScrollbarActive = ref(false)

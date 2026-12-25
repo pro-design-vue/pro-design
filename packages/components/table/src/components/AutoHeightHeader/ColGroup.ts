@@ -6,10 +6,10 @@
  * @Description:
  */
 import { createVNode } from 'vue'
-import { useInjectTable } from '../context/TableContext'
+import { useInjectTableColumns } from '../context/domains'
 
 const ColGroup = () => {
-  const allColumns = useInjectTable().allColumns.value
+  const allColumns = useInjectTableColumns().allColumns.value
   return createVNode('colgroup', null, [
     allColumns.map((column) => {
       const { finallyWidth } = column
