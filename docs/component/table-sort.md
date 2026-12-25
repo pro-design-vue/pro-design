@@ -214,3 +214,23 @@ const onChange = (pagination, filters, sorters, extra) => {
 | `showTooltip` | `boolean \| TooltipProps` | 表头排序提示；未设置时回退到表格级 `showSorterTooltip` |
 
 排序列**没有 `defaultValue` 配置**：初始排序只能通过表格级 `defaultSorters` 设置；多列排序的优先级用 `sorter.multiple` 表示，不需要额外的默认值字段。
+
+## 排序与过滤组合示例
+
+对某列数据排序，通过 `sorter` 属性指定：`sorter: (a, b) => number`，或对象形式 `{ compare?, multiple?, directions?, showTooltip? }`。表格使用 `request` 时，`sorters` 与 `filters` 会传给 `request` 第 2、3 个参数。
+
+:::demo
+
+table/sorter-filter
+
+:::
+
+## 表格级受控过滤与排序
+
+通过 `filters` / `sorters` 在表格级统一控制过滤与排序状态，示例隐藏了查询表单与工具栏：
+
+::::demo
+
+table/table-level-state
+
+::::

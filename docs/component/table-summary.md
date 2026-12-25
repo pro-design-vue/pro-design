@@ -91,4 +91,10 @@ outline: deep
 | --- | --- | --- |
 | summary | 总结栏，配合 `ProTableSummaryRow` / `ProTableSummaryCell` 使用 | - |
 
-示例见 `table/summary`。
+## 示例
+
+:::demo
+
+table/summary
+
+:::

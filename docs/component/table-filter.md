@@ -219,3 +219,24 @@ type Request = (
 | customFilterIcon | 自定义筛选图标 | `{ filtered, column }` |
 | menuPopup | 自定义筛选菜单弹出内容 | `{ column }` |
 | menuIcon | 自定义筛选菜单图标 | `{ column, filtered }` |
+
+## 更多示例
+
+### 清除过滤与常用 fieldType
+
+- 控件内清除：通过 `filter.fieldProps.allowClear` 开启清除按钮，点击即可清空当前列过滤并立即生效。
+- 代码清除：使用表格级受控 `v-model:filters`，删除对应 `columnKey` 即可清空该列过滤。
+
+以下示例覆盖常用的 `filter.fieldType` 类型与清除方式：
+
+::::demo
+
+table/filter-advanced
+
+::::
+
+::::demo
+
+table/filter
+
+::::

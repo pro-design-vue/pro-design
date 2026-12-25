@@ -9,26 +9,6 @@ ProTable 是核心组件之一，该组件致力于解决大数据渲染等复�
 
 ![pro design table](/table.png)
 
-## 专题文档
-
-ProTable 的 API 按主题拆分到以下独立文档，主文档仅保留核心通用 props 与类型声明；各专题的完整属性、事件、实例方法与插槽见对应文档：
-
-| 专题 | 文档 | 覆盖内容 |
-| --- | --- | --- |
-| 排序 | [ProTable - 排序](/component/table-sort) | `sorters` / `defaultSorters` / `showSorterTooltip`、列级 `sorter` |
-| 过滤 | [ProTable - 过滤](/component/table-filter) | `filters` / `defaultFilters` / `dateFormatter`、列级 `filter` |
-| 可编辑 | [ProTable - 可编辑表格](/component/table-editable) | `editable`、编辑器、校验与编辑方法 |
-| 值类型 | [ProTable - 值类型](/component/table-value-type) | `valueType` 与展示/编辑/搜索链路 |
-| 总结栏 | [ProTable - 总结栏](/component/table-summary) | `summary` / `summaryPosition`、列级 `column.summary` |
-| 选择与提示栏 | [ProTable - 选择与提示栏](/component/table-selection) | `rowSelection` / `selectedRowKeys` / `showAlert` 等 |
-| 展开与树形 | [ProTable - 展开与树形表格](/component/table-expand) | 树形数据与展开行全部配置 |
-| 滚动与虚拟 | [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual) | `scroll` / `virtual` / `height` / `sticky` 与性能开关 |
-| 远程加载 | [ProTable - 远程数据加载](/component/table-request) | `request` / `params` / `manual` / `polling` 与 `reload` |
-| 查询与工具栏 | [ProTable - 查询表单与工具栏](/component/table-toolbar-search) | `search` / `toolBar` / `options` / `title` 等 |
-| 列宽与拖拽 | [ProTable - 列宽、拖拽与列状态](/component/table-column-drag) | `columnDrag` / `columnResizable` / `columnsState` / `wrapText` |
-
-受控状态口径见 [受控状态矩阵](../guide/advanced/table-controlled-state.md)，全局回退见 [全局配置](#全局配置)。
-
 ## 使用演示
 
 :::demo
@@ -47,116 +27,21 @@ table/basic
 
 :::
 
-## 远程加载数据
+## 远程数据加载
 
-> 完整配置、事件与实例方法见 [ProTable - 远程数据加载](/component/table-request)。
+详见 [ProTable - 远程数据加载](/component/table-request)。
 
-`request` 是 ProTable 最重要的 API，request 会返回一个对象。对象中需要 `data`；`success === false` 会中止渲染，未返回 `total` 时按 `data.length` 走前端分页。`request` 会接管 `loading` 的设置，同时在查询表单查询时和 `params` 参数发生修改时重新执行。函数第 4 个参数为 `AbortController`，可用于取消过期请求。
+## 查询表单与工具栏
 
-另外，本例也展示了筛选排序功能如何交给服务端实现，列不需要指定具体的 `onFilter` 和 `sorter` 函数，而是在把筛选和排序的参数发到服务端来处理。
-
-使用表格属性 `remoteFilterSort` 可以强制在 `request` 模式下把过滤和排序交给服务端处理；不设置时，若响应未返回 `total`（走前端分页），过滤和排序默认在本地处理。分页模式始终由响应是否返回 `total` 决定。
-
-使用 `rowSelection` 时，表格内部已开启 `preserveSelectedRowKeys`，数据更新后会保留选中项的 `key`。
-
-使用表格属性 `manual` 是否需要手动触发首次请求，可以通过控制 `params` 变化触发请求，也可以通过搜索表单手动请求数据。
-
-使用表格属性 `polling` 开启定时轮训，`polling` 最低不能小于 `2000` ms，轮训模式下没有 `loading`。
-
-:::demo
-
-table/request
-
-:::
-
-## 查询表单
-
-> 完整配置见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
-
-`ProTable` 会根据列来生成一个 Form，用于筛选列表数据，最后的值会根据通过 `request` 的第一个参数返回。通过列配置 `hideInSearch` 和 `hideInTable` 灵活控制列是显示在 table 中还是 form 中。
-
-按照规范，table 的表单不需要任何的必选参数，点击搜索会触发 `request` 来发起一次查询。如果需要点击重置发起一次查询，配置表格属性 `search.resetOnSubmit=true`。
-
-Form 的列是根据 fieldType 来生成不同的类型，详细的值类型请查看[表单配置](/component/form#fieldtype-列表)。
-
-表格属性 `search` 支持 form(ProQueryFilter) 的所有属性，设置值为 `false` 将不显示搜索表单。设置 `search.items` 时，将不会使用表格列生成表单项。设置 `search.cardProps` 添加标签搜索。
-
-:::demo
-
-table/search
-
-:::
-
-## 查询参数预处理
-
-> 完整配置见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
-
-配置 `before-search-submit` 可以在查询表单提交后、发起 `request` 之前改写参数，常用于把日期区间拆成 `startDate` / `endDate`、去除空白关键字、补充固定筛选条件等。入参是查询表单的值（不含分页），返回值经 `omitUndefined` 处理后与分页参数合并，作为 `request` 的查询参数。
-
-:::demo
-
-table/before-search-submit
-
-:::
-
-## 列表工具栏
-
-> 完整配置见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
-
-用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，配置表格属性 `tool-bar=false` 隐藏工具栏。
-
-使用表格属性 `options` 可以控制某些栏，`options.density` 控制密度是否显示，`options.reload` 控制刷新是否显示，
-`options.setting` 控制列设置是否显示，`options.search` 控制工具栏搜索框是否显示，默认不显示。`options=false` 隐藏所有工具。
-
-:::demo
-
-table/tool-bar
-
-:::
+详见 [ProTable - 查询表单与工具栏](/component/table-toolbar-search)。
 
 ## 可编辑表格
 
-`ProTable` 内置可编辑能力，支持**单元格编辑**和**整行编辑**，两种方式可以单独使用，也可以组合使用。所有编辑配置统一使用 `editable`：列级配置描述单元格如何编辑，表格级配置描述编辑模式、编辑行和保存行为。
+详见 [ProTable - 可编辑表格](/component/table-editable)。
 
-完整的编辑模式、编辑器类型、校验、联动选项、实例方法与 Form 集成说明见独立文档 [ProTable - 可编辑表格](/component/table-editable)。
+## 固定、滚动与虚拟滚动
 
-## 固定表头和列
-
-> 完整配置见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
-
-对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据。对于数据量非常大且没有分页的数据，可以固定表头，竖向滚动查看其它数据。如果数据行和列都非常多，建议开启 `virtual` 虚拟滚动。
-
-可通过给列属性设置 `fixed: 'left'` 或 `fixed: 'right'` 以达成固定列效果。
-
-你需要设置表格属性 `scroll="{ x: 1500 }"` 或者给每一列都设置宽度，当 scroll.x 或 列宽总和超过表格宽度时出现横向滚动条。
-
-你需要设置表格属性 `scroll="{ y: 300 }"` 或通过 `height` 或 `maxHeight` 设置表格高度，单位同 CSS 属性。建议使用 `maxHeight` 自适应高度。
-
-`height` 是固定表格高度，不受内容多少的影响，`height` 和 `scroll.y` 一般只需要设置一个，当然你可以同时设置，组合出你想要的效果。
-
-:::demo
-
-table/fixed
-
-:::
-
-## 表头吸顶/分页吸底
-
-> 完整配置见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
-
-- 表头吸顶，设置 `sticky` 即可（默认开启）。需要调整吸顶偏移及更多行为时使用对象：`sticky: { offsetTop: 80 }`。
-- 分页器吸底、横向滚动条吸底现在统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 会让分页器和滚动条一起吸底。
-- 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效，滚动条与分页器跟随表体底部；全屏时同样不生效。
-
-::: tip 注意
-吸顶和吸底是使用的 position: sticky 实现，如果发现吸顶没有生效，请排查 table 父元素是否有元素设置了 overflow，具体原因请查看[规范](https://developer.mozilla.org/zh-CN/docs/Web/CSS/position)。
-:::
-
-:::demo
-
-table/sticky
-
-:::
+详见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
 
 ## 合并表头/单元格
 
@@ -200,20 +85,6 @@ table/virtual-merge
 :::demo
 
 table/grouping-columns
-
-:::
-
-## 滚动到指定位置
-
-> 完整方法签名见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
-
-通过 `scrollTo` 方法滚动到指定位置，默认不开启动画。
-
-对于动态行高，虚拟滚动会动态修正行的位置，如果需要滚动到指定行，很有可能并没有滚动到预期位置。
-
-:::demo
-
-table/scroll
 
 :::
 
@@ -330,235 +201,13 @@ table/ellipsis
 
 :::
 
-## 自动高度
+## 列宽、拖拽与列状态
 
-> 完整配置见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
+详见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
 
-配置表格属性 `auto-header-height` 开启表头自动高度。拖动第一列查看效果吧。
+## 总结栏
 
-列设置 `autoHeight: true` 开启列自动行高。拖动邮箱列查看效果吧。多行内容（例如 `valueType: 'jsonCode'` 的 JSON 字符串列）开启后，行高会随内容展开，不会被固定行高截断。
-
-::: tip 注意
-当自动表头高度时，表头部分会降级到全量渲染，如果你有很多很多很多列，全量渲染对表格性能有一定的影响。
-
-不建议对每一列都设置自动行高，虽然你可以这么做，对于大多数场景，一般只有少数几列会有自动行高的需求。
-:::
-
-:::demo
-
-table/auto-height
-
-:::
-
-## 列宽拖拽与文本换行
-
-> 完整配置见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
-
-设置表格属性 `column-resizable` 后，所有配置了 `width` 的叶子列都可以拖拽调整宽度；也可以只在某一列上设置 `resizable`。配合列的 `minWidth` / `maxWidth` 可以限制拖拽范围，未设置 `width` 的列会参与剩余宽度分配。
-
-## 列宽分配规则
-
-- **未设置 `width` 的叶子列是自动列**：组件按容器宽度计算其宽度，吸收其余固定列之外的全部剩余空间；多个自动列时平均分配，最后一列拿取整余量。可用 `minWidth` / `maxWidth` 限制自动列的范围。
-- **显式设置 `width` 的列保持固定宽度**：不会被容器宽度拉伸，也不参与剩余宽度分配。
-- **所有列都设置固定 `width` 时**，若宽度之和小于表格容器宽度，表格右侧会留白，组件不会自动把剩余宽度分摊给固定列。此时至少让一列不设 `width`（推荐把名称、地址、备注这类内容列作为自动列），其余列按需固定。
-- 是否参与自动分配由列初始化时是否设置 `width` 决定，建议在定义 `columns` 时就确定，不要在运行时动态增删 `width`。
-
-```ts
-const columns = [
-  { title: 'ID', dataIndex: 'id', width: 80 },
-  { title: '名称', dataIndex: 'name', minWidth: 120 }, // 不设 width：自动吸收剩余宽度
-  { title: '状态', dataIndex: 'status', width: 100 },
-]
-```
-
-拖拽结束会触发 `resize-column` 事件，返回 `false` 可以阻止内部自动写回宽度。列顺序、列宽的变化还会通过 `update:columns` 抛出，支持 `v-model:columns`。
-
-设置表格属性 `wrap-text` 让单元格文本换行显示（行高随内容撑开），列上的 `wrapText` 优先级更高；开启换行后该列的 `ellipsis` 省略不再生效。
-
-:::demo
-
-table/column-resizable
-
-:::
-
-## 表尾总结栏
-
-> 完整配置与类型见 [ProTable - 总结栏](/component/table-summary)。
-
-支持三种方式设置总结栏，**同时存在时优先级：插槽 `#summary` > `summary` prop > 列级 `column.summary`**。
-
-- **列级 `column.summary`**：最简单，适合单行合计/平均值等，位置由 `summary-position` 统一控制。
-- **表格级 `summary` prop**：支持多行、跨列合并，完全声明式。
-- **`#summary` 插槽**：最灵活，使用 `pro-table-summary-row` / `pro-table-summary-cell` 自定义。
-
-列级用法：
-
-```vue
-<ProTable
-  :dataSource="dataSource"
-  :columns="[
-    { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
-    { title: '年龄', dataIndex: 'age', summary: true },
-    { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
-  ]"
-  summary-position="bottom"
-/>
-```
-
-表格级 `summary` prop：
-
-```vue
-<ProTable
-  :dataSource="dataSource"
-  :columns="columns"
-  summary-position="bottom"
-  :summary="[
-    { cells: [{ dataIndex: 'name', text: '本页合计' }, { dataIndex: 'age' }, { dataIndex: 'score' }] },
-    { cells: [{ dataIndex: 'name', text: '平均年龄' }, { dataIndex: 'age', method: 'avg', precision: 1 }] },
-  ]"
-/>
-```
-
-`summary-position` 控制总结栏位置：
-
-| 取值                | 位置               | 页面滚动时的表现                                        |
-| ------------------- | ------------------ | ------------------------------------------------------- |
-| 不设置              | 绝对定位在表体底部 | 跟随表体滚动                                            |
-| `'bottom'` / `true` | 排在表体之后       | 页面级滚动时吸底（需开启 `sticky.bottomSummary`）       |
-| `'top'`             | 排在表体之前       | 默认跟随表体滚动；开启 `sticky.topSummary` 后随表头吸顶 |
-
-设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动，`'top'` / `'bottom'` 的总结栏会常驻表体上/下边缘，无需额外配置。
-
-`sticky.topSummary` / `sticky.bottomSummary` 默认开启，因此总结栏会随页面滚动自动吸顶/吸底：
-
-```vue
-<ProTable
-  summary-position="top"
-  :sticky="{ offsetTop: 64, topSummary: true, bottomSummary: false }"
-/>
-```
-
-开启 `column-resizable` 后拖拽列宽，总结栏单元格（含跨列合并）会同步跟随表头/表体列宽变化，吸顶/吸底场景一致。
-
-
-:::demo
-
-table/summary
-
-:::
-
-## 总结栏单元格配置
-
-总结栏单元格内容的渲染优先级为：`render` > `value` > `text` > `method`。即：
-
-1. 配置了 `render` 时，完全由 `render` 决定内容；
-2. 配置了 `value` 时，使用 `value(ctx)` 的返回值，并经过 `precision/prefix/suffix` 格式化；
-3. 配置了 `text` 时，直接展示该静态文案，不再按 `method` 聚合；
-4. 未配置上述内容时，默认按 `method`（默认 `sum`）对当前列聚合，再格式化展示。
-
-`precision`、`prefix`、`suffix` 仅在 `value` 或 `method` 的结果为数值时生效。
-
-`ctx` 结构：
-
-```ts
-{
-  column: FinallyColumnType  // 当前列配置
-  total: number              // 已按 method 聚合好的总值
-  data: DefaultRecordType[]  // 当前页数据
-}
-```
-
-## 列级 `column.summary`
-
-`column.summary` 支持 `boolean` 简写或完整配置 `TableColumnSummaryConfig`：
-
-| 属性 | 说明 | 类型 |
-| ---- | ---- | ---- |
-| `text` | 静态文案，配置后不再按 `method` 聚合 | `string` |
-| `method` | 聚合方式，默认 `'sum'` | `'sum' \| 'avg' \| 'count' \| 'max' \| 'min'` |
-| `value` | 自定义计算函数，返回值再经 `precision/prefix/suffix` 格式化 | `(ctx) => number \| string` |
-| `render` | 自定义渲染函数，优先级最高 | `(ctx) => VNode \| string \| number` |
-| `precision` | 数值保留小数位 | `number` |
-| `prefix` | 前缀，例如 `￥` | `string` |
-| `suffix` | 后缀，例如 `元` | `string` |
-| `align` | 单元格对齐方式 | `'left' \| 'center' \| 'right'` |
-| `colSpan` | 跨列合并 | `number` |
-
-```vue
-<ProTable
-  :columns="[
-    { title: '姓名', dataIndex: 'name', summary: { text: '合计' } },
-    { title: '年龄', dataIndex: 'age', summary: true },
-    { title: '分数', dataIndex: 'score', summary: { method: 'avg', precision: 1 } },
-  ]"
-  summary-position="bottom"
-/>
-```
-
-列级也支持 `colSpan` 跨列合并，例如把前两列合并成一格显示“合计”：
-
-```vue
-<ProTable
-  :columns="[
-    { title: '姓名', dataIndex: 'name', summary: { text: '合计', colSpan: 2 } },
-    { title: '年龄', dataIndex: 'age' },
-    { title: '分数', dataIndex: 'score', summary: true },
-  ]"
-  summary-position="bottom"
-/>
-```
-
-注意：`colSpan` 会向右覆盖后续列，被覆盖的列在该总结行中无需再配置 `summary`。
-
-## 表格级 `summary` prop
-
-`summary` 为 `TableSummaryConfig[]`，每行 `cells` 为 `TableSummaryCellConfig`。相比列级配置，额外支持定位字段：
-
-| 属性 | 说明 | 类型 |
-| ---- | ---- | ---- |
-| `columnKey` | 列 key，定位优先级最高 | `Key` |
-| `dataIndex` | 列 dataIndex | `string \| string[]` |
-| `index` | 可见列下标，优先级最低，列隐藏/排序后易错位 | `number` |
-| `text` / `method` / `value` / `render` / `precision` / `prefix` / `suffix` / `align` / `colSpan` | 同列级配置 | - |
-
-```vue
-<ProTable
-  :columns="columns"
-  summary-position="bottom"
-  :summary="[
-    {
-      cells: [
-        { dataIndex: 'name', text: '本页合计' },
-        { dataIndex: 'age' },
-        { dataIndex: 'score' },
-      ],
-    },
-    {
-      cells: [
-        { dataIndex: 'name', text: '平均年龄' },
-        { dataIndex: 'age', method: 'avg', precision: 1 },
-      ],
-    },
-  ]"
-/>
-```
-
-表格级同样支持 `colSpan`，例如把“姓名”、“年龄”两列合并为“合计”说明：
-
-```vue
-<ProTable
-  :columns="columns"
-  summary-position="bottom"
-  :summary="[
-    {
-      cells: [
-        { dataIndex: 'name', text: '合计', colSpan: 2, align: 'center' },
-        { dataIndex: 'score' },
-      ],
-    },
-  ]"
-/>
-```
+详见 [ProTable - 总结栏](/component/table-summary)。
 
 ## 自定义样式
 
@@ -570,13 +219,9 @@ table/custom-style
 
 :::
 
-## 只读展示类型（valueType）
+## 值类型
 
-列的 `valueType` 决定只读单元格的展示方式，支持字符串或 `(record, type) => valueType` 函数；编辑态、搜索表单、列头筛选还会各自从 `valueType` 推导默认控件，可分别显式覆盖。
-
-完整的 31 个 `valueType` 四链路映射关系（只读展示 / `editable.fieldType` / `search.fieldType` / `filter.fieldType`）、分类说明、选项来源、国际化与示例见独立文档 [ProTable - valueType 展示类型](/component/table-value-type)。
-
-无显式 `key` 且 `dataIndex` 重复的列会自动生成唯一列标识（`dataIndex` + 列索引），无需强制指定 `key`。若需要稳定的持久化配置（列宽、显隐、排序），仍推荐显式指定 `key`。`index` / `indexBorder` 不需要 `dataIndex`。
+详见 [ProTable - valueType 展示类型](/component/table-value-type)。
 
 ## 自定义表头/单元格
 
@@ -605,27 +250,6 @@ table/custom-render-jsx
 
 :::
 
-## 虚拟滚动
-
-> 完整配置见 [ProTable - 滚动、固定与虚拟滚动](/component/table-scroll-virtual)。
-
-虚拟滚动提升渲染速度，树形数据、展开内容、嵌套子表格、行列合并、自动行高、横向、纵向、吸顶、固定头、固定列等等一切都支持虚拟滚动。
-
-- 虚拟滚动一般用于超大数据渲染的场景，以提供更优的前端性能表现，设置 `virtual=true` 即可开启虚拟滚动模式，设置 `xVirtual=false` 可以关闭横向虚拟滚动。
-- 虚拟滚动根据表格高度计算渲染数据，所以必须设置 `scroll.y` 和 `height` 其中之一。
-
-:::demo
-
-table/virtual
-
-:::
-
-:::demo 固定列横向滚动对比：1000 行、8 列（左固定 Full Name/Age，右固定 Action，中间 Column 1-5），`scroll={ x: 2000, y: 400 }`，用于在同数据量下对比横向虚拟滚动与固定列跟随表现。
-
-table/virtual-large
-
-:::
-
 ## 分页配置
 
 组件默认开启了分页，你不但可以通过表格属性 `pagination` 配置显示或隐藏，还可以配置显示位置。你还可以配置 [Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api) 组件的其它部分属性。
@@ -641,310 +265,17 @@ table/pagination
 
 :::
 
-## 拖拽排序
+## 排序与过滤
 
-> 完整配置见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
+详见 [ProTable - 排序表格](/component/table-sort) 与 [ProTable - 过滤表格](/component/table-filter)。
 
-支持拖拽表格行调整顺序，支持拖拽表头调整列顺序。支持拖拽表头调整列宽。
+## 选择与提示栏
 
-- 设置列属性 `resizable = true`, 可以将列变成可拖拽改变宽度的列，通过设置 `minWidth`、`maxWidth` 控制列宽的最小宽度和最大宽度；拖拽调整后的宽度会始终被限制在该范围内。当有些列没有设置 width 时，该列将会是自动伸缩，其它可拖拽的列大小改变时，会重新计算自动伸缩列的宽度。已显式设置 width 的列会保持固定宽度，不会被容器宽度拉伸或分摊。
-- 设置列属性 `rowDrag = true`, 该列将添加拖拽图标。rowDrag 同样可以是一个返回 boolean 类型的函数，用来自定义不同的行是否允许 拖拽。
-- 设置表格属性 `columnDrag = true`,启用全列拖拽(选择、展开除外)。设置列属性 `drag = true`，单独控制某一列是否可以拖拽。
-- 组件内部默认使用当前单元格的内容显示提示，你可以使用 `rowDragGhost` 插槽自定义内容。
-- 使用 `rowDragEnd` 事件返回 `promise`，可以做行拖拽排序二次确认是否移动到目标位置。
-- 使用 `columnDragEnd` 事件返回 `promise`，可以做列拖拽排序二次确认是否移动到目标位置。
-- 行拖拽排序后，组件内部会修改数据源并更新页面显示；如需同步到外部数据源，请使用 `v-model:dataSource` 或监听 `@update:data-source` 自行维护。
+详见 [ProTable - 选择与提示栏](/component/table-selection)。
 
-::: tip
-拖拽是一个很酷的功能，但你要知道当用户刷新或重新获取数据后，状态会被重置，除非你开启了缓存，使用表格属性 `columns-state` 设置缓存及初始状态 `{persistenceType: 'localStorage',persistenceKey: 'dragable-local'}`。
+## 展开与树形
 
-注意：表头分组仅支持叶子节点拖拽修改列宽，表头分组仅支持一级节点拖拽排序。
-:::
-
-:::demo
-
-table/dragable
-
-:::
-
-## 树形拖拽排序
-
-> 完整配置见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
-
-对于带有 `children` 的树形数据，同样可以开启行拖拽排序。拖拽时既支持同层级子节点之间排序，也支持拖拽到其它节点的子节点中。组件内部会维护嵌套数据的位置。
-
-::::demo
-
-table/tree-dragable
-
-::::
-
-## 过滤和排序
-
-对某一列数据进行筛选，使用列的 `filter` 属性配置过滤控件：`filter: true` 按 `valueType` 推导控件，也支持对象配置（如 `filter: { fieldType: 'select', valueEnum: {...} }`）和函数简写 `filter: (value, record) => boolean`（等价于 `{ onFilter: fn }`，其余属性取默认值）。`filterIcon` 可自定义表头图标，`customFilterDropdown` 配合 `#customFilterDropdown` 插槽可自定义下拉内容。
-
-完整的过滤用法见 [过滤表格](./table-filter.md)。
-
-```ts
-{
-  dataIndex: 'status',
-  title: '状态',
-  valueType: 'select',
-  valueEnum: {
-    0: { text: '禁用' },
-    1: { text: '启用' },
-  },
-  filter: true,
-}
-```
-
-| 参数        | 说明                                              | 类型                                                                                                                                                                                         |
-| ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fieldType` | 过滤控件类型，默认从 `valueType` 推导，推导不出默认 `text` | `'text' \| 'textarea' \| 'password' \| 'digit' \| 'digitRange' \| 'date' \| 'dateRange' \| 'time' \| 'timeRange' \| 'select' \| 'radioGroup' \| 'checkboxGroup' \| 'switch' \| 'treeSelect' \| 'cascader'` |
-| `fieldProps`| 透传给对应 antd 组件的 props                       | `Record<string, any>`                                                                                                                                                                        |
-| `valueEnum` | 值枚举，用于 `select` / `radioGroup` / `checkboxGroup` / `treeSelect` / `cascader`                                                                                                            | `Record<string, ValueEnumType> \| ValueEnumType[] \| ((row) => Record<string, ValueEnumType>)`                                                                                              |
-| `defaultValue` | 默认值                                         | `any`                                                                                                                                                                                        |
-| `onFilter`  | 新版 `filter` 配置中的自定义前端过滤函数，每条记录调用一次                                          | `(value, record) => boolean`                                                                                                                                                                 |
-
-## `filter` 函数简写
-
-只需要自定义匹配逻辑时，直接把函数传给 `filter`，与 `sorter: (a, b) => number` 的写法一致：
-
-```ts
-{
-  dataIndex: 'name',
-  title: '姓名',
-  filter: (value, record) => record.name.startsWith(value),
-}
-```
-
-该写法等价于 `filter: { onFilter: ... }`。`fieldType` 仍从列 `valueType` 推导（推导不出默认 `text`），`fieldProps` / `valueEnum` / `defaultValue` 等属性均取默认值；需要配置这些属性时，请使用对象形式并把函数放在 `onFilter` 字段。
-
-## `filter` 简写与选项来源
-
-`filter` 也支持简写为 `true`，仅表示开启表头过滤。此时过滤控件类型仍由 `valueType` 推导（推导不出时默认 `text`），并不会因为是布尔列就固定为 `switch`。选择类控件的选项按以下优先级获取：
-
-1. `filter.valueEnum`
-2. `column.valueEnum`
-3. `filter.fieldProps.options`（`select` / `radioGroup` / `checkboxGroup` / `cascader`）或 `filter.fieldProps.treeData`（`treeSelect`）
-
-因此 `filter: true, valueType: 'select'` 的下拉选项来自列配置的 `valueEnum`；若未配置 `valueEnum`，下拉列表为空。
-
-```ts
-{
-  title: '状态',
-  dataIndex: 'status',
-  valueType: 'select',
-  valueEnum: {
-    0: { text: '禁用' },
-    1: { text: '启用' },
-  },
-  filter: true,
-}
-```
-
-未提供 `filter.onFilter` 时，根据 `fieldType` 自动匹配过滤规则：
-
-| fieldType                              | 匹配规则                          |
-| -------------------------------------- | --------------------------------- |
-| `text` / `textarea` / `password` / ... | 字符串包含（忽略大小写）          |
-| `digit`                                | 数值相等                          |
-| `digitRange` / `timeRange`             | 值在区间内                        |
-| `dateRange`                            | 按天比较，包含起止边界            |
-| `date` / `dateWeek` / `dateMonth` / `dateQuarter` / `dateYear` | 同一天 / 同一周 / 同一月 / 同一季度 / 同一年（统一按本地时区解析） |
-| `dateTime` / `dateTimeRange`           | 时间点相等 / 时间点在区间内       |
-| `select` / `radioGroup` / `switch`     | 单值相等                          |
-| `checkboxGroup` / `treeSelect` / `cascader` | 多值包含                     |
-
-空值记录（`null` / `undefined` / `''`）不会命中任何默认过滤规则；受控 `filters` 传入空数组（如 `{ status: [] }`）视为清除该列过滤。
-
-## 复杂 filter 配置
-
-当需要更精细的控制时，`filter` 可以传入对象，在不显式指定 `fieldType` 的情况下通过 `valueType` 推导控件类型，并配合 `fieldProps`、`defaultValue`、`onFilter` 等实现复杂过滤：
-
-```ts
-{
-  dataIndex: 'status',
-  title: '状态',
-  valueType: 'select',
-  valueEnum: {
-    0: { text: '禁用', value: 0 },
-    1: { text: '启用', value: 1 },
-  },
-  filter: {
-    // 透传给过滤控件的 props，例如多选、清除、占位提示
-    fieldProps: { mode: 'multiple', allowClear: true, placeholder: '请选择状态' },
-    // 默认过滤值：多选控件的值是数组，默认值也是数组，元素需与选项值类型一致
-    defaultValue: [1],
-    // 自定义前端过滤逻辑，value 为当前选中值组成的数组
-    onFilter: (value, record) => value.includes(record.status),
-  },
-}
-```
-
-> 对象形式的 `valueEnum` 若不指定 `value`，过滤选项的值是对象键（字符串，如 `'1'`），与数字类型的记录字段用 `includes` / `===` 比较会不相等；默认过滤规则按字符串比较，不受影响。
-
-```ts
-{
-  dataIndex: 'age',
-  title: '年龄',
-  valueType: 'digit',
-  filter: {
-    fieldProps: { placeholder: '请输入年龄' },
-    defaultValue: 18,
-  },
-}
-```
-
-```ts
-{
-  dataIndex: 'score',
-  title: '分数',
-  valueType: 'digit',
-  filter: {
-    // 需要区间过滤时显式覆盖 fieldType
-    fieldType: 'digitRange',
-    fieldProps: { placeholder: ['最小值', '最大值'] },
-  },
-}
-```
-
-- `fieldProps`: 透传给对应 antd 组件的 props。`allowClear: true` 会在控件内显示清除按钮，`mode: 'multiple'` 开启多选。
-- `defaultValue`: 默认过滤值，类型与过滤控件返回值一致（如多选为数组、区间为数组、单值为基本类型）。未使用表格级 `v-model:filters` 时生效；受控时请通过表格级 `filters` 设置初始值，不要与 `defaultFilters` 混用。
-- `onFilter`: 自定义前端过滤函数，`(value, record) => boolean`，返回 `true` 表示保留该条记录；`value` 为该列当前的过滤值（单值控件为基础类型，区间为 `[start, end]`，多选为数组），每条记录调用一次。未提供时按默认规则匹配。
-
-## 清除过滤
-
-- 控件内清除：通过 `filter.fieldProps.allowClear` 开启清除按钮，用户点击即可清空当前列过滤并立即生效。
-- 代码清除：使用表格级受控 `v-model:filters`，删除对应 `columnKey` 即可清空该列过滤。
-
-::::demo
-
-table/filter-advanced
-
-::::
-
-## 完整示例
-
-以下示例覆盖了常用的 `filter.fieldType` 类型：
-
-::::demo
-
-table/filter
-
-::::
-
-对某一列数据进行排序，通过指定列的 `sorter` 属性来指定需要排序的列。`sorter: function(rowA, rowB) { ... }`，rowA、rowB 为比较的两个行数据。
-`sorter` 支持对象形式 `{ compare?, multiple?, directions?, showTooltip? }`：`compare` 配置本地排序逻辑，`multiple` 配置多列排序优先级（数字，越大优先级越高），`directions` 配置排序切换顺序（默认 `['asc', 'desc']`），`showTooltip` 配置表头下一次排序的 tooltip 提示（`boolean | TooltipProps`，未设置时回退到表格级 `showSorterTooltip`）。只有对象形式的 `sorter` 才能配置 `directions` 与 `showTooltip`，`sorter: true` 和 `sorter: function` 写法不支持。
-
-::: tip
-表格使用 `request` 获取数据时，`sorters` 和 `filters` 值会传递给 `request` 函数，需要配合远程服务使用。`request` 的第 2 个参数 `sorters` 是 `Sorters` map（`{ [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`）；第 3 个参数 `filters` 为 `{ [columnKey]: value }`，其中 `value` 的形态与表格级 `filters` 一致（对外格式化后的控件值，未过滤为 `null`）。
-:::
-
-:::demo
-
-table/sorter-filter
-
-:::
-
-## 受控过滤与排序
-
-通过表格属性 `filters` / `sorters` 在表格级别统一控制过滤和排序状态。
-
-- `filters` / `defaultFilters`：表格级受控 / 默认过滤值，格式为 `TableFilters = Record<string, ColumnFilterValue>`。`filter` 配置列的 `value` 为控件值：单值控件为基础类型，区间为 `[start, end]`，多选为数组；清除后为 `null`。受控值优先：只要传入 `filters`，`defaultFilters` 与列级 `filter.defaultValue` 就全部失效，也不会回写到外部 ref；需要初始值时请初始化 `filters` 本身。
-- `sorters` / `defaultSorters`：表格级受控 / 默认排序状态，格式为 `Sorters = { [columnKey]: 'asc' | 'desc' }`，键为列 `columnKey`；通过 `v-model:sorters` 双向绑定，输出格式与 `update:sorters` 一致。
-- 通过 `v-model:filters` / `v-model:sorters` 或 `@update:filters` / `@update:sorters` 监听变化。
-- 过滤/排序状态存在初始值时（受控 `filters` / `sorters`，或非受控默认值）视为数据变化：会触发一次 `onChange`（`extra.action === 'init'`），后端模式下的首次 `request` 也会携带归一化后的过滤/排序值；`onFiltersChange` / `onSortersChange` 不因初始化触发。
-
-日期时间类过滤值（`date` / `dateRange` / `dateTime` / `dateTimeRange` / `time` / `timeRange` 等）对外统一按 `dateFormatter` 格式化，不再输出 dayjs 对象：默认 `'string'` 按列 `valueType` 选格式（`time` → `HH:mm:ss`，`dateTime` → `YYYY-MM-DD HH:mm:ss`，其余 → `YYYY-MM-DD`）；`'number'` 输出时间戳；`false` 保持原始值（显式不格式化）；函数形式由 `fn(dayjsValue, valueType, record, column)` 自定义。区间值 `[start, end]` 的每个元素分别转换。该规则作用于 `v-model:filters` / `update:filters`、`onFiltersChange`、`change` 第 2 参与 `request` 第 3 参 `filters`；内部过滤匹配仍使用原始 dayjs 值，不受影响。
-
-**多列排序（方案 2）**：只有给列配置了 `sorter.multiple`（数字优先级）才允许多列排序。未配置 `sorter.multiple` 的列，即使在受控 `sorters` 中填入多个列，也**只生效第一个有排序的列**，其余被忽略。该规则同时适用于受控（`sorters`）与非受控（`defaultSorters`），用户点击与外部设置均遵循。
-
-示例中隐藏了查询表单与工具栏，仅展示表格级受控能力。
-
-::::demo
-
-table/table-level-state
-
-::::
-
-## 可选择
-
-> 完整配置见 [ProTable - 选择与提示栏](/component/table-selection)。
-
-在涉及到表单选择、或批量操作场景中，可在数据行前直接单选或多选操作对象。
-
-第一列是联动的选择框。可以通过表格属性 `rowSelection.type` 属性指定选择类型，默认为 `checkbox`。
-
-根据 HTML 标准规范，Radio 选择后是不可以置空的，但的确有置空这类业务需求，我们提供了 `rowSelection.allowCancelRadio` 可以配置是否允许取消选择 Radio。
-
-在 `rowSelection` 中配置 `selectRowByClick: true` 后，点击整行即可切换选中状态（默认不开启；也可由 `ProConfigProvider.table.selectRowByClick` 提供全局默认，实例显式值优先）；选择框、展开图标、编辑输入框和拖拽手柄的点击不会触发。
-
-多选模式下，选中行时默认显示 `alert`，通过 `alertInfo` 和 `alertActions` 插槽自定义 `alert`；设置 `always-show-alert="false"` 可关闭提示栏。
-
-设置表格属性 `highlightSelectRow`，启用高亮选中行。
-
-:::demo
-
-table/selection
-
-:::
-
-## 受控选中与提示栏
-
-> 完整配置见 [ProTable - 选择与提示栏](/component/table-selection)。
-
-选中项支持 `v-model:selectedRowKeys`（优先级高于 `rowSelection.selectedRowKeys`），提示栏显隐支持 `v-model:showAlert`。
-
-实例方法 `setSelectedRowKeys(keys, rows?)` 以**覆盖**方式设置选中项（与 `v-model:selectedRowKeys` 语义一致），传入 `rows` 可用于跨分页回显；需要追加时应由调用方自行合并 keys，例如 `setSelectedRowKeys([...selectedRowKeys, ...extraKeys])`。`cleanSelected(keys?)` 清空全部或移除指定 key。两者都会触发 `update:selectedRowKeys` 与 `rowSelection.onChange`，因此受控用法同样生效。
-
-选中项由空变为非空时，内部会自动把 `showAlert` 置为 `true`；清空选中时置为 `false`。也可以手动关闭提示栏，此时保留选中项但不展示提示栏。
-
-:::demo
-
-table/controlled-selection
-
-:::
-
-## 树形结构
-
-> 完整配置见 [ProTable - 展开与树形表格](/component/table-expand)。
-
-表格支持树形数据的展示，当数据中有 `children` 字段时会自动展示为树形表格，如果不需要或配置为其他字段可以用 `childrenColumnName` 进行配置。
-
-设置表格属性 `indentSize` 以控制每一层的缩进宽度。
-
-当表格内容较多不能一次性完全展示时，通过 `expandedRowRender` 插槽可以添加可展开的额外内容 `#expandedRowRender="{ record }"`，树形表格和可展开表格不能同时使用。
-
-:::demo
-
-table/expand-tree
-
-:::
-
-## 轮询更新数据
-
-> 完整配置见 [ProTable - 远程数据加载](/component/table-request)。
-
-配置表格属性 `polling` 可开启定时轮询请求，`polling` 最低不能小于 `2000` ms。轮询模式下不显示 loading。
-
-:::demo
-
-table/polling
-
-:::
-
-## 列状态保持
-
-> 完整配置见 [ProTable - 列宽、拖拽与列状态](/component/table-column-drag)。
-
-配置表格属性 `columnsState` 让用户对列宽、顺序等设置进行持久化缓存。`persistenceType` 支持 `localStorage` 和 `sessionStorage`。列顺序持久化需开启 `columnDrag`，列宽持久化需开启 `columnResizable` 或为列设置 `resizable`。
-
-:::demo
-
-table/columns-state
-
-:::
+详见 [ProTable - 展开与树形表格](/component/table-expand)。
 
 ## 上下文菜单
 
@@ -962,7 +293,7 @@ table/context-menu
 
 ### Props
 
-> 仅列出核心通用 props；其余按主题见 [专题文档](#专题文档) 对应子文档的「相关 API」。
+> 仅列出核心通用 props；其余按主题见侧边栏「表格」分组对应子文档的「相关 API」。
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
@@ -1093,7 +424,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | customHeaderCell           | 设置头部单元格属性                                                                                                                                                                                                                           | `Function(column)`                                                                                               | -                 |
 | customRender               | 生成复杂数据的渲染函数，参数分别为当前行的值，当前行数据，行索引，@return 里面可以设置表格行/列合并,可参考 demo 表格行/列合并                                                                                                                | `(opt: { value, text, record, index, column, startEdit, stopEdit, saveEdit, isEditing }) => any \| RenderedCell` | -                 |
 | editable                   | 可编辑单元格配置，`true` 使用默认编辑器，[配置项](/component/table-editable)                                                                                                                                                              | `boolean \| EditableColumnConfig`                                                                                | -                 |
-| summary                    | 列级总结栏配置，`true` 自动对当前列求和。完整字段见 [总结栏单元格配置](#总结栏单元格配置)                                                                 | `boolean \| TableColumnSummaryConfig`                                                                             | -            |
+| summary                    | 列级总结栏配置，`true` 自动对当前列求和。完整字段见 [总结栏](/component/table-summary)                                                                        | `boolean \| TableColumnSummaryConfig`                                                                             | -            |
 | rowDrag                    | 当前列添加拖拽手柄                                                                                                                                                                                                                           | `boolean \| (arg: { record: RecordType; column: ColumnType }) => boolean`                                        | -                 |
 | drag                       | 当前列允许拖拽排序，配合表格 `columnDrag` 属性使用                                                                                                                                                                                           | `boolean`                                                                                                        | -                 |
 | flex                       | CSS flex-grow 值，用于 flex 布局时列宽分配                                                                                                                                                                                                   | `number`                                                                                                         | -                 |
