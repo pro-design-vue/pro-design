@@ -210,3 +210,12 @@ type Request = (
 | filterIcon | 自定义表头过滤图标 | `({ filtered, column }: { filtered: boolean; column?: ColumnType }) => VNodeChild` |
 | filterDropdownOpen / onFilterDropdownOpenChange | 受控筛选下拉展开状态 / 回调 | `boolean` / `(open: boolean) => void` |
 | customFilterDropdown | 启用 `#customFilterDropdown` 插槽自定义下拉 | `boolean` |
+
+### 插槽
+
+| 名称 | 说明 | 参数 |
+| --- | --- | --- |
+| customFilterDropdown | 自定义筛选菜单，需配合 `column.customFilterDropdown` | [FilterDropdownProps](/component/table#filterdropdownprops) |
+| customFilterIcon | 自定义筛选图标 | `{ filtered, column }` |
+| menuPopup | 自定义筛选菜单弹出内容 | `{ column }` |
+| menuIcon | 自定义筛选菜单图标 | `{ column, filtered }` |

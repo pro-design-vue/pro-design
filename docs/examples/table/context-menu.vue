@@ -32,7 +32,6 @@ const dataSource = ref(
     :tool-bar="false"
     bordered
     row-key="id"
-    has-contextmenu-popup
     :max-height="400"
   >
     <template #contextmenuPopup="{ record, hidePopup }">

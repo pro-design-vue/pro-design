@@ -322,7 +322,7 @@ table 侧 6 处 `ant-design-vue/es/*` 导入中，5 处为纯类型且公开入�
 | **B 数据层性能** | `rawData` 由全表 `cloneDeep` 改为浅拷贝数组（编辑链路本就按行不可变替换）；外层布尔 deep watch 去除；`useRowSelection.ts` 5 个汇总 ref 移出逐行循环并修正 `maxLevel` 只增不减；`useFilter.ts` 比较剔除 column 对象引用 | 21/21 perf 无退化；`useKVMap` `flush:'sync'` 经 `editable-regression.test.ts` 验证为契约，保留 |
 | **C API 与类型** | `TableExposeType` 补 `setSelected`、DOM ref 改可选；`page/index.ts` 导出 `src/types.ts`；`getSortData` 导出以便测试 | typecheck 3/3 |
 | **D 包与 CI** | 主包补 `files`、修正 `sideEffects` 与 `unpkg`/`jsdelivr` 指向压缩产物；`theme-chalk` 与 `build-constants` 补 `private`/`version`/有效 `main`；CI 增加 `test:perf`、`changeset status`、critical `audit`、`publint` 门禁；`lint` 扩展至 `./scripts` | lint 0 告警 |
-| **E 发布链路** | 两份 changeset 目标改 `'pro-design-vue': major`（`changeset status` 实测输出 `major - pro-design-vue`）；版本统一 `2.0.0`；`release.ts` 发布前调用 `gen:version`；docs 依赖改 `workspace:*` 且生产/开发统一走本地源码别名；`scripts/test.sh` 移除 `pnpm i pro-design-vue@latest`；新增 [迁移指南](/advanced/migration-v2) 与 2.0.0 CHANGELOG（同步两处 skill） | `changeset status` 通过 |
+| **E 发布链路** | 两份 changeset 目标改 `'pro-design-vue': major`（`changeset status` 实测输出 `major - pro-design-vue`）；版本统一 `2.0.0`；`release.ts` 发布前调用 `gen:version`；docs 依赖改 `workspace:*` 且生产/开发统一走本地源码别名；`scripts/test.sh` 移除 `pnpm i pro-design-vue@latest`；新增 [迁移指南](/guide/advanced/migration-v2) 与 2.0.0 CHANGELOG（同步两处 skill） | `changeset status` 通过 |
 | **E 安全债** | 根 `package.json` `pnpm.overrides` 追加 `cross-spawn: ^7.1.0`、`tar: ^7.5.19`（7.x 内兼容升级） | critical 2→0，high 41→32 |
 | **F 测试补全** | 新增 `component-exports.test.ts`（15 目录/23 注册/静态属性/版本/注册表/自定义 children 排序 6 例）与 `components-behavior.test.ts`（button/counter/spinner/slot/config-provider 5 例）；`test:unit` 覆盖新增目录；更新 `releaseAutomation.test.ts` 适配 workspace 依赖 | **562/562 单测、21/21 perf** |
 

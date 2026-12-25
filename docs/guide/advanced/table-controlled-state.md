@@ -30,7 +30,7 @@ outline: deep
 ## 与 `request` 的初始化语义
 
 1. 首次挂载时，若 `defaultFilters` / `defaultSorters` 有有效值，或以受控方式传入了 `filters` / `sorters`，组件会以合并后的初始分页、筛选、排序参数发起首次 `request`，并以 `action: 'init'` 触发一次 `onChange`（保证外部状态与请求参数一致）。
-2. `manual` / `manualRequest` 为 `true` 时不自动发起请求，需调用实例 `reload()`。
+2. `manual` 为 `true` 时不自动发起请求，需调用实例 `reload()`。
 3. 任一受控状态变化后，组件会以最新状态重新调用 `request`；前端分页 / 前端筛选排序（`remoteFilterSort` 为 `false` 且非 `request` 模式）则在本地数据管线上生效。
 
 ## 全局配置合并规则

@@ -1,0 +1,65 @@
+---
+title: ProTable - 展开与树形表格
+outline: deep
+---
+
+# ProTable - 展开与树形表格
+
+表格支持树形数据展示与额外展开行。树形数据依赖 `children` 字段自动识别，也可通过 `childrenColumnName` 指定其他字段。
+
+## 树形结构
+
+当数据中包含 `children` 字段时会自动展示为树形表格，如需更换字段名或关闭，使用 `children-column-name`。设置 `indent-size` 控制每一层的缩进宽度（px）。
+
+展开图标的位置与样式可通过 `expand-fixed`、`expand-column-index`、`expand-icon-type`、`expand-column-width`、`expand-icon` 等配置，或直接用同名插槽；设置 `expand-row-by-click` 可点击行展开，`row-expandable` 控制特定行是否允许展开。
+
+:::demo
+
+table/expand-tree
+
+:::
+
+## 额外展开行
+
+当表格内容较多不能一次性展示时，通过 `expanded-row-render` 属性或 `#expandedRowRender` 插槽添加可展开的额外内容 `#expandedRowRender="{ record }"`。树形表格和可展开表格不能同时使用。
+
+展开行支持 `v-model:expanded-row-keys` 受控，以及 `default-expanded-row-keys` / `default-expand-all-rows` 默认值。
+
+## 相关 API
+
+### 表格属性
+
+| 名称 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| children-column-name | 指定树形结构的列名 | `string` | `children` |
+| indent-size | 展示树形数据时每层缩进宽度，以 px 为单位 | `number` | `15` |
+| default-expand-all-rows | 初始时是否展开所有行 | `boolean` | `false` |
+| default-expanded-row-keys | 默认展开的行 | `string[]` | - |
+| expanded-row-keys | 展开的行，控制属性，支持 `v-model:expandedRowKeys` | `string[]` | - |
+| expand-fixed | 控制展开图标是否固定，可选 `true` / `left` / `right` | `boolean \| string` | `false` |
+| expand-row-by-click | 通过点击行来展开子行 | `boolean` | `false` |
+| expand-icon-column-index | 自定义展开按钮的列顺序，`-1` 时不展示 | `number` | - |
+| expand-column-width | 展开列的宽度 | `number` | `48` |
+| expand-icon-type | 展开图标样式 | `'default' \| 'arrow'` | `'default'` |
+| expanded-row-render | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any` | - |
+| expand-icon | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先 | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any` | - |
+| row-expandable | 设置是否允许行展开 | `(record) => boolean` | - |
+
+> `expandFixed` 设为 `true` 或 `left` 且 `expandIconColumnIndex` 未设置或为 `0` 时开启左固定；设为 `true` 或 `right` 且 `expandIconColumnIndex` 为表格列数时开启右固定。
+
+### 事件
+
+| 名称 | 说明 | 类型 |
+| --- | --- | --- |
+| expand | 点击展开图标时触发 | `(expanded, record) => void` |
+| expandedRowsChange | 展开的行变化时触发 | `(expandedRows) => void` |
+| update:expandedRowKeys | 展开行变化时触发，支持 `v-model:expandedRowKeys` | `(expandedRowKeys: Key[]) => void` |
+
+### 插槽
+
+| 名称 | 说明 | 参数 |
+| --- | --- | --- |
+| expandedRowRender | 额外的展开行 | `{ record, index, indent, expanded }` |
+| expandIcon | 自定义展开图标 | `{ prefixCls, expanded, record, expandable, onExpand }` |
+
+> `expandIcon`、`expandedRowRender` 同名属性优先级高于插槽。
