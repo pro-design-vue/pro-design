@@ -9,7 +9,7 @@ import type { ColumnsState, DensitySize, ProTableProps } from '../components/int
 import type { Ref, InjectionKey, ComputedRef } from 'vue'
 
 import { computed, provide, inject, watch, ref } from 'vue'
-import { useMergedState, useState } from '@pro-design-vue/hooks'
+import { useMergedState } from '@pro-design-vue/hooks'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { buildDefaultColumnKeyMap } from '../utils/buildDefaultColumnKeyMap'
 
@@ -17,8 +17,6 @@ export type ContainerContextProps = {
   props: ProTableProps
   tableSize: Ref<DensitySize>
   hasFullScreen: Ref<boolean>
-  scrollViewportHeight: Ref<number>
-  setScrollViewportHeight: (val: number) => void
   setTableSize: (val: DensitySize) => void
   sortKeyColumns: Ref<string[]>
   setSortKeyColumns: (keys: string[]) => void
@@ -36,7 +34,6 @@ export const useContainer = (props: ProTableProps): ContainerContextProps => {
   const hasFullScreen = ref(false)
   const { componentSize, table } = useProConfigInject()
   const sortKeyColumns = ref<string[]>([])
-  const [scrollViewportHeight, setScrollViewportHeight] = useState(0)
   const [tableSize, setTableSize] = useMergedState<DensitySize>(
     () => props.size ?? table?.value?.size ?? componentSize?.value ?? 'middle',
     {
@@ -143,8 +140,6 @@ export const useContainer = (props: ProTableProps): ContainerContextProps => {
     hasFullScreen,
     rootDomRef,
     tableSize,
-    scrollViewportHeight,
-    setScrollViewportHeight,
     setTableSize,
     sortKeyColumns,
     setSortKeyColumns: (keys: string[]) => {

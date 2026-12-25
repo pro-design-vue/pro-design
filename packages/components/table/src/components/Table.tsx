@@ -22,7 +22,6 @@ import { useFetchData } from '../hooks/useFetchData'
 import { useContainer } from '../hooks/useContainer'
 import { isObject, omit } from '@pro-design-vue/utils'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
-import { isMacOsUserAgent, isIOSUserAgent } from '../utils/browser'
 import ProTableCore from './ProTableCore.vue'
 import ToolBar from './ToolBar/ToolBar.vue'
 import Alert from './Alert.vue'
@@ -58,7 +57,6 @@ export default defineComponent({
     const tableRef = ref()
     const { table, dark } = useProConfigInject()
     const prefixCls = usePrefixCls('table')
-    const isApple = isMacOsUserAgent() || isIOSUserAgent()
     const { hoverRowKey } = useProvideHover({
       rowHoverDelay: computed(() => props.rowHoverDelay),
       rowHover: computed(() => props.rowHover ?? table?.value?.rowHover),
@@ -269,12 +267,7 @@ export default defineComponent({
 
     const [formAction, setFormAction] = useState<ProFormActionType>()
 
-    const { tableHeight, calcTableHeight } = useProTableHeight({
-      props,
-      counter,
-      tableRef,
-      isApple,
-    })
+    const { tableHeight, calcTableHeight } = useProTableHeight({ props, counter, tableRef })
 
     /** 稳定的 actions 引用，避免每次 render 生成新对象导致工具栏及其插槽整体重渲染 */
     const toolbarActions = {

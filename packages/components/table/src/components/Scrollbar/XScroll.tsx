@@ -18,14 +18,12 @@ import { useInjectTableLayout } from '../context/domains'
 import { useHScrollSyncInject } from '../../hooks/useHScrollSync'
 import { isMacOsUserAgent, isIOSUserAgent } from '../../utils/browser'
 import { addClass, removeClass } from '../../utils/class'
-import { useInjectContainer } from '../../hooks/useContainer'
 import type { CSSProperties } from 'vue'
 
 export default defineComponent({
   props: { onlyAutoShow: { type: Boolean }, notShowAuto: { type: Boolean } },
   setup: (props) => {
     const tableContext = useInjectTableLayout()
-    const counter = useInjectContainer()
     const prefixCls = computed(() => `${tableContext.prefixCls.value}`)
     const scrollViewportRef = ref<HTMLDivElement>()
     const rootRef = ref<HTMLDivElement>()
@@ -105,7 +103,6 @@ export default defineComponent({
             // 与表头/body 的原生滚动同走同步路径，避免自定义滚动条慢一帧造成错位
             addHScrollDom(dom)
             dom.addEventListener('scroll', onScroll, { passive: true })
-            counter.setScrollViewportHeight(dom.getBoundingClientRect()?.height || 0)
           }
         },
         { immediate: true },
