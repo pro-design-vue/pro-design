@@ -12,6 +12,7 @@ export * from '@pro-design-vue/constants'
 export * from '@pro-design-vue/directives'
 export * from '@pro-design-vue/hooks'
 export * from './make-installer'
+export * from './resolver'
 
 export const install = installer.install
 export const version = installer.version

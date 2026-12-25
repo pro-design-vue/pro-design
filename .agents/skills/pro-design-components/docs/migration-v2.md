@@ -48,3 +48,29 @@ const sorters = ref<Record<string, 'asc' | 'desc' | null>>({ age: 'asc' })
 - 删除 `FormList` 拼写错误的 `after-remvoe` 事件（请使用 `after-remove`）与未实现的 `FieldType.EDITOR` 枚举及其 props 映射。
 - form 侧不再在运行时导入 table：`ProForm` 的 `editableTable` 字段由引入主包时自动注册；若采用细粒度按需引入，需一并引入 `ProTable`。
 - 发布包新增 `files` 清单与修正后的 `sideEffects`；`unpkg` / `jsdelivr` 指向压缩产物 `dist/index.full.min.js`。
+
+## 按需引入与组件级样式
+
+2.0 恢复了组件级样式构建，10 个带独立样式的组件（cropper / drawer / form / icon / layout / loading / modal / page / spinner / table）各自输出 `theme-chalk/pro-<name>.css` 与 `es|lib/components/<name>/style` 入口。
+
+配合 `unplugin-vue-components` 可自动按需引入组件与样式：
+
+```ts
+// vite.config.ts
+import Components from 'unplugin-vue-components/vite'
+import { ProDesignVueResolver } from 'pro-design-vue'
+
+export default defineConfig({
+  plugins: [Components({ resolvers: [ProDesignVueResolver()] })],
+})
+```
+
+手动按需引入时，先引入一次全局基础样式，再按需引入组件样式：
+
+```ts
+import 'pro-design-vue/theme-chalk/css-var.css'
+import 'pro-design-vue/theme-chalk/base.css'
+import 'pro-design-vue/es/components/table/style'
+```
+
+`ProDesignVueResolver({ importStyle: false })` 可关闭自动样式注入，交由业务自行管理样式顺序。

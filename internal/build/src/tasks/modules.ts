@@ -96,5 +96,5 @@ async function buildModulesStyles() {
 
 export const buildModules: TaskFunction = series(
   withTaskName('buildModulesComponents', buildModulesComponents),
-  // withTaskName('buildModulesStyles', buildModulesStyles),
+  withTaskName('buildModulesStyles', buildModulesStyles),
 )

@@ -32,6 +32,15 @@
       "types": "./lib/index.d.ts",
       "require": "./lib/index.js"
     },
+    "./es/*/style": {
+      "types": "./es/*/style/index.d.ts",
+      "import": "./es/*/style/index.mjs"
+    },
+    "./lib/*/style": {
+      "types": "./lib/*/style/index.d.ts",
+      "require": "./lib/*/style/index.js"
+    },
+    "./theme-chalk/*.css": "./theme-chalk/*.css",
     "./es/*.mjs": {
       "types": "./es/*.d.ts",
       "import": "./es/*.mjs"
@@ -82,8 +91,11 @@
   ],
   "sideEffects": [
     "dist/*",
+    "es/components/*/style/*",
+    "lib/components/*/style/*",
     "es/**/*.css",
     "lib/**/*.css",
+    "theme-chalk/*.css",
     "theme-chalk/**/*.css",
     "theme-chalk/src/**/*.less"
   ],
