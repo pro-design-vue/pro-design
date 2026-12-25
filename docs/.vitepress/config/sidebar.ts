@@ -81,7 +81,7 @@ function getComponentSidebar(): DefaultTheme.SidebarItem[] {
       ],
     },
     {
-      text: '高级',
+      text: '表格',
       items: [
         { text: 'ProTable - 高级表格', link: '/table' },
         { text: 'ProTable - 排序表格', link: '/table-sort' },
@@ -95,6 +95,11 @@ function getComponentSidebar(): DefaultTheme.SidebarItem[] {
         { text: 'ProTable - 远程数据加载', link: '/table-request' },
         { text: 'ProTable - 查询表单与工具栏', link: '/table-toolbar-search' },
         { text: 'ProTable - 列宽、拖拽与列状态', link: '/table-column-drag' },
+      ],
+    },
+    {
+      text: '表单',
+      items: [
         { text: 'ProForm - 高级表单', link: '/form' },
         { text: 'ProModalForm - 浮层表单', link: '/modal-form' },
         { text: 'ProQueryFilter - 筛选表单', link: '/query-filter' },
