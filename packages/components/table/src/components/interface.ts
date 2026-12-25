@@ -1,10 +1,9 @@
-import type { TooltipProps } from 'ant-design-vue/es/tooltip'
-import type { SpinProps } from 'ant-design-vue/es/spin'
+import type { TooltipProps, SpinProps } from 'ant-design-vue'
 import type { CSSProperties, ExtractPropTypes, HTMLAttributes, PropType, Ref, VNode } from 'vue'
 import type { INTERNAL_SELECTION_ITEM } from '../hooks/useRowSelection'
 import type { DOWN, LEFT, RIGHT, UP } from './Drag/constant'
 import type { TablePaginationConfig, TablePaginationPosition } from './PaginationConfig'
-import type { InputProps } from 'ant-design-vue/es/input'
+import type { InputProps } from 'ant-design-vue'
 import type { UseFetchDataAction } from '../hooks/useFetchData'
 import type { CardProps, PopoverProps } from 'ant-design-vue'
 import type {
@@ -341,8 +340,10 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   pagination: {
+    // 默认 undefined 以让 ConfigProvider 全局 pagination 生效；false 为显式关闭。
+    // 实际渲染用的分页配置由 useFetchData 兜底为默认 PageInfo 后下传。
     type: [Boolean, Object] as PropType<false | TablePaginationConfig>,
-    default: () => ({}),
+    default: undefined,
   },
   direction: {
     type: String as PropType<'rtl'>,
@@ -357,8 +358,9 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     default: undefined,
   },
   sticky: {
+    // 默认 undefined：让 ConfigProvider 全局 sticky 生效；normalizeSticky 仍将 undefined 视为默认开启
     type: [Boolean, Object] as PropType<boolean | TableStickyConfig>,
-    default: true,
+    default: undefined,
   },
   selectedRowKeys: {
     type: Array as PropType<Key[]>,
@@ -1023,9 +1025,9 @@ export interface TableExposeType {
   scrollTo: (pos: string | Position, behavior: 'auto' | 'smooth') => void
   scrollLeft?: number
   scrollTop?: number
-  bodyRef: HTMLDivElement
-  rootRef: HTMLDivElement
-  paginationRef: HTMLDivElement
+  bodyRef?: HTMLDivElement
+  rootRef?: HTMLDivElement
+  paginationRef?: HTMLDivElement
   formAction: ProFormActionType
   clearDataSource: () => void
   reload: (resetPageIndex?: boolean) => Promise<void>
@@ -1047,6 +1049,7 @@ export interface TableExposeType {
   addEditRow: (record: DefaultRecordType, position?: 'top' | 'bottom') => boolean
   removeEditRow: (rowKey: Key) => boolean
   cleanSelected: (keys?: Key[]) => void
+  setSelected: (keys: Key[], rows?: []) => void
 }
 export interface DragRowsHandleInfo {
   y: number

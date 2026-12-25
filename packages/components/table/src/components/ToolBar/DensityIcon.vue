@@ -10,7 +10,7 @@ import { defineComponent, h, computed } from 'vue'
 import { Dropdown, Tooltip, Menu } from 'ant-design-vue'
 import { ColumnHeightOutlined } from '@ant-design/icons-vue'
 import { useInjectContainer } from '../../hooks/useContainer'
-import { useIntl } from '../../../../config-provider'
+import { useIntl } from '@pro-design-vue/components/config-provider'
 import type { DensitySize } from '../interface'
 
 export default defineComponent({

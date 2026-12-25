@@ -9,7 +9,7 @@
 import { computed, defineComponent, h } from 'vue'
 import { Tooltip } from 'ant-design-vue'
 import { FullscreenExitOutlined, FullscreenOutlined } from '@ant-design/icons-vue'
-import { useIntl } from '../../../../config-provider'
+import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useInjectContainer } from '../../hooks/useContainer'
 
 export default defineComponent({

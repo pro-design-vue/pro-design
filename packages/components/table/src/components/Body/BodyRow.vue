@@ -223,7 +223,7 @@ export default defineComponent({
     })
 
     const selectRowByClick = computed(
-      () => tableContext.props.selectRowByClick ?? table?.value?.selectRowByClick,
+      () => tableContext.props.selectRowByClick ?? table?.value?.selectRowByClick ?? false,
     )
 
     const isExpanded = ref(false)
@@ -267,7 +267,7 @@ export default defineComponent({
 
     const isSelected = computed(() => {
       const highlightSelectRow =
-        tableContext.props.highlightSelectRow ?? table?.value?.highlightSelectRow
+        tableContext.props.highlightSelectRow ?? table?.value?.highlightSelectRow ?? false
       return (
         highlightSelectRow && tableContext.selection.derivedSelectedKeySet.value.has(props.rowKey!)
       )
@@ -385,7 +385,7 @@ export default defineComponent({
       handleCellHover,
       handleClick: (event: any) => {
         const expandRowByClick =
-          tableContext.props.expandRowByClick ?? table?.value?.expandRowByClick
+          tableContext.props.expandRowByClick ?? table?.value?.expandRowByClick ?? false
         expandRowByClick && mergedExpandable.value && onInternalTriggerExpand(props.record, event)
         if (selectRowByClick.value && tableContext.mergedRowSelection.value) {
           tableContext.selection.toggleRowSelectionByClick(props.rowKey, event)

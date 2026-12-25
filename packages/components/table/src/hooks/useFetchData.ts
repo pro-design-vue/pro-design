@@ -5,7 +5,7 @@
  * @LastEditTime: 2026-05-08 17:17:40
  * @Description:
  */
-import type { SpinProps } from 'ant-design-vue/es/spin'
+import type { SpinProps } from 'ant-design-vue'
 import type { ComputedRef, Ref } from 'vue'
 import type { RequestData, ProTableProps, Sorters, TableFilters } from '../components/interface'
 import type { IntlType } from '@pro-design-vue/components/config-provider'
@@ -159,15 +159,17 @@ export const useFetchData = (
   )
 
   const contextPagination = computed(() => table?.value?.pagination)
+  // 合并规则（与其他全局字段的「实例 > 全局」浅覆盖不同）：
+  // pagination 是唯一做深合并的字段，实例未显式配置时回落到全局配置。
+  // interface.ts 已将 pagination 默认改为 undefined，故下方回落分支真实可达。
   const contextTablePagination = computed(() => {
     if (props.pagination === false) {
       return false
     }
     if (props.pagination && contextPagination.value) {
       return merge({}, contextPagination.value, props.pagination)
-    } else {
-      return props.pagination ?? contextPagination.value
     }
+    return props.pagination ?? contextPagination.value
   })
 
   const [pagination, setPagination] = useMergedState<PageInfo>(

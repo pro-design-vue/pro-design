@@ -96,6 +96,7 @@ export const useProvideEditable = (
 ) => {
   const config = computed(() => getTableEditable(props.editable))
   const { table: globalTableConfig } = useProConfigInject()
+  // 合并规则：实例 editable.editErrorDisplay > 全局 table.editErrorDisplay > 'tooltip'
   const errorDisplay = computed<EditErrorDisplay>(
     () => config.value?.editErrorDisplay ?? globalTableConfig?.value?.editErrorDisplay ?? 'tooltip',
   )

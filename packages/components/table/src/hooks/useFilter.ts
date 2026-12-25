@@ -405,6 +405,20 @@ export function getFilterData<RecordType>(
   }, data)
 }
 
+/** 只比较过滤状态的实际值，避免对携带 render/sorter 的 column 对象做深比较 */
+function isSameFilterStates<RecordType>(
+  a: FilterState<RecordType>[],
+  b: FilterState<RecordType>[],
+): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      (state, index) =>
+        state.key === b[index]!.key && isEqual(state.filteredKeys, b[index]!.filteredKeys),
+    )
+  )
+}
+
 export declare function getNewColumnsByFilters<RecordType>(
   columns: ColumnsType<RecordType>,
   filterStates: FilterState<RecordType>[],
@@ -501,7 +515,7 @@ export default function useFilter<RecordType = DefaultRecordType>(
       })
       // 受控时同步内部状态：changeFilter 以内部状态为基准生成 update:filters，
       // 否则其他列已生效的受控值会在事件载荷中丢失
-      if (!(filtStates.value === newFilterStates || isEqual(filtStates.value, newFilterStates))) {
+      if (!(filtStates.value === newFilterStates || isSameFilterStates(filtStates.value, newFilterStates))) {
         filtStates.value = newFilterStates
       }
     } else {
@@ -512,7 +526,7 @@ export default function useFilter<RecordType = DefaultRecordType>(
         return existing ? existing : state
       })
     }
-    if (!(filterStates.value === newFilterStates || isEqual(filterStates.value, newFilterStates))) {
+    if (!(filterStates.value === newFilterStates || isSameFilterStates(filterStates.value, newFilterStates))) {
       filterStates.value = newFilterStates
     }
 

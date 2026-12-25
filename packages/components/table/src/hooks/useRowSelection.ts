@@ -118,6 +118,7 @@ export default function useSelection<RecordType = DefaultRecordType>(
     let newAllDisabledAndChecked = true
     let newCheckedCurrentAll = true
     let newCheckedCurrentSome = false
+    let newMaxLevel = 0
     configRef.pageDataRowKeys.value.forEach((rowKey) => {
       const flatRecord = keyEntities[rowKey]!
       const { level } = flatRecord
@@ -141,13 +142,15 @@ export default function useSelection<RecordType = DefaultRecordType>(
       }
       levelEntities.value.set(level, dataEntitySet)
       dataEntitySet.add(flatRecord)
-      allDisabled.value = newAllDisabled
-      allDisabledAndChecked.value = newAllDisabledAndChecked
-      allDisabledSomeChecked.value = newAllDisabledSomeChecked
-      checkedCurrentAll.value = newCheckedCurrentAll
-      checkedCurrentSome.value = newCheckedCurrentSome
-      maxLevel.value = Math.max(maxLevel.value, level)
+      if (level > newMaxLevel) newMaxLevel = level
     })
+    // 汇总态写入移出循环：避免逐行触发 5 次响应式更新，且 maxLevel 随数据重算而非只增不减
+    allDisabled.value = newAllDisabled
+    allDisabledAndChecked.value = newAllDisabledAndChecked
+    allDisabledSomeChecked.value = newAllDisabledSomeChecked
+    checkedCurrentAll.value = newCheckedCurrentAll
+    checkedCurrentSome.value = newCheckedCurrentSome
+    maxLevel.value = newMaxLevel
   })
 
   watchEffect(() => {

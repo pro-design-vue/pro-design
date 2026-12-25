@@ -307,9 +307,6 @@ const useCellProps = ({
         cached.savingRowKeys === savingRowKeysValue
       ) {
         rawAllCellProps[rowKey] = cached.cellProps
-        if (cached.hasRowSpan) {
-          rawRowSpanInfo[rowKey] = true
-        }
         rowColumnsMap.set(rowKey, cached.centerColumns)
         continue
       }

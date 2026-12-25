@@ -363,6 +363,8 @@ const useColumnDragHandler: ({
       domRef.value.removeEventListener('touchstart', onTouchStart)
     }
     raf.cancel(rafFrame)
+    clearInterval(clientXTimer)
+    clearTimeout(scrollTimer)
     render(null, dragGhostDom)
   })
 

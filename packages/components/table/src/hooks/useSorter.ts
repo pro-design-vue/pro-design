@@ -114,7 +114,7 @@ function getSortFunction<RecordType>(
   return false
 }
 
-function getSortData<RecordType>(
+export function getSortData<RecordType>(
   data: readonly RecordType[],
   sortStates: SortState<RecordType>[],
   childrenColumnName: string,
@@ -276,7 +276,9 @@ export default function useSorter<RecordType = DefaultRecordType>(
     }
   })
 
-  const sortedData = computed(() => getSortData(allData.value, sorterStates.value, 'children'))
+  const sortedData = computed(() =>
+    getSortData(allData.value, sorterStates.value, props.childrenColumnName || 'children'),
+  )
   const sorters = computed<Sorters>(() => generateSorters(sorterStates.value))
 
   return {

@@ -68,6 +68,7 @@ export default function useKVMap<RecordType = DefaultRecordType>(
       allDataRootRowKeysRef.value = allDataRootRowKeys
       kvKIndexRef.value = { kvMap, kIndexMap, indexsKeyMap }
     },
+    // sync 为契约要求：编辑保存后需同步读到最新行（见 editable-regression.test.ts）
     { immediate: true, flush: 'sync' },
   )
 
