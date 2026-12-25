@@ -14,8 +14,8 @@
 
 ## 表头吸顶 / 分页吸底
 
-- 表头吸顶设置 `sticky` 即可（默认开启）。需要调整吸顶偏移时使用对象：`sticky: { offsetTop: 80 }`。
-- 分页器吸底、横向滚动条吸底统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 让二者一起吸底。
+- 页面级吸附默认开启，由 `sticky` 统管表头吸顶、总结栏吸附、分页器与横向滚动条吸底；`sticky: false` 全部关闭，对象形式可按需关闭某层。
+- 偏移仅保留 `offsetTop` / `offsetBottom` 两个基准，层间偏移自动叠加：`sticky: { offsetTop: 80, offsetBottom: 60 }`。
 - 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效；全屏时同样不生效。
 
 ::: tip 注意
@@ -59,7 +59,7 @@
 | header-height          | 自定义表头行高，数组按表头行依次设置                                                                                              | `number \| number[]`                                                   | -                       |
 | row-height             | 配置行高，默认按 size 自动调整                                                                                                    | `number \| ((record, isExpandRow, baseHeight) => number \| undefined)` | `undefined`             |
 | show-header-scrollbar  | 是否在表头也显示滚动条                                                                                                            | `boolean`                                                              | `false`                 |
-| sticky                 | 页面级吸附，`offsetTop` / `offsetBottom` 控制偏移，`topSummary` / `bottomSummary` 控制总结栏吸底；[配置项](table.md#stickyconfig) | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
+| sticky                 | 页面级吸附，`false` 全关；`offsetTop` / `offsetBottom` 控制偏移，`header` / `summary` / `pagination` / `scrollbar` 控制各层；[配置项](table.md#stickyconfig) | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
 | animate-rows           | 是否开启动画                                                                                                                      | `boolean`                                                              | -                       |
 | ignore-cell-key        | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数                                                            | `boolean`                                                              | `false`                 |
 | deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗                                                                                    | `boolean`                                                              | `false`                 |

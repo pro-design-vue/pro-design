@@ -463,16 +463,18 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 
 ### StickyConfig
 
-| 属性          | 说明                                                         | 类型                                                         | 默认值  |
-| ------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------- |
-| offsetTop     | 吸顶基准偏移                                                | `number`                                                     | `0`     |
-| offsetBottom  | 吸底基准偏移，分页器与横向滚动条共同使用                     | `number`                                                     | `0`     |
-| header        | 表头是否吸顶                                                 | `boolean`                                                    | `true`  |
-| topSummary    | 顶部总结栏是否随表头吸顶                                     | `boolean`                                                    | `true`  |
-| bottomSummary | 底部总结栏是否吸底                                           | `boolean`                                                    | `true`  |
-| pagination    | 分页器是否吸底，可额外指定 `{ offset: number }`              | `boolean \| { offset?: number }`                            | `true`  |
-| scrollbar     | 横向滚动条是否吸底                                           | `boolean`                                                    | `true`  |
-| container     | 声明滚动容器，仅用于校验祖先链可滚动性，不改变定位实现       | `string \| HTMLElement \| (() => HTMLElement \| undefined)` | -       |
+`sticky` 为布尔与对象严格等价：`false` 关闭全部吸附层，`true` / 不设置开启全部吸附层；对象形式的各开关默认 `true`，遵循「实例显式值 > 全局 > 默认」。
+
+| 属性         | 说明                                                                        | 类型      | 默认值 |
+| ------------ | --------------------------------------------------------------------------- | --------- | ------ |
+| offsetTop    | 顶部基准偏移，表头与顶部总结栏的偏移逐级自动叠加                            | `number`  | `0`    |
+| offsetBottom | 底部基准偏移，分页器、横向滚动条、底部总结栏的偏移逐级自动叠加              | `number`  | `0`    |
+| header       | 表头是否吸顶                                                                | `boolean` | `true` |
+| summary      | 总结栏是否吸附；吸顶还是吸底由 `summaryPosition` 决定，未设置则不吸附       | `boolean` | `true` |
+| pagination   | 分页器是否吸底                                                              | `boolean` | `true` |
+| scrollbar    | 横向滚动条是否吸底，位置由分页栈推导，不支持独立偏移                        | `boolean` | `true` |
+
+表体内部纵向滚动（`scroll.y`）时整组吸附失效，表头常驻于表体顶部；全屏时用户的 `offsetTop` / `offsetBottom` 归零但层间栈高仍叠加，避免重叠。
 
 ### Scroll
 

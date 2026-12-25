@@ -96,7 +96,7 @@ const pagination = {
     }"
   />
 
-  <!-- 吸顶 + 总结栏吸顶：offsetTop 控制表头，topSummary 同时让顶部总结栏吸顶 -->
+  <!-- 吸顶 + 总结栏吸顶：summaryPosition 决定位置，sticky 控制吸附（默认开启） -->
   <ProTable
     :tool-bar="false"
     :search="false"
@@ -106,9 +106,6 @@ const pagination = {
     :scroll="{ x: 1200 }"
     summary-position="top"
     :summary="{ cells: [{ dataIndex: 'name', text: '统计' }, { dataIndex: 'age' }] }"
-    :sticky="{
-      offsetTop: 64,
-      topSummary: true,
-    }"
+    :sticky="{ offsetTop: 64 }"
   />
 </template>

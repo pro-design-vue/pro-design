@@ -103,23 +103,19 @@ export type CheckboxProps = Partial<ExtractPropTypes<ReturnType<typeof checkboxP
 export type RowSelectionType = 'checkbox' | 'radio'
 export type GetRowKey<RecordType = DefaultRecordType> = (record: RecordType) => Key
 
-/** 页面级吸附统一配置，统管表头、顶/底总结栏、分页、横向滚动条 */
+/** 页面级吸附统一配置，统管表头、总结栏、分页、横向滚动条；false 全关，true / undefined 全开 */
 export interface TableStickyConfig {
-  /** 声明滚动容器，仅用于校验祖先链可滚动性，不改变定位实现 */
-  container?: string | HTMLElement | Ref<HTMLElement | undefined> | (() => HTMLElement | undefined)
   /** 顶部基准偏移，默认 0 */
   offsetTop?: number
   /** 底部基准偏移，默认 0 */
   offsetBottom?: number
   /** 表头吸顶，默认 true */
   header?: boolean
-  /** 顶部总结栏跟随表头吸顶，默认 true */
-  topSummary?: boolean
-  /** 底部总结栏吸底，默认 true */
-  bottomSummary?: boolean
+  /** 总结栏吸附，默认 true；吸顶或吸底由 summaryPosition 决定，未设置 summaryPosition 时不吸附 */
+  summary?: boolean
   /** 分页吸底，默认 true */
-  pagination?: boolean | { offset?: number }
-  /** 横向滚动条吸底，默认 true。位置由分页栈推导，故不支持独立偏移 */
+  pagination?: boolean
+  /** 横向滚动条吸底，默认 true。位置由分页栈推导，不支持独立偏移 */
   scrollbar?: boolean
 }
 

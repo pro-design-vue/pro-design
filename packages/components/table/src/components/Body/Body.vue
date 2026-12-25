@@ -59,7 +59,6 @@ export default defineComponent({
     'update:bodyHeight',
     'update:bodyScrollWidth',
     'keydown',
-    'bottomSummaryResize',
   ],
   slots: {} as CustomSlotsType<{
     emptyText: any
@@ -490,9 +489,8 @@ export default defineComponent({
         summaryHeight.value = e.detail.height
       },
       handleBottomSummaryResize: (e: CustomEvent) => {
-        // 保持既有行为：仍要写 summaryHeight，Body 自身的空态/占位计算依赖它
+        // Body 自身的空态/占位计算依赖 summaryHeight
         summaryHeight.value = e.detail.height
-        emit('bottomSummaryResize', e)
       },
       bodyStyle,
       handleBodyResize: (e: CustomEvent) => {

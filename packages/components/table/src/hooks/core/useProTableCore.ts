@@ -631,7 +631,6 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   })
   const {
     bottomPaginationHeight,
-    bottomSummaryHeight,
     resolvedSticky,
     mergedSticky,
     bottomPaginationStyle,
@@ -640,7 +639,6 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     globalTable: computed(() => table?.value),
     hasFullScreen: computed(() => counter.hasFullScreen.value),
     hasScrollY: computed(() => !!hasScrollY.value),
-    rootRef,
     pageData,
     pos,
     realHeaderHeight,
@@ -868,9 +866,6 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     },
     handlePaginationResize: (e: CustomEvent) => {
       bottomPaginationHeight.value = e.detail.height
-    },
-    handleBottomSummaryResize: (e: CustomEvent) => {
-      bottomSummaryHeight.value = e.detail.height
     },
     popupContainer,
     tabGuardTopRef,

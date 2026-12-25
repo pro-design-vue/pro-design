@@ -28,7 +28,9 @@ const sorters = ref<Record<string, 'asc' | 'desc' | null>>({ age: 'asc' })
 
 ## 吸顶与汇总
 
-- 旧式 `sticky` 布尔与分散字段收敛为单一 `sticky` 对象配置（`offsetHeader`、`offsetSummary`、`offsetScroll`、`container`）。
+- 页面级吸附统一为 `sticky?: boolean | TableStickyConfig`，布尔与对象严格等价：`false` 关闭全部吸附层，`true` / 不设置开启全部。旧 `offsetHeader`、`offsetSummary`、`offsetScroll`、`container`、`paginationSticky`、`horizontalScrollSticky` 及 `summaryFixed` 均已移除。
+- 偏移仅保留 `offsetTop` / `offsetBottom` 两个方向基准，表头、总结栏、分页、横向滚动条的偏移由栈自动叠加；`pagination` 不再支持 `{ offset }`。
+- 总结栏位置由 `summaryPosition`（`'top'` / `'bottom'`）决定、是否吸附由 `sticky.summary` 决定，二者正交；不再有 `topSummary` / `bottomSummary` 两个开关。
 - 汇总行统一使用 `summaryPosition` 与列级声明式 `column.summary`，1.x 的旧汇总兼容 API 已移除。
 - `ProTable` 内部不再注册与门面同名的组件；仅对外暴露 `ProTable`、`ProTableColumn`、`ProTableColumnGroup`、`ProTableSummaryRow`、`ProTableSummaryCell`。
 

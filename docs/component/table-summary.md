@@ -77,7 +77,7 @@ outline: deep
 | 名称 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | summary | 表格级总结栏声明式配置，数组元素恒为行对象 | `TableSummaryConfig \| TableSummaryConfig[]` | - |
-| summaryPosition | 总结栏在表体内的位置，不设置时不吸顶/吸底 | `'top' \| 'bottom'` | - |
+| summaryPosition | 总结栏在表体内的位置：`'top'` 吸顶、`'bottom'` 吸底；不设置时常驻表体底部且不与 `sticky` 联动。是否吸附由 `sticky.summary` 控制（默认开启），`sticky: false` 时不吸附 | `'top' \| 'bottom'` | - |
 
 ### 列属性（ColumnType）
 

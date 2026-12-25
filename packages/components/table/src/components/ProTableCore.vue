@@ -97,7 +97,6 @@ export default defineComponent({
           :summary-fixed="mergedSummaryPosition"
           :summary="mergedSummarySlot"
           :empty-text="$slots.emptyText"
-          @bottom-summary-resize="handleBottomSummaryResize"
         />
       </div>
       <HorizontalScroll />

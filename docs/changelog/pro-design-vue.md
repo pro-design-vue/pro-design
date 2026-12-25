@@ -18,7 +18,7 @@ outline: deep
 
 - 💥 破坏性变更：移除 1.x 排序、吸顶、汇总与表单的废弃兼容 API，完整迁移步骤见 [从 1.x 迁移到 2.0](/guide/advanced/migration-v2)。
 - ✨ ProTable 统一 `sorters` / `defaultSorters` / `v-model:sorters` / `onSortersChange`，排序方向归一为 `'asc' | 'desc' | null`。
-- ✨ 统一 `sticky` 对象配置与声明式 `column.summary` / `summaryPosition`。
+- ✨ 统一 `sticky` 为 `boolean | TableStickyConfig`：`false` 全关、`true`/不设置全开，布尔与对象严格等价；仅保留 `offsetTop` / `offsetBottom` 两个基准偏移与 `header` / `summary` / `pagination` / `scrollbar` 四层开关，移除 `container`、`topSummary`、`bottomSummary`、`pagination.offset` 与 JS 视口测量降级。总结栏位置由 `summaryPosition` 决定、是否吸附由 `sticky.summary` 决定。
 - ✨ ConfigProvider 与实例配置合并统一为「实例显式值 > 全局 > 默认值」，`sticky: false` 全局配置生效；新增 [ProTable 受控状态矩阵](/guide/advanced/table-controlled-state)。
 - ✨ 重构 ProTable 内核：拆分 `Table.tsx` / `ProTableCore.vue` 为域 composable 与域 Context，解除 form ↔ table 运行时循环依赖，消除 `any` 类型逃逸兜底。
 - 🐞 修复 `useSorter` 树排序硬编码 `'children'`、`useRowSelection` 逐行响应式写入、`useCellProps` 缓存死分支、拖拽定时器与防抖卸载未清理。

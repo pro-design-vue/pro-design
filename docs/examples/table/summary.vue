@@ -127,7 +127,7 @@ const dataSource = ref(data)
     </template>
   </ProTable>
 
-  <!-- 总结栏吸顶：summary-position='top' + sticky.topSummary -->
+  <!-- 总结栏吸顶：summary-position='top'，吸附由 sticky 控制（默认开启） -->
   <ProTable
     :search="false"
     :tool-bar="false"
@@ -138,13 +138,10 @@ const dataSource = ref(data)
     summary-position="top"
     :summary
     style="margin: 16px 0"
-    :sticky="{
-      offsetTop: 64,
-      topSummary: true,
-    }"
+    :sticky="{ offsetTop: 64 }"
   />
 
-  <!-- 总结栏吸底：summary-position='bottom' + sticky.bottomSummary（默认开启） -->
+  <!-- 总结栏吸底：summary-position='bottom'，吸附由 sticky 控制（默认开启） -->
   <ProTable
     :search="false"
     :tool-bar="false"
@@ -155,8 +152,5 @@ const dataSource = ref(data)
     summary-position="bottom"
     :summary
     style="margin: 16px 0"
-    :sticky="{
-      bottomSummary: true,
-    }"
   />
 </template>
