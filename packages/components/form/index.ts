@@ -46,6 +46,7 @@ export const ProModalForm: SFCWithInstall<typeof ModalForm> = withNoopInstall(Mo
 export const ProQueryFilter: SFCWithInstall<typeof QueryFilter> = withNoopInstall(QueryFilter)
 export const ProStepsForm: SFCWithInstall<typeof StepsForm> = withNoopInstall(StepsForm)
 export { ProFieldType, FieldReadonly as ProFieldReadonly, registerField }
+export { setEditableTableComponent } from './src/registry/editableTable'
 export type { ProFormProps, ProQueryFilterProps, ProStepsFormProps, ProDrawerOrModalFormProps }
 export type ProFormInstance = InstanceType<typeof ProForm> & ProFormActionType
 export type ProDrawerFormInstance = InstanceType<typeof DrawerForm> & ProFormActionType

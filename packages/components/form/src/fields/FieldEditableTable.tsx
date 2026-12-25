@@ -21,7 +21,7 @@ import { computed, defineComponent, nextTick, ref, shallowRef, toRaw, triggerRef
 import { Form, Button } from 'ant-design-vue'
 import { FormItemInputContext } from 'ant-design-vue/es/form/FormItemContext'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import ProTable from '@pro-design-vue/components/table'
+import { getEditableTableComponent } from '../registry/editableTable'
 import { useIntl } from '@pro-design-vue/components/config-provider'
 import { isEqual, runFunction } from '@pro-design-vue/utils'
 
@@ -261,6 +261,8 @@ export default defineComponent({
     return () => {
       const isTop = creatorConfig.value.position === 'top'
       const showCreator = canAdd.value
+      // 渲染期从注册表读取，避免模块加载期形成 form → table 运行时环
+      const EditableTable = getEditableTableComponent() as any
       return (
         <div
           class={[
@@ -274,7 +276,9 @@ export default defineComponent({
           style={attrs.style as Record<string, string> | string[] | undefined}
         >
           {showCreator && isTop ? renderCreator() : null}
-          <ProTable ref={tableRef} {...tableProps.value} v-slots={slots} />
+          {EditableTable ? (
+            <EditableTable ref={tableRef} {...tableProps.value} v-slots={slots} />
+          ) : null}
           {showCreator && !isTop ? renderCreator() : null}
         </div>
       )

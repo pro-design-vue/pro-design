@@ -42,6 +42,7 @@ import type {
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
 import { withInstall } from '@pro-design-vue/utils'
+import { setEditableTableComponent } from '@pro-design-vue/components/form'
 import Table from './src/components/Table'
 import Column from './src/components/Column.vue'
 import ColumnGroup from './src/components/ColumnGroup.vue'
@@ -53,6 +54,14 @@ export type {
   TablePromiseErrorData,
   TableErrorListMap,
   ErrorListObjectType,
+  Bordered,
+  DensitySize,
+  ExpandIconType,
+  GetRowKey,
+  OptionConfig,
+  SummaryPosition,
+  TablePaginationConfig,
+  TableStickyConfig,
 } from './src/components/interface'
 export type {
   EditableColumnConfig,
@@ -120,6 +129,9 @@ export const ProTable: SFCWithInstall<typeof Table> & {
 ProTable.SELECTION_ALL = SELECTION_ALL
 ProTable.SELECTION_INVERT = SELECTION_INVERT
 ProTable.SELECTION_NONE = SELECTION_NONE
+
+// 反向注册到 form，解除 form 侧对 ProTable 的运行时 import（单向 table → form）
+setEditableTableComponent(Table)
 
 export default ProTable
 
