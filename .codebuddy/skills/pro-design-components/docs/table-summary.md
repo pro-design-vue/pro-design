@@ -89,4 +89,4 @@
 | ------- | -------------------------------------------------------------- | ---- |
 | summary | 总结栏，配合 `ProTableSummaryRow` / `ProTableSummaryCell` 使用 | -    |
 
-示例见 `table/summary`。
+示例见 `docs/examples/table/summary.vue`，完整说明见根目录 `docs/component/table-summary.md`。
