@@ -1,0 +1,81 @@
+## ProTable - 滚动、固定与虚拟滚动
+
+表格「滚动、固定与虚拟滚动」主题的 API 速查。权威示例与完整说明见根目录 `docs/component/table-scroll-virtual.md`。
+
+覆盖固定表头/列、页面级吸顶吸底、高度自适应、虚拟滚动，以及滚动到指定位置与渲染性能相关配置。
+
+## 固定表头和列
+
+对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据；对于数据量大且无分页的数据，可以固定表头，竖向滚动查看。行和列都很多时建议开启 `virtual` 虚拟滚动。
+
+- 给列设置 `fixed: 'left'` 或 `fixed: 'right'` 固定列。
+- 设置 `scroll="{ x: 1500 }"` 或给每列设置宽度；当 `scroll.x` 或列宽总和超过表格宽度时出现横向滚动条。
+- 设置 `scroll="{ y: 300 }"`、`height` 或 `maxHeight` 设置表格高度（单位同 CSS）。`height` 固定高度，`maxHeight` 自适应，二者与 `scroll.y` 一般只需设置一个。
+
+## 表头吸顶 / 分页吸底
+
+- 表头吸顶设置 `sticky` 即可（默认开启）。需要调整吸顶偏移时使用对象：`sticky: { offsetTop: 80 }`。
+- 分页器吸底、横向滚动条吸底统一由 `sticky` 控制：`sticky: { offsetBottom: 60 }` 让二者一起吸底。
+- 设置了 `height`、`scroll.y`、`maxHeight` 或 `auto-height` 时表体内部纵向滚动、表头常驻，此时吸顶与吸底自动失效；全屏时同样不生效。
+
+::: tip 注意
+吸顶和吸底使用 `position: sticky` 实现，若未生效请排查 table 父元素是否有元素设置了 `overflow`。
+:::
+
+## 自动高度
+
+`auto-header-height` 开启表头自动高度；列设置 `autoHeight: true` 开启列自动行高，多行内容（如 `valueType: 'jsonCode'`）会随内容展开。
+
+::: tip 注意
+自动表头高度时表头部分会降级到全量渲染，列很多时有一定性能影响；不建议对每一列都设置自动行高。
+:::
+
+## 虚拟滚动
+
+虚拟滚动提升大数据渲染性能，树形数据、展开内容、嵌套子表格、行列合并、固定头/列、横向纵向滚动、吸顶等均支持。
+
+- 设置 `virtual=true` 开启虚拟滚动；设置 `x-virtual=false` 关闭横向虚拟滚动。
+- 虚拟滚动根据表格高度计算渲染数据，必须设置 `scroll.y` 和 `height` 其中之一。
+- `auto-height` 与全屏状态都会强制开启虚拟滚动；`virtual` 显式传值时以 `virtual` 为准。
+
+## 滚动到指定位置
+
+通过 `scrollTo` 方法滚动到指定位置，默认不开启动画。对于动态行高，虚拟滚动会动态修正行位置，滚动到指定行可能并非预期位置。
+
+## 相关 API
+
+### 表格属性
+
+| 名称                   | 说明                                                                                                                              | 类型                                                                   | 默认值                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------- |
+| scroll                 | 表格是否可滚动及滚动区域宽高，[配置项](table.md#scroll)                                                                           | `object`                                                               | -                       |
+| virtual                | 是否虚拟滚动，包括横向和竖向                                                                                                      | `boolean`                                                              | `false`                 |
+| x-virtual              | 横向是否虚拟滚动                                                                                                                  | `boolean`                                                              | -                       |
+| height                 | 表格高度                                                                                                                          | `number \| string`                                                     | -                       |
+| min-height             | 表格最小高度                                                                                                                      | `number \| string`                                                     | -                       |
+| max-height             | 表格最大高度                                                                                                                      | `number \| string`                                                     | -                       |
+| auto-height            | 表格高度自适应剩余视口，开启后自动进入虚拟滚动；函数形式可修正高度                                                                | `boolean \| ((height: number) => number)`                              | `false`                 |
+| auto-header-height     | 是否自动表头高度，开启后全量加载表头部分，有一定性能损耗                                                                          | `boolean`                                                              | `false`                 |
+| header-height          | 自定义表头行高，数组按表头行依次设置                                                                                              | `number \| number[]`                                                   | -                       |
+| row-height             | 配置行高，默认按 size 自动调整                                                                                                    | `number \| ((record, isExpandRow, baseHeight) => number \| undefined)` | `undefined`             |
+| show-header-scrollbar  | 是否在表头也显示滚动条                                                                                                            | `boolean`                                                              | `false`                 |
+| sticky                 | 页面级吸附，`offsetTop` / `offsetBottom` 控制偏移，`topSummary` / `bottomSummary` 控制总结栏吸底；[配置项](table.md#stickyconfig) | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
+| animate-rows           | 是否开启动画                                                                                                                      | `boolean`                                                              | -                       |
+| ignore-cell-key        | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数                                                            | `boolean`                                                              | `false`                 |
+| deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗                                                                                    | `boolean`                                                              | `false`                 |
+| deep-watch-columns     | 是否深度监听 `columns` 变化，有一定性能损耗                                                                                       | `boolean`                                                              | `false`                 |
+
+### 事件
+
+| 名称   | 说明           | 类型                       |
+| ------ | -------------- | -------------------------- |
+| scroll | 表格滚动时触发 | `(event: UIEvent) => void` |
+
+### 实例方法
+
+| 名称            | 说明                                                    | 参数                                                               |
+| --------------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
+| scrollTo        | 滚动到指定位置，优先级 `left > columnIndex > columnKey` | `(pos: Position \| number, behavior?: 'auto' \| 'smooth') => void` |
+| scrollLeft      | 当前横向滚动位置                                        | `ComputedRef<number>`                                              |
+| scrollTop       | 当前纵向滚动位置                                        | `ComputedRef<number>`                                              |
+| calcTableHeight | 重新计算表格高度                                        | `() => Promise<void>`                                              |

@@ -25,7 +25,7 @@
 ### 与 request 的初始化语义
 
 1. 首次挂载时若 `defaultFilters` / `defaultSorters` 有效，或以受控方式传入 `filters` / `sorters`，组件以合并后的初始分页/筛选/排序发起首次 `request`，并以 `action: 'init'` 触发一次 `onChange`。
-2. `manual` / `manualRequest` 为 `true` 时不自动请求，需调用实例 `reload()`。
+2. `manual` 为 `true` 时不自动请求，需调用实例 `reload()`。
 3. 受控状态变化后组件以最新状态重新调用 `request`；前端分页/筛选排序则在本地数据管线上生效。
 
 ### 全局配置合并规则

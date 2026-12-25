@@ -562,12 +562,12 @@ const showAlert = ref(true)
     :data-source="dataSource"
     :row-selection="{}"
   />
-  <button @click="tableRef?.setSelected([5, 6])">追加选中</button>
+  <button @click="tableRef?.setSelectedRowKeys([...selectedRowKeys, 5, 6])">追加选中 5、6</button>
   <button @click="tableRef?.cleanSelected()">清空选中</button>
 </template>
 ```
 
-- `setSelected(keys, rows?)` 是追加合并去重，不是覆盖；`rows` 用于跨分页回显。
+- `setSelectedRowKeys(keys, rows?)` 是覆盖式设置，与 `v-model:selectedRowKeys` 语义一致；`rows` 用于跨分页回显，追加需自行合并 keys。
 - 两者都会触发 `update:selectedRowKeys` 与 `rowSelection.onChange`，受控用法同样生效。
 - 选中项由空变非空时内部自动把 `showAlert` 置 true，清空时置 false。
 - `v-model:selectedRowKeys` 优先级高于 `rowSelection.selectedRowKeys`。

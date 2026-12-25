@@ -1,3 +1,21 @@
+## 专题文档
+
+ProTable 的 API 按主题拆分，本文件仅保留速查表；完整专题说明见：
+
+| 专题                 | 文档                           |
+| -------------------- | ------------------------------ |
+| 排序                 | `docs/table-sort.md`           |
+| 过滤                 | `docs/table-filter.md`         |
+| 可编辑               | `docs/table-editable.md`       |
+| 值类型               | `docs/table-value-type.md`     |
+| 总结栏               | `docs/table-summary.md`        |
+| 选择与提示栏         | `docs/table-selection.md`      |
+| 展开与树形           | `docs/table-expand.md`         |
+| 滚动、固定与虚拟滚动 | `docs/table-scroll-virtual.md` |
+| 远程数据加载         | `docs/table-request.md`        |
+| 查询表单与工具栏     | `docs/table-toolbar-search.md` |
+| 列宽、拖拽与列状态   | `docs/table-column-drag.md`    |
+
 ## API
 
 ### ProTable
@@ -12,7 +30,7 @@
 | request                  | 远程加载数据，接管 loading 和分页；第 2 参 `sorters` 为 `Sorters` map（键为 columnKey），第 3 参 `filters` 为过滤值 map                        | `(params, sorters, filters, abort: AbortController) => Promise<{ data: T[], success?: boolean, total?: number }>` | -               |
 | params                   | request 的额外参数                                                                                                                             | `Record<string, any>`                                                                                             | -               |
 | remote-filter-sort       | `request` 模式下强制把过滤和排序交给服务端处理；分页仍按响应是否返回 `total` 自动判断前后端模式                                                | `boolean`                                                                                                         | `false`         |
-| manual-request           | 是否需要手动触发首次请求                                                                                                                       | `boolean`                                                                                                         | `false`         |
+| manual                   | 是否需要手动触发首次请求                                                                                                                       | `boolean`                                                                                                         | `false`         |
 | polling                  | 轮询间隔（ms），最低 2000；函数形式接收当前数据返回间隔                                                                                        | `number \| ((dataSource: T[]) => number)`                                                                         | -               |
 | loading                  | 页面是否加载中                                                                                                                                 | `boolean \| SpinProps`                                                                                            | `false`         |
 | row-key                  | 表格行 key 的取值                                                                                                                              | `string \| (record) => string`                                                                                    | `'id'`          |
@@ -32,7 +50,6 @@
 | row-hover-delay          | 行悬浮高亮延迟(ms)                                                                                                                             | `number`                                                                                                          | `59`            |
 | custom-header-cell       | 头部单元格属性（列 `customHeaderCell` 优先）                                                                                                   | `(column) => Record<string, any>`                                                                                 | -               |
 | locale                   | 表格国际化文案                                                                                                                                 | `TableLocale`                                                                                                     | -               |
-| scroll-x                 | 横向滚动宽度，优先于 `scroll.x`                                                                                                                | `string \| number`                                                                                                | -               |
 | horizontal-scroll-sticky | 横向滚动条吸底，`offsetBottom` 为吸底偏移；固定表头或全屏时不生效                                                                              | `boolean \| { offsetBottom?: number }`                                                                            | `true`          |
 | show-alert               | 选择提示栏显隐，支持 `v-model:showAlert`；选中项变非空自动置 true，清空自动置 false                                                            | `boolean`                                                                                                         | -               |
 | selected-row-keys        | 选中 key，支持 `v-model:selectedRowKeys`，优先于 `rowSelection.selectedRowKeys`                                                                | `Key[]`                                                                                                           | -               |
@@ -59,7 +76,6 @@
 | expand-row-by-click      | 通过点击行来展开子行                                                                                                                           | `boolean`                                                                                                         | `false`         |
 | animate-rows             | 是否开启动画                                                                                                                                   | `boolean`                                                                                                         | -               |
 | virtual                  | 是否开启虚拟滚动                                                                                                                               | `boolean`                                                                                                         | `false`         |
-| virtual-max-count        | 虚拟滚动单次最多渲染行数                                                                                                                       | `number`                                                                                                          | `2000`          |
 | column-drag              | 是否开启列拖拽排序                                                                                                                             | `boolean`                                                                                                         | `false`         |
 | column-resizable         | 是否开启列宽调整                                                                                                                               | `boolean`                                                                                                         | `false`         |
 | highlight-select-row     | 是否高亮选中行                                                                                                                                 | `boolean`                                                                                                         | `false`         |
@@ -71,7 +87,6 @@
 | summary-fixed            | 把总结栏固定在表体顶部/底部，`true` 等价 `'bottom'`；不设置时总结栏绝对定位在表体底部。顶部总结栏可配合 `sticky.topSummary` 随表头一起吸顶     | `boolean \| 'top' \| 'bottom'`                                                                                    | `false`         |
 | summary                  | 表格级总结栏配置，支持多行、跨列合并。详见下方「总结栏」章节                                                                                   | `TableSummaryConfig[]`                                                                                            | -               |
 | columns-state            | 列状态持久化配置                                                                                                                               | `{ persistenceType?, persistenceKey?, defaultValue?, value?, onChange? }`                                         | -               |
-| has-contextmenu-popup    | 右键菜单开关，内部由是否存在 `contextmenuPopup` 插槽决定，无需手动设置                                                                         | `boolean`                                                                                                         | `false`         |
 
 表格级排序状态类型 `Sorters = Record<string, SortOrder>`，即 `{ [columnKey]: 'asc' | 'desc' }`（键为列 `columnKey`）。`SorterResult`（含 `order`）、`SortState.sortOrder`、`normalizeSortOrder` 为内部实现，不对外暴露为参数结构。
 
