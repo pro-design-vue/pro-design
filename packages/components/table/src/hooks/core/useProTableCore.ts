@@ -129,7 +129,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const paginationRef = ref<HTMLDivElement>()
   const measureWidthRef = shallowRef<HTMLDivElement>()
 
-  const mergedScrollX = eagerComputed(() => props.scrollX ?? props.scroll?.x)
+  const mergedScrollX = eagerComputed(() => props.scroll?.x)
   const mergedScrollY = eagerComputed(() => props.scroll?.y ?? props.height ?? props.maxHeight)
   // 固定表头（表体内部纵向滚动）时，表头本身已常驻，页面级吸顶会让表头脱离表体，需禁用
   const hasScrollY = eagerComputed(() => !!mergedScrollY.value)

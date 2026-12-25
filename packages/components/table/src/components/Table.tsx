@@ -484,7 +484,7 @@ export default defineComponent({
               loading={formSubmitLoading.value}
               beforeSearchSubmit={props.beforeSearchSubmit}
               setFormAction={setFormAction}
-              manual={props.manual || props.manualRequest}
+              manual={props.manual}
               v-slots={slots}
               onReset={props.onReset}
               onSubmit={props.onSubmit}

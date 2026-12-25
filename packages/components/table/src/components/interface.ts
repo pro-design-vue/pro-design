@@ -456,17 +456,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Function as PropType<(column: ColumnType<T>) => Record<string, any>>,
     default: () => ({}),
   },
-  customSummaryCellProps: {
-    type: Function as PropType<
-      (obj: {
-        record: T
-        rowIndex: number
-        column: ColumnType<T>
-        columnIndex: number
-      }) => Record<string, any>
-    >,
-    default: () => ({}),
-  },
   editable: {
     type: [Boolean, Object] as PropType<boolean | TableEditableConfig<T>>,
     default: undefined,
@@ -486,9 +475,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: Object as PropType<TableLocale>,
     default: undefined,
   },
-  scrollX: {
-    type: [Number, String] as PropType<string | number>,
-  },
   scroll: {
     type: Object as PropType<Scroll>,
     default: undefined,
@@ -496,9 +482,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   autoHeight: {
     type: [Boolean, Function] as PropType<boolean | ((autoHeight: number) => number)>,
     default: false,
-  },
-  rowDrag: {
-    type: [Boolean],
   },
   onChange: {
     type: Function as PropType<ChangeEvent<T>>,
@@ -553,6 +536,7 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
     type: [Object, Array] as PropType<TableSummaryConfig | TableSummaryConfig[]>,
     default: undefined,
   },
+  /** @internal 由门面按 contextmenuPopup 插槽自动注入，不作为公开 prop */
   hasContextmenuPopup: Boolean,
   columnEmptyText: {
     type: [String, Boolean] as PropType<string | false>,
@@ -573,7 +557,6 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   params: Object as PropType<Record<string, any>>,
   defaultData: Array as PropType<T[]>,
   manual: Boolean,
-  manualRequest: Boolean,
   polling: [Number, Function] as PropType<number | ((dataSource: any[]) => number)>,
   debounceTime: Number,
   onLoad: {

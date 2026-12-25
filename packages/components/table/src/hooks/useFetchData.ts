@@ -121,7 +121,7 @@ export const useFetchData = (
    */
   const abortRef = ref<AbortController | null>(null)
   /** 是否首次加载的指示器 */
-  const manualRequestRef = ref<boolean>(!!(props.manual || props.manualRequest))
+  const manualRequestRef = ref<boolean>(!!props.manual)
   /** 轮询的setTime ID 存储 */
   const pollingSetTimeRef = ref<any>()
   const pollingLoading = ref<boolean>(false)
@@ -325,15 +325,18 @@ export const useFetchData = (
     },
   )
 
-  watch([() => props.manual, () => props.manualRequest], () => {
-    abortFetch()
-    fetchListDebounce(false)
-    if (!props.manual || !props.manualRequest) {
-      // 如果 manual 标志未设置，则将 manualRequestRef 设置为 false。
-      // 用于跟踪当前的请求是否是手动发起的。
-      manualRequestRef.value = false
-    }
-  })
+  watch(
+    () => props.manual,
+    () => {
+      abortFetch()
+      fetchListDebounce(false)
+      if (!props.manual) {
+        // 如果 manual 标志未设置，则将 manualRequestRef 设置为 false。
+        // 用于跟踪当前的请求是否是手动发起的。
+        manualRequestRef.value = false
+      }
+    },
+  )
 
   watch(
     () => pagination.value.current,

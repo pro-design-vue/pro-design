@@ -373,9 +373,9 @@ test('请求异常时回调 onRequestError 并清空数据', async () => {
   unmount()
 })
 
-test('manualRequest 首次不请求，reload 后正常加载', async () => {
+test('manual 首次不请求，reload 后正常加载', async () => {
   const { actions, calls, unmount } = await setupFetchData({
-    props: { manualRequest: true },
+    props: { manual: true },
     respond: () => ({ data: makeRows(10), total: 25, success: true }),
   })
   await flush()
