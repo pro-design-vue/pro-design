@@ -1,16 +1,48 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
-import { JSDOM } from 'jsdom'
+import test, { before, describe, it } from 'node:test'
 
+import { installPerfEnv, flushFrames } from './perf/perf-env'
 import { getRowLoadState, writeChildrenByIndexs } from '../src/utils/treeLazyLoad'
 
-// runtime-dom 在模块加载时捕获 document，需先注入 DOM 再动态导入 vue
-const dom = new JSDOM('<!doctype html><html><body></body></html>')
-;(globalThis as any).window = dom.window
-;(globalThis as any).document = dom.window.document
-;(globalThis as any).Element = dom.window.Element
-;(globalThis as any).SVGElement = dom.window.SVGElement
-;(globalThis as any).Node = dom.window.Node
+// runtime-dom 在模块加载时捕获 document，installPerfEnv 会注入 jsdom 全局并注册
+// .vue 即时编译钩子；需在动态导入 vue 之前安装，且避免与手动 JSDOM 重复注入冲突。
+installPerfEnv()
+
+let vue: any
+let ProTable: any
+
+function mountTable(options: { props: Record<string, any> }) {
+  const { createApp, nextTick, h, defineComponent, ref } = vue
+  const root = document.createElement('div')
+  document.body.appendChild(root)
+  const props = ref({ ...options.props })
+  const Wrapper = defineComponent({
+    setup() {
+      return () => h(ProTable, { ...props.value })
+    },
+  })
+  const app = createApp(Wrapper)
+  app.config.warnHandler = () => {}
+  app.mount(root)
+  return {
+    root,
+    props,
+    async settle(times = 5) {
+      for (let i = 0; i < times; i++) {
+        await nextTick()
+        flushFrames(2)
+      }
+      await nextTick()
+    },
+    queryAll(selector: string) {
+      return Array.from(root.querySelectorAll(selector))
+    },
+    unmount() {
+      app.unmount()
+      root.remove()
+    },
+  }
+}
 
 async function setupTreeLazyLoad(options: {
   props: Record<string, any>
@@ -316,4 +348,103 @@ test('loadChildren: 卸载后异步完成不写回 rawData、不 emit、不触�
   await failing
   assert.equal(rejected.rawData.value[0].children, undefined)
   assert.equal(rejected.emitted.length, 0)
+})
+
+describe('ProTable 树形异步加载（组件级）', () => {
+  before(async () => {
+    vue = await import('vue')
+    ProTable = (await import('../index')).default
+  })
+
+  it('初始无 children 也能进入树形模式并展开加载子节点', async () => {
+    const calls: any[] = []
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async (record: any) => {
+          calls.push(record.id)
+          return [{ id: 2, name: '子节点' }]
+        },
+      },
+    })
+    await table.settle()
+
+    const icons = table.queryAll('.pro-table-row-expand-icon')
+    assert.equal(icons.length >= 1, true)
+    ;(icons[0] as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    assert.deepEqual(calls, [1])
+    assert.equal(table.root.textContent?.includes('子节点'), true)
+    table.unmount()
+  })
+
+  it('isLeaf 为 true 的行不显示可展开图标', async () => {
+    let calls = 0
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [
+          { id: 1, name: '可加载' },
+          { id: 2, name: '叶子', isLeaf: true },
+        ],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async () => {
+          calls++
+          return []
+        },
+      },
+    })
+    await table.settle()
+    const expandable = table.queryAll('.pro-table-row-expand-icon-collapsed')
+    assert.equal(expandable.length, 1)
+    assert.equal(calls, 0)
+    table.unmount()
+  })
+
+  it('加载失败触发 onLoadError 且可再次点击重试', async () => {
+    const errors: string[] = []
+    let calls = 0
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async () => {
+          calls++
+          if (calls === 1) throw new Error('fail')
+          return [{ id: 2, name: '重试成功' }]
+        },
+        onLoadError: (err: Error) => errors.push(err.message),
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    assert.deepEqual(errors, ['fail'])
+    assert.equal(table.root.textContent?.includes('重试成功'), false)
+
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+    assert.equal(calls, 2)
+    assert.equal(table.root.textContent?.includes('重试成功'), true)
+    table.unmount()
+  })
 })
