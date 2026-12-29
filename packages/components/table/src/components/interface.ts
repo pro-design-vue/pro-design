@@ -175,6 +175,7 @@ export interface RenderExpandIconProps<RecordType> {
   record: RecordType
   expandable: boolean
   onExpand: TriggerEventHandler<RecordType>
+  loading?: boolean
 }
 export type RenderExpandIcon<RecordType> = (props: RenderExpandIconProps<RecordType>) => any
 export type ExpandIconType = 'default' | 'arrow'
@@ -421,6 +422,18 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   rowExpandable: {
     type: Function as PropType<(record: T) => boolean>,
     default: () => true,
+  },
+  loadData: {
+    type: Function as PropType<(record: T) => Promise<T[]>>,
+    default: undefined,
+  },
+  onLoadError: {
+    type: Function as PropType<(error: Error, record: T) => void>,
+    default: undefined,
+  },
+  rowIsLeaf: {
+    type: Function as PropType<(record: T) => boolean>,
+    default: undefined,
   },
   rowSelection: {
     type: Object as PropType<TableRowSelection<DefaultRecordType>>,
