@@ -154,8 +154,27 @@ const request = async (params: any, sorters: any, filters: any) => {
 </script>
 
 <template>
+  <!-- 传 request 默认 remote-query=true：分页、过滤、排序、查询表单与工具栏搜索全部走服务端 -->
   <ProTable ref="tableRef" :columns :request row-key="id" stripe />
 </template>
+```
+
+本地查询（`remote-query=false`，request 只取全量数据，分页/过滤/排序在本地完成；列需配置 `sorter` 比较函数与 `filter` 规则）：
+
+```vue
+<ProTable :columns :request="fetchAll" :remote-query="false" row-key="id" />
+```
+
+`dataSource` + 外部分页 + 服务端过滤排序（`remote-query=true`，表格只抛状态、不做本地过滤/排序/切片）：
+
+```vue
+<ProTable
+  :columns
+  :data-source="pageRows"
+  :remote-query="true"
+  :pagination="false"
+  @change="onChange"
+/>
 ```
 
 ## 查询表单
@@ -218,7 +237,8 @@ const options = {
   density: true, // 显示密度切换
   reload: true, // 显示刷新按钮
   setting: true, // 显示列设置
-  search: true, // 显示搜索按钮（切换查询表单显示）
+  // 工具栏搜索框：关键词写入 request 第 1 参 params[name]（默认 'keyword'）
+  search: { name: 'keyword', placeholder: '搜索姓名', enterButton: true },
 }
 </script>
 
@@ -230,6 +250,8 @@ const options = {
   </ProTable>
 </template>
 ```
+
+`options.search` 开启工具栏搜索框，关键词进入 `request` 第 1 参 `params.keyword`（可用 `name` 改名、`onSearch` 返回 `false` 拦截）；服务端查询（默认）由 `request` 完成关键词过滤，本地查询（`remote-query=false`）下关键词仍写入 `params`，也需在 `request` 中按关键词过滤全量数据。
 
 ## 虚拟滚动
 

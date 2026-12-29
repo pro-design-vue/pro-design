@@ -13,12 +13,12 @@ type Sorters = Record<string, SortOrder> // { [columnKey]: 'asc' | 'desc' }
 
 ### 表格属性
 
-| 参数              | 说明                                                   | 类型                      | 默认值  |
-| ----------------- | ------------------------------------------------------ | ------------------------- | ------- |
-| sorters           | 表格级受控排序状态；存在时覆盖 `defaultSorters`        | `Sorters`                 | -       |
-| defaultSorters    | 表格级非受控默认排序状态；仅在无 `sorters` 时生效      | `Sorters`                 | -       |
-| showSorterTooltip | 全局表头排序提示，列未设置 `sorter.showTooltip` 时生效 | `boolean \| TooltipProps` | `true`  |
-| remoteFilterSort  | 强制把排序、过滤交给服务端                             | `boolean`                 | `false` |
+| 参数              | 说明                                                                                                        | 类型                      | 默认值 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------- | ------ |
+| sorters           | 表格级受控排序状态；存在时覆盖 `defaultSorters`                                                             | `Sorters`                 | -      |
+| defaultSorters    | 表格级非受控默认排序状态；仅在无 `sorters` 时生效                                                           | `Sorters`                 | -      |
+| showSorterTooltip | 全局表头排序提示，列未设置 `sorter.showTooltip` 时生效                                                      | `boolean \| TooltipProps` | `true` |
+| remote-query      | 分页、过滤、排序是否由外部（服务端）处理；未设置时随 `request` 推导（有 `request` 为 `true`，否则 `false`） | `boolean`                 | -      |
 
 ### 表格事件
 
@@ -66,7 +66,7 @@ type Request = (
 ) => Promise<RequestData>
 ```
 
-第 2 参 `sorters` 与 `v-model:sorters` 同结构，键顺序按 `multiple` 优先级降序。仅 `remoteFilterSort: true` 或响应返回 `total`（后端分页）时传入；响应无 `total` 走前端分页，在本地排序，第 2 参为 `undefined`。首次请求时分页模式未知，会按后端模式携带；后续请求才按首次响应判定。初始排序值（受控 `sorters` 或非受控 `defaultSorters`）在首次请求中传入。
+第 2 参 `sorters` 与 `v-model:sorters` 同结构，键顺序按 `multiple` 优先级降序。传 `request` 时默认走服务端查询（`remote-query` 默认 `true`），排序参数始终传入且不受响应是否返回 `total` 影响；初始排序值（受控 `sorters` 或非受控 `defaultSorters`）在首次请求中传入。如需本地排序，设置 `remote-query=false`（`request` 只取全量数据）或直接使用 `dataSource`，并为列配置 `sorter` 比较函数。
 
 ### 受控用法
 

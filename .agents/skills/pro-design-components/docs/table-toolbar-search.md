@@ -20,6 +20,8 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 `title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（与 `footer` 插槽等价，属性优先）。
 
+工具栏搜索开启后，关键词写入 `request` 第 1 参 `params[name]`（默认 `name: 'keyword'`，可用 `options.search.name` 修改）；`onSearch` 返回 `false` 可拦截本次搜索。服务端查询（默认）下由 `request` 完成关键词过滤；本地查询（`remote-query=false`）下关键词仍写入 `params`，因此也需在 `request` 中按关键词过滤全量数据，再由表格在本地分页、过滤、排序。详见 `docs/component/table-toolbar-search.md` 与示例 `table/toolbar-search`。
+
 ## 相关 API
 
 ### 表格属性

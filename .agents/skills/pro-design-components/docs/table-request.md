@@ -1,12 +1,23 @@
-## ProTable - 远程数据加载
+## ProTable - 远程数据加载与查询模式
 
 表格「远程数据加载」主题的 API 速查。权威示例与完整说明见根目录 `docs/component/table-request.md`。
 
-`request` 是 ProTable 最核心的数据加载 API：它接管 `loading`，在查询表单提交和 `params` 变化时自动重新请求，并支持服务端过滤排序与定时轮询。
+`request` 是 ProTable 最核心的数据加载 API：它接管 `loading`，在查询表单提交、工具栏搜索和 `params` 变化时自动重新请求，并支持服务端分页、过滤、排序与定时轮询。
+
+## 查询模式与 remote-query
+
+分页、过滤、排序的归属由 `remote-query` 统一控制，**不再根据响应是否返回 `total` 推断**（`total` 只用于分页器展示）。
+
+| 组合                                                         | request 收到分页参数           | request 收到 sorters/filters | pagination.total         | 翻页/表头过滤排序触发 request | 本地过滤/排序/分页切片         |
+| ------------------------------------------------------------ | ------------------------------ | ---------------------------- | ------------------------ | ----------------------------- | ------------------------------ |
+| `request` + 默认（服务端，`remote-query` 未设置即 `true`）   | 是（`pagination: false` 除外） | 是                           | 响应 `total`（无则 `0`） | 是                            | 否                             |
+| `request` + `remote-query=false`                             | 否                             | 否                           | `data.length`            | 否                            | 是                             |
+| `dataSource` + 默认（本地，`remote-query` 未设置即 `false`） | —                              | —                            | `data.length`            | —                             | 是                             |
+| `dataSource` + `remote-query=true`                           | —                              | —                            | 外部 `pagination.total`  | —                             | 否，仅通过 `onChange` 抛出状态 |
 
 ## 基本用法
 
-`request` 返回一个对象，需要包含 `data`；`success === false` 会中止渲染；未返回 `total` 时按 `data.length` 走前端分页。函数第 2 参为 `sorters`（`Sorters` map，键为 columnKey），第 3 参为 `filters`（过滤值 map），第 4 参为 `AbortController`，可用于取消过期请求。
+`request` 返回一个对象，需要包含 `data`；`success === false` 会中止渲染；服务端查询模式下建议返回 `total` 用于分页器（未返回时为 `0` 并在开发环境告警）。函数第 2 参为 `sorters`（`Sorters` map，键为 columnKey），第 3 参为 `filters`（过滤值 map），第 4 参为 `AbortController`，可用于取消过期请求。
 
 ```ts
 const request = async (params, sorters, filters, abort) => {
@@ -17,9 +28,17 @@ const request = async (params, sorters, filters, abort) => {
 
 使用 `rowSelection` 时，表格内部已开启 `preserveSelectedRowKeys`，数据更新后会保留选中项的 key。
 
-## 服务端过滤与排序
+## 服务端查询（默认）
 
-把筛选和排序交给服务端时，列不需要指定具体的 `onFilter` 和 `sorter` 函数。使用 `remote-filter-sort` 可强制在 `request` 模式下把过滤和排序交给服务端处理；不设置时，若响应未返回 `total`（走前端分页），过滤和排序默认在本地处理。分页模式始终由响应是否返回 `total` 决定。
+传 `request` 即默认服务端查询：分页参数（`current` / `pageSize`，可用 `pagination.fieldNames` 改名）、表头排序第 2 参 `sorters`、表头过滤第 3 参 `filters`、查询表单与工具栏搜索（默认 `params.keyword`，可用 `options.search.name` 改名）全部透传给 `request`；默认过滤/排序（`defaultFilters` / `defaultSorters` 或受控值）在首次请求中传入，且不受响应是否返回 `total` 影响。
+
+## 本地查询（remote-query=false）
+
+`request` 只负责拉取全量数据，不接收 `current`/`pageSize`/`sorters`/`filters`；翻页、表头过滤、表头排序在本地进行，需为列配置 `sorter` 比较函数和 `filter` 规则。工具栏搜索的 `keyword` 仍通过 `params` 传给 `request`，因此关键词过滤需在 `request` 中完成。
+
+## dataSource + 外部分页 + 服务端过滤排序
+
+使用 `dataSource` 且 `pagination: false` 配合外部分页组件时，设置 `remote-query=true`：表格只维护 `filters` / `sorters` / `pagination` 状态并通过 `onChange` 抛出，不做本地过滤、排序或切片；外部在 `onChange` 里请求服务端并回传当前页数据。
 
 ## 手动触发与轮询
 
@@ -30,15 +49,15 @@ const request = async (params, sorters, filters, abort) => {
 
 ### 表格属性
 
-| 名称               | 说明                                                                                                                      | 类型                                                                                       | 默认值  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------- |
-| request            | 获取 `dataSource` 的方法，第 2 参 `sorters` 为 `Sorters` map，第 3 参 `filters` 为过滤值 map，第 4 参为 `AbortController` | `(params?, sorters, filters, abort: AbortController) => Promise<{data, success?, total?}>` | -       |
-| params             | 用于 `request` 查询的额外参数，变化会触发重新加载                                                                         | `object`                                                                                   | -       |
-| default-data       | 未请求时的默认数据                                                                                                        | `RecordType[]`                                                                             | `[]`    |
-| manual             | 是否手动触发首次请求                                                                                                      | `boolean`                                                                                  | `false` |
-| polling            | 是否自动轮询请求，最低 `2000` ms；函数形式接收当前数据并返回间隔                                                          | `number \| ((dataSource: RecordType[]) => number)`                                         | -       |
-| remote-filter-sort | `request` 模式下强制把过滤和排序交给服务端处理；分页仍按响应是否返回 `total` 判断                                         | `boolean`                                                                                  | `false` |
-| loading            | 页面是否加载中                                                                                                            | `boolean \| SpinProps`                                                                     | `false` |
+| 名称         | 说明                                                                                                                      | 类型                                                                                       | 默认值  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------- |
+| request      | 获取 `dataSource` 的方法，第 2 参 `sorters` 为 `Sorters` map，第 3 参 `filters` 为过滤值 map，第 4 参为 `AbortController` | `(params?, sorters, filters, abort: AbortController) => Promise<{data, success?, total?}>` | -       |
+| remote-query | 分页、过滤、排序是否由外部（服务端）处理；未设置时随 `request` 推导（有 `request` 为 `true`，否则 `false`）               | `boolean`                                                                                  | -       |
+| params       | 用于 `request` 查询的额外参数，变化会触发重新加载                                                                         | `object`                                                                                   | -       |
+| default-data | 未请求时的默认数据                                                                                                        | `RecordType[]`                                                                             | `[]`    |
+| manual       | 是否手动触发首次请求                                                                                                      | `boolean`                                                                                  | `false` |
+| polling      | 是否自动轮询请求，最低 `2000` ms；函数形式接收当前数据并返回间隔                                                          | `number \| ((dataSource: RecordType[]) => number)`                                         | -       |
+| loading      | 页面是否加载中                                                                                                            | `boolean \| SpinProps`                                                                     | `false` |
 
 ### 事件
 

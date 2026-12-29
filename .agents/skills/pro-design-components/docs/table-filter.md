@@ -13,12 +13,12 @@ type TableFilters = Record<string, ColumnFilterValue> // { [columnKey]: value }
 
 ### 表格属性
 
-| 参数             | 说明                                                                      | 类型                    | 默认值     |
-| ---------------- | ------------------------------------------------------------------------- | ----------------------- | ---------- |
-| filters          | 表格级受控过滤状态；存在时 `defaultFilters` 与 `filter.defaultValue` 失效 | `TableFilters`          | -          |
-| defaultFilters   | 表格级非受控默认过滤状态；仅在无 `filters` 时生效                         | `TableFilters`          | -          |
-| dateFormatter    | 日期展示与日期过滤值对外格式                                              | `ProTableDateFormatter` | `'string'` |
-| remoteFilterSort | 强制把过滤、排序交给服务端                                                | `boolean`               | `false`    |
+| 参数           | 说明                                                                                                        | 类型                    | 默认值     |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------- | ---------- |
+| filters        | 表格级受控过滤状态；存在时 `defaultFilters` 与 `filter.defaultValue` 失效                                   | `TableFilters`          | -          |
+| defaultFilters | 表格级非受控默认过滤状态；仅在无 `filters` 时生效                                                           | `TableFilters`          | -          |
+| dateFormatter  | 日期展示与日期过滤值对外格式                                                                                | `ProTableDateFormatter` | `'string'` |
+| remote-query   | 分页、过滤、排序是否由外部（服务端）处理；未设置时随 `request` 推导（有 `request` 为 `true`，否则 `false`） | `boolean`               | -          |
 
 ### 表格事件
 
@@ -87,7 +87,7 @@ type Request = (
 ) => Promise<RequestData>
 ```
 
-第 3 参 `filters` 与 `v-model:filters` 同结构，可直接透传给后端。仅 `remoteFilterSort: true` 或响应返回 `total`（后端分页）时传入；响应无 `total` 走前端分页，在本地过滤，第 3 参为 `undefined`。首次请求时分页模式未知，会按后端模式携带；后续请求才按首次响应判定。初始过滤值（受控 `filters` 或非受控默认值）在首次请求中传入。
+第 3 参 `filters` 与 `v-model:filters` 同结构，可直接透传给后端。传 `request` 时默认走服务端查询（`remote-query` 默认 `true`），过滤参数始终传入且不受响应是否返回 `total` 影响；初始过滤值（受控 `filters` 或非受控默认值）在首次请求中传入。如需本地过滤，设置 `remote-query=false`（`request` 只取全量数据）或直接使用 `dataSource`，并为列配置 `filter` 规则。
 
 ### 受控用法
 
