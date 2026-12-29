@@ -1,3 +1,6 @@
+/*
+ * 树形懒加载域：按 key 管理加载状态、展开未加载节点时拉取子节点并写回原始数据，含卸载竞态保护。
+ */
 import { shallowRef, onBeforeUnmount } from 'vue'
 import type { ComputedRef, ShallowRef } from 'vue'
 import type { DefaultRecordType, Key, ProTableProps } from '../../components/interface'
@@ -29,7 +32,7 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
   }
 
   const loadChildren = async (record: DefaultRecordType, key: Key) => {
-    if (!props.loadData || loadingKeys.value.has(key)) return
+    if (!props.loadData || isLazyLoading(key)) return
     if (getRowLoadState(record, childrenColumnName.value, props) !== 'loadable') return
     setLoading(key, true)
     try {
@@ -43,10 +46,12 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
         childrenColumnName.value,
         Array.isArray(children) ? children : [],
       )
+      if (nextData === rawData.value) return
       rawData.value = nextData
       emitDataSourceChange(nextData)
     } catch (error) {
-      if (!unmounted) props.onLoadError?.(error as Error, record)
+      const normalizedError = error instanceof Error ? error : new Error(String(error))
+      if (!unmounted) props.onLoadError?.(normalizedError, record)
     } finally {
       if (!unmounted) setLoading(key, false)
     }
