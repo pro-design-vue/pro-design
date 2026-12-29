@@ -247,6 +247,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     getIndexsByKey,
     emitDataSourceChange,
     onLoadFailed: (key) => {
+      if (!expandedRowKeys.value.has(key)) return
       if (props.expandedRowKeys === undefined) {
         defaultExpandedRowKeys.value = defaultExpandedRowKeys.value.filter((k) => k !== key)
       }

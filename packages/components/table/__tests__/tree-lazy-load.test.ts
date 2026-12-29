@@ -318,6 +318,28 @@ test('loadChildren: 失败触发 onLoadFailed，成功或卸载后不触发', as
   await failing
 })
 
+test('loadChildren: onLoadError 抛错时仍触发 onLoadFailed', async () => {
+  const failed: any[] = []
+  const { hook, unmount } = await setupTreeLazyLoad({
+    props: {
+      loadData: async () => {
+        throw new Error('network')
+      },
+      onLoadError: () => {
+        throw new Error('user onLoadError crashed')
+      },
+    },
+    data: [{ id: 1 }],
+    getIndexsByKey: () => [0],
+    onLoadFailed: (key, record) => failed.push([key, record.id]),
+  })
+
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.deepEqual(failed, [[1, 1]])
+  assert.equal(hook.loadingKeys.value.has(1), false)
+  unmount()
+})
+
 test('loadChildren: 叶子行或加载期间路径消失均不写回', async () => {
   let path: number[] | undefined = undefined
   let calls = 0
@@ -491,6 +513,137 @@ describe('ProTable 树形异步加载（组件级）', () => {
     await table.settle()
     assert.equal(calls, 2)
     assert.equal(table.root.textContent?.includes('重试成功'), true)
+    table.unmount()
+  })
+
+  it('加载失败回滚展开态：最终 emit 的 key 列表不含失败 key 且图标恢复折叠', async () => {
+    const updateEvents: any[] = []
+    const changeEvents: any[] = []
+    let calls = 0
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async () => {
+          calls++
+          throw new Error('fail')
+        },
+        'onUpdate:expandedRowKeys': (keys: any[]) => updateEvents.push(keys),
+        onExpandedRowsChange: (keys: any[]) => changeEvents.push(keys),
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(icon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
+
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    assert.equal(calls, 1)
+    assert.deepEqual(updateEvents, [[1], []])
+    assert.deepEqual(changeEvents, [[1], []])
+    const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
+    assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-expanded'), false)
+    table.unmount()
+  })
+
+  it('受控模式下加载失败请求父组件回滚且不改写内部默认展开态', async () => {
+    const updateEvents: any[] = []
+    const changeEvents: any[] = []
+    let calls = 0
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        expandedRowKeys: [],
+        loadData: async () => {
+          calls++
+          throw new Error('fail')
+        },
+        'onUpdate:expandedRowKeys': (keys: any[]) => {
+          updateEvents.push(keys)
+          table.props.value = { ...table.props.value, expandedRowKeys: keys }
+        },
+        onExpandedRowsChange: (keys: any[]) => changeEvents.push(keys),
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    assert.equal(calls, 1)
+    // 首次展开请求 [1]，失败后回滚请求 []（由父组件移除失败 key）
+    assert.deepEqual(updateEvents, [[1], []])
+    assert.deepEqual(changeEvents, [[1], []])
+    const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
+
+    // 切回非受控态，内部 defaultExpandedRowKeys 应仍为空（未被受控流程污染）
+    table.props.value = { ...table.props.value, expandedRowKeys: undefined }
+    await table.settle()
+    const uncontrolledIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(uncontrolledIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
+    table.unmount()
+  })
+
+  it('加载期间父组件先折叠该行，失败后不再重复 emit 回滚', async () => {
+    const updateEvents: any[] = []
+    const changeEvents: any[] = []
+    let rejectFn!: (reason?: any) => void
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        expandedRowKeys: [],
+        loadData: () =>
+          new Promise((_resolve, reject) => {
+            rejectFn = reject
+          }),
+        'onUpdate:expandedRowKeys': (keys: any[]) => {
+          updateEvents.push(keys)
+          table.props.value = { ...table.props.value, expandedRowKeys: keys }
+        },
+        onExpandedRowsChange: (keys: any[]) => changeEvents.push(keys),
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    assert.deepEqual(updateEvents, [[1]])
+
+    // 加载尚未结束时父组件主动折叠该行
+    table.props.value = { ...table.props.value, expandedRowKeys: [] }
+    await table.settle()
+    const collapsedIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(collapsedIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
+
+    rejectFn(new Error('fail'))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    // 失败回滚不应再产生额外的 update:expandedRowKeys / expandedRowsChange
+    assert.deepEqual(updateEvents, [[1]])
+    assert.deepEqual(changeEvents, [[1]])
     table.unmount()
   })
 })

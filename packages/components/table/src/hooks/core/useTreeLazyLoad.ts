@@ -53,8 +53,13 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
     } catch (error) {
       const normalizedError = error instanceof Error ? error : new Error(String(error))
       if (!unmounted) {
-        props.onLoadError?.(normalizedError, record)
-        options.onLoadFailed?.(key, record)
+        try {
+          props.onLoadError?.(normalizedError, record)
+        } catch {
+          // 隔离用户回调异常，避免阻断展开态回滚
+        } finally {
+          options.onLoadFailed?.(key, record)
+        }
       }
     } finally {
       if (!unmounted) setLoading(key, false)
