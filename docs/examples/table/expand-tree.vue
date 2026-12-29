@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { RadioGroup, RadioButton, Space } from 'ant-design-vue'
 import {
   ProTable,
   type ProTableValueEnumType,
@@ -100,17 +101,26 @@ for (let i = 0; i < 20; i++) {
 }
 
 const dataSource = ref(data)
+const size = ref<ProTableProps['size']>('middle')
 </script>
 
 <template>
-  <ProTable
-    virtual
-    :search="false"
-    :tool-bar="false"
-    :scroll="{ y: 300 }"
-    :pagination="false"
-    :dataSource
-    :columns
-  >
-  </ProTable>
+  <Space direction="vertical" style="display: flex">
+    <RadioGroup v-model:value="size" button-style="solid">
+      <RadioButton value="small">小尺寸</RadioButton>
+      <RadioButton value="middle">中尺寸</RadioButton>
+      <RadioButton value="large">大尺寸</RadioButton>
+    </RadioGroup>
+    <ProTable
+      virtual
+      :search="false"
+      :tool-bar="false"
+      :size
+      :scroll="{ y: 300 }"
+      :pagination="false"
+      :dataSource
+      :columns
+    >
+    </ProTable>
+  </Space>
 </template>

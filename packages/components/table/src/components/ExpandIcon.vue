@@ -34,20 +34,29 @@ export default defineComponent({
       return {
         [expandIconClass]: true,
         [`${expandIconClass}-${expandIconType}`]: true,
-        [`${expandIconClass}-spaced`]: !expandable,
+        [`${expandIconClass}-spaced`]: !expandable && !disabled,
         [`${expandIconClass}-expanded`]: expandable && expanded,
         [`${expandIconClass}-collapsed`]: expandable && !expanded,
         [`${expandIconClass}-disabled`]: !!disabled,
         [`${expandIconClass}-loading`]: !!loading,
       }
     })
+    const handleCustomExpand = (record: any) => {
+      if (props.disabled || props.loading) {
+        return
+      }
+      emit('expand', record)
+    }
+    const customIconClass = computed(() => ({
+      [`${props.prefixCls}-row-expand-icon-custom`]: true,
+      [`${props.prefixCls}-row-expand-icon-disabled`]: !!props.disabled,
+    }))
+    const getCustomIconProps = () => ({ ...props, onExpand: handleCustomExpand })
+
     return {
-      handleClick: () => {
-        if (props.disabled || props.loading) {
-          return
-        }
-        emit('expand', props.record)
-      },
+      handleClick: () => handleCustomExpand(props.record),
+      customIconClass,
+      getCustomIconProps,
       className,
       label: computed(() =>
         props.expanded ? tableContext.locale.value.collapse : tableContext.locale.value.expand,
@@ -60,10 +69,23 @@ export default defineComponent({
 </script>
 
 <template>
-  <span v-if="expandIcon" @click.stop>
-    <component :is="() => expandIcon!(props as any)"></component>
+  <span v-if="expandIcon" :class="customIconClass" @click.stop>
+    <component :is="() => expandIcon!(getCustomIconProps())"></component>
   </span>
   <button v-else type="button" :class="className" :aria-label="label" @click.stop="handleClick">
     <LoadingOutlined v-if="loading" />
+    <svg
+      v-else-if="expandIconType === 'default'"
+      :class="`${prefixCls}-row-expand-icon-glyph`"
+      viewBox="0 0 13 13"
+      width="13"
+      height="13"
+      shape-rendering="crispEdges"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x="3" y="6" width="7" height="1" />
+      <rect v-if="!expanded" x="6" y="3" width="1" height="7" />
+    </svg>
   </button>
 </template>
