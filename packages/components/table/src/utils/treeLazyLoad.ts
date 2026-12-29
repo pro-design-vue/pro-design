@@ -7,6 +7,10 @@ export interface RowLoadOptions {
   rowIsLeaf?: (record: any) => boolean
 }
 
+/**
+ * 判定行的懒加载状态，优先级：isLeaf / rowIsLeaf > children 数组 > loadData 配置
+ * 显式叶子或空 children 数组为 leaf，非空 children 为 loaded；配置 loadData 且 children 缺失为 loadable，其余为 none
+ */
 export function getRowLoadState(
   record: any,
   childrenColumnName: string,
@@ -24,6 +28,10 @@ export function getRowLoadState(
   return 'none'
 }
 
+/**
+ * 不可变地按索引路径回写子级，仅替换目标分支，不修改入参 data
+ * indexs 须为有效路径（非负整数且不越界），空路径或无效索引原样返回 data
+ */
 export function writeChildrenByIndexs<T = DefaultRecordType>(
   data: T[],
   indexs: number[],
@@ -31,17 +39,18 @@ export function writeChildrenByIndexs<T = DefaultRecordType>(
   children: T[],
 ): T[] {
   if (indexs.length === 0) return data
-  const index = indexs[0]!
-  const rest = indexs.slice(1)
+  const [index, ...rest] = indexs
+  if (index === undefined || !Number.isInteger(index) || index < 0 || index >= data.length) {
+    return data
+  }
   const next = data.slice()
   const target = next[index]
   if (rest.length === 0) {
     next[index] = { ...target, [childrenColumnName]: children } as T
     return next
   }
-  const parentChildren = Array.isArray((target as any)?.[childrenColumnName])
-    ? (target as any)[childrenColumnName]
-    : []
+  const targetChildren = (target as any)?.[childrenColumnName]
+  const parentChildren = Array.isArray(targetChildren) ? targetChildren : []
   next[index] = {
     ...target,
     [childrenColumnName]: writeChildrenByIndexs(parentChildren, rest, childrenColumnName, children),

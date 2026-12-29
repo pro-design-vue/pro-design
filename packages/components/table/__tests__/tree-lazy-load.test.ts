@@ -65,6 +65,46 @@ test('writeChildrenByIndexs: 嵌套路径写回只替换目标分支', () => {
   const next = writeChildrenByIndexs(data, [0, 1], 'children', [{ id: 121 }])
   assert.deepEqual(next[0].children[1].children, [{ id: 121 }])
   assert.deepEqual(next[0].children[0].children, [{ id: 111 }])
-  assert.deepEqual(next[0].children[1].id, 12)
+  assert.equal(next[0].children[1].id, 12)
   assert.equal(data[0].children[1].children, undefined)
+})
+
+test('writeChildrenByIndexs: 空路径原样返回同一引用', () => {
+  const data = [{ id: 1 }]
+  assert.equal(writeChildrenByIndexs(data, [], 'children', [{ id: 11 }]), data)
+})
+
+test('writeChildrenByIndexs: 越界或非法索引原样返回 data', () => {
+  const data = [{ id: 1 }]
+  const children = [{ id: 11 }]
+  for (const indexs of [[5], [-1], [1.5], [NaN]]) {
+    assert.equal(writeChildrenByIndexs(data, indexs, 'children', children), data)
+  }
+  assert.equal(Object.prototype.hasOwnProperty.call(data, '-1'), false)
+  assert.equal(data.length, 1)
+})
+
+test('writeChildrenByIndexs: 嵌套路径同样受边界保护', () => {
+  const data = [{ id: 1, children: [{ id: 11 }] }]
+  for (const indexs of [
+    [0, 5],
+    [0, -1],
+    [9, 0],
+  ]) {
+    const result = writeChildrenByIndexs(data, indexs, 'children', [{ id: 111 }])
+    assert.deepEqual(result, data)
+    assert.equal(result[0].children, data[0].children)
+    assert.equal(Object.prototype.hasOwnProperty.call(data[0].children, '-1'), false)
+    assert.equal(data[0].children.length, 1)
+    assert.equal(data[0].children[0].children, undefined)
+  }
+})
+
+test('writeChildrenByIndexs: 自定义 childrenColumnName 写回生效', () => {
+  const data = [{ id: 1, subList: [{ id: 11 }] }, { id: 2 }]
+  const next = writeChildrenByIndexs(data, [0, 0], 'subList', [{ id: 111 }])
+  assert.deepEqual(next[0].subList[0].subList, [{ id: 111 }])
+  assert.equal(next[0].subList[0].id, 11)
+  assert.equal(data[0].subList[0].subList, undefined)
+  assert.notEqual(next, data)
 })
