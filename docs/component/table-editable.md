@@ -210,6 +210,16 @@ table/editable-auto-height
 
 ::::
 
+### 全列开启 autoHeight 样式对照
+
+如需查看所有列统一开启列级 `autoHeight: true` 时的样式，可参考下例：常驻编辑态展示全部编辑组件，便于对照各控件在自动行高模式下的高度与对齐表现。全表开启会为每格挂载 `ResizeObserver`，生产环境建议仅对内容会撑高的列开启。
+
+::::demo
+
+table/editable-auto-height-all
+
+::::
+
 ## 编辑上下文 context
 
 `fieldProps`、`rules`、`keepEdit`、`editable`、`disabled` 的函数形式接收同一个 context；`onChange` 的 `rest` 最后一项、 `onEdited`、`valueGetter`、`valueSetter` 的参数也是该 context。

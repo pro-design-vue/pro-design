@@ -108,6 +108,7 @@ const onFinish = async () => {
 | `table/editable-column-advanced.vue` | `component` / `fieldProps` / `rules` 函数形式、`editable` 布尔/函数、`disabled`、`onEdited`、`valueGetter` / `valueSetter`、`setFieldValue`、列级 `editErrorDisplay`                                |
 | `table/editable-field-types.vue`     | 20 种 `fieldType`（含 `color`、`digitRange`）、kebab-case、非法值回退、`valueType` 推断、`format` / `allowClear`                                                                                    |
 | `table/editable-auto-height.vue`     | 优先 `valueType` 推断编辑器；常驻编辑态展示全部编辑组件；列级 `autoHeight`：textarea / 多选 select / 换行选项组撑开行高，其余列跟随 `size` 垂直居中；必填/范围/最少选项校验，可切换按需编辑观察回退 |
+| `table/editable-auto-height-all.vue` | 所有可编辑列统一开启列级 `autoHeight: true`；常驻编辑态展示全部编辑组件在自动行高模式下的高度与对齐样式，可切换按需编辑观察回退                                                                     |
 | `table/editable-validation.vue`      | `whitespace` / `enum` / `len` / `telnumber` / `idcard` / 异步 `validator` / `type: 'warning'`、`errors` / `errorMap`                                                                                |
 | `table/editable-instance-api.vue`    | 全部实例方法、`[err, data]` 返回、`EditableSaveError` 三类                                                                                                                                          |
 | `table/editable-virtual-large.vue`   | 大数据量虚拟滚动（20,000 / 50,000 行）、启用/关闭可编辑与 `active`/`always` 模式对比、生成与 `onSave` 耗时展示                                                                                      |
