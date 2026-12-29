@@ -29,6 +29,7 @@ import ResizeObserver from 'resize-observer-polyfill'
 import eagerComputed from '../../utils/eagerComputed'
 import { stableComputed } from '../../utils/stableComputed'
 import classNames from '../../utils/classNames'
+import { getRowLoadState } from '../../utils/treeLazyLoad'
 import BodyCell from './BodyCell.vue'
 import ExpandedRow from './ExpandedRow.vue'
 import BodyExtraCell from './BodyExtraCell.vue'
@@ -250,13 +251,13 @@ export default defineComponent({
 
     const nestExpandable = computed(() => tableContext.expandType.value === 'nest')
 
-    const hasNestChildren = computed(
-      () =>
-        !!(
-          tableContext.childrenColumnName.value &&
-          props.record?.[tableContext.childrenColumnName.value]?.length
-        ),
+    const rowLoadState = computed(() =>
+      getRowLoadState(props.record, tableContext.childrenColumnName.value, tableContext.props),
     )
+    const hasNestChildren = computed(
+      () => rowLoadState.value === 'loaded' || rowLoadState.value === 'loadable',
+    )
+    const expandLoading = computed(() => tableContext.isLazyLoading(props.rowKey!))
     const mergedExpandable = computed(() => rowExpandable.value || nestExpandable.value)
 
     const onInternalTriggerExpand = (record: any, event: any) => {
@@ -397,6 +398,7 @@ export default defineComponent({
       rowSelectionType,
       nestExpandable,
       hasNestChildren,
+      expandLoading,
       mergedExpandable,
       expandIconColumnIndex,
       indentSize,
@@ -507,6 +509,7 @@ export default defineComponent({
                 :expandable="hasNestChildren"
                 :record="record"
                 :disabled="!mergedExpandable"
+                :loading="expandLoading"
                 @expand="onInternalTriggerExpand"
               />
             </div>
@@ -546,6 +549,7 @@ export default defineComponent({
                 :expandable="hasNestChildren"
                 :record="record"
                 :disabled="!mergedExpandable"
+                :loading="expandLoading"
                 @expand="onInternalTriggerExpand"
               />
             </div>

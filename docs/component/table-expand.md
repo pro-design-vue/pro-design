@@ -29,6 +29,26 @@ table/expand-tree-config
 
 ::::
 
+## 异步加载子节点
+
+当子节点需要按需从服务端获取时，使用 `load-data` 传入 `(record) => Promise<RecordType[]>`，返回子节点数组即可；组件会自动把结果挂到 `children-column-name` 指定的字段并刷新，无需手动修改 `dataSource`。
+
+判定规则（按优先级）：
+
+1. 行上 `isLeaf: true`，或 `row-is-leaf(record)` 返回 `true` → 视为叶子，不显示展开图标、不触发 `load-data`；
+2. `children-column-name` 字段为数组 → 已加载（空数组 `[]` 视为叶子）；
+3. 字段为 `undefined` / `null` 且配置了 `load-data` → 可懒加载，展开时触发 `load-data`。
+
+加载期间展开图标显示 loading 态并禁止重复请求；失败时保持未加载态可再次点击重试，并触发 `on-load-error`。`load-data` 返回 `[]` 后该行变为叶子。
+
+:::::demo
+
+table/expand-tree-lazy
+
+:::::
+
+> `load-data` 与 `request` 正交：使用 `request` 时若不配合 `v-model:data-source`，下次 `reload` 会用服务端数据覆盖 `rawData`，懒加载出的子树随之重置。懒加载仅由展开交互（点击展开图标、`expand-row-by-click`、自定义 `expand-icon` 内调用 `onExpand`）触发；直接通过受控 `expanded-row-keys` 赋值展开未加载节点不会自动触发 `load-data`。
+
 ## 额外展开行
 
 当表格内容较多不能一次性展示时，通过 `expanded-row-render` 属性或 `#expandedRowRender` 插槽添加可展开的额外内容 `#expandedRowRender="{ record }"`。树形表格和可展开表格不能同时使用：数据中含嵌套子节点时优先按树形渲染。
@@ -70,8 +90,11 @@ table/expand-icon
 | expand-column-width | 展开列的宽度 | `number` | `48` |
 | expand-icon-type | 展开图标样式 | `'default' \| 'arrow'` | `'default'` |
 | expanded-row-render | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any` | - |
-| expand-icon | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先 | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any` | - |
+| expand-icon | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先 | `(props: { prefixCls, expanded, record, expandable, onExpand, loading }) => any` | - |
 | row-expandable | 设置是否允许行展开 | `(record) => boolean` | - |
+| load-data | 展开未加载节点时异步获取子节点，返回子节点数组 | `(record: RecordType) => Promise<RecordType[]>` | - |
+| on-load-error | 子节点加载失败回调 | `(error: Error, record: RecordType) => void` | - |
+| row-is-leaf | 显式标记叶子行，优先级高于字段判定；同时自动识别行数据上的 `isLeaf: true` | `(record: RecordType) => boolean` | - |
 
 > `expandFixed` 设为 `true` 或 `left` 且 `expandIconColumnIndex` 未设置或为 `0` 时开启左固定；设为 `true` 或 `right` 且 `expandIconColumnIndex` 为表格列数时开启右固定。
 

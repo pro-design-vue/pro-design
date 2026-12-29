@@ -82,6 +82,8 @@ export interface TableContextProps
   onTriggerExpand: TriggerEventHandler<any>
   childrenColumnName: Ref<string>
   expandType: Ref<ExpandType>
+  loadingKeys: Ref<Set<Key>>
+  isLazyLoading: (key: Key) => boolean
   expandIconType: ComputedRef<ExpandIconType>
   supportSticky: boolean
   mergedRowSelection: Ref<TableRowSelection>

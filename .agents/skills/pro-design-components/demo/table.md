@@ -438,6 +438,7 @@ const dataSource = [
 ```
 
 完整配置示例见 `docs/examples/table/expand-tree-config.vue`（`children-column-name`、`indent-size`、`expand-icon-column-index`、`default-expanded-row-keys`、`default-expand-all-rows`、`expand-row-by-click`）。
+异步加载子节点示例见 `docs/examples/table/expand-tree-lazy.vue`（`load-data`、`isLeaf`）。
 
 ## 额外展开行
 

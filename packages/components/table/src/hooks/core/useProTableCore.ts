@@ -44,6 +44,7 @@ import useData from '../../hooks/useData'
 import supportSticky from '../../utils/supportSticky'
 import classNames from '../../utils/classNames'
 import useCellProps from '../../hooks/useCellProps'
+import { useTreeLazyLoad } from './useTreeLazyLoad'
 
 import type { SpinProps } from 'ant-design-vue'
 import type {
@@ -239,6 +240,23 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     () => new Set<Key>(props.expandedRowKeys || defaultExpandedRowKeys.value || []),
   )
 
+  const { loadingKeys, isLazyLoading, loadChildren } = useTreeLazyLoad({
+    props,
+    rawData,
+    childrenColumnName,
+    getIndexsByKey,
+    emitDataSourceChange,
+    onLoadFailed: (key) => {
+      if (!expandedRowKeys.value.has(key)) return
+      if (props.expandedRowKeys === undefined) {
+        defaultExpandedRowKeys.value = defaultExpandedRowKeys.value.filter((k) => k !== key)
+      }
+      const keys = [...expandedRowKeys.value].filter((k) => k !== key)
+      emit('update:expandedRowKeys', keys)
+      emit('expandedRowsChange', keys)
+    },
+  })
+
   const spinProps = computed<SpinProps>(() => {
     if (typeof props.loading === 'boolean') {
       return { spinning: props.loading }
@@ -294,11 +312,13 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   )
   const expandedRowRender = computed(() => props.expandedRowRender)
   const expandType = eagerComputed(() =>
-    rawData.value.some((column) => column?.[childrenColumnName.value]?.length)
+    props.loadData
       ? 'nest'
-      : expandedRowRender.value
-        ? 'row'
-        : null,
+      : rawData.value.some((column) => column?.[childrenColumnName.value]?.length)
+        ? 'nest'
+        : expandedRowRender.value
+          ? 'row'
+          : null,
   )
   const expandable = eagerComputed(() => !!props.expandedRowRender)
 
@@ -629,21 +649,17 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
       [`${customUiCls}`]: true,
     }
   })
-  const {
-    bottomPaginationHeight,
-    resolvedSticky,
-    mergedSticky,
-    bottomPaginationStyle,
-  } = useTableSticky({
-    props,
-    globalTable: computed(() => table?.value),
-    hasFullScreen: computed(() => counter.hasFullScreen.value),
-    hasScrollY: computed(() => !!hasScrollY.value),
-    pageData,
-    pos,
-    realHeaderHeight,
-    scrollBarSize,
-  })
+  const { bottomPaginationHeight, resolvedSticky, mergedSticky, bottomPaginationStyle } =
+    useTableSticky({
+      props,
+      globalTable: computed(() => table?.value),
+      hasFullScreen: computed(() => counter.hasFullScreen.value),
+      hasScrollY: computed(() => !!hasScrollY.value),
+      pageData,
+      pos,
+      realHeaderHeight,
+      scrollBarSize,
+    })
 
   const { mergedSummarySlot } = useTableSummary({
     props,
@@ -695,6 +711,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     expandedRowKeys,
     defaultExpandedRowKeys,
     emitDataSourceChange,
+    loadChildren,
   })
 
   const tableContext: TableContextProps = {
@@ -735,6 +752,8 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     getRecordByKey,
     getIndexsByKey,
     expandType,
+    loadingKeys,
+    isLazyLoading,
     flattenData,
     expandedRowKeys,
     indentSize,

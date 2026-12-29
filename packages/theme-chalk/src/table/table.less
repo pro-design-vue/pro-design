@@ -1402,6 +1402,27 @@
       }
     }
 
+    &-loading {
+      align-items: center;
+      justify-content: center;
+      color: hsl(var(--pro-primary));
+      cursor: default;
+      background: transparent;
+      border-color: transparent;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: hsl(var(--pro-primary));
+        border-color: transparent;
+      }
+    }
+
     .@{table-prefix-cls}-row-indent + & {
       margin-top: ((@table-font-size * @line-height-base - @table-border-width-base * 3) / 2) -
         ceil(((@table-font-size-sm * 1.4 - @table-border-width-base * 3) / 2));
