@@ -1,0 +1,56 @@
+import { shallowRef, onBeforeUnmount } from 'vue'
+import type { ComputedRef, ShallowRef } from 'vue'
+import type { DefaultRecordType, Key, ProTableProps } from '../../components/interface'
+import { getRowLoadState, writeChildrenByIndexs } from '../../utils/treeLazyLoad'
+
+export interface UseTreeLazyLoadOptions {
+  props: ProTableProps
+  rawData: ShallowRef<DefaultRecordType[]>
+  childrenColumnName: ComputedRef<string>
+  getIndexsByKey: (key: Key) => number[] | undefined
+  emitDataSourceChange: (data: DefaultRecordType[]) => void
+}
+
+export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
+  const { props, rawData, childrenColumnName, getIndexsByKey, emitDataSourceChange } = options
+  const loadingKeys = shallowRef<Set<Key>>(new Set())
+  let unmounted = false
+  onBeforeUnmount(() => {
+    unmounted = true
+  })
+
+  const isLazyLoading = (key: Key) => loadingKeys.value.has(key)
+
+  const setLoading = (key: Key, loading: boolean) => {
+    const next = new Set(loadingKeys.value)
+    if (loading) next.add(key)
+    else next.delete(key)
+    loadingKeys.value = next
+  }
+
+  const loadChildren = async (record: DefaultRecordType, key: Key) => {
+    if (!props.loadData || loadingKeys.value.has(key)) return
+    if (getRowLoadState(record, childrenColumnName.value, props) !== 'loadable') return
+    setLoading(key, true)
+    try {
+      const children = await props.loadData(record)
+      if (unmounted) return
+      const indexs = getIndexsByKey(key)
+      if (!indexs || indexs.length === 0) return
+      const nextData = writeChildrenByIndexs(
+        rawData.value,
+        indexs,
+        childrenColumnName.value,
+        Array.isArray(children) ? children : [],
+      )
+      rawData.value = nextData
+      emitDataSourceChange(nextData)
+    } catch (error) {
+      if (!unmounted) props.onLoadError?.(error as Error, record)
+    } finally {
+      if (!unmounted) setLoading(key, false)
+    }
+  }
+
+  return { loadingKeys, isLazyLoading, loadChildren }
+}

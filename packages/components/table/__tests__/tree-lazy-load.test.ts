@@ -108,3 +108,116 @@ test('writeChildrenByIndexs: 自定义 childrenColumnName 写回生效', () => {
   assert.equal(data[0].subList[0].subList, undefined)
   assert.notEqual(next, data)
 })
+
+test('loadChildren: 展开未加载节点触发 loadData、写回 rawData 并 emit', async () => {
+  const { shallowRef, computed, nextTick } = await import('vue')
+  const { useTreeLazyLoad } = await import('../src/hooks/core/useTreeLazyLoad')
+  const rows = [{ id: 1, name: 'root' }]
+  const rawData = shallowRef<any[]>(rows)
+  const emitted: any[] = []
+  const calls: any[] = []
+  const hook = useTreeLazyLoad({
+    props: {
+      loadData: async (record: any) => {
+        calls.push(record)
+        return [{ id: 2, name: 'child' }]
+      },
+    },
+    rawData,
+    childrenColumnName: computed(() => 'children'),
+    getIndexsByKey: (key: any) => (key === 1 ? [0] : undefined),
+    emitDataSourceChange: (data: any[]) => emitted.push(data),
+  } as any)
+
+  await hook.loadChildren(rows[0], 1)
+  await nextTick()
+
+  assert.equal(calls.length, 1)
+  assert.equal(rawData.value[0].children.length, 1)
+  assert.equal(rawData.value[0].children[0].id, 2)
+  assert.equal(emitted.length, 1)
+  assert.equal(emitted[0], rawData.value)
+  assert.equal(hook.loadingKeys.value.has(1), false)
+})
+
+test('loadChildren: 加载中重复调用不重复请求', async () => {
+  const { shallowRef, computed } = await import('vue')
+  const { useTreeLazyLoad } = await import('../src/hooks/core/useTreeLazyLoad')
+  let resolveFn!: (v: any[]) => void
+  let calls = 0
+  const hook = useTreeLazyLoad({
+    props: {
+      loadData: () => {
+        calls++
+        return new Promise((resolve) => {
+          resolveFn = resolve
+        })
+      },
+    },
+    rawData: shallowRef<any[]>([{ id: 1 }]),
+    childrenColumnName: computed(() => 'children'),
+    getIndexsByKey: () => [0],
+    emitDataSourceChange: () => {},
+  } as any)
+
+  const p1 = hook.loadChildren({ id: 1 }, 1)
+  assert.equal(hook.loadingKeys.value.has(1), true)
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.equal(calls, 1)
+  resolveFn([{ id: 2 }])
+  await p1
+})
+
+test('loadChildren: 失败触发 onLoadError、不写 children 且可重试', async () => {
+  const { shallowRef, computed } = await import('vue')
+  const { useTreeLazyLoad } = await import('../src/hooks/core/useTreeLazyLoad')
+  const errors: any[] = []
+  let calls = 0
+  const hook = useTreeLazyLoad({
+    props: {
+      loadData: async () => {
+        calls++
+        if (calls === 1) throw new Error('network')
+        return [{ id: 2 }]
+      },
+      onLoadError: (err: Error, record: any) => errors.push([err.message, record.id]),
+    },
+    rawData: shallowRef<any[]>([{ id: 1 }]),
+    childrenColumnName: computed(() => 'children'),
+    getIndexsByKey: () => [0],
+    emitDataSourceChange: () => {},
+  } as any)
+
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.equal(errors.length, 1)
+  assert.deepEqual(errors[0], ['network', 1])
+  assert.equal(hook.loadingKeys.value.has(1), false)
+
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.equal(calls, 2)
+})
+
+test('loadChildren: 叶子行或加载期间路径消失均不写回', async () => {
+  const { shallowRef, computed } = await import('vue')
+  const { useTreeLazyLoad } = await import('../src/hooks/core/useTreeLazyLoad')
+  let calls = 0
+  const rawData = shallowRef<any[]>([{ id: 1 }])
+  const hook = useTreeLazyLoad({
+    props: {
+      loadData: async () => {
+        calls++
+        return [{ id: 2 }]
+      },
+    },
+    rawData,
+    childrenColumnName: computed(() => 'children'),
+    getIndexsByKey: () => undefined,
+    emitDataSourceChange: () => {},
+  } as any)
+
+  await hook.loadChildren({ id: 1, isLeaf: true }, 1)
+  assert.equal(calls, 0)
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.equal(calls, 1)
+  assert.equal(rawData.value[0].children, undefined)
+})
