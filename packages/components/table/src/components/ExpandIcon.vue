@@ -51,7 +51,7 @@ export default defineComponent({
       [`${props.prefixCls}-row-expand-icon-custom`]: true,
       [`${props.prefixCls}-row-expand-icon-disabled`]: !!props.disabled,
     }))
-    const getCustomIconProps = () => ({ ...props, onExpand: handleCustomExpand })
+    const getCustomIconProps = () => ({ ...props, onExpand: handleCustomExpand } as any)
 
     return {
       handleClick: () => handleCustomExpand(props.record),

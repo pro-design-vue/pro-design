@@ -334,6 +334,7 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
           toggleRowSelectionByClick: NOOP,
         },
         mergedRowSelection,
+        isLazyLoading: FALSE,
         onTriggerExpand: NOOP,
         scrollTo: NOOP,
         changeSorter: NOOP,
