@@ -139,11 +139,11 @@ import {
 
 ## Demos
 
-| File                      | Covered scenarios                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| `demo/form.md`            | Basic form / grid / linkage / linkage.request / FormList / remote data / custom render |
-| `demo/table.md`           | Basic table / remote data / query form / toolbar / virtual scroll / tree / selection   |
-| `demo/config-provider.md` | Theme switch performance / View Transition toggle for large tables                     |
+| File                      | Covered scenarios                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `demo/form.md`            | Basic form / grid / linkage / linkage.request / FormList / remote data / custom render                                 |
+| `demo/table.md`           | Basic table / remote data / query form / toolbar / virtual scroll / tree / expand row / custom expand icon / selection |
+| `demo/config-provider.md` | Theme switch performance / View Transition toggle for large tables                                                     |
 
 ## Notes
 

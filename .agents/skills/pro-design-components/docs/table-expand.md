@@ -8,13 +8,23 @@
 
 当数据中包含 `children` 字段时会自动展示为树形表格，如需更换字段名或关闭，使用 `children-column-name`。设置 `indent-size` 控制每一层的缩进宽度（px）。
 
-展开图标的位置与样式可通过 `expand-fixed`、`expand-column-index`、`expand-icon-type`、`expand-column-width`、`expand-icon` 等配置，或直接用同名插槽；设置 `expand-row-by-click` 可点击行展开，`row-expandable` 控制特定行是否允许展开。
+展开图标的位置与样式可通过 `expand-fixed`、`expand-icon-column-index`、`expand-icon-type`、`expand-column-width`、`expand-icon` 等配置，或直接用同名插槽；设置 `expand-row-by-click` 可点击行展开，`row-expandable` 控制特定行是否允许展开。
+
+## 树形展开配置
+
+通过 `children-column-name` 更换嵌套数据字段名，`indent-size` 调整层级缩进，`expand-icon-column-index` 调整展开图标所在列；`default-expanded-row-keys` / `default-expand-all-rows` 指定默认展开的行（同时配置时 `default-expand-all-rows` 优先），`expand-row-by-click` 允许点击整行展开。
 
 ## 额外展开行
 
-当表格内容较多不能一次性展示时，通过 `expanded-row-render` 属性或 `#expandedRowRender` 插槽添加可展开的额外内容 `#expandedRowRender="{ record }"`。树形表格和可展开表格不能同时使用。
+当表格内容较多不能一次性展示时，通过 `expanded-row-render` 属性或 `#expandedRowRender` 插槽添加可展开的额外内容 `#expandedRowRender="{ record }"`。树形表格和可展开表格不能同时使用：数据中含嵌套子节点时优先按树形渲染。
 
-展开行支持 `v-model:expanded-row-keys` 受控，以及 `default-expanded-row-keys` / `default-expand-all-rows` 默认值。
+展开行支持 `v-model:expanded-row-keys` 受控，以及 `default-expanded-row-keys` / `default-expand-all-rows` 默认值；`row-expandable` 同样可用于控制哪些行允许展开。
+
+## 自定义展开图标
+
+内置图标样式由 `expand-icon-type` 控制（`default` 或 `arrow`）；需要完全自定义时，使用 `expand-icon` 属性或 `#expandIcon` 插槽，参数包含 `{ prefixCls, expanded, record, expandable, onExpand }`，在自定义图标的点击事件中调用 `onExpand(record)` 即可触发展开。同名属性优先级高于插槽。
+
+在额外展开行模式下，展开列的位置与尺寸可通过 `expand-icon-column-index`、`expand-column-width`、`expand-fixed` 调整（树形模式下 `expand-icon-column-index` 指定图标所在列索引）；`expand-fixed` 设为 `true` / `left` 且图标列索引为 `0` 时左固定，设为 `true` / `right` 且图标列索引为表格列数时右固定。
 
 ## 相关 API
 

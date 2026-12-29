@@ -265,7 +265,7 @@ const columns: ProTableColumnType[] = [
 </template>
 ```
 
-### 固定列横向滚动对比
+## 固定列横向滚动对比
 
 固定列 + 横向滚动示例（对应官方示例 `table/virtual-large`）：1000 行、8 列，左固定 Full Name/Age、右固定 Action，中间 Column 1-5 复用 address；`scroll={ x: 2000, y: 400 }`，用于同数据量下对比横向虚拟滚动与固定列跟随。
 
@@ -313,7 +313,7 @@ const dataSource = ref(data)
 </template>
 ```
 
-### 合并单元格 + 虚拟滚动（大数据量）
+## 合并单元格 + 虚拟滚动（大数据量）
 
 虚拟滚动下使用 `rowSpan` 纵向合并单元格时，必须保证**合并的起始行始终位于渲染窗口内**。因为虚拟滚动只渲染可视区域附近的行，一旦起始行被滚出视口，而它通过 `rowSpan` 覆盖的下方行仍在视口中，就会出现合并单元格缺失的问题。
 
@@ -412,6 +412,92 @@ const dataSource = [
 
 <template>
   <ProTable :columns :dataSource :tool-bar="false" :search="false" row-key="id" />
+</template>
+```
+
+完整配置示例见 `docs/examples/table/expand-tree-config.vue`（`children-column-name`、`indent-size`、`expand-icon-column-index`、`default-expanded-row-keys`、`default-expand-all-rows`、`expand-row-by-click`）。
+
+## 额外展开行
+
+通过 `#expandedRowRender` 插槽或 `expanded-row-render` 属性渲染额外内容；支持 `v-model:expanded-row-keys` 受控与 `row-expandable` 按行禁用。树形数据（`children`）与额外展开行互斥，含嵌套子节点时优先按树形渲染。完整示例：`docs/examples/table/expand-row.vue`。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ProTable, type ProTableColumnType, type ProTableKey } from 'pro-design-vue'
+
+const columns: ProTableColumnType[] = [
+  { title: '订单号', dataIndex: 'orderNo' },
+  { title: '客户', dataIndex: 'customer' },
+]
+
+const dataSource = [
+  { key: '1', orderNo: 'ORDER-001', customer: '王五', items: ['键盘 × 1', '鼠标 × 1'] },
+  { key: '2', orderNo: 'ORDER-002', customer: '张三', items: ['显示器 × 1'] },
+]
+
+const expandedRowKeys = ref<ProTableKey[]>(['1'])
+</script>
+
+<template>
+  <ProTable
+    v-model:expanded-row-keys="expandedRowKeys"
+    :columns
+    :data-source="dataSource"
+    :search="false"
+    :tool-bar="false"
+    :pagination="false"
+    row-key="key"
+  >
+    <template #expandedRowRender="{ record }">
+      <div>订单明细：{{ record.items.join('、') }}</div>
+    </template>
+  </ProTable>
+</template>
+```
+
+## 自定义展开图标
+
+内置图标样式由 `expand-icon-type` 控制（`default` / `arrow`）；完全自定义时使用 `expand-icon` 属性或 `#expandIcon` 插槽，在点击回调中调用 `onExpand(record)`。在额外展开行模式下还可通过 `expand-icon-column-index`、`expand-column-width`、`expand-fixed` 调整展开列位置、宽度与固定，`expand-row-by-click` 支持点击行展开。完整示例：`docs/examples/table/expand-icon.vue`。
+
+```vue
+<script setup lang="ts">
+import { MinusOutlined, PlusOutlined } from '@ant-design/icons-vue'
+import { ProTable, type ProTableColumnType } from 'pro-design-vue'
+
+const columns: ProTableColumnType[] = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '角色', dataIndex: 'role' },
+]
+
+const dataSource = [
+  { key: '1', name: '张伟', role: '负责人', projects: ['设计系统', '组件库'] },
+  { key: '2', name: '李娜', role: '前端工程师', projects: ['表格组件'] },
+]
+</script>
+
+<template>
+  <ProTable
+    :columns
+    :data-source="dataSource"
+    :search="false"
+    :tool-bar="false"
+    :pagination="false"
+    row-key="key"
+    :expand-icon-column-index="0"
+    expand-fixed="left"
+    expand-row-by-click
+  >
+    <template #expandedRowRender="{ record }">
+      <div>参与项目：{{ record.projects.join('、') }}</div>
+    </template>
+    <template #expandIcon="{ expanded, expandable, onExpand, record }">
+      <button v-if="expandable" type="button" @click="onExpand(record)">
+        <MinusOutlined v-if="expanded" />
+        <PlusOutlined v-else />
+      </button>
+    </template>
+  </ProTable>
 </template>
 ```
 
