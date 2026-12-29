@@ -48,6 +48,7 @@ async function setupTreeLazyLoad(options: {
   props: Record<string, any>
   data?: any[]
   getIndexsByKey?: (key: any) => number[] | undefined
+  onLoadFailed?: (key: any, record: any) => void
 }) {
   const { createApp, computed, shallowRef } = await import('vue')
   const { useTreeLazyLoad } = await import('../src/hooks/core/useTreeLazyLoad')
@@ -64,6 +65,7 @@ async function setupTreeLazyLoad(options: {
         emitDataSourceChange: (data) => {
           emitted.push(data)
         },
+        onLoadFailed: options.onLoadFailed,
       })
       return () => null
     },
@@ -270,6 +272,50 @@ test('loadChildren: 失败触发 onLoadError、不写 children 且可重试', as
   assert.equal(errors.length, 2)
   assert.deepEqual(errors[1], ['string failure', 1])
   unmount()
+})
+
+test('loadChildren: 失败触发 onLoadFailed，成功或卸载后不触发', async () => {
+  const failed: any[] = []
+  let calls = 0
+  const { hook, unmount } = await setupTreeLazyLoad({
+    props: {
+      loadData: async () => {
+        calls++
+        if (calls === 1) throw new Error('network')
+        return [{ id: 2 }]
+      },
+    },
+    data: [{ id: 1 }],
+    getIndexsByKey: () => [0],
+    onLoadFailed: (key, record) => failed.push([key, record.id]),
+  })
+
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.deepEqual(failed, [[1, 1]])
+
+  await hook.loadChildren({ id: 1 }, 1)
+  assert.equal(failed.length, 1)
+  unmount()
+
+  let rejectFn!: (reason?: any) => void
+  const pending = await setupTreeLazyLoad({
+    props: {
+      loadData: () =>
+        new Promise((_resolve, reject) => {
+          rejectFn = reject
+        }),
+    },
+    data: [{ id: 1 }],
+    getIndexsByKey: () => [0],
+    onLoadFailed: () => {
+      assert.fail('卸载后不应触发 onLoadFailed')
+    },
+  })
+
+  const failing = pending.hook.loadChildren({ id: 1 }, 1)
+  pending.unmount()
+  rejectFn(new Error('network'))
+  await failing
 })
 
 test('loadChildren: 叶子行或加载期间路径消失均不写回', async () => {

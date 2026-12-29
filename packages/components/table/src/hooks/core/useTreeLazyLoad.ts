@@ -12,6 +12,7 @@ export interface UseTreeLazyLoadOptions {
   childrenColumnName: ComputedRef<string>
   getIndexsByKey: (key: Key) => number[] | undefined
   emitDataSourceChange: (data: DefaultRecordType[]) => void
+  onLoadFailed?: (key: Key, record: DefaultRecordType) => void
 }
 
 export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
@@ -51,7 +52,10 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
       emitDataSourceChange(nextData)
     } catch (error) {
       const normalizedError = error instanceof Error ? error : new Error(String(error))
-      if (!unmounted) props.onLoadError?.(normalizedError, record)
+      if (!unmounted) {
+        props.onLoadError?.(normalizedError, record)
+        options.onLoadFailed?.(key, record)
+      }
     } finally {
       if (!unmounted) setLoading(key, false)
     }

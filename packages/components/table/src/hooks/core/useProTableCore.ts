@@ -224,14 +224,6 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const { getRecordByKey, getIndexsByKey, getKeyByIndexs, allDataRowKeys, allDataRootRowKeys } =
     useKVMap(rawData, childrenColumnName, getRowKey)
 
-  const { loadingKeys, isLazyLoading, loadChildren } = useTreeLazyLoad({
-    props,
-    rawData,
-    childrenColumnName,
-    getIndexsByKey,
-    emitDataSourceChange,
-  })
-
   const defaultExpandedRowKeys = shallowRef<Key[]>([])
   watchEffect(() => {
     props.defaultExpandedRowKeys && (defaultExpandedRowKeys.value = props.defaultExpandedRowKeys)
@@ -247,6 +239,22 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const expandedRowKeys = computed<Set<Key>>(
     () => new Set<Key>(props.expandedRowKeys || defaultExpandedRowKeys.value || []),
   )
+
+  const { loadingKeys, isLazyLoading, loadChildren } = useTreeLazyLoad({
+    props,
+    rawData,
+    childrenColumnName,
+    getIndexsByKey,
+    emitDataSourceChange,
+    onLoadFailed: (key) => {
+      if (props.expandedRowKeys === undefined) {
+        defaultExpandedRowKeys.value = defaultExpandedRowKeys.value.filter((k) => k !== key)
+      }
+      const keys = [...expandedRowKeys.value].filter((k) => k !== key)
+      emit('update:expandedRowKeys', keys)
+      emit('expandedRowsChange', keys)
+    },
+  })
 
   const spinProps = computed<SpinProps>(() => {
     if (typeof props.loading === 'boolean') {
@@ -640,21 +648,17 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
       [`${customUiCls}`]: true,
     }
   })
-  const {
-    bottomPaginationHeight,
-    resolvedSticky,
-    mergedSticky,
-    bottomPaginationStyle,
-  } = useTableSticky({
-    props,
-    globalTable: computed(() => table?.value),
-    hasFullScreen: computed(() => counter.hasFullScreen.value),
-    hasScrollY: computed(() => !!hasScrollY.value),
-    pageData,
-    pos,
-    realHeaderHeight,
-    scrollBarSize,
-  })
+  const { bottomPaginationHeight, resolvedSticky, mergedSticky, bottomPaginationStyle } =
+    useTableSticky({
+      props,
+      globalTable: computed(() => table?.value),
+      hasFullScreen: computed(() => counter.hasFullScreen.value),
+      hasScrollY: computed(() => !!hasScrollY.value),
+      pageData,
+      pos,
+      realHeaderHeight,
+      scrollBarSize,
+    })
 
   const { mergedSummarySlot } = useTableSummary({
     props,
