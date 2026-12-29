@@ -63,13 +63,7 @@ export default defineComponent({
   <span v-if="expandIcon" @click.stop>
     <component :is="() => expandIcon!(props as any)"></component>
   </span>
-  <button
-    v-else
-    type="button"
-    :class="className"
-    :aria-label="label"
-    @click.stop="handleClick"
-  >
+  <button v-else type="button" :class="className" :aria-label="label" @click.stop="handleClick">
     <LoadingOutlined v-if="loading" />
   </button>
 </template>

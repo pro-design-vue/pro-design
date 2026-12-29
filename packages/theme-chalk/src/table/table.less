@@ -1317,20 +1317,6 @@
       border-color: currentcolor;
     }
 
-    &-loading {
-      background: transparent;
-      border-color: transparent;
-      align-items: center;
-      justify-content: center;
-      color: hsl(var(--pro-primary));
-      cursor: default;
-
-      &::before,
-      &::after {
-        display: none;
-      }
-    }
-
     &-arrow {
       background: transparent;
 
@@ -1413,6 +1399,27 @@
       &::after {
         display: none;
         content: none;
+      }
+    }
+
+    &-loading {
+      align-items: center;
+      justify-content: center;
+      color: hsl(var(--pro-primary));
+      cursor: default;
+      background: transparent;
+      border-color: transparent;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+
+      &:focus,
+      &:hover,
+      &:active {
+        color: hsl(var(--pro-primary));
+        border-color: transparent;
       }
     }
 
