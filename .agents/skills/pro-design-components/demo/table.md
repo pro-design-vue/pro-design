@@ -523,7 +523,11 @@ const dataSource = [
 </template>
 ```
 
-## 行选择
+## 行选择与提示栏
+
+选择配置集中在 `rowSelection`（`type` / `allowCancelRadio` / `selectRowByClick` / `columnWidth` / `columnTitle` / `fixed` / `renderCell` / `getCheckboxProps` / `hideSelectAll` / `selections` / `checkStrictly` / `defaultSelectedRowKeys` / `selectedRowKeys` / `onChange` / `onSelect` / `onSelectMultiple` / `onSelectNone`）。表格级属性为 `selected-row-keys`、`show-alert`、`always-show-alert`（启用开关，默认 `true`）、`highlight-select-row`。
+
+提示栏插槽参数均为 `AlertArg`：`{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`。`alertInfo` 自定义提示信息、`alertActions` 自定义操作区、`alert` 完全自定义提示栏（提供后前两个插槽不再渲染）；自定义 `alertInfo` 时不会自动显示「取消选择」，需自行调用 `onCleanSelected`。
 
 ```vue
 <script setup lang="ts">
@@ -540,6 +544,7 @@ const columns: ProTableColumnType[] = [
 
 const rowSelection = {
   type: 'checkbox' as const,
+  selectRowByClick: true,
   preserveSelectedRowKeys: true,
 }
 </script>
@@ -550,18 +555,35 @@ const rowSelection = {
     :dataSource
     :rowSelection
     :tool-bar="false"
-    select-row-by-click
     highlight-select-row
-    always-show-alert
+    :always-show-alert="true"
   >
+    <template #alertInfo="{ selectedRowKeys, selectedRows }">
+      已选 {{ selectedRowKeys.length }} 项：{{ selectedRows.map((r) => r.name).join('、') }}
+    </template>
     <!-- alert 操作区域 -->
-    <template #alertActions="{ selectedRowKeys, cleanSelected }">
-      <a @click="cleanSelected">取消选择</a>
+    <template #alertActions="{ selectedRowKeys, onCleanSelected }">
+      <a @click="onCleanSelected()">取消选择</a>
       <ProButton type="primary" @click="batchDelete(selectedRowKeys)">批量删除</ProButton>
     </template>
   </ProTable>
 </template>
 ```
+
+完全自定义提示栏用 `alert` 插槽（提供后 `alertInfo` / `alertActions` 不再渲染）：
+
+```vue
+<ProTable :columns="columns" :data-source="dataSource" :row-selection="{}">
+  <template #alert="{ selectedRowKeys, selectedRows, onCleanSelected, actionsRef }">
+    <div style="display:flex;justify-content:space-between;padding:8px 12px;background:#e6f4ff">
+      <span>共 {{ selectedRowKeys.length }} 条待处理（{{ selectedRows.map((r) => r.name).join('、') }}）</span>
+      <ProButton size="small" @click="onCleanSelected()">清空</ProButton>
+    </div>
+  </template>
+</ProTable>
+```
+
+完整可运行示例（按 API 拆分）：`docs/examples/table/selection.vue`、`selection-type.vue`、`selection-column.vue`、`selection-checkbox-props.vue`、`selection-events.vue`、`controlled-selection.vue`、`selection-alert-display.vue`、`selection-instance-api.vue`、`selection-alert-info.vue`、`selection-alert-actions.vue`、`selection-alert.vue`、`selection-large-data.vue`（50,000 行前端分页 / 虚拟滚动与全选性能观测；均在 `docs/examples/table/` 下）。
 
 ## 列拖拽 / 列宽调整
 
