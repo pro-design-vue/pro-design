@@ -142,7 +142,10 @@ test('writeChildrenByIndexs: 根级写回保持原数组不变', () => {
 })
 
 test('writeChildrenByIndexs: 嵌套路径写回只替换目标分支', () => {
-  const data: any[] = [{ id: 1, children: [{ id: 11, children: [{ id: 111 }] }, { id: 12 }] }, { id: 2 }]
+  const data: any[] = [
+    { id: 1, children: [{ id: 11, children: [{ id: 111 }] }, { id: 12 }] },
+    { id: 2 },
+  ]
   const next = writeChildrenByIndexs(data, [0, 1], 'children', [{ id: 121 }])
   assert.deepEqual(next[0].children[1].children, [{ id: 121 }])
   assert.deepEqual(next[0].children[0].children, [{ id: 111 }])
