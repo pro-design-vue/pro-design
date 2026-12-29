@@ -276,8 +276,12 @@ export default function useSorter<RecordType = DefaultRecordType>(
     }
   })
 
+  // 服务端查询模式下不做本地排序，数据保持服务端返回顺序
+  const localQuery = computed(() => !(props.remoteQuery ?? !!props.request))
   const sortedData = computed(() =>
-    getSortData(allData.value, sorterStates.value, props.childrenColumnName || 'children'),
+    localQuery.value
+      ? getSortData(allData.value, sorterStates.value, props.childrenColumnName || 'children')
+      : allData.value,
   )
   const sorters = computed<Sorters>(() => generateSorters(sorterStates.value))
 

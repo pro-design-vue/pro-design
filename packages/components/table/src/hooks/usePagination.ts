@@ -75,18 +75,28 @@ export default function usePagination(
     pageSizeOptions: PAGE_SIZE_OPTIONS,
   })
   const size = computed(() => props.size)
+  // 服务端查询模式下不做本地分页切片，total 只取外部回填值
+  const localQuery = computed(() => !(props.remoteQuery ?? !!props.request))
 
   const mergedPagination = computed(() => {
     const { pagination } = props
     if (props.pagination === false) return {}
     const { total: paginationTotal = 0, ...restPagination } =
       pagination && typeof pagination == 'object' ? pagination : {}
+    // 本地查询且由 request 驱动时，total 以本地过滤/排序后的数据长度为准，
+    // 不能用 useFetchData 回填的未过滤全量（否则表头过滤会误触发异步分页警告、分页总数也偏大）；
+    // 纯 dataSource 模式仍尊重用户显式传入的 pagination.total（异步分页场景）。
+    const resolvedTotal = localQuery.value
+      ? props.request || paginationTotal <= 0
+        ? total.value
+        : paginationTotal
+      : paginationTotal
     const mP = extendsObject<Partial<TablePaginationConfig>>(innerPagination, restPagination, {
-      total: paginationTotal > 0 ? paginationTotal : total.value,
+      total: resolvedTotal,
     })
 
-    const maxPage = Math.ceil((paginationTotal || total.value) / mP.pageSize!)
-    if (mP.current! > maxPage) {
+    const maxPage = Math.ceil(resolvedTotal / mP.pageSize!)
+    if (resolvedTotal > 0 && mP.current! > maxPage) {
       mP.current = maxPage || 1
     }
     const parseSize = size.value === 'small' || size.value === 'middle' ? 'small' : undefined
@@ -146,6 +156,8 @@ export default function usePagination(
 
   const pageData = computed(() => {
     const data = mergedData.value
+    // 服务端查询模式下数据已是当前页，不再本地切片
+    if (!localQuery.value) return data
     if (props.pagination === false || !mergedPagination.value.pageSize) return data
     const { current = 1, total = 0, pageSize = DEFAULT_PAGE_SIZE } = mergedPagination.value
     return data.length < total

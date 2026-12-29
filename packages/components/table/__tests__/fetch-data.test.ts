@@ -50,6 +50,7 @@ async function setupFetchData(options: {
   props?: Record<string, any>
   respond: (call: RequestCall, callIndex: number) => any
   initialChange?: (actions: any) => void
+  withRequest?: boolean
 }) {
   const { vue, useFetchData } = await loadModules()
   const { createApp, computed, reactive } = vue
@@ -60,15 +61,19 @@ async function setupFetchData(options: {
     ...options.props,
   }) as any
   // 与 Table.tsx 的 fetchData 包装保持一致：合并 props.params
-  const getData = computed(() => async (params: any, sorters: any, filter: any) => {
-    const call: RequestCall = {
-      params: { ...params, ...(props.params || {}) },
-      sorters,
-      filter,
-    }
-    calls.push(call)
-    return options.respond(call, calls.length - 1)
-  })
+  const getData = computed(() =>
+    options.withRequest === false
+      ? undefined
+      : async (params: any, sorters: any, filter: any) => {
+          const call: RequestCall = {
+            params: { ...params, ...(props.params || {}) },
+            sorters,
+            filter,
+          }
+          calls.push(call)
+          return options.respond(call, calls.length - 1)
+        },
+  )
   let actions: any
   const app = createApp({
     setup() {
@@ -196,35 +201,16 @@ test('过滤变化重置页码并传递 filter', async () => {
   unmount()
 })
 
-test('响应无 total 时进入前端分页：翻页与排序不再触发 request', async () => {
+test('request 默认走服务端查询：响应无 total 也不退化为本地查询', async () => {
   const { actions, calls, unmount } = await setupFetchData({
-    respond: () => ({ data: makeRows(25), success: true }),
+    respond: () => ({ data: makeRows(10), success: true }),
   })
   await flush()
 
   assert.equal(calls.length, 1)
-  assert.equal(actions.pagination.value.total, 25)
-
-  paginate(actions, 2)
-  await flush()
-  actions.onTableChange(
-    { current: 2, pageSize: 10 },
-    {},
-    [{ field: 'id', order: 'asc', column: {} }],
-    { action: 'sort', currentDataSource: [] },
-  )
-  await flush()
-
-  assert.equal(calls.length, 1)
-  unmount()
-})
-
-test('remoteFilterSort 强制把排序/过滤交给服务端处理', async () => {
-  const { actions, calls, unmount } = await setupFetchData({
-    props: { remoteFilterSort: true },
-    respond: () => ({ data: makeRows(25), success: true }),
-  })
-  await flush()
+  assert.equal(calls[0]!.params.current, 1)
+  assert.equal(calls[0]!.params.pageSize, 10)
+  assert.equal(actions.pagination.value.total, 0, '服务端模式不以 data.length 兜底 total')
 
   actions.onTableChange(
     { current: 1, pageSize: 10 },
@@ -233,24 +219,102 @@ test('remoteFilterSort 强制把排序/过滤交给服务端处理', async () =>
     { action: 'sort', currentDataSource: [] },
   )
   await flush()
-
   assert.equal(calls.length, 2)
   assert.deepEqual(calls[1]!.sorters, { id: 'desc' })
+  assert.equal(calls[1]!.params.current, 1)
+
+  paginate(actions, 2)
+  await flush()
+  assert.equal(calls.length, 3)
+  assert.equal(calls[2]!.params.current, 2)
+  assert.deepEqual(calls[2]!.sorters, { id: 'desc' })
   unmount()
 })
 
-test('后端分页切到前端分页后，request 不再携带 sorters/filters', async () => {
+test('默认过滤/排序参数在响应无 total 时仍持续透传', async () => {
   const { actions, calls, unmount } = await setupFetchData({
-    // 首次响应带 total（后端分页），后续响应不带 total（切到前端分页）
-    respond: (call, index) =>
+    respond: () => ({ data: makeRows(10), success: true }),
+    initialChange: (actions) =>
+      actions.onTableChange(
+        {},
+        { status: 'active' },
+        { age: 'asc' },
+        { action: 'init', currentDataSource: [] },
+      ),
+  })
+  await flush()
+
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0]!.filter, { status: 'active' })
+  assert.deepEqual(calls[0]!.sorters, { age: 'asc' })
+  assert.equal(actions.pagination.value.total, 0)
+
+  await actions.reload()
+  await flush()
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[1]!.filter, { status: 'active' })
+  assert.deepEqual(calls[1]!.sorters, { age: 'asc' })
+  unmount()
+})
+
+test('remoteQuery=false 时 request 只取数据，分页/过滤/排序在本地处理', async () => {
+  const { actions, calls, unmount } = await setupFetchData({
+    props: { remoteQuery: false },
+    respond: () => ({ data: makeRows(25), success: true }),
+  })
+  await flush()
+
+  assert.equal(calls.length, 1)
+  assert.equal('current' in calls[0]!.params, false)
+  assert.equal('pageSize' in calls[0]!.params, false)
+  assert.equal(calls[0]!.sorters, undefined)
+  assert.equal(calls[0]!.filter, undefined)
+  assert.equal(actions.pagination.value.total, 25)
+
+  paginate(actions, 2)
+  await flush()
+  actions.onTableChange(
+    { current: 2, pageSize: 10 },
+    { status: 'active' },
+    { age: 'asc' },
+    { action: 'filter', currentDataSource: [] },
+  )
+  await flush()
+  assert.equal(calls.length, 1, '本地查询模式下翻页与过滤排序不触发 request')
+
+  await actions.reload()
+  await flush()
+  assert.equal(calls.length, 2)
+  assert.equal('current' in calls[1]!.params, false)
+  assert.equal('pageSize' in calls[1]!.params, false)
+  assert.equal(calls[1]!.sorters, undefined)
+  assert.equal(calls[1]!.filter, undefined)
+  unmount()
+})
+
+test('无 request 时 remoteQuery=true 不清零外部 pagination.total', async () => {
+  const { actions, calls, unmount } = await setupFetchData({
+    props: { remoteQuery: true, pagination: { total: 80 } },
+    respond: () => ({ data: [] }),
+    withRequest: false,
+  })
+  await flush()
+
+  assert.equal(calls.length, 0)
+  assert.equal(actions.pagination.value.total, 80)
+  unmount()
+})
+
+test('响应 total 波动不改变服务端查询模式', async () => {
+  const { actions, calls, unmount } = await setupFetchData({
+    respond: (_call, index) =>
       index === 0
         ? { data: makeRows(10), total: 25, success: true }
         : { data: makeRows(25), success: true },
   })
   await flush()
-  assert.equal(calls.length, 1)
+  assert.equal(actions.pagination.value.total, 25)
 
-  // 后端模式下设置排序（action='sort' 才会写入 sorters）
   actions.onTableChange(
     { current: 1, pageSize: 10 },
     {},
@@ -258,21 +322,13 @@ test('后端分页切到前端分页后，request 不再携带 sorters/filters',
     { action: 'sort', currentDataSource: [] },
   )
   await flush()
-  const backendCall = calls[1]!
-  assert.deepEqual(backendCall.sorters, { age: 'asc' }, '后端模式下应携带 sorters')
+  assert.deepEqual(calls[1]!.sorters, { age: 'asc' })
+  assert.equal(actions.pagination.value.total, 0)
 
-  // 该次响应无 total，已切到前端分页。前端模式下排序/过滤不触发 request，
-  // 用 reload 主动触发一次，验证 request 不再携带排序/过滤状态。
-  assert.deepEqual(
-    actions.searchParams.value.sorters,
-    { age: 'asc' },
-    'searchParams 仍保留状态供读取',
-  )
   await actions.reload()
   await flush()
-  const frontendCall = calls[calls.length - 1]!
-  assert.equal(frontendCall.sorters, undefined, '前端分页模式下不应传 sorters')
-  assert.equal(frontendCall.filter, undefined, '前端分页模式下不应传 filters')
+  assert.deepEqual(calls[calls.length - 1]!.sorters, { age: 'asc' })
+  assert.equal(calls[calls.length - 1]!.params.current, 1)
   unmount()
 })
 
@@ -391,7 +447,7 @@ test('defaults applied during setup make the first request carry filters/sorters
   const changes: any[] = []
   const { calls, unmount } = await setupFetchData({
     props: {
-      remoteFilterSort: true,
+      remoteQuery: true,
       onChange: (...args: any[]) => changes.push(args),
     },
     respond: () => ({ data: makeRows(10), total: 25, success: true }),
@@ -415,7 +471,7 @@ test('defaults applied during setup make the first request carry filters/sorters
 
 test('init action keeps configured initial pagination', async () => {
   const { actions, calls, unmount } = await setupFetchData({
-    props: { pagination: { current: 2, pageSize: 5 }, remoteFilterSort: true },
+    props: { pagination: { current: 2, pageSize: 5 }, remoteQuery: true },
     respond: () => ({ data: makeRows(5, 5), total: 25, success: true }),
     initialChange: (actions) =>
       actions.onTableChange(
@@ -436,7 +492,7 @@ test('init action seeds request with default filters/sorters and fires onChange'
   const changes: any[] = []
   const { actions, calls, unmount } = await setupFetchData({
     props: {
-      remoteFilterSort: true,
+      remoteQuery: true,
       onChange: (...args: any[]) => changes.push(args),
     },
     respond: () => ({ data: makeRows(10), total: 25, success: true }),

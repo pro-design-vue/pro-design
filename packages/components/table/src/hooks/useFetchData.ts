@@ -27,6 +27,7 @@ import { useIntl } from '@pro-design-vue/components/config-provider'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { createRequestKey, watchRequestKeyChange } from '../utils/requestKey'
 import { getOptionSearchName } from '../utils/util'
+import devWarning from '../utils/devWarning'
 
 export type PageInfo = {
   pageSize: number
@@ -132,8 +133,8 @@ export const useFetchData = (
   const sorters = ref<Sorters>()
   const filters = ref<TableFilters>()
   const searchParams = ref<Record<string, any>>()
-  /** 前端分页标记：请求响应中无 total 字段且 pagination 有效时为 true */
-  const isFrontendPaging = ref(false)
+  /** 查询动作（分页/过滤/排序）是否由服务端处理：未设置时随 request 推导 */
+  const remoteQuery = computed(() => props.remoteQuery ?? !!getData.value)
   const keywordName = computed(() =>
     getOptionSearchName(props.options === false ? undefined : props.options?.search),
   )
@@ -204,7 +205,7 @@ export const useFetchData = (
   }
 
   const fetchList = async (isPolling: boolean, abort: AbortController) => {
-    if (umountRef.value) return
+    if (umountRef.value || !getData.value) return
     // 需要手动触发的首次请求
     if (manualRequestRef.value) {
       manualRequestRef.value = false
@@ -220,7 +221,7 @@ export const useFetchData = (
     const { current, pageSize } = pagination.value
     const params: Record<string, any> = { ...innerParams.value, ...formSearch.value }
 
-    if (contextTablePagination.value !== false && !isFrontendPaging.value) {
+    if (remoteQuery.value && contextTablePagination.value !== false) {
       const { fieldNames } = contextTablePagination.value ?? {}
       params[fieldNames?.current ?? 'current'] = current
       params[fieldNames?.pageSize ?? 'pageSize'] = pageSize
@@ -228,9 +229,8 @@ export const useFetchData = (
     if (keyword.value) {
       params[keywordName.value] = keyword.value
     }
-    const isBackendMode = props.remoteFilterSort || !isFrontendPaging.value
-    const requestSorters = isBackendMode ? toRaw(sorters.value) : undefined
-    const requestFilters = isBackendMode ? toRaw(filters.value) : undefined
+    const requestSorters = remoteQuery.value ? toRaw(sorters.value) : undefined
+    const requestFilters = remoteQuery.value ? toRaw(filters.value) : undefined
     searchParams.value = {
       params,
       sorters: toRaw(sorters.value),
@@ -239,17 +239,20 @@ export const useFetchData = (
     try {
       const response: Partial<RequestData> =
         (await getData.value?.(params, requestSorters, requestFilters, abort)) || {}
-      const { data = [], success, total = 0, ...rest } = response
+      const { data = [], success, total, ...rest } = response
       // 如果失败了，直接返回，不走剩下的逻辑了
       if (abort.signal.aborted || umountRef.value) return
       if (success === false) return []
-      // 根据响应中是否包含 total 字段判定前端/后端分页模式（失败请求不改变模式）
-      if (contextTablePagination.value !== false) {
-        isFrontendPaging.value = !('total' in response)
+      if (remoteQuery.value && total === undefined && contextTablePagination.value !== false) {
+        devWarning(
+          false,
+          'ProTable',
+          'remoteQuery 模式下 request 未返回 total，分页器总条数将显示为 0，请返回 total 以正确渲染分页。',
+        )
       }
       setTableDataList(data)
-      // 响应无 total 时（前端分页）以数据长度作为 total
-      const finalTotal = total || data.length
+      // 服务端模式只信任响应 total；前端模式按数据长度计算
+      const finalTotal = remoteQuery.value ? (total ?? 0) : data.length
       if (pagination.value?.total !== finalTotal) {
         pagination.value.total = finalTotal
       }
@@ -349,7 +352,8 @@ export const useFetchData = (
         return
       }
 
-      if (isFrontendPaging.value) {
+      // 前端查询模式下翻页只在本地切片，无需重新请求
+      if (!remoteQuery.value) {
         return
       }
 
@@ -366,8 +370,8 @@ export const useFetchData = (
       if (!prePageSize.value) {
         return
       }
-      // 前端分页模式下 pageSize 变化仅调整显示，无需请求后端
-      if (isFrontendPaging.value) {
+      // 前端查询模式下 pageSize 变化仅调整显示，无需请求后端
+      if (!remoteQuery.value) {
         return
       }
       abortFetch()
@@ -375,16 +379,15 @@ export const useFetchData = (
     },
   )
 
-  const requestKey = computed(() => {
-    const isBackendMode = props.remoteFilterSort || !isFrontendPaging.value
-    return createRequestKey(
+  const requestKey = computed(() =>
+    createRequestKey(
       props.params,
       innerParams.value,
       formSearch.value,
-      isBackendMode ? sorters.value : undefined,
-      isBackendMode ? filters.value : undefined,
-    )
-  })
+      remoteQuery.value ? sorters.value : undefined,
+      remoteQuery.value ? filters.value : undefined,
+    ),
+  )
 
   let requestKeyInitialized = false
   let skipNextRequestKeyPaginationReset = false

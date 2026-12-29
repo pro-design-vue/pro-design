@@ -548,8 +548,16 @@ export const baseTableProps = <T = DefaultRecordType>() => ({
   },
   // request 相关配置
   request: Function as PropType<Request>,
-  /** request 模式下强制把过滤和排序交给服务端处理；分页仍按 total 自动判断前端/后端模式 */
-  remoteFilterSort: Boolean,
+  /**
+   * 分页、过滤、排序是否由外部（服务端）处理。
+   * 未设置时默认随 request 推导：有 request 为 true，仅 dataSource 时为 false。
+   * 为 true 时 request 携带 current/pageSize、sorters、filters，且表格不做本地过滤/排序/分页切片；
+   * 为 false 时请求只取数据，分页、过滤、排序全部在本地管线执行。
+   */
+  remoteQuery: {
+    type: Boolean,
+    default: undefined,
+  },
   params: Object as PropType<Record<string, any>>,
   defaultData: Array as PropType<T[]>,
   manual: Boolean,

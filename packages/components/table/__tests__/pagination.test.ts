@@ -38,9 +38,14 @@ async function setupPagination(propsInit: Record<string, any>, data: any[]) {
   let res: any
   const app = createApp({
     setup() {
-      res = usePagination(total, props, computed(() => dataRef.value), (current, pageSize) => {
-        changes.push([current, pageSize])
-      })
+      res = usePagination(
+        total,
+        props,
+        computed(() => dataRef.value),
+        (current, pageSize) => {
+          changes.push([current, pageSize])
+        },
+      )
       return () => null
     },
   })
@@ -56,11 +61,17 @@ test('默认按 pageSize 切片本地数据', async () => {
 
   assert.equal(res.mergedPagination.value.total, 25)
   assert.equal(res.pageData.value.length, 10)
-  assert.deepEqual(res.pageData.value.map((r: any) => r.id), makeRows(10).map((r) => r.id))
+  assert.deepEqual(
+    res.pageData.value.map((r: any) => r.id),
+    makeRows(10).map((r) => r.id),
+  )
 
   res.refreshPagination(3)
   await nextTick()
-  assert.deepEqual(res.pageData.value.map((r: any) => r.id), makeRows(5, 20).map((r) => r.id))
+  assert.deepEqual(
+    res.pageData.value.map((r: any) => r.id),
+    makeRows(5, 20).map((r) => r.id),
+  )
   unmount()
 })
 
@@ -91,12 +102,18 @@ test('current 超出最大页数时自动收敛', async () => {
   await nextTick()
 
   assert.equal(res.mergedPagination.value.current, 3)
-  assert.deepEqual(res.pageData.value.map((r: any) => r.id), makeRows(5, 20).map((r) => r.id))
+  assert.deepEqual(
+    res.pageData.value.map((r: any) => r.id),
+    makeRows(5, 20).map((r) => r.id),
+  )
   unmount()
 })
 
 test('数据减少后 current 自动收敛到有效页', async () => {
-  const { res, dataRef, unmount } = await setupPagination({ pagination: { current: 3 } }, makeRows(25))
+  const { res, dataRef, unmount } = await setupPagination(
+    { pagination: { current: 3 } },
+    makeRows(25),
+  )
   await nextTick()
   assert.equal(res.pageData.value.length, 5)
 
@@ -126,4 +143,35 @@ test('自定义 pageSize 生效', async () => {
   assert.equal(res.pageData.value.length, 5)
   assert.equal(res.mergedPagination.value.pageSize, 5)
   unmount()
+})
+
+test('本地查询表头过滤后分页 total 取过滤后长度，不触发异步分页警告', async () => {
+  const errors: string[] = []
+  const originalError = console.error
+  console.error = (...args: any[]) => errors.push(args.join(' '))
+  const { resetWarned } = await import('../src/utils/warning')
+  resetWarned()
+  try {
+    // request + remoteQuery=false：useFetchData 回填未过滤全量 total=60，本地过滤后剩 20 条
+    const { res, unmount } = await setupPagination(
+      {
+        request: async () => ({ data: [] }),
+        remoteQuery: false,
+        pagination: { total: 60, pageSize: 5 },
+      },
+      makeRows(20),
+    )
+    await nextTick()
+
+    assert.equal(res.mergedPagination.value.total, 20)
+    assert.equal(res.pageData.value.length, 5)
+    assert.equal(
+      errors.filter((msg) => msg.includes('async mode')).length,
+      0,
+      '本地查询表头过滤不应触发异步分页警告',
+    )
+    unmount()
+  } finally {
+    console.error = originalError
+  }
 })

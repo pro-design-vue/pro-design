@@ -546,15 +546,19 @@ export default function useFilter<RecordType = DefaultRecordType>(
     }
   })
 
+  // 服务端查询模式下不做本地过滤，避免 filter: true 的默认规则误伤服务端结果
+  const localQuery = computed(() => !(props.remoteQuery ?? !!props.request))
   const filters = computed(() => generateFilterInfo(filterStates.value, props.dateFormatter))
-  const filterData = computed(() => getFilterData(sourceData.value, filterStates.value))
+  const filterData = computed(() =>
+    localQuery.value ? getFilterData(sourceData.value, filterStates.value) : sourceData.value,
+  )
 
   return {
     filterStates,
     filters,
     filterData,
     getFilters: (newFilterStates: FilterState<RecordType>[]) =>
-      getFilterData(sourceData.value, newFilterStates),
+      localQuery.value ? getFilterData(sourceData.value, newFilterStates) : sourceData.value,
     changeFilter: (filterState: FilterState<RecordType>) => {
       // 以最新的内部状态为基准，避免同一 tick 内连续调用时相互覆盖
       const newFilterStates = filtStates.value.filter(({ key }) => key !== filterState.key)
