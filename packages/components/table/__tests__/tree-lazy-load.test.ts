@@ -7,8 +7,22 @@ test('getRowLoadState: 无 children 字段且配置 loadData 时为 loadable', (
   assert.equal(getRowLoadState({ id: 1 }, 'children', { loadData: async () => [] }), 'loadable')
 })
 
+test('getRowLoadState: children 为 null 且配置 loadData 时为 loadable', () => {
+  const opts = { loadData: async () => [] }
+  assert.equal(getRowLoadState({ id: 1, children: null }, 'children', opts), 'loadable')
+  assert.equal(getRowLoadState({ id: 1, children: null }, 'children', {}), 'none')
+})
+
 test('getRowLoadState: 无 children 字段且未配置 loadData 时为 none', () => {
   assert.equal(getRowLoadState({ id: 1 }, 'children', {}), 'none')
+})
+
+test('getRowLoadState: 非对象 record 返回 none', () => {
+  const opts = { loadData: async () => [] }
+  for (const record of [null, undefined, 0, 42, '', 'row', true, false]) {
+    assert.equal(getRowLoadState(record, 'children', opts), 'none')
+  }
+  assert.equal(getRowLoadState(null, 'children', {}), 'none')
 })
 
 test('getRowLoadState: children 为数组按长度区分 loaded / leaf', () => {
