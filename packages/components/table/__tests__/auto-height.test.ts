@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { computeAutoTableHeight } from '../src/utils/autoHeight'
+import { computeAutoTableHeight, resolveCoreHeightConstraints } from '../src/utils/autoHeight'
 
 test('自动高度等于视口扣除表格顶部与后续兄弟元素占用', () => {
   assert.equal(
@@ -42,5 +42,29 @@ test('可用高度为负时兜底为 0', () => {
   assert.equal(
     computeAutoTableHeight({ viewportHeight: 300, rootTop: 315, belowRootHeight: 54 }),
     0,
+  )
+})
+
+test('常规态保留 maxHeight 与 scroll.y', () => {
+  const res = resolveCoreHeightConstraints({
+    autoFillHeight: false,
+    scroll: { x: 1200, y: 300 },
+    maxHeight: 400,
+  })
+  assert.deepEqual(res, { scroll: { x: 1200, y: 300 }, maxHeight: 400 })
+})
+
+test('auto-height 与全屏态解除 maxHeight 与 scroll.y，保留横向配置', () => {
+  assert.deepEqual(
+    resolveCoreHeightConstraints({
+      autoFillHeight: true,
+      scroll: { x: 1800, y: 300, scrollToFirstRowOnChange: false },
+      maxHeight: 400,
+    }),
+    { scroll: { x: 1800, scrollToFirstRowOnChange: false }, maxHeight: undefined },
+  )
+  assert.deepEqual(
+    resolveCoreHeightConstraints({ autoFillHeight: true, scroll: { y: 300 }, maxHeight: 400 }),
+    { scroll: undefined, maxHeight: undefined },
   )
 })

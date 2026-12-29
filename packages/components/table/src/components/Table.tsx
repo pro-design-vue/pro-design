@@ -29,6 +29,7 @@ import FormRender from './Form/Form'
 import { useProTableColumns } from '../hooks/pro/useProTableColumns'
 import { useProTableSelection } from '../hooks/pro/useProTableSelection'
 import { useProTableHeight } from '../hooks/pro/useProTableHeight'
+import { resolveCoreHeightConstraints } from '../utils/autoHeight'
 
 import type { ProFormActionType } from '@pro-design-vue/components/form'
 import type { GetRowKey, Key, Position, RequestData, Sorters, TableFilters } from './interface'
@@ -45,6 +46,8 @@ const INTERNAL_TABLE_OMIT_KEYS = [
   'showAlert',
   'alwaysShowAlert',
   'onUpdate:showAlert',
+  'scroll',
+  'maxHeight',
 ] as const
 
 export default defineComponent({
@@ -263,6 +266,14 @@ export default defineComponent({
 
     const interalTableProps = computed(() => omit(props, INTERNAL_TABLE_OMIT_KEYS))
 
+    const coreHeightConstraints = computed(() =>
+      resolveCoreHeightConstraints({
+        scroll: props.scroll,
+        maxHeight: props.maxHeight,
+        autoFillHeight: !!props.autoHeight || !!counter.hasFullScreen.value,
+      }),
+    )
+
     const computedCardProps = computed(() => (isObject(props.cardProps) ? props.cardProps : {}))
 
     const [formAction, setFormAction] = useState<ProFormActionType>()
@@ -411,6 +422,8 @@ export default defineComponent({
             ref={tableRef}
             {...interalTableProps.value}
             height={tableHeight.value}
+            scroll={coreHeightConstraints.value.scroll}
+            maxHeight={coreHeightConstraints.value.maxHeight}
             virtual={virtual.value}
             prefixCls={mergedPrefixCls.value}
             columns={mergeColumns || []}
