@@ -423,10 +423,10 @@ interface ToolBarArg {
 
 ```ts
 interface AlertArg {
-  actionsRef: Ref // 操作区 DOM 引用
+  actionsRef: UseFetchDataAction<any> // 数据操作对象（reload / reset 等）
   selectedRowKeys: Key[] // 当前选中的 key
   selectedRows: RecordType[] // 当前选中的行数据
-  onCleanSelected: () => void // 清空选中
+  onCleanSelected: () => void // 清空选中，支持传入 keys 移除指定项
 }
 ```
 
@@ -538,7 +538,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | ----------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------- |
 | checkStrictly           | checkable 状态下节点选择完全受控（父子数据选中状态不再关联）                          | `boolean`                                                                           | `true`     |
 | selectRowByClick        | 点击整行切换选中状态；可由 `ProConfigProvider.table.selectRowByClick` 提供全局默认      | `boolean`                                                                           | `false`    |
-| columnWidth             | 自定义列表选择框宽度                                                                  | `string \| number`                                                                  | -          |
+| columnWidth             | 自定义列表选择框宽度                                                                  | `string \| number`                                                                  | `48`       |
 | columnTitle             | 自定义列表选择框标题                                                                  | `string \| VNode \| (() => VNode)`                                                  | -          |
 | fixed                   | 把选择框列固定在左边                                                                  | boolean                                                                             | -          |
 | allowCancelRadio        | 是否允许取消单选                                                                      | boolean                                                                             | -          |
