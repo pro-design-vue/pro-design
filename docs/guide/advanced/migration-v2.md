@@ -26,6 +26,17 @@ const sortOrder = ref({ key: 'age', order: 'ascend' })
 const sorters = ref<Record<string, 'asc' | 'desc' | null>>({ age: 'asc' })
 ```
 
+## 查询模式收敛
+
+| 旧 | 2.0 |
+|---|---|
+| `remote-filter-sort`（默认 `false`，仅控制过滤/排序） | `remote-query`（未设置时随 `request` 推导：有 `request` 为 `true`，否则 `false`） |
+| 根据响应是否返回 `total` 自动判断前端/后端查询模式 | 由 `remote-query` 显式控制，不依赖 `total`；`total` 仅用于分页器展示 |
+
+- 传 `request` 时默认服务端查询，`current`/`pageSize`、`sorters`、`filters` 全部透传；响应未返回 `total` 时 `total` 为 `0`（开发环境告警），不再退化为本地查询。
+- 需要本地分页/过滤/排序时显式设置 `remote-query=false`（`request` 只取全量数据）；使用 `dataSource` + 外部分页 + 服务端过滤排序时设置 `remote-query=true`。
+- 详见 [远程数据加载与查询模式](/component/table-request)。
+
 ## 吸顶与汇总
 
 - 页面级吸附统一为 `sticky?: boolean | TableStickyConfig`，布尔与对象严格等价：`false` 关闭全部吸附层，`true` / 不设置开启全部。旧 `offsetHeader`、`offsetSummary`、`offsetScroll`、`container`、`paginationSticky`、`horizontalScrollSticky` 及 `summaryFixed` 均已移除。

@@ -31,7 +31,7 @@ outline: deep
 
 1. 首次挂载时，若 `defaultFilters` / `defaultSorters` 有有效值，或以受控方式传入了 `filters` / `sorters`，组件会以合并后的初始分页、筛选、排序参数发起首次 `request`，并以 `action: 'init'` 触发一次 `onChange`（保证外部状态与请求参数一致）。
 2. `manual` 为 `true` 时不自动发起请求，需调用实例 `reload()`。
-3. 任一受控状态变化后，组件会以最新状态重新调用 `request`；前端分页 / 前端筛选排序（`remoteFilterSort` 为 `false` 且非 `request` 模式）则在本地数据管线上生效。
+3. 任一受控状态变化后，组件会以最新状态重新调用 `request`；本地分页 / 本地筛选排序（`remote-query=false`，或未传 `request` 时使用 `dataSource`）则在本地数据管线上生效。查询模式由 `remote-query` 显式控制，不依赖响应是否返回 `total`，详见 [远程数据加载与查询模式](/component/table-request)。
 
 ## 全局配置合并规则
 

@@ -236,6 +236,8 @@ table/custom-render-jsx
 
 当 `dataSource.length` 长度超过 `pageSize`，单页已无法完整地显示数据，此时会自动开启本地数据分页，组件内部会对 `dataSource` 进行分页。如果希望禁用组件内部分页，可以设置 `pagination=false` 关闭分页。
 
+使用 `request` 时默认由服务端分页（分页参数透传给 `request`，`pagination.total` 取响应 `total`），如需让 `request` 只取全量数据并在本地分页，设置 `remote-query=false`；若使用 `dataSource` 并配合外部分页组件 + 服务端过滤排序，设置 `remote-query=true`。分页、过滤、排序的查询模式由 `remote-query` 统一控制，不依赖响应是否返回 `total`，详见 [远程数据加载与查询模式](/component/table-request)。
+
 ::: tip
 如果关闭了分页，且表格没有设置 `height` | `scroll.y` 和开启 `virtual` 虚拟滚动，表格数据将全量渲染，数据量大将会造成性能问题。
 :::
@@ -354,6 +356,7 @@ table/global-config
 | show-header               | 是否显示表头                                                                                                                                      | `boolean`                                                                                 | `true`                                                          |
 | columns                   | 表格列的配置描述，具体项见[下表](#column)                                                                                                         | `ProTableColumnType[]`                                                                    | `[]`                                                            |
 | data-source               | 数据数组                                                                                                                                          | `object[]`                                                                                |                                                                 |
+| remote-query              | 分页、过滤、排序是否由外部（服务端）处理；未设置时随 `request` 推导（有 `request` 为 `true`，否则 `false`）                                        | `boolean`                                                                                 | -                                                               |
 | pagination                | 分页器，参考[Ant Design Vue Pagination](https://www.antdv.com/components/pagination-cn#api)，设为 false 时不展示和进行分页                                  | `PaginationProps`                                                                         | -                                                               |
 | row-key                   | 表格行 key 的取值，可以是字符串或一个函数                                                                                                         | `string` \| `(record) => string`                                                          | `'id'`                                                          |
 | row-class-name            | 表格行的类名                                                                                                                                      | `string \| (record, index, indent?) => string`                                            | -                                                               |

@@ -140,15 +140,32 @@ type Request = (
 
 - 第 2 参 `sorters` 与 `v-model:sorters` 是**同一种结构**（`{ [columnKey]: order }`），可直接透传给后端。
 - map 的键顺序按 `sorter.multiple` 优先级降序排列，便于服务端按优先级处理多列排序。
-- 只有 `remoteFilterSort: true`，或响应返回了 `total`（后端分页）时，排序参数才会传给 `request`；响应未返回 `total` 时走前端分页，排序在本地完成，第 2 参为 `undefined`。首次请求时分页模式未知，会按后端模式携带；后续请求才按首次响应判定。
-- 初始排序值（受控 `sorters`，或非受控 `defaultSorters`）在首次请求中传入，同时触发一次 `onChange`（`extra.action === 'init'`）。
+- 传 `request` 时默认走服务端查询（`remote-query` 默认 `true`），排序参数始终传给 `request`，且不受响应是否返回 `total` 影响；初始排序值（受控 `sorters`，或非受控 `defaultSorters`）在首次请求中传入，同时触发一次 `onChange`（`extra.action === 'init'`）。
 - 服务端排序列通常写成 `sorter: true`（本地不排序）。
+- 如需本地排序，设置 `remote-query=false`（`request` 只取全量数据）或直接使用 `dataSource`；此时列需配置 `sorter` 比较函数，详见[本地查询](/component/table-request#本地查询remote-queryfalse)。
 
 :::demo
 
 table-sort/remote
 
 :::
+
+:::demo
+
+table/remote-query-server
+
+:::
+
+:::demo
+
+table/remote-query-local
+
+:::
+
+服务端排序与本地排序的完整示例见 [远程数据加载与查询模式](/component/table-request)：
+
+- `table/remote-query-server`：默认服务端查询（含默认排序参数）
+- `table/remote-query-local`：`remote-query=false` 本地排序
 
 ## onChange 事件
 
@@ -172,7 +189,7 @@ const onChange = (pagination, filters, sorters, extra) => {
 | sorters | 表格级受控排序状态；存在时覆盖 `defaultSorters` | `Sorters` | - |
 | defaultSorters | 表格级非受控默认排序状态；仅在无 `sorters` 时生效 | `Sorters` | - |
 | showSorterTooltip | 全局表头排序提示，列未设置 `sorter.showTooltip` 时生效 | `boolean \| TooltipProps` | `true` |
-| remoteFilterSort | 强制把排序、过滤交给服务端 | `boolean` | `false` |
+| remote-query | 分页、过滤、排序是否由外部（服务端）处理；未设置时随 `request` 推导（有 `request` 为 `true`，否则 `false`） | `boolean` | - |
 
 ### 表格事件
 

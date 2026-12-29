@@ -41,6 +41,27 @@ table/tool-bar
 
 :::
 
+### 工具栏搜索与查询模式
+
+设置 `options.search: true` 或传入配置对象即可显示工具栏搜索框，支持 InputSearch 的全部属性（如 `placeholder`、`enterButton`、`defaultValue`、`onChange`），另有：
+
+| 配置项 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| name | 写入 `request` 第 1 参的字段名 | `string` | `'keyword'` |
+| onSearch | 搜索回调，返回 `false` 拦截本次搜索、不触发 `request` | `(keyword: string) => boolean \| Promise<boolean \| undefined> \| undefined` | - |
+
+工具栏搜索的输入在触发搜索时写入 `request` 第 1 参 `params[name]`，并与查询表单、分页参数合并：
+
+- **服务端查询（默认，`remote-query=true`）**：关键词透传给 `request`，由服务端完成模糊匹配并重新计算 `total`，详见 [服务端查询（默认）](/component/table-request#服务端查询默认)。
+- **本地查询（`remote-query=false`）**：关键词仍写入 `params` 触发一次 `request`，表格本地管线不按关键词过滤，因此需在 `request` 中按关键词过滤全量数据，再由表格在本地分页、过滤、排序，详见 [本地查询](/component/table-request#本地查询remote-queryfalse)。
+- **仅 `dataSource`**：无 `request` 时工具栏搜索不触发数据加载，如需关键词过滤请自行在 `onChange` / `options.search.onSearch` 中处理 `dataSource`。
+
+:::demo
+
+table/toolbar-search
+
+:::
+
 ## 相关 API
 
 ### 表格属性
