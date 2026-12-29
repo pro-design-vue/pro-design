@@ -129,7 +129,7 @@ test('getRowLoadState: 自定义 childrenColumnName 生效', () => {
 })
 
 test('writeChildrenByIndexs: 根级写回保持原数组不变', () => {
-  const data = [{ id: 1 }, { id: 2 }]
+  const data: any[] = [{ id: 1 }, { id: 2 }]
   const next = writeChildrenByIndexs(data, [0], 'children', [{ id: 11 }])
   assert.deepEqual(
     next.map((r) => r.id),
@@ -142,7 +142,7 @@ test('writeChildrenByIndexs: 根级写回保持原数组不变', () => {
 })
 
 test('writeChildrenByIndexs: 嵌套路径写回只替换目标分支', () => {
-  const data = [{ id: 1, children: [{ id: 11, children: [{ id: 111 }] }, { id: 12 }] }, { id: 2 }]
+  const data: any[] = [{ id: 1, children: [{ id: 11, children: [{ id: 111 }] }, { id: 12 }] }, { id: 2 }]
   const next = writeChildrenByIndexs(data, [0, 1], 'children', [{ id: 121 }])
   assert.deepEqual(next[0].children[1].children, [{ id: 121 }])
   assert.deepEqual(next[0].children[0].children, [{ id: 111 }])
@@ -151,12 +151,12 @@ test('writeChildrenByIndexs: 嵌套路径写回只替换目标分支', () => {
 })
 
 test('writeChildrenByIndexs: 空路径原样返回同一引用', () => {
-  const data = [{ id: 1 }]
+  const data: any[] = [{ id: 1 }]
   assert.equal(writeChildrenByIndexs(data, [], 'children', [{ id: 11 }]), data)
 })
 
 test('writeChildrenByIndexs: 越界或非法索引原样返回 data', () => {
-  const data = [{ id: 1 }]
+  const data: any[] = [{ id: 1 }]
   const children = [{ id: 11 }]
   for (const indexs of [[5], [-1], [1.5], [NaN]]) {
     assert.equal(writeChildrenByIndexs(data, indexs, 'children', children), data)
@@ -166,7 +166,7 @@ test('writeChildrenByIndexs: 越界或非法索引原样返回 data', () => {
 })
 
 test('writeChildrenByIndexs: 嵌套路径同样受边界保护', () => {
-  const data = [{ id: 1, children: [{ id: 11 }] }]
+  const data: any[] = [{ id: 1, children: [{ id: 11 }] }]
   for (const indexs of [
     [0, 5],
     [0, -1],
@@ -182,7 +182,7 @@ test('writeChildrenByIndexs: 嵌套路径同样受边界保护', () => {
 })
 
 test('writeChildrenByIndexs: 自定义 childrenColumnName 写回生效', () => {
-  const data = [{ id: 1, subList: [{ id: 11 }] }, { id: 2 }]
+  const data: any[] = [{ id: 1, subList: [{ id: 11 }] }, { id: 2 }]
   const next = writeChildrenByIndexs(data, [0, 0], 'subList', [{ id: 111 }])
   assert.deepEqual(next[0].subList[0].subList, [{ id: 111 }])
   assert.equal(next[0].subList[0].id, 11)
@@ -192,7 +192,7 @@ test('writeChildrenByIndexs: 自定义 childrenColumnName 写回生效', () => {
 
 test('loadChildren: 展开未加载节点触发 loadData、写回 rawData 并 emit', async () => {
   const { nextTick } = await import('vue')
-  const rows = [{ id: 1, name: 'root' }]
+  const rows: any[] = [{ id: 1, name: 'root' }]
   const calls: any[] = []
   const { hook, rawData, emitted, unmount } = await setupTreeLazyLoad({
     props: {
@@ -372,7 +372,7 @@ test('loadChildren: 叶子行或加载期间路径消失均不写回', async () 
 
 test('loadChildren: 卸载后异步完成不写回 rawData、不 emit、不触发 onLoadError', async () => {
   let resolveFn!: (v: any[]) => void
-  const rows = [{ id: 1, name: 'root' }]
+  const rows: any[] = [{ id: 1, name: 'root' }]
   const resolved = await setupTreeLazyLoad({
     props: {
       loadData: () =>
