@@ -454,6 +454,42 @@ describe('ProTable 树形异步加载（组件级）', () => {
     table.unmount()
   })
 
+  it('loadData 返回 [] 后该行变叶子且不再重复触发', async () => {
+    let calls = 0
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async () => {
+          calls++
+          return []
+        },
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(table.queryAll('.pro-table-row-expand-icon-collapsed').length, 1)
+
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    assert.equal(calls, 1)
+    // 子节点为空后该行变为叶子，不再展示可展开（折叠）图标
+    assert.equal(table.queryAll('.pro-table-row-expand-icon-collapsed').length, 0)
+
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(calls, 1)
+    table.unmount()
+  })
+
   it('isLeaf 为 true 的行不显示可展开图标', async () => {
     let calls = 0
     const table = mountTable({

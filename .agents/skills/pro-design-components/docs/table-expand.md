@@ -34,24 +34,24 @@
 
 ### 表格属性
 
-| 名称                      | 说明                                                    | 类型                                                                    | 默认值      |
-| ------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------- | ----------- |
-| children-column-name      | 指定树形结构的列名                                      | `string`                                                                | `children`  |
-| indent-size               | 展示树形数据时每层缩进宽度，以 px 为单位                | `number`                                                                | `15`        |
-| default-expand-all-rows   | 初始时是否展开所有行                                    | `boolean`                                                               | `false`     |
-| default-expanded-row-keys | 默认展开的行                                            | `string[]`                                                              | -           |
-| expanded-row-keys         | 展开的行，控制属性，支持 `v-model:expandedRowKeys`      | `string[]`                                                              | -           |
-| expand-fixed              | 控制展开图标是否固定，可选 `true` / `left` / `right`    | `boolean \| string`                                                     | `false`     |
-| expand-row-by-click       | 通过点击行来展开子行                                    | `boolean`                                                               | `false`     |
-| expand-icon-column-index  | 自定义展开按钮的列顺序，`-1` 时不展示                   | `number`                                                                | -           |
-| expand-column-width       | 展开列的宽度                                            | `number`                                                                | `48`        |
-| expand-icon-type          | 展开图标样式                                            | `'default' \| 'arrow'`                                                  | `'default'` |
-| expanded-row-render       | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any`                     | -           |
-| expand-icon               | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先      | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any` | -           |
-| row-expandable            | 设置是否允许行展开                                      | `(record) => boolean`                                                   | -           |
-| load-data                 | 展开未加载节点时异步获取子节点                          | `(record) => Promise<RecordType[]>`                                     | -           |
-| on-load-error             | 子节点加载失败回调                                      | `(error: Error, record) => void`                                        | -           |
-| row-is-leaf               | 显式标记叶子行，同时自动识别 `isLeaf: true`             | `(record) => boolean`                                                   | -           |
+| 名称                      | 说明                                                    | 类型                                                                             | 默认值      |
+| ------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------- |
+| children-column-name      | 指定树形结构的列名                                      | `string`                                                                         | `children`  |
+| indent-size               | 展示树形数据时每层缩进宽度，以 px 为单位                | `number`                                                                         | `15`        |
+| default-expand-all-rows   | 初始时是否展开所有行                                    | `boolean`                                                                        | `false`     |
+| default-expanded-row-keys | 默认展开的行                                            | `string[]`                                                                       | -           |
+| expanded-row-keys         | 展开的行，控制属性，支持 `v-model:expandedRowKeys`      | `string[]`                                                                       | -           |
+| expand-fixed              | 控制展开图标是否固定，可选 `true` / `left` / `right`    | `boolean \| string`                                                              | `false`     |
+| expand-row-by-click       | 通过点击行来展开子行                                    | `boolean`                                                                        | `false`     |
+| expand-icon-column-index  | 自定义展开按钮的列顺序，`-1` 时不展示                   | `number`                                                                         | -           |
+| expand-column-width       | 展开列的宽度                                            | `number`                                                                         | `48`        |
+| expand-icon-type          | 展开图标样式                                            | `'default' \| 'arrow'`                                                           | `'default'` |
+| expanded-row-render       | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any`                              | -           |
+| expand-icon               | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先      | `(props: { prefixCls, expanded, record, expandable, onExpand, loading }) => any` | -           |
+| row-expandable            | 设置是否允许行展开                                      | `(record) => boolean`                                                            | -           |
+| load-data                 | 展开未加载节点时异步获取子节点                          | `(record) => Promise<RecordType[]>`                                              | -           |
+| on-load-error             | 子节点加载失败回调                                      | `(error: Error, record) => void`                                                 | -           |
+| row-is-leaf               | 显式标记叶子行，同时自动识别 `isLeaf: true`             | `(record) => boolean`                                                            | -           |
 
 > `expandFixed` 设为 `true` 或 `left` 且 `expandIconColumnIndex` 未设置或为 `0` 时开启左固定；设为 `true` 或 `right` 且 `expandIconColumnIndex` 为表格列数时开启右固定。
 

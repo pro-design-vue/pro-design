@@ -36,20 +36,9 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
     if (!props.loadData || isLazyLoading(key)) return
     if (getRowLoadState(record, childrenColumnName.value, props) !== 'loadable') return
     setLoading(key, true)
+    let children: unknown
     try {
-      const children = await props.loadData(record)
-      if (unmounted) return
-      const indexs = getIndexsByKey(key)
-      if (!indexs || indexs.length === 0) return
-      const nextData = writeChildrenByIndexs(
-        rawData.value,
-        indexs,
-        childrenColumnName.value,
-        Array.isArray(children) ? children : [],
-      )
-      if (nextData === rawData.value) return
-      rawData.value = nextData
-      emitDataSourceChange(nextData)
+      children = await props.loadData(record)
     } catch (error) {
       const normalizedError = error instanceof Error ? error : new Error(String(error))
       if (!unmounted) {
@@ -61,9 +50,22 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
           options.onLoadFailed?.(key, record)
         }
       }
+      return
     } finally {
       if (!unmounted) setLoading(key, false)
     }
+    if (unmounted) return
+    const indexs = getIndexsByKey(key)
+    if (!indexs || indexs.length === 0) return
+    const nextData = writeChildrenByIndexs(
+      rawData.value,
+      indexs,
+      childrenColumnName.value,
+      Array.isArray(children) ? children : [],
+    )
+    if (nextData === rawData.value) return
+    rawData.value = nextData
+    emitDataSourceChange(nextData)
   }
 
   return { loadingKeys, isLazyLoading, loadChildren }

@@ -90,7 +90,7 @@ table/expand-icon
 | expand-column-width | 展开列的宽度 | `number` | `48` |
 | expand-icon-type | 展开图标样式 | `'default' \| 'arrow'` | `'default'` |
 | expanded-row-render | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any` | - |
-| expand-icon | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先 | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any` | - |
+| expand-icon | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先 | `(props: { prefixCls, expanded, record, expandable, onExpand, loading }) => any` | - |
 | row-expandable | 设置是否允许行展开 | `(record) => boolean` | - |
 | load-data | 展开未加载节点时异步获取子节点，返回子节点数组 | `(record: RecordType) => Promise<RecordType[]>` | - |
 | on-load-error | 子节点加载失败回调 | `(error: Error, record: RecordType) => void` | - |
