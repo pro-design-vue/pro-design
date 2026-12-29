@@ -7,15 +7,20 @@
 -->
 <script lang="ts">
 import { defineComponent, computed } from 'vue'
+import { LoadingOutlined } from '@ant-design/icons-vue'
 import { useInjectTable } from './context/TableContext'
 export default defineComponent({
   name: 'ProTableExpandIcon',
+  components: {
+    LoadingOutlined,
+  },
   props: {
     prefixCls: String,
     record: Object,
     expanded: Boolean,
     expandable: Boolean,
     disabled: Boolean,
+    loading: Boolean,
     onExpand: Function,
     expandIconType: String,
   },
@@ -24,7 +29,7 @@ export default defineComponent({
     const tableContext = useInjectTable()
 
     const className = computed(() => {
-      const { prefixCls, expanded, expandable, disabled, expandIconType } = props
+      const { prefixCls, expanded, expandable, disabled, expandIconType, loading } = props
       const expandIconClass = `${prefixCls}-row-expand-icon`
       return {
         [expandIconClass]: true,
@@ -33,11 +38,12 @@ export default defineComponent({
         [`${expandIconClass}-expanded`]: expandable && expanded,
         [`${expandIconClass}-collapsed`]: expandable && !expanded,
         [`${expandIconClass}-disabled`]: !!disabled,
+        [`${expandIconClass}-loading`]: !!loading,
       }
     })
     return {
       handleClick: () => {
-        if (props.disabled) {
+        if (props.disabled || props.loading) {
           return
         }
         emit('expand', props.record)
@@ -63,5 +69,7 @@ export default defineComponent({
     :class="className"
     :aria-label="label"
     @click.stop="handleClick"
-  ></button>
+  >
+    <LoadingOutlined v-if="loading" />
+  </button>
 </template>

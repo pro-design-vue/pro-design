@@ -1317,6 +1317,20 @@
       border-color: currentcolor;
     }
 
+    &-loading {
+      background: transparent;
+      border-color: transparent;
+      align-items: center;
+      justify-content: center;
+      color: hsl(var(--pro-primary));
+      cursor: default;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
     &-arrow {
       background: transparent;
 
