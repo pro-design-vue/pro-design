@@ -27,6 +27,7 @@ export interface UseTableInteractionsOptions {
   expandedRowKeys: Ref<Set<any>>
   defaultExpandedRowKeys: Ref<any[]>
   emitDataSourceChange: (data: any[]) => void
+  loadChildren: (record: any, key: any) => void
 }
 
 export const useTableInteractions = (options: UseTableInteractionsOptions) => {
@@ -41,6 +42,7 @@ export const useTableInteractions = (options: UseTableInteractionsOptions) => {
     expandedRowKeys,
     defaultExpandedRowKeys,
     emitDataSourceChange,
+    loadChildren,
   } = options
 
   const onResizeColumn = (w: number, col: ColumnType, action: ResizeActionType) => {
@@ -197,6 +199,7 @@ export const useTableInteractions = (options: UseTableInteractionsOptions) => {
       keys = [...expandedRowKeys.value]
     } else {
       keys = [...expandedRowKeys.value, key]
+      loadChildren(record, key)
     }
     // 受控模式下不改写内部默认态，由父组件通过 expandedRowKeys 回写
     if (props.expandedRowKeys === undefined) {

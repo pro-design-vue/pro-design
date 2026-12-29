@@ -44,6 +44,7 @@ import useData from '../../hooks/useData'
 import supportSticky from '../../utils/supportSticky'
 import classNames from '../../utils/classNames'
 import useCellProps from '../../hooks/useCellProps'
+import { useTreeLazyLoad } from './useTreeLazyLoad'
 
 import type { SpinProps } from 'ant-design-vue'
 import type {
@@ -223,6 +224,14 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const { getRecordByKey, getIndexsByKey, getKeyByIndexs, allDataRowKeys, allDataRootRowKeys } =
     useKVMap(rawData, childrenColumnName, getRowKey)
 
+  const { loadingKeys, isLazyLoading, loadChildren } = useTreeLazyLoad({
+    props,
+    rawData,
+    childrenColumnName,
+    getIndexsByKey,
+    emitDataSourceChange,
+  })
+
   const defaultExpandedRowKeys = shallowRef<Key[]>([])
   watchEffect(() => {
     props.defaultExpandedRowKeys && (defaultExpandedRowKeys.value = props.defaultExpandedRowKeys)
@@ -294,11 +303,13 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   )
   const expandedRowRender = computed(() => props.expandedRowRender)
   const expandType = eagerComputed(() =>
-    rawData.value.some((column) => column?.[childrenColumnName.value]?.length)
+    props.loadData
       ? 'nest'
-      : expandedRowRender.value
-        ? 'row'
-        : null,
+      : rawData.value.some((column) => column?.[childrenColumnName.value]?.length)
+        ? 'nest'
+        : expandedRowRender.value
+          ? 'row'
+          : null,
   )
   const expandable = eagerComputed(() => !!props.expandedRowRender)
 
@@ -695,6 +706,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     expandedRowKeys,
     defaultExpandedRowKeys,
     emitDataSourceChange,
+    loadChildren,
   })
 
   const tableContext: TableContextProps = {
@@ -735,6 +747,8 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     getRecordByKey,
     getIndexsByKey,
     expandType,
+    loadingKeys,
+    isLazyLoading,
     flattenData,
     expandedRowKeys,
     indentSize,
