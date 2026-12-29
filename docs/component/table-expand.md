@@ -35,7 +35,7 @@ table/expand-tree-config
 
 判定规则（按优先级）：
 
-1. 行上 `is-leaf: true`，或 `row-is-leaf(record)` 返回 `true` → 视为叶子，不显示展开图标、不触发 `load-data`；
+1. 行上 `isLeaf: true`，或 `row-is-leaf(record)` 返回 `true` → 视为叶子，不显示展开图标、不触发 `load-data`；
 2. `children-column-name` 字段为数组 → 已加载（空数组 `[]` 视为叶子）；
 3. 字段为 `undefined` / `null` 且配置了 `load-data` → 可懒加载，展开时触发 `load-data`。
 
@@ -94,7 +94,7 @@ table/expand-icon
 | row-expandable | 设置是否允许行展开 | `(record) => boolean` | - |
 | load-data | 展开未加载节点时异步获取子节点，返回子节点数组 | `(record: RecordType) => Promise<RecordType[]>` | - |
 | on-load-error | 子节点加载失败回调 | `(error: Error, record: RecordType) => void` | - |
-| row-is-leaf | 显式标记叶子行，优先级高于字段判定 | `(record: RecordType) => boolean` | - |
+| row-is-leaf | 显式标记叶子行，优先级高于字段判定；同时自动识别行数据上的 `isLeaf: true` | `(record: RecordType) => boolean` | - |
 
 > `expandFixed` 设为 `true` 或 `left` 且 `expandIconColumnIndex` 未设置或为 `0` 时开启左固定；设为 `true` 或 `right` 且 `expandIconColumnIndex` 为表格列数时开启右固定。
 
