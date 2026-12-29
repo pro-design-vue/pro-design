@@ -179,6 +179,8 @@ const request = async (params: any, sorters: any, filters: any) => {
 
 ## 查询表单
 
+`ProTable` 根据列自动生成查询表单（`hideInSearch` / `hideInTable` 控制列显示在表格还是表单），条件经 `request` 第 1 参返回；点击搜索触发 `request`，如需重置也发起查询配置 `search.resetOnSubmit=true`。完整示例：`docs/examples/table/search.vue`。
+
 ```vue
 <script setup lang="ts">
 import type { ProTableColumnType } from 'pro-design-vue'
@@ -220,10 +222,30 @@ const columns: ProTableColumnType[] = [
 </template>
 ```
 
-## 工具栏
+设置 `search.items` 可完全自定义查询项（不再由列生成）；`search.submitter=false` 隐藏按钮并在值变化时自动查询，配合 `debounce-time` 防抖；`@submit` / `@reset` 监听查询事件，实例方法 `formSearchSubmit()` / `getSearchParams()` / `formAction` 可主动提交、读取或重置。完整示例：`docs/examples/table/search-items.vue`。
+
+```vue
+<ProTable
+  ref="tableRef"
+  :columns="columns"
+  :request="request"
+  :search="{ items: searchItems, submitter: false, resetOnSubmit: true }"
+  :debounce-time="300"
+  @submit="onSubmit"
+/>
+```
+
+## 工具栏与插槽
+
+`options` 控制 `density`（密度）、`reload`（刷新）、`setting`（列设置）、`fullScreen`（全屏）、`filter`（列筛选入口）、`search`（工具栏搜索框，默认不显示），`reload` / `fullScreen` 可传函数接管点击，`options=false` 隐藏所有工具项。`title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（属性优先于 `#footer` 插槽）。`tool-bar=false` 隐藏整个标题栏与工具栏。
+
+`options.search` 开启工具栏搜索框，关键词进入 `request` 第 1 参 `params.keyword`（可用 `name` 改名、`onSearch` 返回 `false` 拦截）；服务端查询（默认）由 `request` 完成关键词过滤，本地查询（`remote-query=false`）下关键词仍写入 `params`，也需在 `request` 中按关键词过滤全量数据。完整示例：`docs/examples/table/tool-bar.vue`、`docs/examples/table/toolbar-search.vue`。
+
+工具栏插槽统一接收 `ToolBarArg`（`selectedRowKeys` / `selectedRows` / `actionsRef` / `searchParams` / `onCleanSelected`），`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)` 直接改写查询参数并触发 `request`。`#submitter` 自定义查询表单提交按钮区，参数为 `{ props, action, defaultDoms }`，内置展开 / 折叠按钮自动追加；`#searchExtra` 需开启 `options.search` 才会渲染。完整示例：`docs/examples/table/search-slots.vue`、`docs/examples/table/toolbar-slots.vue`。
 
 ```vue
 <script setup lang="ts">
+import { Select } from 'ant-design-vue'
 import { ProButton, ProTable, type ProTableColumnType } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
@@ -232,26 +254,39 @@ const columns: ProTableColumnType[] = [
 ]
 
 const request = async () => ({ data: [], success: true, total: 0 })
-
 const options = {
-  density: true, // 显示密度切换
-  reload: true, // 显示刷新按钮
-  setting: true, // 显示列设置
-  // 工具栏搜索框：关键词写入 request 第 1 参 params[name]（默认 'keyword'）
+  density: true,
+  reload: true,
+  setting: true,
   search: { name: 'keyword', placeholder: '搜索姓名', enterButton: true },
 }
 </script>
 
 <template>
-  <ProTable :columns :request="request" :options>
-    <!-- 工具栏左侧操作按钮 -->
-    <ProButton type="primary">新建</ProButton>
-    <ProButton>导出</ProButton>
+  <ProTable :columns :request="request" :options :row-selection="{}">
+    <template #submitter="{ action, defaultDoms }">
+      <component :is="() => defaultDoms" />
+      <ProButton @click="action.reset()">重置表单</ProButton>
+    </template>
+    <template #title="{ actionsRef }">
+      <span>用户列表</span>
+      <ProButton size="small" @click="actionsRef.reload()">刷新</ProButton>
+    </template>
+    <template #toolbarActions="{ selectedRowKeys, setParams }">
+      <ProButton type="primary">新建（{{ selectedRowKeys.length }}）</ProButton>
+      <ProButton @click="setParams('status', '1')">只看启用</ProButton>
+    </template>
+    <template #searchExtra="{ setParams }">
+      <Select placeholder="状态" :options="[]" @change="setParams('status', $event)" />
+    </template>
+    <template #toolbarTop="{ selectedRowKeys }">已选 {{ selectedRowKeys.length }} 行</template>
+    <template #toolbarBottom="{ selectedRows }">当前选中 {{ selectedRows.length }} 行</template>
+    <template #footer>表格底部内容</template>
   </ProTable>
 </template>
 ```
 
-`options.search` 开启工具栏搜索框，关键词进入 `request` 第 1 参 `params.keyword`（可用 `name` 改名、`onSearch` 返回 `false` 拦截）；服务端查询（默认）由 `request` 完成关键词过滤，本地查询（`remote-query=false`）下关键词仍写入 `params`，也需在 `request` 中按关键词过滤全量数据。
+`#toolbar` 完全替换默认工具栏容器内容（此时 `#title` / `#toolbarActions` / `#searchExtra` 不再渲染）；`#toolbarTop` / `#toolbarBottom` 分别位于工具栏容器上下方。
 
 ## 虚拟滚动
 

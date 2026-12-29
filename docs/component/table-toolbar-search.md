@@ -13,33 +13,62 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 按照规范，table 的表单不需要必选参数，点击搜索会触发 `request` 发起一次查询；如需点击重置也发起查询，配置 `search.resetOnSubmit=true`。表单项按 `fieldType` 生成不同类型，详见 [表单配置](/component/form#fieldtype-列表)。
 
-`search` 支持 `ProQueryFilter` 的所有属性（[配置项](/component/table#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps` 添加标签搜索。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制搜索防抖（ms）。
+`search` 支持 `ProQueryFilter` 的所有属性（[配置项](/component/table#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。
 
-:::demo
+::::demo
 
 table/search
 
-:::
+::::
 
-:::demo
+### 自定义查询表单项与自动查询
+
+`search.items` 接收 `ProFormItemType[]`，可完全独立于表格列定义查询条件。设置 `search.submitter=false` 隐藏「搜索 / 重置」按钮，表单值变化后自动提交查询；配合 `debounce-time` 可避免连续输入触发过多请求。
+
+通过 `@submit` / `@reset` 监听查询事件，通过实例方法 `formSearchSubmit()`、`getSearchParams()`、`formAction` 主动提交、读取或重置查询条件。
+
+::::demo
+
+table/search-items
+
+::::
+
+### 查询表单插槽
+
+`ProTable` 会把查询表单相关插槽透传给 `ProQueryFilter`：
+
+- `#submitter`：自定义提交按钮区，参数为 `{ props, action, defaultDoms }`（`defaultDoms` 为默认「搜索 / 重置」按钮，`action` 为 `ProFormActionType`）。内置的展开 / 折叠按钮会自动追加到按钮区。
+- `#searchExtra`：工具栏额外操作区，需开启 `options.search` 才会渲染，额外提供 `setParams`。
+
+::::demo
+
+table/search-slots
+
+::::
+
+### 查询参数预处理
+
+`before-search-submit` 在提交后、发起 `request` 前改写参数，返回值经 `omitUndefined` 后与分页参数合并。
+
+::::demo
 
 table/before-search-submit
 
-:::
+::::
 
 ## 列表工具栏
 
 用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，设置 `tool-bar=false` 隐藏。
 
-`options` 控制各工具项（[配置项](/component/table#optionconfig)）：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`search` 控制工具栏搜索框（默认不显示）；`options=false` 隐藏所有工具。
+`options` 控制各工具项（[配置项](/component/table#optionconfig)）：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`fullScreen` 控制全屏、`filter` 控制列筛选入口、`search` 控制工具栏搜索框（默认不显示）；`reload` / `fullScreen` 支持传入函数接管点击，`options=false` 隐藏所有工具项。
 
 `title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（与 `footer` 插槽等价，属性优先）。
 
-:::demo
+::::demo
 
 table/tool-bar
 
-:::
+::::
 
 ### 工具栏搜索与查询模式
 
@@ -56,11 +85,31 @@ table/tool-bar
 - **本地查询（`remote-query=false`）**：关键词仍写入 `params` 触发一次 `request`，表格本地管线不按关键词过滤，因此需在 `request` 中按关键词过滤全量数据，再由表格在本地分页、过滤、排序，详见 [本地查询](/component/table-request#本地查询remote-queryfalse)。
 - **仅 `dataSource`**：无 `request` 时工具栏搜索不触发数据加载，如需关键词过滤请自行在 `onChange` / `options.search.onSearch` 中处理 `dataSource`。
 
-:::demo
+::::demo
 
 table/toolbar-search
 
-:::
+::::
+
+### 工具栏插槽
+
+工具栏相关插槽统一接收 [ToolBarArg](/component/table#toolbararg)：`selectedRowKeys`、`selectedRows`、`actionsRef`（含 `reload`、`reset`、`setParams`、`fullScreen` 等）、`searchParams`（`{ params, sorters, filters }`）、`onCleanSelected`。`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)`，可直接改写查询参数并触发一次 `request`。
+
+| 插槽 | 说明 | 备注 |
+| --- | --- | --- |
+| `toolbarTop` | 工具栏顶部内容 | 位于工具栏容器上方 |
+| `title` | 自定义标题区 | 提供后替换 `title` 文本 |
+| `searchExtra` | 工具栏额外操作区 | 需开启 `options.search` |
+| `toolbarActions` | 工具栏右侧操作区 | 位于内置工具按钮之前 |
+| `toolbarBottom` | 工具栏底部内容 | 位于工具栏容器下方 |
+| `toolbar` | 完全自定义工具栏内容 | 提供后 `title` / `searchExtra` / `toolbarActions` 不再渲染 |
+| `footer` | 表格底部内容 | 位于表格主体下方，`footer` 属性优先 |
+
+::::demo
+
+table/toolbar-slots
+
+::::
 
 ## 相关 API
 
@@ -72,12 +121,12 @@ table/toolbar-search
 | sub-title | 表格子标题 | `string` | - |
 | tooltip | 表格标题提示 | `string` | - |
 | tool-bar | 标题栏（含标题和工具栏），设为 `false` 时不显示 | `boolean` | `true` |
-| options | 工具栏项配置，设为 `false` 不显示，[配置项](/component/table#optionconfig) | `false \| OptionConfig` | `{ search: false, reload: true, density: true, setting: true }` |
+| options | 工具栏项配置，设为 `false` 不显示，[配置项](/component/table#optionconfig) | `false \| OptionConfig` | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }` |
 | search | 是否显示搜索表单，对象为表单配置，[配置项](/component/table#searchconfig) | `false \| SearchConfig` | - |
 | card-props | 表格外层 Card 属性，设为 `false` 不包裹 Card | `CardProps \| boolean` | - |
 | card-bordered | Card 是否有边框，可分别控制查询表单与表格 | `boolean \| { search?: boolean, table?: boolean }` | - |
 | before-search-submit | 查询表单提交前的参数处理，返回值作为最终查询参数 | `(params: Record<string, any>) => any` | - |
-| debounce-time | 搜索防抖时间 (ms) | `number` | - |
+| debounce-time | 请求防抖时间 (ms) | `number` | `30` |
 | footer | 表格底部内容，与 `footer` 插槽等价，属性优先 | `() => any` | - |
 
 ### 事件
@@ -101,6 +150,7 @@ table/toolbar-search
 
 | 名称 | 说明 | 参数 |
 | --- | --- | --- |
+| submitter | 查询表单提交按钮区 | `{ props, action, defaultDoms }` |
 | toolbarActions | 工具栏操作区 | [ToolBarArg](/component/table#toolbararg) & `{ setParams }` |
 | toolbar | 工具栏内容区 | [ToolBarArg](/component/table#toolbararg) |
 | searchExtra | 查询表单额外操作区 | [ToolBarArg](/component/table#toolbararg) & `{ setParams }` |

@@ -122,24 +122,6 @@ const fetchData: ProTableRequest = async (params, sorters, filter) => {
     :search="{
       resetOnSubmit: true,
       layout: 'horizontal', // 默认就是horizontal
-      cardProps: {
-        activeTabKey: 'tab2',
-        tabList: [
-          {
-            key: 'tab1',
-            tab: '全部',
-          },
-          {
-            key: 'tab2',
-            tab: '启用',
-          },
-          {
-            key: 'tab3',
-            tab: '禁用',
-          },
-        ],
-      },
-      tabName: 'status',
     }"
   >
   </ProTable>
