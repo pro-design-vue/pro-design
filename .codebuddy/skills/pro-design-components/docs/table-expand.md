@@ -14,6 +14,10 @@
 
 通过 `children-column-name` 更换嵌套数据字段名，`indent-size` 调整层级缩进，`expand-icon-column-index` 调整展开图标所在列；`default-expanded-row-keys` / `default-expand-all-rows` 指定默认展开的行（同时配置时 `default-expand-all-rows` 优先），`expand-row-by-click` 允许点击整行展开。
 
+## 异步加载子节点
+
+使用 `load-data` 按需加载子节点：`(record) => Promise<RecordType[]>`，返回子节点数组，组件自动挂到 `children-column-name` 字段并刷新。判定优先级：`isLeaf: true` 或 `row-is-leaf(record)` → 叶子；字段为数组 → 已加载（`[]` 为叶子）；字段为 `undefined` / `null` 且配置 `load-data` → 可懒加载。加载中展开图标为 loading 态且防重复，失败触发 `on-load-error` 并回滚展开态可重试。见 `docs/examples/table/expand-tree-lazy.vue`。
+
 ## 额外展开行
 
 当表格内容较多不能一次性展示时，通过 `expanded-row-render` 属性或 `#expandedRowRender` 插槽添加可展开的额外内容 `#expandedRowRender="{ record }"`。树形表格和可展开表格不能同时使用：数据中含嵌套子节点时优先按树形渲染。
@@ -45,6 +49,9 @@
 | expanded-row-render       | 额外的展开行，与 `expandedRowRender` 插槽等价，属性优先 | `(opt: { record, index, indent, expanded }) => any`                     | -           |
 | expand-icon               | 自定义展开图标，与 `expandIcon` 插槽等价，属性优先      | `(props: { prefixCls, expanded, record, expandable, onExpand }) => any` | -           |
 | row-expandable            | 设置是否允许行展开                                      | `(record) => boolean`                                                   | -           |
+| load-data                 | 展开未加载节点时异步获取子节点                          | `(record) => Promise<RecordType[]>`                                     | -           |
+| on-load-error             | 子节点加载失败回调                                      | `(error: Error, record) => void`                                        | -           |
+| row-is-leaf               | 显式标记叶子行，同时自动识别 `isLeaf: true`             | `(record) => boolean`                                                   | -           |
 
 > `expandFixed` 设为 `true` 或 `left` 且 `expandIconColumnIndex` 未设置或为 `0` 时开启左固定；设为 `true` 或 `right` 且 `expandIconColumnIndex` 为表格列数时开启右固定。
 
