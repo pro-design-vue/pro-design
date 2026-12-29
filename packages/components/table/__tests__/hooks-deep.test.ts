@@ -537,6 +537,25 @@ describe('useSelection 选择态', () => {
     ctx.kv.unmount()
     ctx.sel.unmount()
   })
+
+  it('未显式配置 selections 时默认提供全选/反选/清空菜单，selections: false 关闭', async () => {
+    const ctx = setupSelection({}, {})
+    await settle()
+    assert.deepEqual(
+      ctx.sel.result.mergedSelections.value?.map((s: any) => s.key),
+      ['all', 'invert', 'none'],
+    )
+    ctx.flat.unmount()
+    ctx.kv.unmount()
+    ctx.sel.unmount()
+
+    const disabled = setupSelection({}, { selections: false })
+    await settle()
+    assert.equal(disabled.sel.result.mergedSelections.value, null)
+    disabled.flat.unmount()
+    disabled.kv.unmount()
+    disabled.sel.unmount()
+  })
 })
 
 describe('滚动同步与自动滚动工具', () => {

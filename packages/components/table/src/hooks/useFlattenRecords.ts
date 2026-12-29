@@ -53,7 +53,7 @@ export default function useFlattenRecords<RecordType = DefaultRecordType>(
   })
 
   watch(
-    [pageDataRef, childrenColumnNameRef, getRowKeyRef, expandedKeysRef],
+    [pageDataRef, childrenColumnNameRef, getRowKeyRef, expandedKeysRef, getCheckboxProps],
     () => {
       const getRowKey = getRowKeyRef.value
       const expandedKeys = expandedKeysRef.value

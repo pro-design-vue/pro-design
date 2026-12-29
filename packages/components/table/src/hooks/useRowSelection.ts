@@ -219,11 +219,13 @@ export default function useSelection<RecordType = DefaultRecordType>(
   const mergedSelections = computed(() => {
     const { onSelectNone, selections, hideSelectAll } = mergedRowSelection.value!
     const { pageData, getRowKey, locale } = configRef
-    if (!selections || hideSelectAll) {
+    if (selections === false || hideSelectAll) {
       return null
     }
     const selectionList: INTERNAL_SELECTION_ITEM[] =
-      selections === true ? [SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE] : selections
+      !selections || selections === true
+        ? [SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE]
+        : selections
     return selectionList.map((selection: INTERNAL_SELECTION_ITEM) => {
       if (selection === SELECTION_ALL) {
         return {

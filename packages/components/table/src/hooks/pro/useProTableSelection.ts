@@ -12,7 +12,6 @@ import type {
 
 import { computed, shallowRef, triggerRef, watch } from 'vue'
 import useMergedState from '../useMergedState'
-import { pruneRecordMap } from '../../utils/util'
 
 export interface UseProTableSelectionOptions {
   props: ProTableProps
@@ -25,6 +24,9 @@ export const useProTableSelection = ({
   dataSource,
   getRowKey,
 }: UseProTableSelectionOptions) => {
+  // 数据源索引：随 dataSource / getRowKey 变化重建，O(N) 仅发生在数据源变化时
+  const dataSourceIndex = shallowRef(new Map<any, any>())
+  // 补充行缓存：仅保存数据源之外的行（跨分页回显、setSelectedRowKeys 外部传入的 rows）
   const preserveRecordsRef = shallowRef(new Map<any, any>())
 
   const [selectedRowKeys, setMergedSelectedRowKeys] = useMergedState<
@@ -41,16 +43,41 @@ export const useProTableSelection = ({
     },
   )
 
-  const prunePreserveRecords = (extraData?: DefaultRecordType[]) => {
-    const keepKeys = new Set<any>(selectedRowKeys.value ?? [])
-    dataSource.value?.forEach((data) => keepKeys.add(getRowKey.value(data)))
-    extraData?.forEach((data) => keepKeys.add(getRowKey.value(data)))
-    pruneRecordMap(preserveRecordsRef.value, keepKeys)
+  const getSelectedRow = (key: any) =>
+    preserveRecordsRef.value.get(key) ?? dataSourceIndex.value.get(key)
+
+  const syncDataSource = (data?: DefaultRecordType[]) => {
+    const next = new Map<any, any>()
+    data?.forEach((record) => next.set(getRowKey.value(record), record))
+    const keys = new Set<any>(selectedRowKeys.value ?? [])
+    // 旧数据源中仍被选中、且新数据源缺失的行转入补充缓存，保证跨页 / 筛选后回显
+    dataSourceIndex.value.forEach((record, key) => {
+      if (keys.has(key) && !next.has(key)) {
+        preserveRecordsRef.value.set(key, record)
+      }
+    })
+    next.forEach((_, key) => preserveRecordsRef.value.delete(key))
+    dataSourceIndex.value = next
     triggerRef(preserveRecordsRef)
   }
 
+  // 首次渲染即建立索引，避免受控 / 默认选中项解析出 undefined 行
+  syncDataSource(dataSource.value)
+
+  const prunePreserveRecords = () => {
+    const keySet = new Set<any>(selectedRowKeys.value ?? [])
+    let removed = false
+    preserveRecordsRef.value.forEach((_, key) => {
+      if (!keySet.has(key)) {
+        preserveRecordsRef.value.delete(key)
+        removed = true
+      }
+    })
+    if (removed) triggerRef(preserveRecordsRef)
+  }
+
   const selectedRows = computed(() =>
-    selectedRowKeys.value?.map((key) => preserveRecordsRef.value?.get(key)),
+    selectedRowKeys.value?.map((key) => getSelectedRow(key)).filter((row) => row !== undefined),
   )
 
   const onCleanSelected = (keys?: Key[]) => {
@@ -65,12 +92,10 @@ export const useProTableSelection = ({
 
   watch([() => dataSource.value, getRowKey], () => {
     if (dataSource.value?.length) {
-      dataSource.value.forEach((data) => {
-        preserveRecordsRef.value.set(getRowKey.value(data), data)
-      })
-      prunePreserveRecords()
+      syncDataSource(dataSource.value)
     } else {
       onCleanSelected()
+      dataSourceIndex.value.clear()
       preserveRecordsRef.value.clear()
       triggerRef(preserveRecordsRef)
     }
@@ -78,11 +103,9 @@ export const useProTableSelection = ({
 
   const onDataSourceChange = (data: DefaultRecordType[]) => {
     if (data.length) {
-      data.forEach((record) => {
-        preserveRecordsRef.value.set(getRowKey.value(record), record)
-      })
-      prunePreserveRecords(data)
+      syncDataSource(data)
     } else {
+      dataSourceIndex.value.clear()
       preserveRecordsRef.value.clear()
       triggerRef(preserveRecordsRef)
     }
@@ -107,8 +130,9 @@ export const useProTableSelection = ({
       rows.forEach((data) => {
         preserveRecordsRef.value.set(getRowKey.value(data), data)
       })
+      triggerRef(preserveRecordsRef)
     }
-    const newRows = newKeys.map((key) => preserveRecordsRef.value?.get(key))
+    const newRows = newKeys.map(getSelectedRow).filter((row) => row !== undefined)
     props.rowSelection?.onChange?.(newKeys, newRows)
     props['onUpdate:selectedRowKeys']?.(newKeys, newRows)
     setMergedSelectedRowKeys(newKeys)
