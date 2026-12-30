@@ -74,27 +74,39 @@ export default defineComponent({
     }
 
     return () => {
-      const dom = (
-        <div class={cls.value} style={attrs?.style as any}>
+      // tooltip / 复制提示只锚定「文本 + 图标」内容，避免锚点为撑满整行的容器导致浮层偏到行中央
+      const content = (
+        <span class={`${prefixCls}-readonly-content`}>
           <span class={`${prefixCls}-readonly-text`}>{value.value}</span>
           {mergeCustomUi.value && props.copy && (
-            <span>
+            <span class={`${prefixCls}-readonly-copy-icon`}>
               <CopyOutlined style="color: rgb(134, 144, 156); font-size:12px" />
             </span>
           )}
+        </span>
+      )
+      const dom = (
+        <div class={cls.value} style={attrs?.style as any}>
+          {content}
         </div>
       )
       if (props.copy && props.text) {
-        return <ProClipboard text={String(props.text)}>{dom}</ProClipboard>
+        return (
+          <div class={cls.value} style={attrs?.style as any}>
+            <ProClipboard text={String(props.text)}>{content}</ProClipboard>
+          </div>
+        )
       }
 
       if (props.tooltip) {
         const title = typeof props.tooltip === 'string' ? props.tooltip : props.text
         if (title) {
           return (
-            <Tooltip placement="topLeft" title={title} getPopupContainer={getPopupContainer}>
-              {dom}
-            </Tooltip>
+            <div class={cls.value} style={attrs?.style as any}>
+              <Tooltip placement="topLeft" title={title} getPopupContainer={getPopupContainer}>
+                {content}
+              </Tooltip>
+            </div>
           )
         }
       }

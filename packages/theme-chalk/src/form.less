@@ -23,11 +23,26 @@
 
   &-readonly {
     display: flex;
+    align-items: center;
     padding: 5px 0;
 
+    &-content {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+    }
+
     &-text {
-      flex: 1;
+      flex: 0 1 auto;
+      min-width: 0;
       overflow: hidden;
+      color: hsl(var(--pro-foreground));
+    }
+
+    &-copy-icon {
+      flex: none;
+      margin-inline-start: 4px;
+      line-height: 1;
     }
 
     &-autoline &-text {
@@ -440,6 +455,13 @@
         flex-shrink: 0;
         margin-inline-start: 5px;
       }
+    }
+  }
+
+  // 只读态：label 弱化为辅助信息，值保持主文本对比度
+  .@{pro-prefix}-form &-item-readonly {
+    .@{ant-prefix}-form-item-label > label {
+      color: hsl(var(--pro-muted-foreground)) !important;
     }
   }
 
