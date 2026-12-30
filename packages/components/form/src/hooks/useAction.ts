@@ -101,6 +101,7 @@ export const transformKeySubmitValue = <T extends object = any>(
       }
       const key = parentsKey ? [parentsKey, entityKey].flat(1) : [entityKey].flat(1)
       const itemValue = (tempValues as any)[entityKey]
+      if (paramsOmitNil && isNil(itemValue)) return
       const normalizedKey = covertFormName(key as NamePath)?.join('.')
       const transformFunction =
         transformerMap.get(normalizedKey ?? '')?.transform ??

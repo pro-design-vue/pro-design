@@ -387,6 +387,14 @@ export default defineComponent({
             fieldProps.value.onPressEnter?.(e)
             onPressEnter?.(e)
           }}
+          onKeydown={(e: KeyboardEvent) => {
+            fieldProps.value.onKeydown?.(e)
+            // ant-design-vue 的 Input 没有 onPressEnter，需从 keydown 识别回车
+            if (e.key === 'Enter') {
+              fieldProps.value.onPressEnter?.(e)
+              onPressEnter?.(e)
+            }
+          }}
         />
       )
       if (renderFormItem) {
