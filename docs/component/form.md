@@ -142,7 +142,7 @@ form/linkage
 
 ### 值转换
 
-`convertValue` 在组件拿到值之前做前置转换（如后端逗号分隔字符串转数组）；`transform` 在提交时转换，返回基本类型替换原值，返回对象则用对象的键值替换原字段（如 `{ amountFen: 1250 }` 替换 `amount`）。表单级 `dateFormatter` 统一控制日期提交格式（`string`/`number`/`false`），`omitNil` 控制提交和重置时是否剔除 `null`/`undefined` 字段。
+`convertValue` 在组件拿到值之前做前置转换（如后端逗号分隔字符串转数组）；`transform` 在提交时转换，返回基本类型替换原值，返回对象则用对象的键值替换原字段（如 `{ amountFen: 1250 }` 替换 `amount`）。表单级 `dateFormatter` 统一控制日期提交格式（`string`/`number`/`false`/自定义 dayjs 格式串/函数），`omitNil` 控制提交和重置时是否剔除 `null`/`undefined` 字段。
 
 :::demo 对比转换前后的表单值与提交值
 
@@ -579,7 +579,7 @@ form/global-config
 | preserve           | 表单卸载后是否保留字段值                                                                        | `boolean`                                                                                                    | `true`（QueryFilter）                |
 | layout-type       | 使用的表单布局模式                                                                                                                                                       | `Form` \| `DrawerForm` \| `ModalForm` \| `QueryFilter` \| `StepForm`                                         | `'Form'`                             |
 | theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'custom'`                                                                                                   | `'custom'`                           |
-| date-formatter    | 日期格式化模式                                                                                                                                                          | `'string'` \| `'number'` \| `false`                                                                          | `'string'`                           |
+| date-formatter    | 日期格式化模式，支持字符串格式与函数                                                                                                                                    | `'string'` \| `'number'` \| `false` \| `string` \| `((value: Dayjs, fieldType) => string \| number)`        | `'string'`                           |
 
 ### Events
 

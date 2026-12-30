@@ -35,7 +35,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | auto-focus-first-input | 挂载后自动聚焦第一个可输入字段                 | `boolean`                                                                  | `false`                              |
 | grid                   | 是否使用栅格布局                               | `boolean`                                                                  | `false`                              |
 | scroll-to-first-error  | 提交失败自动滚动到第一个错误字段               | `boolean`                                                                  | -                                    |
-| date-formatter         | 日期格式化                                     | `'string' \| 'number' \| false`                                            | `'string'`                           |
+| date-formatter         | 日期格式化，支持自定义格式串与函数             | `'string' \| 'number' \| false \| string \| ((value, fieldType) => any)`    | `'string'`                           |
 | omit-nil               | 是否忽略值为 undefined/null 的字段             | `boolean`                                                                  | `true`                               |
 | ignore-rules           | 忽略所有表单项 rule（QueryFilter 使用）        | `boolean`                                                                  | -                                    |
 | preserve               | 表单卸载后是否保留字段值                       | `boolean`                                                                  | `true`                               |
