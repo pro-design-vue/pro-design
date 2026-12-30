@@ -124,4 +124,49 @@ test.describe('ProTable 真实浏览器回归', () => {
     await page.waitForFunction(() => document.documentElement.style.overflow === '')
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(400)
   })
+
+  test('全屏时查询表单展开收起后表格填满剩余视口', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.goto('/components/table/global-config')
+    await expect(page.locator('.pro-table-wrapper').first()).toBeVisible()
+    await page.addStyleTag({
+      content: `.pro-table-maximize {
+        position: fixed; top: 0; right: 0; left: 0; z-index: 300;
+        box-sizing: border-box; height: 100vh; padding: 10px 10px 0;
+        background: hsl(var(--pro-background));
+      }`,
+    })
+
+    await page.locator('.anticon-fullscreen').first().click()
+    await expect(page.locator('.pro-table-maximize')).toBeVisible()
+    await page.waitForTimeout(200)
+
+    const measure = () =>
+      page.evaluate(() => {
+        const root = document.querySelector('.pro-table-maximize .pro-table') as HTMLElement | null
+        const container = root?.parentElement
+        if (!root || !container) return null
+        const rootRect = root.getBoundingClientRect()
+        const containerRect = container.getBoundingClientRect()
+        return {
+          viewportHeight: window.innerHeight,
+          rootTop: Math.round(rootRect.top),
+          rootHeight: Math.round(rootRect.height),
+          belowRootHeight: Math.round(containerRect.bottom - rootRect.bottom),
+          gap: Math.round(window.innerHeight - containerRect.bottom),
+        }
+      })
+
+    expect(await measure()).toMatchObject({ gap: 0 })
+
+    const collapseButton = page.locator('.pro-query-filter-collapse-button').first()
+    await expect(collapseButton).toBeVisible()
+    await collapseButton.click()
+    await page.waitForTimeout(200)
+    expect(await measure()).toMatchObject({ gap: 0 })
+
+    await collapseButton.click()
+    await page.waitForTimeout(200)
+    expect(await measure()).toMatchObject({ gap: 0 })
+  })
 })

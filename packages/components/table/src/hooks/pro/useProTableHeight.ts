@@ -63,7 +63,11 @@ export const useProTableHeight = ({ props, counter, tableRef }: UseProTableHeigh
     return { viewportHeight: window.innerHeight, rootTop, belowRootHeight }
   }
 
-  const calcTableHeight = () => {
+  // 调用方常在状态变更后（如查询表单展开/收起、alert 显隐）同步触发重算，
+  // 此时表单等兄弟节点的 DOM 尚未更新，直接 measure 会读到旧布局；
+  // 统一等待 DOM 刷新后再测量，保证高度与最新布局一致。
+  const calcTableHeight = async () => {
+    await nextTick()
     if (props.autoHeight || counter.hasFullScreen.value) {
       const metrics = measure()
       if (!metrics) return
