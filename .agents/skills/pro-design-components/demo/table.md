@@ -324,7 +324,7 @@ const columns: ProTableColumnType[] = [
 
 ## 固定列横向滚动对比
 
-固定列 + 横向滚动示例（对应官方示例 `table/virtual-large`）：1000 行、8 列，左固定 Full Name/Age、右固定 Action，中间 Column 1-5 复用 address；`scroll={ x: 2000, y: 400 }`，用于同数据量下对比横向虚拟滚动与固定列跟随。
+固定列 + 横向滚动示例（对应官方示例 `table/virtual-large`）：1000 行、8 列，左固定 Full Name/Age、右固定 Action，中间 Column 1-5 复用 address；`scroll={ x: 2000, y: 400 }`，开启 `show-header-scrollbar` 在表头也显示悬浮横向滚动条，用于同数据量下对比横向虚拟滚动、表头滚动条与固定列跟随。
 
 ```vue
 <script setup lang="ts">
@@ -353,6 +353,7 @@ const dataSource = ref(data)
 <template>
   <ProTable
     virtual
+    show-header-scrollbar
     row-key="key"
     :search="false"
     :tool-bar="false"

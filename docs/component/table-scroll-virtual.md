@@ -14,6 +14,7 @@ outline: deep
 - 给列设置 `fixed: 'left'` 或 `fixed: 'right'` 固定列。
 - 设置 `scroll="{ x: 1500 }"` 或给每列设置宽度；当 `scroll.x` 或列宽总和超过表格宽度时出现横向滚动条。
 - 设置 `scroll="{ y: 300 }"`、`height` 或 `maxHeight` 设置表格高度（单位同 CSS）。`height` 固定高度，`maxHeight` 自适应，二者与 `scroll.y` 一般只需设置一个。
+- 横向/纵向滚动条为全平台统一的 6px 悬浮自绘样式（Mac/Win 外观一致、不占布局宽度，支持暗黑模式），悬停或滚动时显现。
 
 :::demo
 
@@ -109,7 +110,7 @@ table/virtual
 
 :::
 
-:::demo 固定列横向滚动对比：1000 行、8 列（左固定 Full Name/Age，右固定 Action，中间 Column 1-5），`scroll={ x: 2000, y: 400 }`。
+:::demo 固定列横向滚动对比：1000 行、8 列（左固定 Full Name/Age，右固定 Action，中间 Column 1-5），`scroll={ x: 2000, y: 400 }`，并开启 `show-header-scrollbar` 在表头也显示悬浮横向滚动条。
 
 table/virtual-large
 

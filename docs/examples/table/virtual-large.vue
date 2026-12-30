@@ -4,7 +4,8 @@ import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-desig
 
 // 固定列 + 横向滚动示例：
 // 1000 行、8 列（左固定 Full Name/Age，右固定 Action，中间 Column 1-5 复用 address），
-// scroll { x: 2000, y: 400 }，用于横向虚拟滚动与固定列跟随对比。
+// scroll { x: 2000, y: 400 }，show-header-scrollbar 在表头也显示悬浮横向滚动条，
+// 用于横向虚拟滚动、表头滚动条与固定列跟随对比。
 const columns: ProTableColumnType[] = [
   { title: 'Full Name', dataIndex: 'name', fixed: 'left', width: 150 },
   { title: 'Age', dataIndex: 'age', fixed: 'left', width: 100 },
@@ -32,6 +33,7 @@ const dataSource = ref(data)
 <template>
   <ProTable
     virtual
+    show-header-scrollbar
     row-key="key"
     :search="false"
     :tool-bar="false"
