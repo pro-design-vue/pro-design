@@ -32,6 +32,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | readonly              | 只读所有表单项                                 | `boolean`                                                                  | -                                    |
 | readonly-props        | 全部只读表单项的展示配置，与表单项单独配置合并 | `{ theme?, customUi?, tooltip?, copy?, emptyText?, ellipsis?, autoLine? }` | `{ emptyText: '-', ellipsis: true }` |
 | is-key-press-submit   | 是否支持回车键提交表单                         | `boolean`                                                                  | -                                    |
+| auto-focus-first-input | 挂载后自动聚焦第一个可输入字段                 | `boolean`                                                                  | `false`                              |
 | grid                  | 是否使用栅格布局                               | `boolean`                                                                  | `false`                              |
 | scroll-to-first-error | 提交失败自动滚动到第一个错误字段               | `boolean`                                                                  | -                                    |
 | date-formatter        | 日期格式化                                     | `'string' \| 'number' \| false`                                            | `'string'`                           |
@@ -123,6 +124,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | copyIconProps / deleteIconProps               | 复制/删除图标配置，`false` 隐藏                | `false \| { icon?: string \| VNode; tooltipText?: string }`                       | -                          |
 | actionGuard                                   | 增删前置守卫                                   | `{ beforeAddRow?, beforeRemoveRow? }`，返回 `false` 阻止                          | -                          |
 | onAfterAdd / onAfterRemove                    | 增删完成回调                                   | `(record, index, count) => void` / `(indexes: number \| number[], count) => void` | -                          |
+| actionRef                                     | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }`      | -                          |
 | rowTitle / rowTitleStyle / alwaysShowRowTitle | 行标题配置                                     | `string` / `CSSProperties` / `boolean`                                            | - / - / `true`             |
 | alwaysShowItemLabel                           | 每行都显示子项 label                           | `boolean`                                                                         | `false`                    |
 | isValidateList / emptyListMessage             | 非空校验                                       | `boolean` / `string`                                                              | `false` / `'列表不能为空'` |
