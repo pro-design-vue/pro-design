@@ -1189,6 +1189,24 @@
     min-height: 0;
   }
 
+  // 全平台统一隐藏原生滚动条，交由悬浮自绘滚动条呈现，消除 Mac/Win 外观差异。
+  &-body-viewport-container,
+  &-body-container,
+  &-center-viewport,
+  &-horizontal-scroll-viewport,
+  &-vertical-scroll-viewport {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar,
+    &::-webkit-scrollbar-track-piece,
+    &::-webkit-scrollbar-thumb {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  }
+
   &-horizontal-scroll-viewport {
     overflow-x: scroll;
   }
@@ -1213,23 +1231,48 @@
     bottom: 0;
     left: 0;
     z-index: 1;
-    visibility: hidden;
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity 0.25s;
   }
 
   &-vertical-scroll-hidden {
     position: absolute;
     right: 0;
-    visibility: hidden;
     opacity: 0;
-    transition: opacity 0.4s;
+    transition: opacity 0.25s;
   }
   &-horizontal-scroll-hidden.@{table-prefix-cls}-scrolling,
   &-vertical-scroll-hidden.@{table-prefix-cls}-scrolling,
   &-scrollbar-active {
-    visibility: visible;
     opacity: 1;
+  }
+
+  &-scrollbar-thumb {
+    position: absolute;
+    z-index: 2;
+    cursor: pointer;
+    user-select: none;
+    background: hsl(var(--pro-table-scrollbar-thumb));
+    border-radius: 999px;
+    transition: background-color 0.2s;
+    &:hover,
+    &.@{table-prefix-cls}-scrollbar-thumb-dragging {
+      background: hsl(var(--pro-table-scrollbar-thumb-hover));
+    }
+  }
+
+  &-scrollbar-thumb-horizontal {
+    right: auto;
+    bottom: 2px;
+    left: 0;
+    height: 6px;
+  }
+
+  &-scrollbar-thumb-vertical {
+    top: 0;
+    right: 2px;
+    bottom: auto;
+    width: 6px;
   }
 
   // ========================== Pagination ==========================

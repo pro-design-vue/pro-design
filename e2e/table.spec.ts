@@ -47,4 +47,40 @@ test.describe('ProTable 真实浏览器回归', () => {
     expect(after).not.toBeNull()
     expect(Math.abs(after!.y - before!.y)).toBeLessThan(60)
   })
+
+  test('悬浮滚动条下右侧固定列对齐，不受系统滚动条宽度影响', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', { get: () => 'Win32' })
+    })
+    await page.goto('/components/table/virtual-large')
+    await expect(page.locator('.pro1-table-body-viewport-container').first()).toBeVisible()
+    await page.waitForTimeout(300)
+
+    const measure = () =>
+      page.evaluate(() => {
+        const q = (s: string) => document.querySelector(s) as HTMLElement | null
+        return {
+          headerRight: q('.pro1-table-header .pro1-table-fix-right')?.getBoundingClientRect().right,
+          bodyRight: q('.pro1-table-body .pro1-table-fix-right')?.getBoundingClientRect().right,
+          bodyVpRight: q('.pro1-table-body-viewport-container')?.getBoundingClientRect().right,
+          headerVpRight: q('.pro1-table-center-viewport')?.getBoundingClientRect().right,
+          bodyVpWidthStyle: q('.pro1-table-body-viewport-container')?.style.width,
+        }
+      })
+
+    for (const scrolled of [false, true]) {
+      if (scrolled) {
+        await page.evaluate(() => {
+          const b = document.querySelector('.pro1-table-body-container') as HTMLElement
+          b.scrollLeft = 99999
+        })
+        await page.waitForTimeout(200)
+      }
+      const m = await measure()
+      expect(Math.abs(m.headerRight! - m.bodyRight!)).toBeLessThanOrEqual(1)
+      expect(Math.abs(m.bodyRight! - m.bodyVpRight!)).toBeLessThanOrEqual(1)
+      expect(Math.abs(m.headerRight! - m.headerVpRight!)).toBeLessThanOrEqual(1)
+      expect(m.bodyVpWidthStyle).toBe('calc(100% + 0px)')
+    }
+  })
 })

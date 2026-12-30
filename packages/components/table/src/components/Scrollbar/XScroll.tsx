@@ -5,19 +5,11 @@
  * @LastEditTime: 2025-11-26 11:12:33
  * @Description:
  */
-import {
-  defineComponent,
-  computed,
-  ref,
-  watch,
-  onMounted,
-  onBeforeUnmount,
-  // withModifiers,
-} from 'vue'
+import { defineComponent, computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useInjectTableLayout } from '../context/domains'
 import { useHScrollSyncInject } from '../../hooks/useHScrollSync'
-import { isMacOsUserAgent, isIOSUserAgent } from '../../utils/browser'
 import { addClass, removeClass } from '../../utils/class'
+import { getThumbGeometry, getThumbScrollFromDrag } from '../../utils/scrollbarThumb'
 import type { CSSProperties } from 'vue'
 
 export default defineComponent({
@@ -28,6 +20,8 @@ export default defineComponent({
     const scrollViewportRef = ref<HTMLDivElement>()
     const rootRef = ref<HTMLDivElement>()
     const isScrollbarActive = ref(false)
+    const isDragging = ref(false)
+    const thumbStyle = ref<CSSProperties>({ display: 'none' })
     const commonStyle = computed<any>(() => {
       const scrollBarSize = `${tableContext.scrollBarSize.value || 15}px`
       const style = {
@@ -38,13 +32,10 @@ export default defineComponent({
       }
       return style
     })
-    const isApple = isMacOsUserAgent() || isIOSUserAgent()
 
     const stickyStyle = computed(() => {
-      // Apple 平台滚动条占位补偿，与吸附无关，两个分支都必须保留。
-      // 注意是负值 px 字符串且带 || 15 兜底，不是正数 number
-      const scrollBarSize = `-${tableContext.scrollBarSize.value || 15}px`
-      const marginTop = isApple ? scrollBarSize : 0
+      // 悬浮滚动条叠加在表体预留轨道上，负 margin 抵消自身占位，不额外撑开布局
+      const marginTop = `-${tableContext.scrollBarSize.value || 15}px`
       const layer = tableContext.resolvedSticky.value.scrollbar
       if (!layer.enabled) return { marginTop }
       return {
@@ -54,19 +45,16 @@ export default defineComponent({
         marginTop,
       } as CSSProperties
     })
-    const isIosScroll = computed(() => 0 === tableContext.scrollBarSize.value && isApple)
     const rootClass = computed(() => ({
       [`${prefixCls.value}-horizontal-scroll`]: true,
-      [`${prefixCls.value}-horizontal-scroll-hidden`]: 0 === tableContext.scrollBarSize.value,
-      [`${prefixCls.value}-scrollbar-active`]: isScrollbarActive.value,
-      [`${prefixCls.value}-apple-scroll`]: isApple,
+      [`${prefixCls.value}-horizontal-scroll-hidden`]: true,
+      [`${prefixCls.value}-scrollbar-active`]:
+        isScrollbarActive.value || !!tableContext.isTableHover?.value,
     }))
 
+    // 悬浮自定义滚动条在所有平台统一启用，不再区分 Apple/iOS 原生滚动条
     const showHorizontalScrollbar = computed(
-      () =>
-        tableContext.showHorizontalScrollbar.value &&
-        (!props.onlyAutoShow || isIosScroll.value) &&
-        (!props.notShowAuto || !isIosScroll.value),
+      () => tableContext.showHorizontalScrollbar.value && !props.onlyAutoShow,
     )
     const showVerticalScrollbar = computed(() => tableContext.showVerticalScrollbar.value)
     const horizontalStyle = computed<any>(() => {
@@ -80,17 +68,62 @@ export default defineComponent({
     }))
     const { addHScrollDom, removeHScrollDom } = useHScrollSyncInject()
 
-    let timer: any = null
-    const onScroll = () => {
-      if (isIosScroll.value) {
-        clearTimeout(timer)
-        addClass(rootRef.value!, `${prefixCls.value}-scrolling`)
-        timer = setTimeout(() => {
-          removeClass(rootRef.value!, `${prefixCls.value}-scrolling`)
-        }, 500)
-      }
+    const syncThumb = () => {
+      const vp = scrollViewportRef.value
+      if (!vp) return
+      const { size, offset } = getThumbGeometry(vp.scrollWidth, vp.clientWidth, vp.scrollLeft)
+      thumbStyle.value =
+        size > 0
+          ? { display: 'block', width: `${size}px`, left: `${offset}px` }
+          : { display: 'none' }
     }
 
+    let dragging = false
+    let dragStartX = 0
+    let dragStartScroll = 0
+    const onThumbMouseMove = (e: MouseEvent) => {
+      if (!dragging) return
+      const vp = scrollViewportRef.value
+      if (!vp) return
+      const { size } = getThumbGeometry(vp.scrollWidth, vp.clientWidth, vp.scrollLeft)
+      vp.scrollLeft = getThumbScrollFromDrag(
+        e.clientX - dragStartX,
+        vp.scrollWidth,
+        vp.clientWidth,
+        size,
+        dragStartScroll,
+      )
+    }
+    const onThumbMouseUp = () => {
+      dragging = false
+      isDragging.value = false
+      window.removeEventListener('mousemove', onThumbMouseMove)
+      window.removeEventListener('mouseup', onThumbMouseUp)
+    }
+    const onThumbMouseDown = (e: MouseEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      const vp = scrollViewportRef.value
+      if (!vp) return
+      dragging = true
+      isDragging.value = true
+      dragStartX = e.clientX
+      dragStartScroll = vp.scrollLeft
+      window.addEventListener('mousemove', onThumbMouseMove)
+      window.addEventListener('mouseup', onThumbMouseUp)
+    }
+
+    let timer: any = null
+    const onScroll = () => {
+      syncThumb()
+      clearTimeout(timer)
+      addClass(rootRef.value!, `${prefixCls.value}-scrolling`)
+      timer = setTimeout(() => {
+        removeClass(rootRef.value!, `${prefixCls.value}-scrolling`)
+      }, 500)
+    }
+
+    let ro: ResizeObserver | undefined
     onMounted(() => {
       watch(
         scrollViewportRef,
@@ -98,24 +131,31 @@ export default defineComponent({
           if (oldDom) {
             removeHScrollDom(oldDom)
             oldDom.removeEventListener('scroll', onScroll)
+            ro?.disconnect()
           }
           if (dom) {
             // 与表头/body 的原生滚动同走同步路径，避免自定义滚动条慢一帧造成错位
             addHScrollDom(dom)
             dom.addEventListener('scroll', onScroll, { passive: true })
+            syncThumb()
+            ro = new ResizeObserver(syncThumb)
+            ro.observe(dom)
           }
         },
         { immediate: true },
       )
+      watch([tableContext.bodyMaxWidth, tableContext.bodyWidth], syncThumb)
     })
     onBeforeUnmount(() => {
       clearTimeout(timer)
+      ro?.disconnect()
+      window.removeEventListener('mousemove', onThumbMouseMove)
+      window.removeEventListener('mouseup', onThumbMouseUp)
       if (scrollViewportRef.value) {
         removeHScrollDom(scrollViewportRef.value)
         scrollViewportRef.value.removeEventListener('scroll', onScroll)
       }
     })
-
     return () => {
       if (showHorizontalScrollbar.value) {
         return (
@@ -126,7 +166,6 @@ export default defineComponent({
             style={{ ...commonStyle.value, ...stickyStyle.value }}
             onMousedown={() => (isScrollbarActive.value = true)}
             onMouseenter={() => (isScrollbarActive.value = true)}
-            // onTouchstart={withModifiers(() => (isScrollbarActive.value = true), ['passive'])}
             onMouseleave={() => (isScrollbarActive.value = false)}
             onTouchend={() => (isScrollbarActive.value = false)}
           >
@@ -141,6 +180,15 @@ export default defineComponent({
                 style={horizontalStyle.value}
               ></div>
             </div>
+            <div
+              class={[
+                `${prefixCls.value}-scrollbar-thumb`,
+                `${prefixCls.value}-scrollbar-thumb-horizontal`,
+                isDragging.value ? `${prefixCls.value}-scrollbar-thumb-dragging` : '',
+              ]}
+              style={thumbStyle.value}
+              onMousedown={onThumbMouseDown}
+            />
             {showVerticalScrollbar.value && <div style={verticalStyle.value}></div>}
           </div>
         )
