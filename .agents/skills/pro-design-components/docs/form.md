@@ -33,6 +33,9 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | readonly-props         | 全部只读表单项的展示配置，与表单项单独配置合并 | `{ theme?, customUi?, tooltip?, copy?, emptyText?, ellipsis?, autoLine? }` | `{ emptyText: '-', ellipsis: true }` |
 | is-key-press-submit    | 是否支持回车键提交表单                         | `boolean`                                                                  | -                                    |
 | auto-focus-first-input | 挂载后自动聚焦第一个可输入字段                 | `boolean`                                                                  | `false`                              |
+| sync-to-url            | 同步表单值到 URL 查询参数，函数可自定义 get/set 转换 | `boolean \| ((values, type: 'get' \| 'set') => values)`                   | `false`                              |
+| sync-to-url-as-important | 回显是否以 URL 参数为主                       | `boolean`                                                                  | `false`                              |
+| extra-url-params       | 同步到 URL 时附带的额外参数                    | `Record<string, any>`                                                      | -                                    |
 | grid                   | 是否使用栅格布局                               | `boolean`                                                                  | `false`                              |
 | scroll-to-first-error  | 提交失败自动滚动到第一个错误字段               | `boolean`                                                                  | -                                    |
 | date-formatter         | 日期格式化，支持自定义格式串与函数             | `'string' \| 'number' \| false \| string \| ((value, fieldType) => any)`   | `'string'`                           |
