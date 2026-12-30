@@ -30,7 +30,6 @@ import { useInjectContainer } from '../../hooks/useContainer'
 import useKVMap from '../../hooks/useKVMap'
 import useLicense from '../../hooks/useLicense'
 import eagerComputed from '../../utils/eagerComputed'
-import getScrollBarSize from '../../utils/getScrollBarSize'
 import useColumns from '../../hooks/useColumns'
 import useSorter from '../../hooks/useSorter'
 import useFilter from '../../hooks/useFilter'
@@ -306,7 +305,10 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   let triggerOnChange: any = () => {}
   let userInteractedBeforeInit = false
 
-  const scrollBarSize = shallowRef(getScrollBarSize())
+  // 原生滚动条全平台已隐藏、改用不占布局的 6px 悬浮自绘滚动条，
+  // 因此不再读取系统原生滚动条宽度（Win 15 / Mac 0），否则表体视口、表头占位、
+  // 右侧固定列会按系统宽度产生补偿差异而错位。悬浮轨道尺寸由 XScroll/YScroll 固定提供。
+  const scrollBarSize = shallowRef(0)
   const baseHeight = computed(() =>
     props.size === 'small' ? 39 : props.size === 'middle' ? 47 : 55,
   )
@@ -525,8 +527,45 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     emit('scroll', e)
   }
 
-  useHScrollSyncProvide({ scrollLeft, maxScrollLeft, onScroll, bodyWidth })
-  useVScrollSyncProvide({ scrollTop, maxScrollTop, onScroll, updateAnimate, bodyWidth })
+  const hScrollSync = useHScrollSyncProvide({ scrollLeft, maxScrollLeft, onScroll, bodyWidth })
+  const vScrollSync = useVScrollSyncProvide({
+    scrollTop,
+    maxScrollTop,
+    onScroll,
+    updateAnimate,
+    bodyWidth,
+  })
+  // Mac 触摸板 momentum 滚动时合成器先滚源容器、主线程 scroll 事件异步滞后，造成表头错位
+  // 与竖向露白。在表格根节点 capture 接管 wheel，同帧写入全部参与同步的滚动容器。
+  const onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey) return
+    const handledH = hScrollSync.handleWheel(e)
+    const handledV = vScrollSync.handleWheel(e)
+    if (handledH || handledV) {
+      e.preventDefault()
+    }
+  }
+  // 鼠标进入表格内容区即显示悬浮滚动条（不等到实际滚动），离开后隐藏
+  const isTableHover = ref(false)
+  const onTableEnter = () => {
+    isTableHover.value = true
+  }
+  const onTableLeave = () => {
+    isTableHover.value = false
+  }
+  let wheelRoot: HTMLElement | undefined
+  const bindWheel = (dom?: HTMLElement) => {
+    if (wheelRoot === dom) return
+    wheelRoot?.removeEventListener('wheel', onWheel, { capture: true })
+    wheelRoot?.removeEventListener('mouseenter', onTableEnter)
+    wheelRoot?.removeEventListener('mouseleave', onTableLeave)
+    wheelRoot = dom
+    wheelRoot?.addEventListener('wheel', onWheel, { capture: true, passive: false })
+    wheelRoot?.addEventListener('mouseenter', onTableEnter)
+    wheelRoot?.addEventListener('mouseleave', onTableLeave)
+  }
+  watch(rootRef, (dom) => bindWheel(dom), { immediate: true, flush: 'post' })
+  onBeforeUnmount(() => bindWheel(undefined))
 
   const { data, pos: dataRowPosition } = useData(
     props,
@@ -769,6 +808,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     centerWidth,
     showVerticalScrollbar,
     showHorizontalScrollbar,
+    isTableHover,
     getRowKey,
     selection,
     locale,

@@ -13,6 +13,8 @@ import type { Ref, InjectionKey } from 'vue'
 export interface VScrollSyncProvide {
   removeVScrollDom: (dom: HTMLElement) => void
   addVScrollDom: (dom: HTMLElement, useRaf?: boolean) => void
+  /** 同帧接管竖向 wheel，返回是否已接管（接管时调用方应 preventDefault）。 */
+  handleWheel: (e: WheelEvent) => boolean
 }
 
 const VScrollSymbolKey: InjectionKey<VScrollSyncProvide> = Symbol('VScrollSymbolKey')
@@ -30,19 +32,32 @@ export const useVScrollSyncProvide = ({
   updateAnimate: () => void
 }) => {
   const domsSet = new Set<HTMLElement>()
-  const setAllDoms = (scrollTop: number) => {
+  const suppressEcho = new Set<HTMLElement>()
+  let echoClearRaf: any
+  // source 为正在被用户拖动的源容器：跳过写回与回声抑制，避免把连续拖动
+  // 产生的 scroll 事件误判为同步回声吞掉，或把源容器拉回旧位置。
+  const setAllDoms = (scrollTop: number, source?: HTMLElement) => {
     const top = Math.max(0, Math.min(scrollTop, maxScrollTop.value))
     domsSet.forEach((dom) => {
-      dom.scrollTop = top
+      if (dom === source) return
+      if (dom.scrollTop !== top) {
+        suppressEcho.add(dom)
+        dom.scrollTop = top
+      }
     })
+    if (suppressEcho.size) {
+      raf.cancel(echoClearRaf)
+      echoClearRaf = raf(() => suppressEcho.clear(), 2)
+    }
   }
 
-  let rafFrame: any
   const handle = (e: Event) => {
-    const top = (e.target as HTMLElement)?.scrollTop
+    const target = e.target as HTMLElement
+    if (suppressEcho.delete(target)) return
+    const top = Math.max(0, Math.min(target?.scrollTop || 0, maxScrollTop.value))
     if (top !== scrollTop.value) {
       updateAnimate()
-      setAllDoms(top)
+      setAllDoms(top, target)
       scrollTop.value = top
       onScroll(e as UIEvent)
     }
@@ -61,20 +76,13 @@ export const useVScrollSyncProvide = ({
     }
   })
 
-  const rafHandle = (e: Event) => {
-    const top = (e.target as HTMLElement)?.scrollTop
-    if (top !== scrollTop.value) {
-      raf.cancel(rafFrame)
-      rafFrame = raf(() => {
-        updateAnimate()
-        scrollTop.value = top
-        onScroll(e as UIEvent)
-      })
-    }
-  }
+  // 自定义竖向滚动条（YScroll）过去走 raf 节流，把 scrollTop ref 的更新推迟一帧，
+  // 快速拖动时可见行窗口跟不上容器滚动，表现为大片空白。改为与表体同帧同步处理。
+  const rafHandle = handle
 
   onBeforeUnmount(() => {
-    raf.cancel(rafFrame)
+    raf.cancel(echoClearRaf)
+    suppressEcho.clear()
     domsSet.forEach((dom) => {
       dom.removeEventListener('scroll', handle)
       dom.removeEventListener('scroll', rafHandle)
@@ -82,7 +90,24 @@ export const useVScrollSyncProvide = ({
     domsSet.clear()
   })
 
-  const value = {
+  // 同帧接管竖向 wheel：合成器惯性滚动下，原生 scrollTop 会先于 scrollTop ref
+  // 与可见行窗口更新，造成虚拟列表露白。wheel 当帧同步 ref 与全部容器可消除该落差。
+  const handleWheel = (e: WheelEvent): boolean => {
+    if (e.ctrlKey || e.deltaY === 0) return false
+    const max = maxScrollTop.value
+    if (max <= 0) return false
+    const firstDom = domsSet.values().next().value as HTMLElement | undefined
+    const scale =
+      e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? firstDom?.clientHeight || bodyWidth.value : 1
+    const next = Math.max(0, Math.min(scrollTop.value + e.deltaY * scale, max))
+    if (next === scrollTop.value) return false
+    updateAnimate()
+    setAllDoms(next)
+    scrollTop.value = next
+    onScroll(e as UIEvent)
+    return true
+  }
+  const value: VScrollSyncProvide = {
     addVScrollDom: (dom: HTMLElement, useRaf?: boolean) => {
       if (dom) {
         domsSet.delete(dom)
@@ -100,8 +125,10 @@ export const useVScrollSyncProvide = ({
         dom.removeEventListener('scroll', rafHandle)
       }
     },
+    handleWheel,
   }
   provide(VScrollSymbolKey, value)
+  return value
 }
 export const useVScrollSyncInject = () => {
   return inject(VScrollSymbolKey, {} as VScrollSyncProvide)

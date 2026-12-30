@@ -84,6 +84,7 @@ export type TableLayoutContext = Pick<
   | 'scrollTo'
   | 'showVerticalScrollbar'
   | 'showHorizontalScrollbar'
+  | 'isTableHover'
   | 'supportSticky'
   | 'prefixCls'
 >

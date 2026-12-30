@@ -69,6 +69,8 @@ export interface TableContextProps
   rightWidth: Ref<number>
   showVerticalScrollbar: ComputedRef<boolean>
   showHorizontalScrollbar: Ref<boolean>
+  /** 鼠标是否悬停在表格内容区，用于控制悬浮滚动条显现 */
+  isTableHover?: Ref<boolean>
   getRowKey: ComputedRef<GetRowKey<any>>
   selection: SelectionsRes
   locale: ComputedRef<TableLocale>
