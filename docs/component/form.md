@@ -94,6 +94,7 @@ form/method
 | 校验与提交 | [ProForm - 校验与提交](/component/form-validation) |
 | 动态表单列表与集合 | [ProForm - 动态表单列表与集合](/component/form-list) |
 | 自定义渲染 | [ProForm - 自定义渲染](/component/form-custom-render) |
+| 注册字段 | [ProForm - 注册字段](/component/form-register-field) |
 | 可编辑表格表单项 | [ProForm - 可编辑表格表单项](/component/form-editable-table) |
 
 ## 全局配置

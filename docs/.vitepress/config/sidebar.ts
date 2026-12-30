@@ -108,6 +108,7 @@ function getComponentSidebar(): DefaultTheme.SidebarItem[] {
         { text: 'ProForm - 校验与提交', link: '/form-validation' },
         { text: 'ProForm - 动态表单列表与集合', link: '/form-list' },
         { text: 'ProForm - 自定义渲染', link: '/form-custom-render' },
+        { text: 'ProForm - 注册字段', link: '/form-register-field' },
         { text: 'ProForm - 可编辑表格表单项', link: '/form-editable-table' },
         { text: 'ProModalForm - 浮层表单', link: '/modal-form' },
         { text: 'ProQueryFilter - 筛选表单', link: '/query-filter' },

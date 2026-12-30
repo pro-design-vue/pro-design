@@ -11,6 +11,7 @@ ProForm 的 API 按主题拆分，本文件仅保留速查表；完整专题说�
 | 校验与提交         | `docs/form-validation.md`      |
 | 动态表单列表与集合 | `docs/form-list.md`            |
 | 自定义渲染         | `docs/form-custom-render.md`   |
+| 注册字段           | `docs/form-register-field.md`  |
 | 可编辑表格表单项   | `docs/form-editable-table.md`  |
 
 ## 全局配置
