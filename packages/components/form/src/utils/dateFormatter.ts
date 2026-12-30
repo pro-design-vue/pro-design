@@ -84,10 +84,16 @@ export function conversionDateValue(
       const value = source[key]
       const meta = map.get(fullKey)
       if (meta) {
-        source[key] = isRange(meta.fieldType) && Array.isArray(value)
-          ? value.map((item) => formatOne(item, meta))
-          : formatOne(value, meta)
-      } else if (value && typeof value === 'object' && !dayjs.isDayjs(value) && !Array.isArray(value)) {
+        source[key] =
+          isRange(meta.fieldType) && Array.isArray(value)
+            ? value.map((item) => formatOne(item, meta))
+            : formatOne(value, meta)
+      } else if (
+        value &&
+        typeof value === 'object' &&
+        !dayjs.isDayjs(value) &&
+        !Array.isArray(value)
+      ) {
         walk(value, fullKey)
       }
     })

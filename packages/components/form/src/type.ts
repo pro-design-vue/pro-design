@@ -193,9 +193,7 @@ export type CommonFormProps<T = Entity, U = Record<string, any>, FieldType = 'te
    * @example  dateFormatter={(value)=>value.format("YYYY-MM-DD")}
    */
   dateFormatter?:
-    | string
-    | ((value: dayjs.Dayjs, fieldType: `${ProFieldType}`) => string | number)
-    | false
+    string | ((value: dayjs.Dayjs, fieldType: `${ProFieldType}`) => string | number) | false
   initialValues?: T
   /**
    * @name 发起网络请求的参数
