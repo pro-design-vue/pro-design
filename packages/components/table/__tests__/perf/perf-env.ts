@@ -118,9 +118,15 @@ function compileTsLikeFile(filename: string): string {
   if (cached) return cached
   const isJsx = /\.(tsx|jsx)$/.test(filename)
   const loader = filename.endsWith('.tsx') ? 'tsx' : filename.endsWith('.jsx') ? 'jsx' : 'ts'
-  // @vue/babel-plugin-jsx 的 `v-slots` 语法需转成 VNode children，esbuild 不会自动处理
+  // @vue/babel-plugin-jsx 的 `v-slots` / `v-model:*` 语法需降级，esbuild 不会自动处理
   const source = isJsx
-    ? readFileSync(filename, 'utf-8').replace(/\bv-slots=/g, '__proSlots=')
+    ? readFileSync(filename, 'utf-8')
+        .replace(/\bv-slots=/g, '__proSlots=')
+        .replace(
+          /\bv-model:([A-Za-z0-9_-]+)=\{([^{}]+)\}/g,
+          (_match, prop: string, expr: string) =>
+            `${prop}={${expr}} onUpdate:${prop}={($__v) => { ${expr} = $__v }}`,
+        )
     : readFileSync(filename, 'utf-8')
   let code = resolveEsbuild().transformSync(source, {
     loader,
@@ -136,13 +142,27 @@ function compileTsLikeFile(filename: string): string {
   }).code
   if (isJsx && code.includes('__proJsx')) {
     code =
-      `import { h as __proH, Fragment as __proFragment } from 'vue';\n` +
+      `import { h as __proH, Fragment as __proFragment, Teleport as __proTeleport } from 'vue';\n` +
       `const __proJsxFragment = () => null;\n` +
       `const __proJsxH = (type, props, ...children) => {\n` +
       `  if (type === __proJsxFragment) return __proH(__proFragment, props, ...children);\n` +
+      `  // Teleport 等内置组件只接受 VNode children，不能包成函数 slot\n` +
+      `  const isBuiltin = type === __proTeleport || type === __proFragment;\n` +
       `  if (props && '__proSlots' in props) {\n` +
       `    const { __proSlots, ...rest } = props;\n` +
-      `    return __proH(type, rest, __proSlots);\n` +
+      `    const slots = { ...__proSlots };\n` +
+      `    if (!isBuiltin && !slots.default && children.length) {\n` +
+      `      slots.default = () => (children.length === 1 ? children[0] : children);\n` +
+      `    }\n` +
+      `    return isBuiltin ? __proH(type, rest, ...children) : __proH(type, rest, slots);\n` +
+      `  }\n` +
+      `  const loneChild = children.length === 1 ? children[0] : undefined;\n` +
+      `  const isSlotsObject = loneChild && typeof loneChild === 'object' && !Array.isArray(loneChild) && !loneChild.__v_isVNode;\n` +
+      `  if (!isBuiltin && isSlotsObject) {\n` +
+      `    return __proH(type, props, loneChild);\n` +
+      `  }\n` +
+      `  if (!isBuiltin && (typeof type === 'object' || typeof type === 'function') && children.length) {\n` +
+      `    return __proH(type, props, () => (children.length === 1 ? children[0] : children));\n` +
       `  }\n` +
       `  return __proH(type, props, ...children);\n` +
       `};\n` +
