@@ -62,12 +62,10 @@ export default defineComponent({
       [`${attrs.class}`]: true,
     }))
 
-    const value = computed(() => {
-      if (props.text === undefined || props.text === null || props.text === '') {
-        return props.emptyText
-      }
-      return props.text
-    })
+    const hasValue = computed(
+      () => props.text !== undefined && props.text !== null && props.text !== '',
+    )
+    const value = computed(() => (hasValue.value ? props.text : props.emptyText))
 
     const getPopupContainer = () => {
       return document.body
@@ -78,7 +76,7 @@ export default defineComponent({
       const content = (
         <span class={`${prefixCls}-readonly-content`}>
           <span class={`${prefixCls}-readonly-text`}>{value.value}</span>
-          {mergeCustomUi.value && props.copy && (
+          {mergeCustomUi.value && props.copy && hasValue.value && (
             <span class={`${prefixCls}-readonly-copy-icon`}>
               <CopyOutlined style="color: rgb(134, 144, 156); font-size:12px" />
             </span>
@@ -90,7 +88,7 @@ export default defineComponent({
           {content}
         </div>
       )
-      if (props.copy && props.text) {
+      if (props.copy && hasValue.value) {
         return (
           <div class={cls.value} style={attrs?.style as any}>
             <ProClipboard text={String(props.text)}>{content}</ProClipboard>

@@ -73,3 +73,10 @@ test('只读模式 label 比展示值更浅，突出值内容', async ({ page })
     '浅色主题下 label 应比值浅',
   )
 })
+
+test('只读模式空值不显示复制图标', async ({ page }) => {
+  await page.goto('/components/form/readonly')
+  const empty = page.locator('div[class*="form-readonly-custom-ui"]').filter({ hasText: '未填写' }).first()
+  await expect(empty).toBeVisible()
+  expect(await empty.locator('[class*="form-readonly-copy-icon"]').count()).toBe(0)
+})
