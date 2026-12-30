@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { ref } from 'vue'
-import { message } from 'ant-design-vue'
+<script setup lang="tsx">
+import { defineComponent, h, ref } from 'vue'
+import { Input, message } from 'ant-design-vue'
 import {
   ProButton,
   ProFieldType,
@@ -15,7 +15,28 @@ interface OrderItem {
   count: number
   price: number
   type: string
+  color: string
+  discountRange?: [number, number]
+  deliverDate?: string
+  remark?: string
 }
+
+// 自定义单元格编辑器：通过 value / onChange 与表格编辑态联动
+const CustomRemarkEditor = defineComponent({
+  name: 'CustomRemarkEditor',
+  props: {
+    value: String,
+    onChange: Function as () => ((value: string) => void) | undefined,
+  },
+  setup(props) {
+    return () =>
+      h(Input, {
+        value: props.value,
+        placeholder: '自定义编辑器（备注）',
+        onChange: (e: any) => props.onChange?.(e.target.value),
+      })
+  },
+})
 
 const formRef = ref<ProFormActionType>()
 const readonly = ref(false)
@@ -61,6 +82,36 @@ const columns: ProTableColumnType<OrderItem>[] = [
     ],
     editable: { fieldType: 'select', rules: required('请选择类型') },
   },
+  {
+    title: '标记色',
+    dataIndex: 'color',
+    width: 90,
+    editable: { fieldType: 'color' },
+  },
+  {
+    title: '折扣区间',
+    dataIndex: 'discountRange',
+    width: 200,
+    editable: {
+      fieldType: 'digitRange',
+      fieldProps: { min: 0, max: 100, placeholder: ['最低', '最高'] },
+    },
+  },
+  {
+    title: '交付日期',
+    dataIndex: 'deliverDate',
+    width: 150,
+    editable: {
+      fieldType: 'date',
+      fieldProps: { format: 'YYYY/MM/DD', allowClear: false, placeholder: '请选择交付日' },
+    },
+  },
+  {
+    title: '备注（自定义编辑器）',
+    dataIndex: 'remark',
+    width: 180,
+    editable: { component: CustomRemarkEditor },
+  },
 ]
 
 const formItems: ProFormItemType[] = [
@@ -82,7 +133,7 @@ const formItems: ProFormItemType[] = [
       rowKey: 'id',
       max: 5,
       min: 1,
-      creatorRecord: () => ({ count: 1, price: undefined, type: 'physical' }),
+      creatorRecord: () => ({ count: 1, price: undefined, type: 'physical', color: '#1677FF' }),
     },
   },
 ]
@@ -91,8 +142,17 @@ const formItems: ProFormItemType[] = [
 const initialValues = {
   orderNo: 'SO-20261210',
   items: [
-    { name: '机械键盘', count: 2, price: 199, type: 'physical' },
-    { name: '设计服务', count: 1, price: 500, type: 'virtual' },
+    {
+      name: '机械键盘',
+      count: 2,
+      price: 199,
+      type: 'physical',
+      color: '#1677FF',
+      discountRange: [1, 9],
+      deliverDate: '2026/12/20',
+      remark: '加急',
+    },
+    { name: '设计服务', count: 1, price: 500, type: 'virtual', color: '#52C41A' },
   ] as OrderItem[],
 }
 

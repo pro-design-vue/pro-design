@@ -18,6 +18,7 @@ const items: ProFormItemType[] = [
     name: 'workTime',
     title: '工作时段',
     fieldType: 'formSet',
+    spaceProps: { size: 16 },
     tooltip: 'formSet 把一组子项渲染在同一行，自身值为子项值按顺序组成的数组',
     initialValue: ['09:00:00', '18:00:00'],
     children: [

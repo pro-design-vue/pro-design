@@ -36,17 +36,11 @@ form/value-transform
 - `syncToUrlAsImportant` 控制回显优先级：默认 `false`（`initialValues` 优先），设为 `true` 时以 URL 参数为主；
 - `extraUrlParams` 在写入 URL 时附带额外参数。
 
-```ts
-<ProForm
-  syncToUrl={(values, type) => ({
-    ...values,
-    age: type === 'get' ? Number(values.age) : String(values.age),
-  })}
-  syncToUrlAsImportant
-  :extra-url-params="{ page: 1 }"
-  :items="[{ name: 'age', title: '年龄' }]"
-/>
-```
+::::demo 切换布尔与函数两种同步方式，观察地址栏变化
+
+form/sync-to-url
+
+::::
 
 ## 相关 API
 

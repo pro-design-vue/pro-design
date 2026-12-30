@@ -71,6 +71,14 @@ form/submitter
 
 ::::
 
+`submitter.render`、`onReset` 与 `submitButtonProps` / `resetButtonProps` / `reverse` 等配置可完全接管提交区；配合表单实例的 `validateFieldsReturnFormatValue` / `submit` 可自行控制校验与提交流程。
+
+::::demo 自定义按钮文案、反转顺序、重置回调与 render
+
+form/submitter-custom
+
+::::
+
 ## 相关 API
 
 ### ProForm Props

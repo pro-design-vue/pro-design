@@ -23,6 +23,16 @@ form/upload
 
 ::::
 
+## 日期、树形与选项高级配置
+
+`textarea`、`date`、`dateRange`、`treeSelect`、`cascader` 等字段类型，以及 `valueEnum` 的 Map 形式、`options` 函数、`request` 的分页响应格式（`{ success, total, data }`）集中展示如下。
+
+::::demo 含 divider、valueEnum Map、options 函数与 request 分页响应
+
+form/field-types-advanced
+
+::::
+
 ## fieldType 列表
 
 fieldType 是 ProForm 的灵魂，ProForm 会根据 fieldType 来映射成不同的表单项。以下是支持的常见表单项：

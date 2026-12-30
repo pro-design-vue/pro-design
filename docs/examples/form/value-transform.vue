@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { ProForm } from 'pro-design-vue'
 import type { ProFormItemType, ProFormProps } from 'pro-design-vue'
 import { message, RadioButton, RadioGroup, Space, Switch } from 'ant-design-vue'
 
-const dateFormatter = ref<ProFormProps['dateFormatter']>('string')
+const formatterKey = ref<'string' | 'number' | 'false' | 'custom' | 'fn'>('string')
+const dateFormatter = computed<ProFormProps['dateFormatter']>(() => {
+  if (formatterKey.value === 'false') return false
+  if (formatterKey.value === 'custom') return 'YYYY/MM/DD'
+  if (formatterKey.value === 'fn') return (date) => date.format('YYYY')
+  return formatterKey.value
+})
 const omitNil = ref(true)
 const submitted = ref<Record<string, any>>()
 
@@ -39,7 +45,8 @@ const items: ProFormItemType[] = [
     title: '日期',
     fieldType: 'date',
     initialValue: '2026-12-11',
-    tooltip: '提交格式由表单级 dateFormatter 决定',
+    fieldProps: { format: 'YYYY-MM-DD' },
+    tooltip: '提交格式由表单级 dateFormatter 决定，可通过 fieldProps.format 覆盖字段格式',
     width: 'md',
   },
   {
@@ -68,10 +75,12 @@ const onFinish = async (values: Record<string, any>) => {
   <Space style="margin-bottom: 16px" :size="16" wrap>
     <span>
       dateFormatter
-      <RadioGroup v-model:value="dateFormatter" size="small" style="margin-left: 8px">
+      <RadioGroup v-model:value="formatterKey" size="small" style="margin-left: 8px">
         <RadioButton value="string">string</RadioButton>
         <RadioButton value="number">number</RadioButton>
-        <RadioButton :value="false">false</RadioButton>
+        <RadioButton value="false">false</RadioButton>
+        <RadioButton value="custom">YYYY/MM/DD</RadioButton>
+        <RadioButton value="fn">函数</RadioButton>
       </RadioGroup>
     </span>
     <span>omitNil <Switch v-model:checked="omitNil" size="small" /></span>

@@ -25,6 +25,16 @@ form/list-custom
 
 ::::
 
+## 通过 actionRef 操作列表
+
+`actionRef` 暴露 `get` / `getList` / `add` / `remove` / `move`，可在表单外部增删、查询和移动行。由于 `items` 会经过 Vue 响应式代理（Vue `Ref` 会被自动解包），请使用回调或 `{ current }` 对象形式接收 action。
+
+::::demo 回调与对象两种 actionRef 形式
+
+form/list-action-ref
+
+::::
+
 ## 表单项集合 formSet
 
 `fieldType: 'formSet'` 把多个子表单项组合为一个表单项，值为子项值按顺序组成的数组，子项通过 `children` 配置，适合「一组固定字段作为一个整体」的场景（如起止区间、省市区组合）。非 grid 模式下可用 `spaceProps` 控制子项间距。注意：子项同时注册为独立字段，提交值中会同时包含集合数组与各子项的键（如下例的 `workTime` 与 `startTime`/`endTime`）。

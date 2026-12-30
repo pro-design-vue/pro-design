@@ -2,15 +2,19 @@
 import { computed, ref } from 'vue'
 import { ProForm } from 'pro-design-vue'
 import type { ProFormItemType, ProFormProps } from 'pro-design-vue'
-import { message, Space, Switch } from 'ant-design-vue'
+import { message, RadioButton, RadioGroup, Space, Switch } from 'ant-design-vue'
 
 const readonly = ref(true)
 const copy = ref(true)
 const autoLine = ref(false)
+const customUi = ref(true)
+const theme = ref<'light' | 'dark'>('light')
 
 const readonlyProps = computed<ProFormProps['readonlyProps']>(() => ({
   copy: copy.value,
   tooltip: true,
+  customUi: customUi.value,
+  theme: theme.value,
   ellipsis: !autoLine.value,
   autoLine: autoLine.value,
   emptyText: '未填写',
@@ -89,6 +93,7 @@ const items: ProFormItemType[] = [
     fieldType: 'text',
     initialValue: '表单项 readonly 优先于表单级配置',
     readonly: true,
+    readonlyProps: { copy: false, tooltip: false },
     width: 'md',
   },
   {
@@ -108,10 +113,18 @@ const onFinish = async (values: Record<string, any>) => {
 </script>
 
 <template>
-  <Space style="margin-bottom: 16px" :size="16">
+  <Space style="margin-bottom: 16px" :size="16" wrap>
     <span>只读模式 <Switch v-model:checked="readonly" size="small" /></span>
     <span>可复制 <Switch v-model:checked="copy" size="small" /></span>
     <span>自动换行 <Switch v-model:checked="autoLine" size="small" /></span>
+    <span>自定义 UI <Switch v-model:checked="customUi" size="small" /></span>
+    <span>
+      theme
+      <RadioGroup v-model:value="theme" size="small" style="margin-left: 8px">
+        <RadioButton value="light">light</RadioButton>
+        <RadioButton value="dark">dark</RadioButton>
+      </RadioGroup>
+    </span>
   </Space>
   <ProForm
     grid

@@ -36,6 +36,16 @@ form/render
 
 ::::
 
+## 全局注册自定义字段
+
+局部自定义可通过 `renderFormItem` 完成；若某个自定义字段需要在多个表单中复用，使用 `registerField(fieldType, Component)` 全局注册后即可像内置字段一样通过 `fieldType` 使用（同类型重复注册会覆盖旧实现，卸载时可用 `unregisterField` 注销）。自定义字段组件注入 `Form.useInjectFormItemContext()` 并调用 `onFieldChange` 即可接入校验。
+
+::::demo 全局注册 TagPicker 字段并在表单中使用
+
+form/register-field
+
+::::
+
 :::: details custom-item.vue
 
 ```vue

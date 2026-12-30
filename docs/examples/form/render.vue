@@ -11,12 +11,13 @@ const formItems: ProFormItemType[] = [
     title: 'custom-title1',
     tooltip: '最长为 24 位',
     placeholder: '请输入姓名',
-    formItemProps: {
+    formItemProps: (formData) => ({
       titleStyles: {
         width: 'auto',
       },
       extra: 'form-item-extra',
-    },
+      help: formData.age ? 'form-item-help' : undefined,
+    }),
     fieldProps: {
       suffix: 'custom-suffix',
     },
@@ -93,6 +94,23 @@ const formItems: ProFormItemType[] = [
     },
     rules: [{ required: true, message: '请选择', trigger: 'change' }],
   },
+  {
+    name: 'custom-render',
+    title: '自定义整个表单项（含 label）',
+    width: 'md',
+    render: ({ formData, defaultDom }) => (
+      <div style="padding: 8px; border: 1px dashed #1677ff; border-radius: 6px">
+        <div style="font-size: 12px; opacity: 0.7">姓名：{formData.name || '未填写'}</div>
+        {defaultDom}
+      </div>
+    ),
+  },
+  {
+    name: 'custom-render-slot',
+    title: '自定义整个表单项（插槽）',
+    width: 'md',
+    render: 'custom-render-slot',
+  },
 ]
 
 const handleFinish = async (val) => {
@@ -105,6 +123,7 @@ const handleFinish = async (val) => {
 <template>
   <ProForm :items="formItems" layout="vertical" @finish="handleFinish">
     <template #form-item-extra> form-item-extra </template>
+    <template #form-item-help> 填写年龄后显示此帮助信息 </template>
     <template #custom-suffix> custom-suffix </template>
     <template #custom-title1> <span style="color: red">自定义标题</span> </template>
     <template #custom-title2="{ formData }">
@@ -127,6 +146,12 @@ const handleFinish = async (val) => {
     </template>
     <template #custom-item-slot="{ value, onChange }">
       <CustomItem :value="value" @change="onChange" />
+    </template>
+    <template #custom-render-slot="{ formData, defaultDom }">
+      <div style="padding: 8px; border: 1px dashed #52c41a; border-radius: 6px">
+        <div style="font-size: 12px; opacity: 0.7">插槽 render：{{ formData.name || '未填写' }}</div>
+        <component :is="defaultDom" />
+      </div>
     </template>
   </ProForm>
 </template>
