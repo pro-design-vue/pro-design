@@ -94,7 +94,7 @@ ProModalForm 或 ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API�
 | init           | 表单初始化后回调事件，可通过第二个参数获取 form action | `(values: any, action: ProFormActionType) => void` |
 | reset          | 点击重置按钮的回调                                  | `(formData: T) => void`                 |
 | finish-failed  | 提交表单且数据验证失败后回调，参数为原始错误        | `(error: any) => void`                  |
-| values-change  | 表单字段值变化时的回调                              | `(values: any) => void`                 |
+| values-change  | 表单字段值变化时的回调                              | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调事件                            | `(loading: boolean) => void`            |
 | open-change    | 浮层打开关闭后的回调事件                            | `(open: boolean) => void`               |
 

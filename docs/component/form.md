@@ -162,7 +162,7 @@ form/validation
 
 ### 表单事件
 
-`values-change` 在字段值变化后 200ms 防抖返回全量值；`init` 在表单初始化后回调（可拿到 `action`）；`finish` 提交成功、`reset` 点击重置时回调。表单级 `initialValues` 提供默认值，重置时恢复。
+`values-change` 在字段值变化后 200ms 防抖返回变更字段与全量值 `(changedValues, values)`；`init` 在表单初始化后回调（可拿到 `action`）；`finish` 提交成功、`reset` 点击重置时回调。表单级 `initialValues` 提供默认值，重置时恢复。
 
 :::demo 修改字段观察事件日志
 
@@ -589,7 +589,7 @@ form/global-config
 | finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>`          |
 | reset          | 点击重置按钮的回调               | `(formData: T) => void`                 |
 | finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`               |
-| values-change  | 表单字段值变化时的回调，200ms 防抖后返回一次全量值 | `(values: any) => void`                 |
+| values-change  | 表单字段值变化时的回调，200ms 防抖后返回变更字段与全量值 | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调事件         | `(loading: boolean) => void`            |
 | open-change    | 浮层打开关闭后的回调（模态/抽屉表单有效） | `(open: boolean) => void`         |
 

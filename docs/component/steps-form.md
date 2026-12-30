@@ -66,7 +66,7 @@ ProStepsForm 提供了与 [ProForm](./form.md) 相同的 API，以下的是 ProS
 | init           | 表单初始化后回调事件                                                                  | `(values: any, action: ProFormActionType) => void` |
 | reset          | 表单重置后回调（组件无重置按钮，由 `action.reset()` 触发）                            | `(formData: T) => void`                        |
 | finish-failed  | 提交表单且数据验证失败后回调，参数为原始错误                                          | `(error: any) => void`                         |
-| values-change  | 表单字段值变化时的回调                                                                | `(values: any) => void`                        |
+| values-change  | 表单字段值变化时的回调                                                                | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调事件                                                              | `(loading: boolean) => void`                   |
 
 以上表单事件（`finish` 除外）按步骤触发：每一步的表单都会触发自己的 `init`/`values-change` 等事件；`finish` 仅在最后一步提交成功后触发一次。

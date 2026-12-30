@@ -428,7 +428,7 @@ const items: ProFormItemType[] = [
 
 ## 表单事件
 
-`values-change` 200ms 防抖返回全量值；`init` 初始化回调（含 `action`）；`finish`/`reset` 提交与重置回调。完整示例见 `docs/examples/form/events.vue`。
+`values-change` 200ms 防抖返回变更字段与全量值 `(changedValues, values)`；`init` 初始化回调（含 `action`）；`finish`/`reset` 提交与重置回调。完整示例见 `docs/examples/form/events.vue`。
 
 ```vue
 <script setup lang="ts">
@@ -444,7 +444,7 @@ const items: ProFormItemType[] = [
   <ProForm
     :items="items"
     :initial-values="{ name: 'Pro Design', count: 1 }"
-    @values-change="(values) => console.log('values-change', values)"
+    @values-change="(changedValues, values) => console.log('values-change', changedValues, values)"
     @init="(values, action) => console.log('init', values)"
     @finish="(values) => console.log('finish', values)"
     @reset="(formData) => console.log('reset', formData)"
