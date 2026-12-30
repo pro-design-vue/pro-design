@@ -20,24 +20,24 @@
 
 `fieldType: 'formList'` 时，以下配置放在该表单项的 `fieldProps` 中，子项放在 `children` 中。
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| min | 最少行数，达到后隐藏删除图标 | `number` | `0` |
-| max | 最多行数，达到后隐藏添加按钮和复制图标 | `number` | 无限制 |
-| creatorRecord | 新增行的初始值 | `Entity \| (() => Entity)` | `{}` |
-| creatorButtonProps | 添加按钮配置，传 `false` 隐藏添加按钮 | `false \| (ButtonProps & { creatorButtonText?: string; position?: 'top' \| 'bottom' })` | `{ position: 'bottom', creatorButtonText: '添加一行数据' }` |
-| copyIconProps | 复制图标配置，传 `false` 隐藏 | `false \| { icon?: string \| VNode; tooltipText?: string }` | - |
-| deleteIconProps | 删除图标配置，传 `false` 隐藏 | `false \| { icon?: string \| VNode; tooltipText?: string }` | - |
-| actionGuard | 增删前置守卫，返回 `false` 阻止操作 | `{ beforeAddRow?: (record, index?, count?) => boolean \| Promise<boolean>; beforeRemoveRow?: (index, count) => boolean \| Promise<boolean> }` | - |
-| onAfterAdd | 添加完成后的回调 | `(record, insertIndex, count) => void` | - |
-| onAfterRemove | 删除完成后的回调 | `(deleteIndex: number \| number[], count) => void` | - |
-| actionRef | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }` | - |
-| rowTitle / rowTitleStyle | 行标题及其样式 | `string` / `CSSProperties` | - |
-| alwaysShowRowTitle | 是否每行都显示行标题 | `boolean` | `true` |
-| alwaysShowItemLabel | 是否每行都显示子表单项 label | `boolean` | `false` |
-| isValidateList | 是否校验列表非空 | `boolean` | `false` |
-| emptyListMessage | 列表为空时的校验提示 | `string` | `'列表不能为空'` |
-| actionRender / creatorRender / itemRender | 自定义操作区/添加按钮/整行内容，值为 ProForm 插槽名或 VNode | `string \| VNode` | - |
+| 参数                                      | 说明                                                        | 类型                                                                                                                                          | 默认值                                                      |
+| ----------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| min                                       | 最少行数，达到后隐藏删除图标                                | `number`                                                                                                                                      | `0`                                                         |
+| max                                       | 最多行数，达到后隐藏添加按钮和复制图标                      | `number`                                                                                                                                      | 无限制                                                      |
+| creatorRecord                             | 新增行的初始值                                              | `Entity \| (() => Entity)`                                                                                                                    | `{}`                                                        |
+| creatorButtonProps                        | 添加按钮配置，传 `false` 隐藏添加按钮                       | `false \| (ButtonProps & { creatorButtonText?: string; position?: 'top' \| 'bottom' })`                                                       | `{ position: 'bottom', creatorButtonText: '添加一行数据' }` |
+| copyIconProps                             | 复制图标配置，传 `false` 隐藏                               | `false \| { icon?: string \| VNode; tooltipText?: string }`                                                                                   | -                                                           |
+| deleteIconProps                           | 删除图标配置，传 `false` 隐藏                               | `false \| { icon?: string \| VNode; tooltipText?: string }`                                                                                   | -                                                           |
+| actionGuard                               | 增删前置守卫，返回 `false` 阻止操作                         | `{ beforeAddRow?: (record, index?, count?) => boolean \| Promise<boolean>; beforeRemoveRow?: (index, count) => boolean \| Promise<boolean> }` | -                                                           |
+| onAfterAdd                                | 添加完成后的回调                                            | `(record, insertIndex, count) => void`                                                                                                        | -                                                           |
+| onAfterRemove                             | 删除完成后的回调                                            | `(deleteIndex: number \| number[], count) => void`                                                                                            | -                                                           |
+| actionRef                                 | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`）   | `((action: ListActionType) => void) \| { current?: ListActionType }`                                                                          | -                                                           |
+| rowTitle / rowTitleStyle                  | 行标题及其样式                                              | `string` / `CSSProperties`                                                                                                                    | -                                                           |
+| alwaysShowRowTitle                        | 是否每行都显示行标题                                        | `boolean`                                                                                                                                     | `true`                                                      |
+| alwaysShowItemLabel                       | 是否每行都显示子表单项 label                                | `boolean`                                                                                                                                     | `false`                                                     |
+| isValidateList                            | 是否校验列表非空                                            | `boolean`                                                                                                                                     | `false`                                                     |
+| emptyListMessage                          | 列表为空时的校验提示                                        | `string`                                                                                                                                      | `'列表不能为空'`                                            |
+| actionRender / creatorRender / itemRender | 自定义操作区/添加按钮/整行内容，值为 ProForm 插槽名或 VNode | `string \| VNode`                                                                                                                             | -                                                           |
 
 `min` 只限制删除按钮，不会自动创建初始行；如果需要初始行，请通过 `initialValues` 提供。
 
@@ -63,7 +63,7 @@ interface ListActionType {
 
 ### ProFormItemType 相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| children | 表单控件，`group、formList、formSet` 下有效 | `ProFormItemType<T, FieldType>[] \| ((formData: T, rowData?: Entity) => ProFormItemType<T, FieldType>[])` | - |
-| spaceProps | 没有开启 grid 模式时传递给 Space，仅在 `group、formSet` 中有效 | `SpaceProps` | - |
+| 参数       | 说明                                                           | 类型                                                                                                      | 默认值 |
+| ---------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------ |
+| children   | 表单控件，`group、formList、formSet` 下有效                    | `ProFormItemType<T, FieldType>[] \| ((formData: T, rowData?: Entity) => ProFormItemType<T, FieldType>[])` | -      |
+| spaceProps | 没有开启 grid 模式时传递给 Space，仅在 `group、formSet` 中有效 | `SpaceProps`                                                                                              | -      |

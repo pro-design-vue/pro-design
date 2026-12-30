@@ -19,27 +19,27 @@ ProForm 支持修改提交按钮位置，使用 `submitter.teleport` 配置可�
 
 ### ProForm Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| required-mark | 是否展示必选标记，支持 `optional` 表示可选 | `boolean \| 'optional'` | - |
-| validate-trigger | 统一设置字段触发验证的时机 | `string \| string[]` | `'change'` |
-| validate-on-rule-change | 是否在 rules 属性改变后立即触发一次验证 | `boolean` | `true` |
-| scroll-to-first-error | 提交失败自动滚动到第一个错误字段 | `boolean \| ScrollOptions` | `false` |
-| validate-messages | 验证提示模板，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同 | `object` | - |
-| submitter | 提交按钮相关配置 | `boolean \| SubmitterProps` | `true` |
-| submit-on-loading | 提交时是否显示加载动画 | `boolean` | `true` |
-| is-key-press-submit | 是否支持回车键提交表单 | `boolean` | - |
-| auto-focus-first-input | 挂载后自动聚焦第一个可输入字段 | `boolean` | `false` |
+| 参数                    | 说明                                                                                      | 类型                        | 默认值     |
+| ----------------------- | ----------------------------------------------------------------------------------------- | --------------------------- | ---------- |
+| required-mark           | 是否展示必选标记，支持 `optional` 表示可选                                                | `boolean \| 'optional'`     | -          |
+| validate-trigger        | 统一设置字段触发验证的时机                                                                | `string \| string[]`        | `'change'` |
+| validate-on-rule-change | 是否在 rules 属性改变后立即触发一次验证                                                   | `boolean`                   | `true`     |
+| scroll-to-first-error   | 提交失败自动滚动到第一个错误字段                                                          | `boolean \| ScrollOptions`  | `false`    |
+| validate-messages       | 验证提示模板，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同 | `object`                    | -          |
+| submitter               | 提交按钮相关配置                                                                          | `boolean \| SubmitterProps` | `true`     |
+| submit-on-loading       | 提交时是否显示加载动画                                                                    | `boolean`                   | `true`     |
+| is-key-press-submit     | 是否支持回车键提交表单                                                                    | `boolean`                   | -          |
+| auto-focus-first-input  | 挂载后自动聚焦第一个可输入字段                                                            | `boolean`                   | `false`    |
 
 ### Events
 
-| 事件名 | 说明 | 类型 |
-| --- | --- | --- |
-| finish | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>` |
-| finish-failed | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void` |
+| 事件名        | 说明                                 | 类型                           |
+| ------------- | ------------------------------------ | ------------------------------ |
+| finish        | 提交表单且数据验证成功后回调事件     | `(values: T) => Promise<void>` |
+| finish-failed | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`         |
 
 ### Slots
 
-| 插槽名 | 说明 | 类型 |
-| --- | --- | --- |
+| 插槽名    | 说明     | 类型                           |
+| --------- | -------- | ------------------------------ |
 | submitter | 提交按钮 | `{props, action, defaultDoms}` |

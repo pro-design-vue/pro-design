@@ -47,11 +47,11 @@ fieldType 是 ProForm 的灵魂，ProForm 会根据 fieldType 来映射成不同
 
 ### ProFormItemType 字段相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| fieldType | 表单项渲染方式，可自定义 fieldType | [`ProFieldType`](#fieldtype-列表) | `ProFieldType.TEXT` |
-| options | 部分表单项支持，select、checkboxGroud、radioGroup、treeSelect 等 | `(string \| number \| RequestOptionsType)[] \| ((formData: T, rowData?: Entity) => (string \| number \| RequestOptionsType)[])` | - |
-| valueEnum | 部分表单项支持，支持 object 和 Map，Map 是支持其他基础类型作为 key | `((formData: T, rowData?: Entity) => ProValueEnumObj \| ProValueEnumMap) \| ProValueEnumObj \| ProValueEnumMap` | - |
-| request | 部分表单项支持，从网络获取 `options` 数据 | `(params: U, index?: number) => Promise<(string \| number \| RequestOptionsType)[] \| { success: true; total: number; data: (string \| number \| RequestOptionsType)[] }>` | - |
-| params | 用于 request 查询的额外参数，改变了会触发重新加载；函数中收到完整 `formData`，不直接收到 `rowData` | `((formData: T) => Record<string, any>) \| Record<string, any>` | - |
-| fieldProps | Field 的额外属性，不同 Field 值不同 | `((formData: T, action: ProFormActionType, rowData?: Entity) => Record<string, any>) \| Record<string, any>` | - |
+| 参数       | 说明                                                                                               | 类型                                                                                                                                                                       | 默认值              |
+| ---------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| fieldType  | 表单项渲染方式，可自定义 fieldType                                                                 | [`ProFieldType`](#fieldtype-列表)                                                                                                                                          | `ProFieldType.TEXT` |
+| options    | 部分表单项支持，select、checkboxGroud、radioGroup、treeSelect 等                                   | `(string \| number \| RequestOptionsType)[] \| ((formData: T, rowData?: Entity) => (string \| number \| RequestOptionsType)[])`                                            | -                   |
+| valueEnum  | 部分表单项支持，支持 object 和 Map，Map 是支持其他基础类型作为 key                                 | `((formData: T, rowData?: Entity) => ProValueEnumObj \| ProValueEnumMap) \| ProValueEnumObj \| ProValueEnumMap`                                                            | -                   |
+| request    | 部分表单项支持，从网络获取 `options` 数据                                                          | `(params: U, index?: number) => Promise<(string \| number \| RequestOptionsType)[] \| { success: true; total: number; data: (string \| number \| RequestOptionsType)[] }>` | -                   |
+| params     | 用于 request 查询的额外参数，改变了会触发重新加载；函数中收到完整 `formData`，不直接收到 `rowData` | `((formData: T) => Record<string, any>) \| Record<string, any>`                                                                                                            | -                   |
+| fieldProps | Field 的额外属性，不同 Field 值不同                                                                | `((formData: T, action: ProFormActionType, rowData?: Entity) => Record<string, any>) \| Record<string, any>`                                                               | -                   |

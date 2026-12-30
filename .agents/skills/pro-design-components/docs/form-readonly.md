@@ -14,14 +14,14 @@
 
 ### ProForm Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| readonly | 设置全部表单项只读，表单项单独配置优先级更高 | `boolean` | `false` |
+| 参数           | 说明                                           | 类型                                                                                                                                            | 默认值                               |
+| -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| readonly       | 设置全部表单项只读，表单项单独配置优先级更高   | `boolean`                                                                                                                                       | `false`                              |
 | readonly-props | 全部只读表单项的配置，与表单项单独配置合并处理 | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
 
 ### ProFormItemType 只读相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| readonly | 是否只读状态 | `((formData: T, rowData?: Entity) => boolean) \| boolean` | `false` |
+| 参数          | 说明         | 类型                                                                                                                                            | 默认值                               |
+| ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| readonly      | 是否只读状态 | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                                       | `false`                              |
 | readonlyProps | 只读状态配置 | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |

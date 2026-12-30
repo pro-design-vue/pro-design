@@ -18,7 +18,7 @@
 
 ### ProFormItemType 相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| fieldType | 设为 `'editableTable'`（`ProFieldType.EDITABLE_TABLE`）启用可编辑表格表单项 | `ProFieldType` | `ProFieldType.TEXT` |
-| fieldProps | 可编辑表格的列、行、编辑与按钮配置，见上表 | `Record<string, any>` | - |
+| 参数       | 说明                                                                        | 类型                  | 默认值              |
+| ---------- | --------------------------------------------------------------------------- | --------------------- | ------------------- |
+| fieldType  | 设为 `'editableTable'`（`ProFieldType.EDITABLE_TABLE`）启用可编辑表格表单项 | `ProFieldType`        | `ProFieldType.TEXT` |
+| fieldProps | 可编辑表格的列、行、编辑与按钮配置，见上表                                  | `Record<string, any>` | -                   |

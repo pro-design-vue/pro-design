@@ -31,10 +31,10 @@ registerField('custom-field', CustomField)
 
 ### ProFormItemType 自定义渲染相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| renderFormItem | 自定义渲染表单项的 Field，支持 `jsx、插槽` 等多种渲染方式 | `string \| (({ value, onChange, defaultDom, formData, rowData?, action }) => VNode \| string)` | - |
-| render | 自定义渲染表单项，包含 label | `ProVNode \| ((params: { formData: T; defaultDom: VNode; rowData?: Entity }) => ProVNode)` | - |
-| title | 标题的内容，是 form 中的 label | `ProVNode \| ((params: { formData: T; readonly?: boolean; rowData?: Entity }) => ProVNode)` | - |
-| extra | 额外扩展，支持标题及表单控件后方展示 | `{ label?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode); item?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode) }` | - |
-| formItemProps | [Ant Design Vue FormItem](https://www.antdv.com/components/form-cn/#form-item) 的部分属性 | `FormItemProps \| ((formData: T, config: ProFormItemType<T, FieldType>) => FormItemProps` | - |
+| 参数           | 说明                                                                                      | 类型                                                                                                                                                              | 默认值 |
+| -------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| renderFormItem | 自定义渲染表单项的 Field，支持 `jsx、插槽` 等多种渲染方式                                 | `string \| (({ value, onChange, defaultDom, formData, rowData?, action }) => VNode \| string)`                                                                    | -      |
+| render         | 自定义渲染表单项，包含 label                                                              | `ProVNode \| ((params: { formData: T; defaultDom: VNode; rowData?: Entity }) => ProVNode)`                                                                        | -      |
+| title          | 标题的内容，是 form 中的 label                                                            | `ProVNode \| ((params: { formData: T; readonly?: boolean; rowData?: Entity }) => ProVNode)`                                                                       | -      |
+| extra          | 额外扩展，支持标题及表单控件后方展示                                                      | `{ label?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode); item?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode) }` | -      |
+| formItemProps  | [Ant Design Vue FormItem](https://www.antdv.com/components/form-cn/#form-item) 的部分属性 | `FormItemProps \| ((formData: T, config: ProFormItemType<T, FieldType>) => FormItemProps`                                                                         | -      |

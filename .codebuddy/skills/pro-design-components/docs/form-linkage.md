@@ -16,11 +16,11 @@
 
 ### ProFormItemType 联动相关
 
-| 参数 | 说明 | 类型 | 默认值 |
-| --- | --- | --- | --- |
-| linkage | 联动：清空、禁用、隐藏其他表单项，也支持触发其他表单项的 `request` 请求 | `{ disabled?: Key[] \| ((value, formData, rowData?) => Key[]); hidden?: Key[] \| fn; clear?: NamePath[] \| fn; request?: Key[] \| fn }` | - |
-| dependencies | 所依赖的 values 变化后，触发 request 重新执行，并把 values 注入到 params 里 | `NamePath[]` | - |
-| disabled | 是否禁用状态 | `((formData: T, rowData?: Entity) => boolean) \| boolean` | `false` |
-| readonly | 是否只读状态 | `((formData: T, rowData?: Entity) => boolean) \| boolean` | `false` |
-| rules | 表单验证规则，和 `FormItem` 的 `rules` 相同 | `FormItemProps['rules'] \| ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])` | - |
-| onChange | 表单项 value 变化时的回调，在强大 `linkage` 下，基本使用不到 | `(...args: any[]) => void` | - |
+| 参数         | 说明                                                                        | 类型                                                                                                                                    | 默认值  |
+| ------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| linkage      | 联动：清空、禁用、隐藏其他表单项，也支持触发其他表单项的 `request` 请求     | `{ disabled?: Key[] \| ((value, formData, rowData?) => Key[]); hidden?: Key[] \| fn; clear?: NamePath[] \| fn; request?: Key[] \| fn }` | -       |
+| dependencies | 所依赖的 values 变化后，触发 request 重新执行，并把 values 注入到 params 里 | `NamePath[]`                                                                                                                            | -       |
+| disabled     | 是否禁用状态                                                                | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                               | `false` |
+| readonly     | 是否只读状态                                                                | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                               | `false` |
+| rules        | 表单验证规则，和 `FormItem` 的 `rules` 相同                                 | `FormItemProps['rules'] \| ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])`                      | -       |
+| onChange     | 表单项 value 变化时的回调，在强大 `linkage` 下，基本使用不到                | `(...args: any[]) => void`                                                                                                              | -       |
