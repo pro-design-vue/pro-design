@@ -16,7 +16,11 @@ import { useInjectForm } from '../context/FormContext'
 import { useInjectFormList } from '../context/FormListContext'
 import { useProvideFormFieldKey } from '../context/FormFieldContext'
 import { useFieldValue } from '../hooks/useFieldValue'
-import { fieldComponentMap } from '../fieldMap'
+import {
+  builtinFieldMap,
+  defaultFieldRegistry,
+  resolveFieldComponent,
+} from '../registry/fieldRegistry'
 import { ProFieldType } from '../fieldType'
 import { createEditableTableRules } from '../utils/editableTable'
 import { normalizeFieldType } from '../utils/fieldType'
@@ -114,8 +118,9 @@ export default defineComponent({
     const formItemRef = ref()
     const mergeGrid = computed(() => props.grid ?? grid?.value)
     const fieldType = computed(() => {
-      const rawType = props.item.fieldType ?? 'text'
-      return fieldComponentMap[rawType] ? rawType : normalizeFieldType(rawType)
+      // 读取自定义字段表以建立响应式依赖，动态注册/注销时重新分派
+      void defaultFieldRegistry.customFieldMap.value
+      return normalizeFieldType(props.item.fieldType ?? 'text')
     })
     const mergeReadonly = computed(() => {
       const readonlyProp = props.item.readonly ?? readonly?.value
@@ -371,11 +376,15 @@ export default defineComponent({
     return () => {
       const renderFormItem = getSlot(props.item.renderFormItem, formSlotsContext)
       const extraRender = getSlot(props.item.extra?.item, formSlotsContext)
-      const FieldComponent: any = fieldComponentMap[fieldType.value]
-      if (!FieldComponent && process.env.NODE_ENV !== 'production') {
+      const FieldComponent: any = resolveFieldComponent(fieldType.value)
+      if (
+        !builtinFieldMap[fieldType.value] &&
+        !(fieldType.value in defaultFieldRegistry.customFieldMap.value) &&
+        process.env.NODE_ENV !== 'production'
+      ) {
         console.warn(`[ProForm] 未注册的 fieldType: "${fieldType.value}"，已回退为 text`)
       }
-      const ResolvedFieldComponent: any = FieldComponent ?? fieldComponentMap['text']
+      const ResolvedFieldComponent: any = FieldComponent ?? builtinFieldMap.text
       let defaultDom = (
         <ResolvedFieldComponent
           ref={fieldRef}
