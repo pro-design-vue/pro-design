@@ -20,7 +20,7 @@ import type { ComputedRef, Ref, ShallowRef } from 'vue'
 
 import { shallowRef, watchEffect, computed, watch, ref } from 'vue'
 import { getColumnPos } from '../utils/util'
-import { X_BUFF } from '../utils/constant'
+import { getVisibleColumnRange } from '../utils/visibleColumnRange'
 import useColumnWidthByString from './useColumnWidthByString'
 import eagerComputed from '../utils/eagerComputed'
 import supportSticky from '../utils/supportSticky'
@@ -576,6 +576,32 @@ export default function useColumns({
   const getValidColumns = (columns: FinallyColumnType[]) =>
     columns.length > 2e3 ? columns.slice(0, 2e3) : columns
 
+  // 按列数组引用缓存 left 坐标：滚动每帧都会切片，但列数组与 column.left 只在列重建时变化，
+  // 避免每帧重复 O(列数) map 生成临时数组。WeakMap 随旧数组回收，列重建后自然失效。
+  const columnLeftsCache = new WeakMap<FinallyColumnType[], number[]>()
+  const getColumnLefts = (columns: FinallyColumnType[]): number[] => {
+    let lefts = columnLeftsCache.get(columns)
+    if (!lefts) {
+      lefts = columns.map((column) => column.left ?? 0)
+      columnLeftsCache.set(columns, lefts)
+    }
+    return lefts
+  }
+
+  // 横向以「列索引 ±1 列」作为窗口缓冲，而非固定像素缓冲
+  const sliceVisibleColumns = (
+    columns: FinallyColumnType[],
+    leftPos: number,
+    rightPos: number,
+  ): FinallyColumnType[] => {
+    const [start, end] = getVisibleColumnRange(
+      getColumnLefts(columns),
+      leftPos,
+      Math.max(0, rightPos - leftPos),
+    )
+    return end < start ? [] : columns.slice(start, end + 1)
+  }
+
   watch(
     [scrollLeft, leftCenterWidth, centerColumns, xVirtual],
     ([newScrollLeft, newLeftCenterWidth, newCenterColumns]) => {
@@ -584,10 +610,10 @@ export default function useColumns({
         visibleColumnsRefresh.value = !visibleColumnsRefresh.value
         return
       }
-      const visibleColumns: FinallyColumnType[] = searchColumns(
+      const visibleColumns: FinallyColumnType[] = sliceVisibleColumns(
         newCenterColumns,
-        newScrollLeft - X_BUFF,
-        newLeftCenterWidth + newScrollLeft + X_BUFF,
+        newScrollLeft,
+        newLeftCenterWidth + newScrollLeft,
       )
       const autoHeightVisibleColumns: FinallyColumnType[] = autoHeightColumns.value.filter(
         (autoCol) => !visibleColumns.find((visibleCol) => autoCol === visibleCol),
@@ -622,9 +648,9 @@ export default function useColumns({
       visibleCenterHeaderColumns.value = getValidColumns(centerHeaderColumns.value)
       return
     }
-    const leftPos = scrollLeft.value - X_BUFF
-    const rightPos = leftCenterWidth.value + scrollLeft.value + X_BUFF
-    const visibleColumns = searchColumns(centerHeaderColumns.value, leftPos, rightPos)
+    const leftPos = scrollLeft.value
+    const rightPos = leftCenterWidth.value + scrollLeft.value
+    const visibleColumns = sliceVisibleColumns(centerHeaderColumns.value, leftPos, rightPos)
     const firstColumn = visibleColumns[0]
     const lastIndex = visibleColumns.length - 1
     const lastColumn = visibleColumns[lastIndex]

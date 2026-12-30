@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { getTableSliceEndIndex, getVirtualSliceLimit } from '../src/utils/virtual'
 
-test('getVirtualSliceLimit keeps the default 2000 row cap', () => {
-  assert.equal(getVirtualSliceLimit({}, 0, 5000), 2000)
+test('getVirtualSliceLimit does not cap the visible range by default', () => {
+  assert.equal(getVirtualSliceLimit({}, 0, 5000), 5001)
 })
 
 test('getVirtualSliceLimit respects a custom cap', () => {

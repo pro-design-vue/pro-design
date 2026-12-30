@@ -10,11 +10,10 @@ import type { Ref } from 'vue'
 import type { KeyEntities } from './useFlattenRecords'
 
 import { ref, shallowRef, computed, watch, watchEffect, onBeforeUnmount } from 'vue'
-import { findLastIndex, findIndex, isNumber } from 'lodash-es'
-import { Y_BUFF } from '../utils/constant'
+import { isNumber } from 'lodash-es'
 import raf from '../utils/raf'
 import devWarning from '../utils/devWarning'
-import binSearchStartIndex from '../utils/binSearchStartIndex'
+import FenwickTree from '../utils/fenwickTree'
 
 export interface CalType {
   rowPosition: Ref<number[]>
@@ -43,6 +42,12 @@ export default function useCal(
   const mergedRowHeights = shallowRef<Record<Key, number>>({})
   const viewportHeight = ref(0)
 
+  // 行高前缀和索引：行高变化时仅增量修正受影响行，并对视口上方的行补偿
+  // scrollTop，避免可见内容跳动或底部留白。
+  let heights: number[] = []
+  let ft = new FenwickTree([])
+  let rowKeyToIndex = new Map<Key, number>()
+
   const currentSizeHeight = computed(() =>
     props.size === 'small' ? 39 : props.size === 'middle' ? 47 : 55,
   )
@@ -58,15 +63,6 @@ export default function useCal(
 
   const startIndex = ref(0)
   const endIndex = ref(-1)
-  const maxStartIndex = ref(0)
-
-  watchEffect(() => {
-    const maxIndex = findLastIndex(
-      rowPosition.value,
-      (pos) => pos < viewportHeight.value - scrollHeight.value - Y_BUFF,
-    )
-    maxStartIndex.value = maxIndex < 0 ? 0 : maxIndex
-  })
 
   const newScrollTop = ref(0)
   watch(
@@ -77,33 +73,29 @@ export default function useCal(
     { immediate: true },
   )
 
+  // 以「行索引 ±1 行」作为缓冲，而非固定像素缓冲。
+  // ft.getBound(pos) 返回累高 <= pos 的最大行索引，O(log n) 定位窗口边界。
   watchEffect(() => {
-    if (flattenData.value.length === rowPosition.value.length) {
+    if (
+      flattenData.value.length === rowPosition.value.length &&
+      ft.size === rowPosition.value.length
+    ) {
+      const len = rowPosition.value.length
       if (virtual.value) {
         if (scrollHeight.value) {
-          let newStartIndex =
-            binSearchStartIndex<number>(
-              rowPosition.value,
-              (value) => value >= newScrollTop.value - Y_BUFF,
-            ) - 1
+          let newStartIndex = ft.getBound(newScrollTop.value) - 1
           newStartIndex = newStartIndex < 0 ? 0 : newStartIndex
-          startIndex.value =
-            newStartIndex > maxStartIndex.value ? maxStartIndex.value : newStartIndex
-          let newEndIndex = findIndex(
-            rowPosition.value,
-            (value) => value >= newScrollTop.value + scrollHeight.value + Y_BUFF,
-            startIndex.value,
-          )
-          newEndIndex = newEndIndex >= 0 ? newEndIndex : rowPosition.value.length - 1
-          endIndex.value =
-            newEndIndex > rowPosition.value.length - 1 ? rowPosition.value.length - 1 : newEndIndex
+          let newEndIndex = ft.getBound(newScrollTop.value + scrollHeight.value) + 1
+          newEndIndex = newEndIndex > len - 1 ? len - 1 : newEndIndex
+          startIndex.value = newStartIndex
+          endIndex.value = newEndIndex
         } else {
           startIndex.value = 0
           endIndex.value = -1
         }
       } else {
         startIndex.value = 0
-        endIndex.value = flattenData.value.length - 1
+        endIndex.value = len - 1
       }
     }
   })
@@ -120,16 +112,68 @@ export default function useCal(
   scheduleIsUpdate()
 
   const isRaf = ref(true)
-  const rowHeightsStatus = ref(false)
   const autoRowHeightsMap = shallowRef<Record<string, { rowKey: Key; height: number }>>({})
   let rowHeightRaf: any
+
+  const materializePositions = () => {
+    const len = heights.length
+    const newRowPosition: number[] = new Array(len)
+    let acc = 0
+    for (let i = 0; i < len; i++) {
+      newRowPosition[i] = acc
+      acc += heights[i]!
+    }
+    viewportHeight.value = acc
+    rowPosition.value = newRowPosition
+  }
+
+  const applyHeightChanges = (changedRowKeys: Set<Key>) => {
+    const data = flattenData.value
+    if (data.length !== heights.length) return
+    const defaultHeight = currentSizeHeight.value
+    const crhs = currentRowHeights.value
+    const rhs = rowHeights.value
+    const mrhs = mergedRowHeights.value
+    let anyDelta = false
+    let mergedDirty = false
+    for (const rowKey of changedRowKeys) {
+      const index = rowKeyToIndex.get(String(rowKey))
+      if (index === undefined) continue
+      const rowHeight =
+        rhs[rowKey] !== undefined
+          ? rhs[rowKey]
+          : crhs[rowKey] === undefined
+            ? mrhs[rowKey]
+            : crhs[rowKey]
+      const resolved = rowHeight === undefined ? defaultHeight : rowHeight
+      const old = heights[index]!
+      const delta = resolved - old
+      if (delta !== 0) {
+        const topBefore = ft.prefixSum(index)
+        ft.add(index, delta)
+        heights[index] = resolved
+        // 视口上方（行顶在 scrollTop 之上）的行变高/变矮时补偿 scrollTop，
+        // 保持当前可见内容锚定不动；视口内的行不加补偿，避免滚动条反向跳动。
+        if (topBefore < scrollTop.value) {
+          scrollTop.value = Math.max(0, scrollTop.value + delta)
+        }
+        anyDelta = true
+      }
+      if (mrhs[rowKey] !== rowHeight) {
+        mrhs[rowKey] = rowHeight as number
+        mergedDirty = true
+      }
+    }
+    if (mergedDirty) mergedRowHeights.value = { ...mrhs }
+    if (anyDelta) materializePositions()
+  }
 
   const updateRowHeight = () => {
     raf.cancel(rowHeightRaf)
     rowHeightRaf = raf(() => {
       const rowHeights = currentRowHeights.value
       const autoRowHeights: Record<Key, number> = {}
-      let isUpdateRowHeights = false
+      const changedRowKeys = new Set<Key>()
       Object.values(autoRowHeightsMap.value).forEach(({ rowKey, height }) => {
         autoRowHeights[rowKey] = autoRowHeights[rowKey] || 0
         if (height > autoRowHeights[rowKey]) {
@@ -142,7 +186,7 @@ export default function useCal(
         const finalHeight = Math.max(currentSizeHeight.value, height)
         if (rowHeights[rowKey] !== finalHeight) {
           rowHeights[rowKey] = finalHeight
-          isUpdateRowHeights = true
+          changedRowKeys.add(rowKey)
         }
       }
       // 已移除自动行高登记的行回退到默认行高，避免退出编辑态后行高只增不减
@@ -150,12 +194,12 @@ export default function useCal(
         if (autoRowHeights[rowKey] === undefined) {
           delete rowHeights[rowKey]
           delete mergedRowHeights.value[rowKey]
-          isUpdateRowHeights = true
+          changedRowKeys.add(rowKey)
         }
       }
-      if (isUpdateRowHeights) {
+      if (changedRowKeys.size) {
         currentRowHeights.value = rowHeights
-        rowHeightsStatus.value = !rowHeightsStatus.value
+        applyHeightChanges(changedRowKeys)
       }
     })
   }
@@ -172,7 +216,7 @@ export default function useCal(
     },
   )
 
-  watch([rowHeightsStatus, rowHeights, flattenData], () => {
+  watch([rowHeights, flattenData, mergeRowHeight], () => {
     raf.cancel(refreshRaf)
     refreshRaf = raf(
       () => {
@@ -183,8 +227,10 @@ export default function useCal(
         const data = flattenData.value
         const len = data.length
         const newMergedRowHeights = {}
+        const newHeights: number[] = new Array(len)
+        const newRowKeyToIndex = new Map<Key, number>()
         let newViewportHeight = 0
-        const newRowPosition: number[] = []
+        const newRowPosition: number[] = new Array(len)
         for (let i = 0; i < len; i++) {
           const { rowKey } = data[i]!
           const rowHeight =
@@ -193,11 +239,17 @@ export default function useCal(
               : crhs[rowKey] === undefined
                 ? mrhs[rowKey]
                 : crhs[rowKey]
+          const resolvedHeight = rowHeight === undefined ? defaultHeight : rowHeight
 
           newMergedRowHeights[rowKey] = rowHeight
-          newRowPosition.push(newViewportHeight)
-          newViewportHeight += rowHeight === undefined ? defaultHeight : rowHeight
+          newHeights[i] = resolvedHeight
+          newRowKeyToIndex.set(String(rowKey), i)
+          newRowPosition[i] = newViewportHeight
+          newViewportHeight += resolvedHeight
         }
+        heights = newHeights
+        ft = new FenwickTree(newHeights)
+        rowKeyToIndex = newRowKeyToIndex
         mergedRowHeights.value = newMergedRowHeights
         viewportHeight.value = newViewportHeight
         rowPosition.value = newRowPosition
