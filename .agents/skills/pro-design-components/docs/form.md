@@ -8,37 +8,37 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 
 核心表单组件，根据 JSON Schema 生成表单。基于 antdv Form 封装，支持数据录入、校验、联动。
 
-| 参数                  | 说明                                           | 类型                                                                       | 默认值                               |
-| --------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
-| items                 | 表单配置项列表（JSON Schema），**必要参数**    | `ProFormItemType[]`                                                        | -                                    |
-| layout-type           | 表单布局类型                                   | `'Form' \| 'ModalForm' \| 'DrawerForm' \| 'QueryFilter' \| 'StepForm'`     | `'Form'`                             |
-| layout                | 表单布局方式                                   | `'horizontal' \| 'vertical'`                                               | `'vertical'`                         |
-| title                 | 表单标题                                       | `string`                                                                   | -                                    |
-| request               | 请求数据源，返回表单初始值                     | `(params) => Promise<T>`                                                   | -                                    |
-| params                | request 请求参数                               | `Record<string, any>`                                                      | -                                    |
-| initial-values        | 表单初始值                                     | `Record<string, any>`                                                      | -                                    |
-| row-props             | 栅格化 Row 配置                                | `RowProps`                                                                 | -                                    |
-| col-props             | 栅格化 Col 配置                                | `ColProps`                                                                 | -                                    |
-| label-width           | label 宽度                                     | `number \| 'auto'`                                                         | -                                    |
-| label-align           | label 对齐方式                                 | `'left' \| 'right'`                                                        | -                                    |
-| label-col             | label 栅格配置                                 | `ColProps`                                                                 | -                                    |
-| wrapper-col           | wrapper 栅格配置                               | `ColProps`                                                                 | -                                    |
-| colon                 | 是否显示 label 后面的冒号                      | `boolean`                                                                  | -                                    |
-| validate-messages     | 验证提示模板                                   | `ValidateMessages`                                                         | -                                    |
-| required-mark         | 必选样式                                       | `boolean \| 'optional'`                                                    | `true`                               |
-| submitter             | 提交按钮相关配置，false 不显示                 | `false \| SubmitterProps`                                                  | `true`                               |
-| loading               | 表单 loading 状态                              | `boolean`                                                                  | -                                    |
-| disabled              | 禁用所有表单项                                 | `boolean`                                                                  | -                                    |
-| readonly              | 只读所有表单项                                 | `boolean`                                                                  | -                                    |
-| readonly-props        | 全部只读表单项的展示配置，与表单项单独配置合并 | `{ theme?, customUi?, tooltip?, copy?, emptyText?, ellipsis?, autoLine? }` | `{ emptyText: '-', ellipsis: true }` |
-| is-key-press-submit   | 是否支持回车键提交表单                         | `boolean`                                                                  | -                                    |
+| 参数                   | 说明                                           | 类型                                                                       | 默认值                               |
+| ---------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
+| items                  | 表单配置项列表（JSON Schema），**必要参数**    | `ProFormItemType[]`                                                        | -                                    |
+| layout-type            | 表单布局类型                                   | `'Form' \| 'ModalForm' \| 'DrawerForm' \| 'QueryFilter' \| 'StepForm'`     | `'Form'`                             |
+| layout                 | 表单布局方式                                   | `'horizontal' \| 'vertical'`                                               | `'vertical'`                         |
+| title                  | 表单标题                                       | `string`                                                                   | -                                    |
+| request                | 请求数据源，返回表单初始值                     | `(params) => Promise<T>`                                                   | -                                    |
+| params                 | request 请求参数                               | `Record<string, any>`                                                      | -                                    |
+| initial-values         | 表单初始值                                     | `Record<string, any>`                                                      | -                                    |
+| row-props              | 栅格化 Row 配置                                | `RowProps`                                                                 | -                                    |
+| col-props              | 栅格化 Col 配置                                | `ColProps`                                                                 | -                                    |
+| label-width            | label 宽度                                     | `number \| 'auto'`                                                         | -                                    |
+| label-align            | label 对齐方式                                 | `'left' \| 'right'`                                                        | -                                    |
+| label-col              | label 栅格配置                                 | `ColProps`                                                                 | -                                    |
+| wrapper-col            | wrapper 栅格配置                               | `ColProps`                                                                 | -                                    |
+| colon                  | 是否显示 label 后面的冒号                      | `boolean`                                                                  | -                                    |
+| validate-messages      | 验证提示模板                                   | `ValidateMessages`                                                         | -                                    |
+| required-mark          | 必选样式                                       | `boolean \| 'optional'`                                                    | `true`                               |
+| submitter              | 提交按钮相关配置，false 不显示                 | `false \| SubmitterProps`                                                  | `true`                               |
+| loading                | 表单 loading 状态                              | `boolean`                                                                  | -                                    |
+| disabled               | 禁用所有表单项                                 | `boolean`                                                                  | -                                    |
+| readonly               | 只读所有表单项                                 | `boolean`                                                                  | -                                    |
+| readonly-props         | 全部只读表单项的展示配置，与表单项单独配置合并 | `{ theme?, customUi?, tooltip?, copy?, emptyText?, ellipsis?, autoLine? }` | `{ emptyText: '-', ellipsis: true }` |
+| is-key-press-submit    | 是否支持回车键提交表单                         | `boolean`                                                                  | -                                    |
 | auto-focus-first-input | 挂载后自动聚焦第一个可输入字段                 | `boolean`                                                                  | `false`                              |
-| grid                  | 是否使用栅格布局                               | `boolean`                                                                  | `false`                              |
-| scroll-to-first-error | 提交失败自动滚动到第一个错误字段               | `boolean`                                                                  | -                                    |
-| date-formatter        | 日期格式化                                     | `'string' \| 'number' \| false`                                            | `'string'`                           |
-| omit-nil              | 是否忽略值为 undefined/null 的字段             | `boolean`                                                                  | `true`                               |
-| ignore-rules          | 忽略所有表单项 rule（QueryFilter 使用）        | `boolean`                                                                  | -                                    |
-| preserve              | 表单卸载后是否保留字段值                       | `boolean`                                                                  | `true`                               |
+| grid                   | 是否使用栅格布局                               | `boolean`                                                                  | `false`                              |
+| scroll-to-first-error  | 提交失败自动滚动到第一个错误字段               | `boolean`                                                                  | -                                    |
+| date-formatter         | 日期格式化                                     | `'string' \| 'number' \| false`                                            | `'string'`                           |
+| omit-nil               | 是否忽略值为 undefined/null 的字段             | `boolean`                                                                  | `true`                               |
+| ignore-rules           | 忽略所有表单项 rule（QueryFilter 使用）        | `boolean`                                                                  | -                                    |
+| preserve               | 表单卸载后是否保留字段值                       | `boolean`                                                                  | `true`                               |
 
 ### Events
 
@@ -116,19 +116,19 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 
 `fieldType: 'formList'` 时将下列配置放在 `fieldProps`，子项放在 `children`。
 
-| 参数                                          | 说明                                           | 类型                                                                              | 默认值                     |
-| --------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
-| min / max                                     | 最少/最多行数                                  | `number`                                                                          | `0` / 无限制               |
-| creatorRecord                                 | 新增行初始值                                   | `Entity \| (() => Entity)`                                                        | `{}`                       |
-| creatorButtonProps                            | 添加按钮配置，`false` 隐藏                     | `false \| (ButtonProps & { creatorButtonText?, position?: 'top' \| 'bottom' })`   | 底部添加按钮               |
-| copyIconProps / deleteIconProps               | 复制/删除图标配置，`false` 隐藏                | `false \| { icon?: string \| VNode; tooltipText?: string }`                       | -                          |
-| actionGuard                                   | 增删前置守卫                                   | `{ beforeAddRow?, beforeRemoveRow? }`，返回 `false` 阻止                          | -                          |
-| onAfterAdd / onAfterRemove                    | 增删完成回调                                   | `(record, index, count) => void` / `(indexes: number \| number[], count) => void` | -                          |
-| actionRef                                     | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }`      | -                          |
-| rowTitle / rowTitleStyle / alwaysShowRowTitle | 行标题配置                                     | `string` / `CSSProperties` / `boolean`                                            | - / - / `true`             |
-| alwaysShowItemLabel                           | 每行都显示子项 label                           | `boolean`                                                                         | `false`                    |
-| isValidateList / emptyListMessage             | 非空校验                                       | `boolean` / `string`                                                              | `false` / `'列表不能为空'` |
-| actionRender / creatorRender / itemRender     | 自定义操作区/添加按钮/整行，值为插槽名或 VNode | `string \| VNode`                                                                 | -                          |
+| 参数                                          | 说明                                                      | 类型                                                                              | 默认值                     |
+| --------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------- |
+| min / max                                     | 最少/最多行数                                             | `number`                                                                          | `0` / 无限制               |
+| creatorRecord                                 | 新增行初始值                                              | `Entity \| (() => Entity)`                                                        | `{}`                       |
+| creatorButtonProps                            | 添加按钮配置，`false` 隐藏                                | `false \| (ButtonProps & { creatorButtonText?, position?: 'top' \| 'bottom' })`   | 底部添加按钮               |
+| copyIconProps / deleteIconProps               | 复制/删除图标配置，`false` 隐藏                           | `false \| { icon?: string \| VNode; tooltipText?: string }`                       | -                          |
+| actionGuard                                   | 增删前置守卫                                              | `{ beforeAddRow?, beforeRemoveRow? }`，返回 `false` 阻止                          | -                          |
+| onAfterAdd / onAfterRemove                    | 增删完成回调                                              | `(record, index, count) => void` / `(indexes: number \| number[], count) => void` | -                          |
+| actionRef                                     | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }`              | -                          |
+| rowTitle / rowTitleStyle / alwaysShowRowTitle | 行标题配置                                                | `string` / `CSSProperties` / `boolean`                                            | - / - / `true`             |
+| alwaysShowItemLabel                           | 每行都显示子项 label                                      | `boolean`                                                                         | `false`                    |
+| isValidateList / emptyListMessage             | 非空校验                                                  | `boolean` / `string`                                                              | `false` / `'列表不能为空'` |
+| actionRender / creatorRender / itemRender     | 自定义操作区/添加按钮/整行，值为插槽名或 VNode            | `string \| VNode`                                                                 | -                          |
 
 `min` 只限制删除按钮，不会自动创建初始行；需要初始行时请用 `initialValues` 提供。
 

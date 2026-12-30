@@ -349,7 +349,10 @@ test('autoFocusFirstInput 自动聚焦第一个可输入字段', async () => {
   const form = await mountForm({
     props: {
       autoFocusFirstInput: true,
-      items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+      items: [
+        { name: 'name', title: '姓名' },
+        { name: 'age', title: '年龄' },
+      ],
     },
   })
 
