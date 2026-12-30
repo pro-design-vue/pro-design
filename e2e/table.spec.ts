@@ -83,4 +83,45 @@ test.describe('ProTable 真实浏览器回归', () => {
       expect(m.bodyVpWidthStyle).toBe('calc(100% + 0px)')
     }
   })
+
+  test('全屏时锁定文档滚动，退出后恢复', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 400 })
+    await page.goto('/components/table/global-config')
+    await expect(page.locator('.pro-table-wrapper').first()).toBeVisible()
+    await page.evaluate(() => {
+      const tail = document.createElement('div')
+      tail.style.height = '1200px'
+      document.body.appendChild(tail)
+    })
+    // 该示例嵌套 ConfigProvider 使用 pro- 前缀，而 play 全局样式编译为 pro1-；
+    // 注入与 table.less 一致的全屏样式以模拟前缀一致的实际环境
+    await page.addStyleTag({
+      content: `.pro-table-maximize {
+        position: fixed; top: 0; right: 0; left: 0; z-index: 300;
+        box-sizing: border-box; height: 100vh; padding: 10px 10px 0;
+        background: hsl(var(--pro-background));
+      }`,
+    })
+
+    await page.locator('.anticon-fullscreen').first().click()
+    await expect(page.locator('.pro-table-maximize')).toBeVisible()
+    await page.waitForFunction(
+      () => getComputedStyle(document.documentElement).overflowY === 'hidden',
+    )
+
+    await page.mouse.move(640, 200)
+    await page.mouse.wheel(0, 400)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    expect(
+      await page.evaluate(() =>
+        Math.round(document.querySelector('.pro-table-maximize')!.getBoundingClientRect().height),
+      ),
+    ).toBe(400)
+
+    await page.locator('.anticon-fullscreen-exit').first().click()
+    await expect(page.locator('.pro-table-maximize')).toHaveCount(0)
+    await page.waitForFunction(() => document.documentElement.style.overflow === '')
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(400)
+  })
 })

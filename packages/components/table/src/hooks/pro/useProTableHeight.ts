@@ -15,6 +15,36 @@ export interface UseProTableHeightOptions {
   tableRef: Ref<any>
 }
 
+// 全屏表格为 position: fixed，无法覆盖浏览器原生文档滚动条；全屏期间锁定文档滚动，
+// 退出全屏后恢复。使用引用计数支持同一页面多个表格先后/同时全屏。
+let fullScreenLockCount = 0
+let savedHtmlOverflow = ''
+let savedBodyPaddingRight = ''
+
+const lockDocumentScroll = () => {
+  if (typeof document === 'undefined') return
+  if (fullScreenLockCount === 0) {
+    const docEl = document.documentElement
+    const scrollBarWidth = window.innerWidth - docEl.clientWidth
+    savedHtmlOverflow = docEl.style.overflow
+    savedBodyPaddingRight = document.body.style.paddingRight
+    docEl.style.overflow = 'hidden'
+    if (scrollBarWidth > 0) {
+      document.body.style.paddingRight = `${scrollBarWidth}px`
+    }
+  }
+  fullScreenLockCount++
+}
+
+const unlockDocumentScroll = () => {
+  if (typeof document === 'undefined' || fullScreenLockCount === 0) return
+  fullScreenLockCount--
+  if (fullScreenLockCount === 0) {
+    document.documentElement.style.overflow = savedHtmlOverflow
+    document.body.style.paddingRight = savedBodyPaddingRight
+  }
+}
+
 export const useProTableHeight = ({ props, counter, tableRef }: UseProTableHeightOptions) => {
   const tableHeight = ref<number | undefined | string>(props.height)
 
@@ -47,7 +77,15 @@ export const useProTableHeight = ({ props, counter, tableRef }: UseProTableHeigh
     }
   }
 
-  const onWindowResize = () => calcTableHeight()
+  // 窗口 resize 高频触发，节流至 100ms；RO 宽度变化仍即时响应
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined
+  const onWindowResize = () => {
+    if (resizeTimer !== undefined) return
+    resizeTimer = setTimeout(() => {
+      resizeTimer = undefined
+      calcTableHeight()
+    }, 100)
+  }
 
   watch(
     [
@@ -79,6 +117,15 @@ export const useProTableHeight = ({ props, counter, tableRef }: UseProTableHeigh
     calcTableHeight()
   })
 
+  watch(
+    counter.hasFullScreen,
+    (fullScreen) => {
+      if (fullScreen) lockDocumentScroll()
+      else unlockDocumentScroll()
+    },
+    { immediate: true },
+  )
+
   onMounted(() => {
     window.addEventListener('resize', onWindowResize)
     calcTableHeight()
@@ -88,6 +135,11 @@ export const useProTableHeight = ({ props, counter, tableRef }: UseProTableHeigh
 
   onBeforeUnmount(() => {
     window.removeEventListener('resize', onWindowResize)
+    if (resizeTimer !== undefined) {
+      clearTimeout(resizeTimer)
+      resizeTimer = undefined
+    }
+    if (counter.hasFullScreen.value) unlockDocumentScroll()
   })
 
   return { tableHeight, calcTableHeight }
