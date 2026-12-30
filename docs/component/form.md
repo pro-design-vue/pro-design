@@ -732,6 +732,7 @@ fieldType 是 ProForm 的灵魂，ProForm 会根据 fieldType 来映射成不同
 | `uploadPicture`     | `ProFieldType.UPLOAD_PICTURE`      | 上传（图片）     |
 | `uploadPictureList` | `ProFieldType.UPLOAD_PICTURE_LIST` | 上传（图片列表） |
 | `group`             | `ProFieldType.GROUP`               | 分组             |
+| `divider`           | `ProFieldType.DIVIDER`             | 分隔线           |
 | `formSet`           | `ProFieldType.FORM_SET`            | 表单集合         |
 | `formList`          | `ProFieldType.FORM_LIST`           | 表单列表         |
 | `editableTable`     | `ProFieldType.EDITABLE_TABLE`      | 可编辑表格       |

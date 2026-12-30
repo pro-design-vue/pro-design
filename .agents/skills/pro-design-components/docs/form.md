@@ -108,9 +108,6 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | convertValue   | 回显时转换值的函数                                                                     | `(value, namePath) => any`                                                                                                                 | -                                    |
 | extra          | 表单项额外信息                                                                         | `{ label?: VNode, item?: VNode }`                                                                                                          | -                                    |
 | children       | 子表单项，`group/formList/formSet` 下有效                                              | `ProFormItemType[] \| ((formData, rowData?) => ProFormItemType[])`                                                                         | -                                    |
-| hideInForm     | 在表单中隐藏                                                                           | `boolean`                                                                                                                                  | -                                    |
-| hideInSearch   | 在查询表单中隐藏                                                                       | `boolean`                                                                                                                                  | -                                    |
-| hideInTable    | 在表格中隐藏                                                                           | `boolean`                                                                                                                                  | -                                    |
 
 `dependencies` 只接受 `NamePath[]`，不是函数；在 FormList 中会自动补全为行内路径，例如 `users[0].status`，并把值按完整路径注入 `request.params`。需要按当前行计算展示或参数时，使用 `valueEnum`/`options`/`params` 等函数，或在 `request(params, index)` 中使用行索引。`linkage.request` 不注入参数，只按目标表单项 `key` 触发其 `request`，目标项可用 `params` 自行读取表单值。
 
@@ -172,6 +169,7 @@ interface ListOperations {
 | `uploadPicture` | `ProFieldType.UPLOAD_PICTURE` | 图片上传 |
 | `uploadPictureList` | `ProFieldType.UPLOAD_PICTURE_LIST` | 图片列表上传 |
 | `group` | `ProFieldType.GROUP` | 表单项分组（children 中配置子项） |
+| `divider` | `ProFieldType.DIVIDER` | 分隔线（title 作为分隔线文案） |
 | `formList` | `ProFieldType.FORM_LIST` | 动态增减表单项列表 |
 | `formSet` | `ProFieldType.FORM_SET` | 表单项集合（children 配置子项，值为子项值按顺序组成的数组，非动态增减；子项键同时出现在提交值中） |
 | `editableTable` | `ProFieldType.EDITABLE_TABLE` | 可编辑表格（明细行数组） |
