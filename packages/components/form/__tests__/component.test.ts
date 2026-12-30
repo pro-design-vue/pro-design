@@ -293,7 +293,10 @@ test('syncToUrl 从 URL 回显并在提交时写回查询参数', async () => {
     const form = await mountForm({
       props: {
         syncToUrl: true,
-        items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+        items: [
+          { name: 'name', title: '姓名' },
+          { name: 'age', title: '年龄' },
+        ],
         initialValues: { name: 'Default', age: 18 },
         onFinish: async (values: any) => finished.push(values),
       },

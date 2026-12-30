@@ -20,7 +20,7 @@ function parseSearch(): Entity {
 export function readUrlValues(syncToUrl: SyncToUrlType | undefined): Entity {
   if (!syncToUrl || !isBrowser()) return {}
   const values = parseSearch()
-  return typeof syncToUrl === 'function' ? syncToUrl(values, 'get') ?? {} : values
+  return typeof syncToUrl === 'function' ? (syncToUrl(values, 'get') ?? {}) : values
 }
 
 export function writeUrlValues(
@@ -29,9 +29,10 @@ export function writeUrlValues(
   extraUrlParams?: Entity,
 ): void {
   if (!syncToUrl || !isBrowser()) return
-  const merged = typeof syncToUrl === 'function'
-    ? syncToUrl({ ...extraUrlParams, ...values }, 'set') ?? {}
-    : { ...extraUrlParams, ...values }
+  const merged =
+    typeof syncToUrl === 'function'
+      ? (syncToUrl({ ...extraUrlParams, ...values }, 'set') ?? {})
+      : { ...extraUrlParams, ...values }
   const params = new URLSearchParams()
   Object.keys(merged).forEach((key) => {
     const value = merged[key]
