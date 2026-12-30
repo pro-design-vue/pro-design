@@ -6,7 +6,7 @@
  * @Description:
  */
 import type { CSSProperties, PropType, VNode } from 'vue'
-import type { Entity, ProFormItemType } from '../type'
+import type { Entity, ListActionRef, ListActionType, ProFormItemType } from '../type'
 import type { ButtonProps } from 'ant-design-vue'
 
 import { computed, defineComponent } from 'vue'
@@ -19,10 +19,7 @@ import FormListContainer from './FormListContainer'
 import { shouldRenderFormList } from '../utils/formList'
 import { omitUndefined, pickKeys, runFunction } from '@pro-design-vue/utils'
 
-export interface ListOperations {
-  add: (defaultValue: Entity, index?: number) => Promise<boolean>
-  remove: (index: number | number[]) => Promise<boolean>
-}
+export interface ListOperations extends ListActionType {}
 
 const ALL_ANTD_PROP_KEYS = [
   'autoLink',
@@ -173,6 +170,10 @@ export default defineComponent({
       type: Function as PropType<(deleteIndex: number | number[], count: number) => void>,
       default: undefined,
     },
+    actionRef: {
+      type: [Object, Function] as PropType<ListActionRef>,
+      default: undefined,
+    },
   },
   emits: ['after-add', 'after-remove'],
   setup(props, { slots, emit }) {
@@ -287,6 +288,7 @@ export default defineComponent({
                 actionGuard={props.actionGuard}
                 onAfterAdd={onAfterAdd}
                 onAfterRemove={onAfterRemove}
+                actionRef={props.actionRef}
                 v-slots={{
                   ...slots,
                 }}

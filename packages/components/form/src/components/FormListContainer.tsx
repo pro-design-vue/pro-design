@@ -7,9 +7,9 @@
  */
 import type { ButtonProps } from 'ant-design-vue'
 import type { CSSProperties, PropType, VNode } from 'vue'
-import type { Entity, ProFormItemType } from '../type'
+import type { Entity, ListActionRef, ListActionType, ProFormItemType } from '../type'
 
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, isRef, onUnmounted, ref, watch } from 'vue'
 import { Button, Form } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { useInjectForm } from '../context/FormContext'
@@ -20,10 +20,7 @@ import { RenderVNode, cloneDeep, get, omit, runFunction } from '@pro-design-vue/
 
 import FormListItem from './FormListItem'
 
-export interface ListOperations {
-  add: (defaultValue: Entity, index?: number) => Promise<boolean>
-  remove: (index: number | number[]) => Promise<boolean>
-}
+export interface ListOperations extends ListActionType {}
 export default defineComponent({
   name: 'FormListContainer',
   inheritAttrs: false,
@@ -139,6 +136,10 @@ export default defineComponent({
       type: Function as PropType<(deleteIndex: number | number[], count: number) => void>,
       default: undefined,
     },
+    actionRef: {
+      type: [Object, Function] as PropType<ListActionRef>,
+      default: undefined,
+    },
   },
   emits: ['after-add', 'after-remove'],
   setup(props, { slots, emit }) {
@@ -166,7 +167,7 @@ export default defineComponent({
     }
 
     const action: ListOperations = {
-      add: async (defaultValue: Entity, index?: number) => {
+      add: async (defaultValue: Entity = {}, index?: number) => {
         if (props.actionGuard?.beforeAddRow) {
           const success = await props.actionGuard?.beforeAddRow(defaultValue, index, count.value)
           if (!success) {
@@ -226,7 +227,36 @@ export default defineComponent({
         })
         return true
       },
+      get: (index: number) => fieldValue.value?.[index],
+      getList: () => fieldValue.value ?? [],
+      move: async (from: number, to: number) => {
+        const current = getListValue()
+        if (!current || from === to) return false
+        if (from < 0 || from >= current.length || to < 0 || to >= current.length) return false
+        const [record] = current.splice(from, 1)
+        current.splice(to, 0, record!)
+        const [key] = keyRef.value.keys.splice(from, 1)
+        keyRef.value.keys.splice(to, 0, key ?? keyRef.value.id++)
+        formDataVersion.value++
+        lastActionVersion++
+        formItemContext.onFieldChange()
+        return true
+      },
     }
+
+    const applyActionRef = (refValue: ListActionRef, value?: ListActionType) => {
+      if (typeof refValue === 'function') {
+        if (value) refValue(value)
+      } else if (isRef(refValue)) {
+        refValue.value = value
+      } else {
+        refValue.current = value
+      }
+    }
+    if (props.actionRef) applyActionRef(props.actionRef, action)
+    onUnmounted(() => {
+      if (props.actionRef) applyActionRef(props.actionRef, undefined)
+    })
 
     const onAdd = async () => {
       if (props.creatorButtonProps === false) return

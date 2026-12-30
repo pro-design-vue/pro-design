@@ -15,7 +15,7 @@ import type {
   RowProps,
   SpaceProps,
 } from 'ant-design-vue'
-import type { VNode } from 'vue'
+import type { Ref, VNode } from 'vue'
 
 export type Theme = 'default' | 'custom'
 export type Entity = Record<string, any>
@@ -489,3 +489,23 @@ export type FieldRequestData<U = any> = (
       data: (string | number | RequestOptionsType)[]
     }
 >
+
+/** FormList 通过 actionRef 暴露的行操作 API */
+export interface ListActionType {
+  /** 新增一行，index 省略时追加到末尾 */
+  add: (defaultValue?: Entity, index?: number) => Promise<boolean>
+  /** 删除指定下标（支持批量） */
+  remove: (index: number | number[]) => Promise<boolean>
+  /** 获取指定行数据 */
+  get: (index: number) => Entity | undefined
+  /** 获取当前列表数据 */
+  getList: () => Entity[]
+  /** 将 from 行移动到 to 位置 */
+  move: (from: number, to: number) => Promise<boolean>
+}
+
+/** items 会经过 Vue 响应式代理，Vue Ref 会被自动解包；推荐使用回调或 { current } 对象 */
+export type ListActionRef =
+  | ((action: ListActionType) => void)
+  | { current?: ListActionType }
+  | Ref<ListActionType | undefined>

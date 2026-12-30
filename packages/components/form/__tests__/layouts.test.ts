@@ -344,3 +344,80 @@ test('isKeyPressSubmit 回车触发表单提交', async () => {
     form.unmount()
   }
 })
+
+test('autoFocusFirstInput 自动聚焦第一个可输入字段', async () => {
+  const form = await mountForm({
+    props: {
+      autoFocusFirstInput: true,
+      items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+    },
+  })
+
+  try {
+    await form.settle()
+    const inputs = Array.from(form.host.querySelectorAll('input.ant-input'))
+    assert.equal(document.activeElement, inputs[0], '应聚焦第一个输入框')
+  } finally {
+    form.unmount()
+  }
+})
+
+test('FormList actionRef 支持 get/getList/add/remove/move', async () => {
+  let callbackAction: any
+  const tagsActionRef: { current?: any } = {}
+  const form = await mountForm({
+    props: {
+      items: [
+        {
+          name: 'users',
+          fieldType: 'formList',
+          initialValue: [{ name: 'A' }, { name: 'B' }, { name: 'C' }],
+          children: [{ name: 'name', title: '姓名' }],
+          fieldProps: {
+            actionRef: (action: any) => {
+              callbackAction = action
+            },
+          },
+        },
+        {
+          name: 'tags',
+          fieldType: 'formList',
+          initialValue: [{ name: 'X' }],
+          children: [{ name: 'name' }],
+          fieldProps: { actionRef: tagsActionRef },
+        },
+      ],
+    },
+  })
+
+  try {
+    await form.settle()
+    assert.ok(callbackAction, '回调形式应注入 action')
+    assert.ok(tagsActionRef.current, '对象形式应注入 action')
+    assert.deepEqual(callbackAction.getList(), [{ name: 'A' }, { name: 'B' }, { name: 'C' }])
+    assert.deepEqual(callbackAction.get(1), { name: 'B' })
+
+    await callbackAction.move(0, 2)
+    await form.settle()
+    assert.deepEqual(callbackAction.getList(), [{ name: 'B' }, { name: 'C' }, { name: 'A' }])
+
+    await callbackAction.add({ name: 'D' })
+    await form.settle()
+    assert.deepEqual(callbackAction.getList(), [
+      { name: 'B' },
+      { name: 'C' },
+      { name: 'A' },
+      { name: 'D' },
+    ])
+
+    await callbackAction.remove([1, 3])
+    await form.settle()
+    assert.deepEqual(callbackAction.getList(), [{ name: 'B' }, { name: 'A' }])
+
+    assert.equal(await callbackAction.move(0, 9), false, '越界 move 应返回 false')
+    assert.deepEqual(tagsActionRef.current.getList(), [{ name: 'X' }], '各列表 action 应相互独立')
+  } finally {
+    form.unmount()
+  }
+  assert.equal(tagsActionRef.current, undefined, '卸载后应清理对象引用')
+})

@@ -156,6 +156,10 @@ export const baseFormProps = () => ({
     type: [String, Function, Boolean] as PropType<ProFormPropsType['dateFormatter']>,
     default: 'string',
   },
+  autoFocusFirstInput: {
+    type: Boolean,
+    default: false,
+  },
   params: {
     type: Object as PropType<ProFormPropsType['params']>,
   },

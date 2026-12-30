@@ -60,6 +60,7 @@ const FORM_PROPS_EXCLUDE_KEYS = [
   'initialValues',
   'rowProps',
   'dateFormatter',
+  'autoFocusFirstInput',
   'params',
   'readonly',
   'readonlyProps',
@@ -286,6 +287,13 @@ export default defineComponent({
 
     onMounted(() => {
       mountedRef.value = true
+      if (props.autoFocusFirstInput) {
+        const focusable =
+          'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])'
+        ;(formRef.value?.$el as HTMLElement | undefined)
+          ?.querySelector<HTMLElement>(focusable)
+          ?.focus()
+      }
       Promise.resolve().then(() => {
         const finalValues = formRef.value?.getFieldsValue?.(true) ?? {}
         props.onInit?.(

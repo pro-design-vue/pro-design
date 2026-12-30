@@ -42,6 +42,7 @@ const LIST_PROP_KEYS = [
   'deleteIconProps',
   'onAfterAdd',
   'onAfterRemove',
+  'actionRef',
 ]
 
 const LIST_SLOT_NAMES = ['action', 'creator', 'item']
