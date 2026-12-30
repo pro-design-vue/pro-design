@@ -91,7 +91,9 @@ const sidebarExpandOnHovering = ref(false)
 const headerIsHidden = ref(false)
 const contentRef = ref()
 
-const { arrivedState, directions, isScrolling, y: scrollY } = useScroll(contentRef)
+const { arrivedState, directions, isScrolling, y: scrollY } = useScroll(contentRef, {
+  throttle: 16,
+})
 
 const { setLayoutHeaderHeight } = useLayoutHeaderStyle()
 const { setLayoutFooterHeight } = useLayoutFooterStyle()

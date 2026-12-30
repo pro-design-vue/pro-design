@@ -1,5 +1,15 @@
 <script lang="ts" setup>
-import { computed, onMounted, ref, unref, watch, watchEffect } from 'vue'
+import {
+  computed,
+  effectScope,
+  getCurrentScope,
+  onMounted,
+  ref,
+  unref,
+  watch,
+  watchEffect,
+} from 'vue'
+import type { EffectScope } from 'vue'
 
 import { isNumber } from '@pro-design-vue/utils'
 
@@ -44,7 +54,30 @@ const emit = defineEmits<{
 
 const source = ref(props.startVal)
 const disabled = ref(false)
-let outputValue = useTransition(source)
+const componentScope = getCurrentScope()
+let transitionScope: EffectScope | undefined
+const createTransitionScope = () =>
+  componentScope ? componentScope.run(() => effectScope())! : effectScope()
+
+const startTransition = () => {
+  transitionScope?.stop()
+  transitionScope = createTransitionScope()
+  return transitionScope.run(() =>
+    useTransition(source, {
+      disabled,
+      duration: props.duration,
+      onFinished: () => {
+        emit('finished')
+      },
+      onStarted: () => {
+        emit('started')
+      },
+      ...(props.useEasing ? { transition: TransitionPresets[props.transition] } : {}),
+    }),
+  )!
+}
+
+let outputValue = startTransition()
 
 const value = computed(() => formatNumber(unref(outputValue)))
 
@@ -73,17 +106,7 @@ function reset() {
 }
 
 function run() {
-  outputValue = useTransition(source, {
-    disabled,
-    duration: props.duration,
-    onFinished: () => {
-      emit('finished')
-    },
-    onStarted: () => {
-      emit('started')
-    },
-    ...(props.useEasing ? { transition: TransitionPresets[props.transition] } : {}),
-  })
+  outputValue = startTransition()
 }
 
 function formatNumber(num: number | string) {

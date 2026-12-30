@@ -72,10 +72,19 @@ export default defineComponent({
       const vp = scrollViewportRef.value
       if (!vp) return
       const { size, offset } = getThumbGeometry(vp.scrollWidth, vp.clientWidth, vp.scrollLeft)
+      const display = size > 0 ? 'block' : 'none'
+      const width = size > 0 ? `${size}px` : ''
+      const left = size > 0 ? `${offset}px` : ''
+      const prev = thumbStyle.value
+      if (
+        prev.display === display &&
+        (prev.width ?? '') === width &&
+        (prev.left ?? '') === left
+      ) {
+        return
+      }
       thumbStyle.value =
-        size > 0
-          ? { display: 'block', width: `${size}px`, left: `${offset}px` }
-          : { display: 'none' }
+        size > 0 ? { display: 'block', width, left } : { display: 'none' }
     }
 
     let dragging = false
@@ -114,11 +123,16 @@ export default defineComponent({
     }
 
     let timer: any = null
+    let scrolling = false
     const onScroll = () => {
       syncThumb()
+      if (!scrolling) {
+        scrolling = true
+        addClass(rootRef.value!, `${prefixCls.value}-scrolling`)
+      }
       clearTimeout(timer)
-      addClass(rootRef.value!, `${prefixCls.value}-scrolling`)
       timer = setTimeout(() => {
+        scrolling = false
         removeClass(rootRef.value!, `${prefixCls.value}-scrolling`)
       }, 500)
     }

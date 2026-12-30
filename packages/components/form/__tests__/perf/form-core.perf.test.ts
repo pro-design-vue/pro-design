@@ -6,7 +6,8 @@
  */
 import assert from 'node:assert/strict'
 import test, { after } from 'node:test'
-import { effect, ref } from 'vue'
+import { effect, ref, computed } from 'vue'
+import { runFunction } from '@pro-design-vue/utils'
 
 import { bench, assertWithinBudget } from '../../../table/__tests__/perf/bench'
 import { convertKeyInitialValue, transformKeySubmitValue } from '../../src/hooks/useAction'
@@ -140,4 +141,28 @@ test('ProForm 依赖参数与选项归一化性能', () => {
   assert.equal(normalize.last.options.length, 5000)
   assert.equal(normalize.last.total, 5000)
   assert.equal(writeDeps.last.users.length, 20, '依赖路径应按 users 下标写入')
+})
+
+test('ProForm 动态函数 props 仅追踪其实际读取的字段，与表单总字段数无关', () => {
+  for (const count of [200, 1000]) {
+    const formData = ref<Record<string, number>>({})
+    for (let index = 0; index < count; index += 1) {
+      formData.value[`field${index}`] = index
+    }
+    // 复刻 FormItem / useFieldOptions 中 runFunction(fn, formData.value) 的依赖行为
+    const dynamicProp = computed(() =>
+      runFunction((values: Record<string, number>) => (values.field7 ?? 0) > 5, formData.value),
+    )
+    let recomputes = 0
+    const stop = effect(() => {
+      void dynamicProp.value
+      recomputes += 1
+    })
+    assert.equal(dynamicProp.value, true)
+    formData.value.field999 = 999
+    assert.equal(recomputes, 1, `${count} 字段下改无关字段不应触发动态函数重算`)
+    formData.value.field7 = 0
+    assert.equal(recomputes, 2, '仅读取的字段变化才触发重算')
+    stop()
+  }
 })
