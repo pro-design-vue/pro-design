@@ -118,24 +118,30 @@ import {
   ProFieldType,
   dayjs,
   registerField,
+  unregisterField,
+  createFieldRegistry,
+  type FieldRegistry,
   SELECTION_ALL,
   SELECTION_INVERT,
   SELECTION_NONE,
 } from 'pro-design-vue'
 ```
 
-| Export                                          | Kind     | Description                      |
-| ----------------------------------------------- | -------- | -------------------------------- |
-| `ProFieldType`                                  | enum     | Form field type enum             |
-| `ProFormActionType`                             | type     | Form ref action methods          |
-| `ProTableExposeType`                            | type     | Table ref action methods         |
-| `ProStepsFormInstance`                          | type     | StepsForm ref instance           |
-| `ProTableColumnType`                            | type     | Table column config              |
-| `ProTableValueEnumType`                         | type     | Table value enum config          |
-| `ProTableRowSelection`                          | type     | Row selection config             |
-| `dayjs`                                         | utility  | Re-exported date library         |
-| `registerField`                                 | utility  | Register a custom form field     |
-| `SELECTION_ALL/SELECTION_INVERT/SELECTION_NONE` | constant | Table selection action constants |
+| Export                                          | Kind     | Description                                             |
+| ----------------------------------------------- | -------- | ------------------------------------------------------- |
+| `ProFieldType`                                  | enum     | Form field type enum                                    |
+| `ProFormActionType`                             | type     | Form ref action methods                                 |
+| `ProTableExposeType`                            | type     | Table ref action methods                                |
+| `ProStepsFormInstance`                          | type     | StepsForm ref instance                                  |
+| `ProTableColumnType`                            | type     | Table column config                                     |
+| `ProTableValueEnumType`                         | type     | Table value enum config                                 |
+| `ProTableRowSelection`                          | type     | Row selection config                                    |
+| `dayjs`                                         | utility  | Re-exported date library                                |
+| `registerField`                                 | utility  | Register a custom form field (returns a dispose handle) |
+| `unregisterField`                               | utility  | Unregister a custom form field                          |
+| `createFieldRegistry`                           | utility  | Create an isolated field registry                       |
+| `FieldRegistry`                                 | type     | Isolated field registry contract                        |
+| `SELECTION_ALL/SELECTION_INVERT/SELECTION_NONE` | constant | Table selection action constants                        |
 
 ## Demos
 

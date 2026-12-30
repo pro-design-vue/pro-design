@@ -2,7 +2,7 @@
 import { computed, defineComponent, h, onUnmounted, useAttrs } from 'vue'
 import type { PropType } from 'vue'
 import { Form, Tag, Select, message } from 'ant-design-vue'
-import { ProForm, registerField, unregisterField } from 'pro-design-vue'
+import { ProForm, registerField } from 'pro-design-vue'
 import type { ProFormItemType } from 'pro-design-vue'
 
 // 1. 定义自定义字段组件，注入 Form.Item 上下文以支持校验
@@ -36,9 +36,9 @@ const TagPickerField = defineComponent({
   },
 })
 
-// 2. 全局注册（同类型重复注册会覆盖旧实现）
+// 2. 全局注册（同类型重复注册会覆盖旧实现，返回仅注销本次注册的句柄）
 const FIELD_TYPE = 'demo-tag-picker'
-registerField(FIELD_TYPE, TagPickerField)
+const dispose = registerField(FIELD_TYPE, TagPickerField)
 
 // 3. 在 items 中通过 fieldType 使用；卸载时注销避免影响其它页面
 const items = computed<ProFormItemType[]>(() => [
@@ -56,8 +56,8 @@ const onFinish = async (values: Record<string, any>) => {
   message.success(`提交成功：${JSON.stringify(values)}`)
 }
 
-// 在组件卸载时注销自定义字段
-onUnmounted(() => unregisterField(FIELD_TYPE))
+// 在组件卸载时注销本次注册；也可用 unregisterField(FIELD_TYPE) 按类型注销
+onUnmounted(dispose)
 </script>
 
 <template>

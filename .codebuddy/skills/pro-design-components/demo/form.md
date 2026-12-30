@@ -629,12 +629,12 @@ const formItems: ProFormItemType[] = [
 
 ### registerField 全局注册自定义字段
 
-局部自定义用 `renderFormItem`；跨表单复用时用 `registerField(type, Component)` 全局注册，卸载时用 `unregisterField` 注销。完整示例见 `docs/examples/form/register-field.vue`。
+局部自定义用 `renderFormItem`；跨表单复用时用 `registerField(type, Component)` 全局注册（返回仅注销本次注册的句柄，也可用 `unregisterField` 按类型注销，覆盖内置字段后注销自动恢复内置），微前端场景可用 `createFieldRegistry()` 做作用域隔离。完整示例见 `docs/examples/form/register-field.vue`。
 
 ```ts
 import { defineComponent, h, useAttrs } from 'vue'
 import { Form } from 'ant-design-vue'
-import { registerField, unregisterField } from 'pro-design-vue'
+import { registerField } from 'pro-design-vue'
 
 const MyField = defineComponent({
   props: { value: String, onChange: Function },
@@ -653,8 +653,8 @@ const MyField = defineComponent({
   },
 })
 
-registerField('my-field', MyField)
-// 卸载时：unregisterField('my-field')
+const dispose = registerField('my-field', MyField)
+// 卸载时：dispose()，或 unregisterField('my-field')
 ```
 
 ## 动态表单列表

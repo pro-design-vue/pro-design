@@ -27,6 +27,10 @@ registerField('custom-field', CustomField)
 使用时 `fieldType:'custom-field'` 即可，当然全局注册组件也需要满足一些基本条件，参考下方详情。
 :::
 
+## 全局注册自定义字段
+
+跨表单复用时用 `registerField(type, Component)` 全局注册，同类型重复注册覆盖旧实现，kebab-case 与 camelCase 归一为同一键；覆盖内置字段后注销会自动恢复内置实现。`registerField` 返回仅注销本次注册的句柄，也可用 `unregisterField(type)` 按类型注销；微前端等场景可用 `createFieldRegistry()` 创建隔离的字段注册表。完整示例见 `docs/examples/form/register-field.vue`。
+
 ## 相关 API
 
 ### ProFormItemType 自定义渲染相关

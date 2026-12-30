@@ -38,7 +38,7 @@ form/render
 
 ## 全局注册自定义字段
 
-局部自定义可通过 `renderFormItem` 完成；若某个自定义字段需要在多个表单中复用，使用 `registerField(fieldType, Component)` 全局注册后即可像内置字段一样通过 `fieldType` 使用（同类型重复注册会覆盖旧实现，卸载时可用 `unregisterField` 注销）。自定义字段组件注入 `Form.useInjectFormItemContext()` 并调用 `onFieldChange` 即可接入校验。
+局部自定义可通过 `renderFormItem` 完成；若某个自定义字段需要在多个表单中复用，使用 `registerField(fieldType, Component)` 全局注册后即可像内置字段一样通过 `fieldType` 使用（同类型重复注册会覆盖旧实现，kebab-case 与 camelCase 归一为同一键，覆盖内置字段后注销会自动恢复内置实现）。`registerField` 返回仅注销本次注册的句柄，也可用 `unregisterField(fieldType)` 按类型注销；微前端等多实例场景可用 `createFieldRegistry()` 创建隔离的字段注册表。自定义字段组件注入 `Form.useInjectFormItemContext()` 并调用 `onFieldChange` 即可接入校验。
 
 ::::demo 全局注册 TagPicker 字段并在表单中使用
 
@@ -226,3 +226,13 @@ const onConfirm = () => {
 | title | 标题的内容，是 form 中的 label | `ProVNode \| ((params: { formData: T; readonly?: boolean; rowData?: Entity }) => ProVNode)` | - |
 | extra | 额外扩展，支持标题及表单控件后方展示 | `{ label?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode); item?: ProVNode \| ((params: { formData: T; rowData?: Entity }) => ProVNode) }` | - |
 | formItemProps | [Ant Design Vue FormItem](https://www.antdv.com/components/form-cn/#form-item) 的部分属性 | `FormItemProps \| ((formData: T, config: ProFormItemType<T, FieldType>) => FormItemProps` | - |
+
+### 字段注册 API
+
+| 参数 | 说明 | 类型 |
+| --- | --- | --- |
+| registerField | 全局注册自定义字段；同类型重复注册会覆盖，返回仅注销本次注册的句柄；覆盖内置字段时开发态告警，注销后自动恢复内置实现 | `(customFieldType: string, fieldComponent: Component) => () => void` |
+| unregisterField | 按字段类型注销自定义字段并恢复内置实现，内置字段永不被删除 | `(customFieldType: string) => void` |
+| createFieldRegistry | 创建作用域隔离的字段注册表，包含响应式 `customFieldMap`、`registerField`、`unregisterField`、`getFieldComponent`、`resolveFieldComponent` | `() => FieldRegistry` |
+| getFieldComponent | 查询当前生效字段（自定义 → 内置，不含兜底），会建立响应式依赖 | `(fieldType: string) => Component \| undefined` |
+| resolveFieldComponent | 解析当前生效字段，兜底为内置 `text` | `(fieldType: string) => Component \| undefined` |
