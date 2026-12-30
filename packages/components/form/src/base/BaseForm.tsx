@@ -35,7 +35,7 @@ import { useLinkage } from '../hooks/useLinkage'
 import { convertKeyInitialValue, transformKeySubmitValue, useAction } from '../hooks/useAction'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import covertFormName from '../utils/namePath'
-import { cloneFormValues } from '../utils/formValues'
+import { cloneFormValues, diffFormValues } from '../utils/formValues'
 import FormSlotsContextProvider from '../context/FormSlotsContext'
 import { useProvideFormItemsRenderer } from '../context/FormItemsRendererContext'
 import FormRowWrapper from '../components/FormRowWrapper'
@@ -95,6 +95,7 @@ export default defineComponent({
     const prefixCls = usePrefixCls('form')
     const formData = ref<Entity>({})
     const formDataVersion = ref(0)
+    const lastValues = ref<Entity>({})
     const formItems = ref<ProFormItemType[]>([])
     const uid = useId()
     const formKey = computed(() => {
@@ -165,6 +166,7 @@ export default defineComponent({
       (newValues, oldValues) => {
         if (!isEqual(newValues, oldValues)) {
           formData.value = cloneDeep(convertKeyInitialValue(newValues, transformerMap.value))
+          lastValues.value = cloneFormValues(formData.value)
           formDataVersion.value++
           if (!props.request || props.requestAbort) {
             Promise.resolve().then(() => {
@@ -179,12 +181,12 @@ export default defineComponent({
     )
     const onValuesChange = debounce(() => {
       if (!props.onValuesChange) return
+      const currentValues = cloneFormValues(formData.value)
+      const changedValues = diffFormValues(lastValues.value, currentValues)
+      lastValues.value = currentValues
       props.onValuesChange(
-        transformKeySubmitValue(
-          cloneFormValues(formData.value),
-          transformerMap.value,
-          props.omitNil,
-        ),
+        transformKeySubmitValue(changedValues, transformerMap.value, props.omitNil),
+        transformKeySubmitValue(currentValues, transformerMap.value, props.omitNil),
       )
     }, 200)
     onUnmounted(() => onValuesChange.cancel())
@@ -218,6 +220,9 @@ export default defineComponent({
     watch(formDataVersion, () => {
       if (!hasInitial.value) {
         onValuesChange()
+      } else {
+        // 初始化/重置期间同步基线，避免把默认值或重置差异计入 changedValues
+        lastValues.value = cloneFormValues(formData.value)
       }
     })
 

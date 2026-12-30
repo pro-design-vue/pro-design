@@ -241,11 +241,11 @@ export default defineComponent({
               const result = await onFinishHandle(values)
               return result
             }}
-            onValuesChange={(values) => {
+            onValuesChange={(changedValues, values) => {
               if (props.confirmOnValuesChange) {
                 valuesChanged.value = true
               }
-              props.onValuesChange?.(values)
+              props.onValuesChange?.(changedValues, values)
             }}
             onReset={() => {
               if (props.confirmOnValuesChange) {

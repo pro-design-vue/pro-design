@@ -27,8 +27,8 @@ const formItems: ProFormItemType[] = [
   },
 ]
 
-const handleValueChange = (val) => {
-  console.log(val)
+const handleValueChange = (changedValues, values) => {
+  console.log('values-change', changedValues, values)
 }
 </script>
 

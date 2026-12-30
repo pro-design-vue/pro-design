@@ -11,6 +11,7 @@ interface EventLog {
 
 const logs = ref<EventLog[]>([])
 const currentValues = ref<Record<string, any>>()
+const changedValues = ref<Record<string, any>>()
 
 const pushLog = (event: string) => {
   logs.value = [{ time: new Date().toLocaleTimeString(), event }, ...logs.value].slice(0, 8)
@@ -24,8 +25,12 @@ const items: ProFormItemType[] = [
   { name: 'enabled', title: '启用', fieldType: 'switch' },
 ]
 
-// values-change 经 200ms 防抖后回调一次全量值
-const onValuesChange = (values: Record<string, any>) => {
+// values-change 经 200ms 防抖后回调变更字段与全量值
+const onValuesChange = (
+  changed: Record<string, any>,
+  values: Record<string, any>,
+) => {
+  changedValues.value = changed
   currentValues.value = values
   pushLog('values-change')
 }
@@ -59,7 +64,11 @@ const onReset = () => {
   />
   <div class="demo-panels">
     <div class="demo-panel">
-      <div class="demo-panel-title">当前值（values-change）</div>
+      <div class="demo-panel-title">变更字段（changedValues）</div>
+      <pre>{{ changedValues ? JSON.stringify(changedValues, null, 2) : '等待变化…' }}</pre>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-title">当前值（values）</div>
       <pre>{{ currentValues ? JSON.stringify(currentValues, null, 2) : '等待变化…' }}</pre>
     </div>
     <div class="demo-panel">

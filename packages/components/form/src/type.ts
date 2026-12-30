@@ -171,8 +171,9 @@ export type CommonFormProps<T = Entity, U = Record<string, any>, FieldType = 'te
   onLoadingChange?: (loading: boolean) => void
   /**
    * @name 表单数据变化回调事件
+   * @description 200ms 防抖，返回变更字段与全量值（对齐 antd Form 签名）
    */
-  onValuesChange?: (values: T) => void
+  onValuesChange?: (changedValues: Partial<T>, values: T) => void
 
   /**
    * 如果为 false,会原样保存。

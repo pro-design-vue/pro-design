@@ -123,11 +123,11 @@ export default defineComponent({
               submit(values, false)
               props.search?.onFinish?.(values)
             }}
-            onValuesChange={(values) => {
+            onValuesChange={(changedValues, values) => {
               if (props.search?.submitter === false) {
                 submit(values, true)
               }
-              props.search?.onValuesChange?.(values)
+              props.search?.onValuesChange?.(changedValues, values)
             }}
             v-slots={slots}
             onInit={(values, action) => {

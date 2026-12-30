@@ -107,9 +107,10 @@ test('onValuesChange 防抖与 expose 方法在组件上可用', async () => {
   const changes: any[] = []
   const form = await mountForm({
     props: {
-      items: [{ name: 'name', title: '姓名' }],
-      initialValues: { name: 'Tom' },
-      onValuesChange: (values: any) => changes.push(values),
+      items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+      initialValues: { name: 'Tom', age: 18 },
+      onValuesChange: (changedValues: any, values: any) =>
+        changes.push([changedValues, values]),
     },
   })
 
@@ -124,7 +125,7 @@ test('onValuesChange 防抖与 expose 方法在组件上可用', async () => {
     input.dispatchEvent(new Event('input', { bubbles: true }))
     await form.settle(260)
     assert.equal(changes.length, 1, '连续输入应合并为一次防抖回调')
-    assert.deepEqual(changes[0], { name: 'AB' })
+    assert.deepEqual(changes[0], [{ name: 'AB' }, { name: 'AB', age: 18 }], '仅返回变更字段')
 
     form.formRef.value.setFieldValue('name', 'Jerry')
     assert.equal(form.formRef.value.getFieldValue('name'), 'Jerry')

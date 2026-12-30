@@ -16,7 +16,7 @@ import {
   shouldTrackDependencyValue,
 } from '../src/utils/fieldOptions'
 import { getLinkageTargetKeys, shouldApplyLinkageDisabled } from '../src/utils/formLinkage'
-import { cloneFormValues } from '../src/utils/formValues'
+import { cloneFormValues, diffFormValues } from '../src/utils/formValues'
 
 async function withWindow<T>(fn: () => T): Promise<T> {
   const globalObject = globalThis as Record<string, any>
@@ -227,4 +227,15 @@ test('linkage request updates refresh tokens for each target field', () => {
 
   assert.equal(linkage.refreshTokens.value.city, 2)
   assert.equal(linkage.refreshTokens.value.district, 1)
+})
+
+test('diffFormValues returns only changed paths including nested objects and arrays', () => {
+  const prev = { name: 'Tom', nested: { a: 1, b: 2 }, users: [{ name: 'A' }] }
+  const next = { name: 'Jerry', nested: { a: 1, b: 3 }, users: [{ name: 'A' }, { name: 'B' }] }
+  assert.deepEqual(diffFormValues(prev, next), {
+    name: 'Jerry',
+    nested: { b: 3 },
+    users: [{ name: 'A' }, { name: 'B' }],
+  })
+  assert.deepEqual(diffFormValues(prev, { ...prev }), {})
 })
