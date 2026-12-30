@@ -18,9 +18,10 @@ import type {
 import type { StepsProps, StepProps, FormProps } from 'ant-design-vue'
 
 export const antFormProps = () => ({
+  // 留空以允许回退全局 form.layout，最终默认 'vertical' 由 BaseForm 提供
   layout: {
     type: String as PropType<FormProps['layout']>,
-    default: 'vertical',
+    default: undefined,
   },
   labelCol: {
     type: Object as PropType<FormProps['labelCol']>,
@@ -226,6 +227,11 @@ export const drawerOrModalFormProps = () => ({
 
 export const queryFilterProps = () => ({
   ...baseFormProps(),
+  // 缺省留空以允许回退全局 form.layout，最终默认 'horizontal'（按容器宽度断点响应式决定）
+  layout: {
+    type: String as PropType<FormProps['layout']>,
+    default: undefined,
+  },
   preserve: {
     type: Boolean,
     default: true,

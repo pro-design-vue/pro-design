@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import type { DrawerProps } from 'ant-design-vue'
 
-import { computed, ref, useAttrs } from 'vue'
+import { computed, normalizeClass, ref, useAttrs } from 'vue'
 import { Drawer } from 'ant-design-vue'
 import { CloseOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons-vue'
 import { ProButton } from '@pro-design-vue/components/button'
@@ -77,7 +77,9 @@ const height = computed(() => {
   return props.height
 })
 
-const drawerClass = computed(() => `${prefixCls} ${props.rootClassName || ''} ${attrs.class || ''}`)
+const drawerClass = computed(() =>
+  normalizeClass([prefixCls, props.rootClassName, attrs.class]),
+)
 
 const handleClose = (e: Event) => {
   fullscreen.value = props.defaultFullscreen

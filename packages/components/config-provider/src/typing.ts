@@ -6,7 +6,7 @@
  * @Description:
  */
 import type { AliasToken } from 'ant-design-vue/es/theme/interface'
-import type { ColProps, ConfigProviderProps, NotificationPlacement } from 'ant-design-vue'
+import type { ColProps, ConfigProviderProps, FormProps, NotificationPlacement } from 'ant-design-vue'
 import type { IntlType } from './intl'
 import type { ValidateMessages, FormLabelAlign } from 'ant-design-vue/es/form/interface'
 import type {
@@ -58,7 +58,11 @@ interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'form'> {
     pagination?: TablePaginationConfig
     dateFormatter?: ProTableDateFormatter
   }
+  queryFilter?: {
+    layout?: FormProps['layout']
+  }
   form?: {
+    layout?: FormProps['layout']
     validateMessages?: ValidateMessages
     requiredMark?: boolean | 'optional'
     colon?: boolean

@@ -53,9 +53,8 @@ export default defineComponent({
       set: (val) => {
         if (typeof props.open === 'undefined') {
           _open.value = val
-        } else {
-          emit('update:open', val)
         }
+        emit('update:open', val)
       },
     })
 

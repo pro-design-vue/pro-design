@@ -28,6 +28,7 @@ useProConfigProvide({
   table: computed(() => props.table ?? {}),
   page: computed(() => props.page),
   form: computed(() => props.form),
+  queryFilter: computed(() => props.queryFilter),
   modal: computed(() => props.modal),
   drawer: computed(() => props.drawer),
   prefixCls: computed(() => props.prefixCls),

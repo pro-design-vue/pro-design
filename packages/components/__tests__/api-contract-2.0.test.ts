@@ -227,4 +227,223 @@ describe('2.0 API 契约修复', () => {
     assert.deepEqual(changes.at(-1), [1], 'rowSelection.selectRowByClick 开启后点击整行可切换选中')
     instance.unmount()
   })
+
+  it('ProPage 未传 heightOffset 时回退全局 page.heightOffset，实例值优先', async () => {
+    const vue = await import('vue')
+    const { ProPage } = await import('../page')
+    const { useProConfigProvide } = await import('../config-provider/src/context')
+    const originalGetComputedStyle = globalThis.getComputedStyle
+    globalThis.getComputedStyle = ((el: Element) => {
+      const orig = originalGetComputedStyle(el)
+      return el.classList?.contains('pro-page')
+        ? Object.assign(Object.create(orig), { paddingBottom: '0px' })
+        : orig
+    }) as typeof globalThis.getComputedStyle
+
+    const measure = async (globalOffset: number, instanceOffset?: number) => {
+      const Wrapper = {
+        setup() {
+          useProConfigProvide({
+            page: vue.computed(() => ({ autoContentHeight: true, heightOffset: globalOffset })),
+          } as any)
+          return () =>
+            vue.h(ProPage, instanceOffset === undefined ? {} : { heightOffset: instanceOffset })
+        },
+      }
+      const instance = mount(vue, Wrapper)
+      await settle(vue)
+      const height = (instance.root.querySelector('.pro-page-content') as HTMLElement)?.style.height
+      instance.unmount()
+      return height
+    }
+
+    try {
+      assert.equal(await measure(100), `${window.innerHeight - 100}px`)
+      assert.equal(await measure(100, 20), `${window.innerHeight - 20}px`)
+    } finally {
+      globalThis.getComputedStyle = originalGetComputedStyle
+    }
+  })
+
+  it('ProModalForm / ProDrawerForm 的 v-model:open 在初值 undefined 时仍回写', async () => {
+    const vue = await import('vue')
+    const { ProModalForm, ProDrawerForm } = await import('../form')
+    for (const Component of [ProModalForm, ProDrawerForm]) {
+      const open = vue.ref<any>(undefined)
+      const root = document.createElement('div')
+      document.body.appendChild(root)
+      const app = vue.createApp({
+        render: () =>
+          vue.h(
+            Component,
+            {
+              open: open.value,
+              'onUpdate:open': (val: boolean) => {
+                open.value = val
+              },
+            },
+            { trigger: () => vue.h('button', 'open') },
+          ),
+      })
+      app.mount(root)
+      await settle(vue)
+      ;(root.querySelector('button') as HTMLElement).dispatchEvent(
+        new window.MouseEvent('click', { bubbles: true }),
+      )
+      await settle(vue)
+      assert.equal(open.value, true, `${Component.name} 应通过 update:open 回写父组件`)
+      app.unmount()
+      root.remove()
+    }
+  })
+
+  it('ProModal / ProDrawer 合并用户 class（含数组形式）与 ProModal 保留用户 style', async () => {
+    const vue = await import('vue')
+    const { ProModal } = await import('../modal')
+    const { ProDrawer } = await import('../drawer')
+    const modal = mount(vue, ProModal, {
+      open: true,
+      class: ['custom-a', { 'custom-b': true }],
+      style: { color: 'rgb(255, 0, 0)' },
+    })
+    await settle(vue)
+    const modalEl = document.querySelector('.ant-modal') as HTMLElement | null
+    assert.ok(modalEl?.classList.contains('custom-a'))
+    assert.ok(modalEl?.classList.contains('custom-b'))
+    assert.equal(modalEl?.style.color, 'rgb(255, 0, 0)')
+    modal.unmount()
+
+    const drawer = mount(vue, ProDrawer, {
+      open: true,
+      class: ['drawer-a', { 'drawer-b': true }],
+    })
+    await settle(vue)
+    const drawerEl = document.querySelector('.ant-drawer') as HTMLElement | null
+    assert.ok(drawerEl?.classList.contains('drawer-a'))
+    assert.ok(drawerEl?.classList.contains('drawer-b'))
+    drawer.unmount()
+  })
+
+  it('ProQueryFilter 默认横向且按容器宽度响应式切换，仅显式 vertical 强制上下', async () => {
+    const vue = await import('vue')
+    const { ProQueryFilter } = await import('../form')
+    const { queryFilterProps } = await import('../form/src/props')
+
+    assert.equal(queryFilterProps().layout.default, undefined)
+
+    let roCallback: ((entries: any[]) => void) | undefined
+    const originalRO = window.ResizeObserver
+    const originalGlobalRO = globalThis.ResizeObserver
+    const MockRO = class {
+      constructor(cb: any) {
+        roCallback = cb
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as any
+    window.ResizeObserver = MockRO
+    globalThis.ResizeObserver = MockRO
+
+    try {
+      const measure = async (width: number, layout?: string) => {
+        const instance = mount(vue, ProQueryFilter, {
+          ...(layout ? { layout } : {}),
+          items: [{ title: '名称', name: 'name', fieldType: 'text' }],
+        })
+        await settle(vue)
+        roCallback?.([{ contentRect: { width, height: 40 } }])
+        await new Promise((resolve) => setTimeout(resolve, 130))
+        await settle(vue)
+        const el = instance.root.querySelector('.pro-query-filter') as HTMLElement | null
+        const className = el?.className || ''
+        instance.unmount()
+        return className
+      }
+
+      assert.match(await measure(1200), /ant-form-horizontal/)
+      assert.match(await measure(400), /ant-form-vertical/)
+      assert.match(await measure(1200, 'vertical'), /ant-form-vertical/)
+    } finally {
+      window.ResizeObserver = originalRO
+      globalThis.ResizeObserver = originalGlobalRO
+    }
+  })
+
+  it('全局 form.layout 对 ProForm / ProQueryFilter 生效，实例值优先', async () => {
+    const vue = await import('vue')
+    const { ProForm, ProQueryFilter } = await import('../form')
+    const { useProConfigProvide } = await import('../config-provider/src/context')
+
+    const renderWithConfig = async (formLayout: string, component: any, props: any = {}) => {
+      const Wrapper = {
+        setup() {
+          useProConfigProvide({
+            form: vue.computed(() => ({ layout: formLayout })),
+          } as any)
+          return () => vue.h(component, props)
+        },
+      }
+      const instance = mount(vue, Wrapper)
+      await settle(vue)
+      const el = instance.root.querySelector('.pro-form') as HTMLElement | null
+      const className = el?.className || ''
+      instance.unmount()
+      return className
+    }
+
+    assert.match(await renderWithConfig('horizontal', ProForm), /ant-form-horizontal/)
+    assert.match(await renderWithConfig('vertical', ProQueryFilter), /ant-form-vertical/)
+    assert.match(
+      await renderWithConfig('vertical', ProQueryFilter, { layout: 'horizontal' }),
+      /ant-form-horizontal/,
+    )
+  })
+
+  it('全局 queryFilter.layout 仅影响查询表单，优先级高于 form.layout 且低于实例值', async () => {
+    const vue = await import('vue')
+    const { ProForm, ProQueryFilter } = await import('../form')
+    const { useProConfigProvide } = await import('../config-provider/src/context')
+
+    const renderWithConfig = async (
+      config: Record<string, any>,
+      component: any,
+      props: any = {},
+    ) => {
+      const Wrapper = {
+        setup() {
+          useProConfigProvide(
+            Object.fromEntries(
+              Object.entries(config).map(([key, value]) => [key, vue.computed(() => value)]),
+            ) as any,
+          )
+          return () => vue.h(component, props)
+        },
+      }
+      const instance = mount(vue, Wrapper)
+      await settle(vue)
+      const el = instance.root.querySelector('.pro-form') as HTMLElement | null
+      const className = el?.className || ''
+      instance.unmount()
+      return className
+    }
+
+    assert.match(
+      await renderWithConfig({ form: { layout: 'vertical' }, queryFilter: { layout: 'horizontal' } }, ProQueryFilter),
+      /ant-form-horizontal/,
+      'queryFilter.layout 应覆盖 form.layout',
+    )
+    assert.match(
+      await renderWithConfig({ queryFilter: { layout: 'vertical' } }, ProForm),
+      /ant-form-vertical/,
+      'queryFilter.layout 不改变 ProForm 默认布局',
+    )
+    assert.match(
+      await renderWithConfig({ queryFilter: { layout: 'vertical' } }, ProQueryFilter, {
+        layout: 'horizontal',
+      }),
+      /ant-form-horizontal/,
+      '实例 layout 应优先于全局 queryFilter.layout',
+    )
+  })
 })

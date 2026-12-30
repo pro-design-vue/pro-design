@@ -114,7 +114,7 @@ export default defineComponent({
     const formProps = computed(() => {
       return {
         ...omitUndefined(omit(props, FORM_PROPS_EXCLUDE_KEYS)),
-        layout: props.layout ?? 'vertical',
+        layout: props.layout ?? form?.value?.layout ?? 'vertical',
       }
     })
 

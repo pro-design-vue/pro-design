@@ -129,6 +129,21 @@ interface ProLayoutProps {
    */
   sidebarEnable?: boolean
   /**
+   * 侧边栏扩展区域是否可见
+   * @default undefined
+   */
+  sidebarExtraVisible?: boolean
+  /**
+   * 侧边栏扩展区域是否折叠
+   * @default false
+   */
+  sidebarExtraCollapse?: boolean
+  /**
+   * 鼠标悬停时是否展开侧边栏
+   * @default true
+   */
+  sidebarExpandOnHover?: boolean
+  /**
    * 侧边菜单折叠额外宽度
    * @default 60
    */

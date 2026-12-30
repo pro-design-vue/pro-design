@@ -13,8 +13,9 @@ defineOptions({
   name: 'ProPage',
 })
 const {
-  autoContentHeight,
-  heightOffset = 0,
+  // 布尔 prop 缺省会被 Vue 转为 false，显式默认 undefined 以允许回退全局 page.autoContentHeight
+  autoContentHeight = undefined,
+  heightOffset,
   headerClass = '',
   contentClass = '',
   footerClass = '',

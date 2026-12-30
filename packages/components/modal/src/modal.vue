@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import type { ModalProps } from 'ant-design-vue'
 
-import { computed, ref, useTemplateRef, useAttrs } from 'vue'
+import { computed, normalizeClass, ref, useTemplateRef, useAttrs } from 'vue'
 import { Modal } from 'ant-design-vue'
 import { CloseOutlined, FullscreenOutlined, FullscreenExitOutlined } from '@ant-design/icons-vue'
 import { ProButton } from '@pro-design-vue/components/button'
@@ -67,12 +67,14 @@ const { modal } = useProConfigInject()
 const bodyWidth = ref(0)
 const modalHeaderEl = useTemplateRef<HTMLElement>('modalHeaderRef')
 const { width } = useElementBounding(modalHeaderEl)
-useResizeObserver(document.body, (entries) => {
-  if (!openModel.value) return
-  const entry = entries[0]
-  const { width } = entry?.contentRect || ({} as DOMRectReadOnly)
-  bodyWidth.value = width
-})
+useResizeObserver(
+  computed(() => (openModel.value ? document.body : null)),
+  (entries) => {
+    const entry = entries[0]
+    const { width } = entry?.contentRect || ({} as DOMRectReadOnly)
+    bodyWidth.value = width
+  },
+)
 
 const mergeShowFullscreen = computed(() => props.showFullscreen ?? modal?.value?.showFullscreen)
 const mergeDraggable = computed(() => props.draggable ?? modal?.value?.draggable)
@@ -102,12 +104,14 @@ const modalProps = computed(() =>
   ]),
 )
 
-const modalClass = computed(() => ({
-  [prefixCls]: true,
-  [(attrs.class || '') as string]: true,
-  [`${prefixCls}--fullscreen`]: hasFullscreen.value,
-  [`${prefixCls}--draggable`]: hasDraggable.value,
-}))
+const modalClass = computed(() => [
+  prefixCls,
+  normalizeClass(attrs.class),
+  {
+    [`${prefixCls}--fullscreen`]: hasFullscreen.value,
+    [`${prefixCls}--draggable`]: hasDraggable.value,
+  },
+])
 
 const modalStyle = computed(() => {
   if (isDrag.value) {
@@ -160,11 +164,11 @@ defineExpose({
 
 <template>
   <Modal
-    v-bind="{ ...attrs, ...modalProps, class: undefined }"
+    v-bind="{ ...attrs, ...modalProps, class: undefined, style: undefined }"
     :class="modalClass"
     :closable="false"
     :width="modalWidth"
-    :style="modalStyle"
+    :style="[attrs.style, modalStyle]"
     @cancel="handleClose"
   >
     <template #title v-if="title || description || $slots.title || $slots.description">

@@ -69,7 +69,9 @@ const getSpanConfig = (
         24 / (span as any)[key as 'sm'],
         'horizontal',
       ])
-    : BREAKPOINTS[(layout as 'default') || 'default']
+    : layout === 'vertical'
+      ? BREAKPOINTS.vertical
+      : BREAKPOINTS.default
   const breakPoint = (spanConfig || BREAKPOINTS.default).find(
     (item) => width < (item[0] as number) + 16, // 16 = 2 * (ant-row -8px margin)
   )
@@ -119,7 +121,7 @@ export default defineComponent({
   },
   emits: ['collapse', 'resize'],
   setup(props, { slots, emit, expose, attrs }) {
-    const { form } = useProConfigInject()
+    const { form, queryFilter } = useProConfigInject()
     const intl = useIntl()
     const prefixCls = usePrefixCls('query-filter')
     const wrapEl = useTemplateRef<HTMLDivElement>('wrapper')
@@ -140,7 +142,13 @@ export default defineComponent({
       }, 100),
     )
 
-    const spanSize = computed(() => getSpanConfig(props.layout, width.value + 16, props.span))
+    const spanSize = computed(() =>
+      getSpanConfig(
+        props.layout ?? queryFilter?.value?.layout ?? form?.value?.layout ?? 'horizontal',
+        width.value + 16,
+        props.span,
+      ),
+    )
 
     const showLength = computed(() => {
       if (props.defaultFormItemsNumber !== undefined) {
