@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, onUnmounted, useAttrs } from 'vue'
+import type { PropType } from 'vue'
 import { Form, Tag, Select, message } from 'ant-design-vue'
 import { ProForm, registerField, unregisterField } from 'pro-design-vue'
 import type { ProFormItemType } from 'pro-design-vue'
@@ -8,8 +9,8 @@ import type { ProFormItemType } from 'pro-design-vue'
 const TagPickerField = defineComponent({
   name: 'DemoTagPickerField',
   props: {
-    value: Array as () => string[],
-    onChange: Function as () => ((value: string[]) => void) | undefined,
+    value: Array as PropType<string[]>,
+    onChange: Function as PropType<(value: string[]) => void>,
     readonly: Boolean,
   },
   setup(props) {
@@ -22,7 +23,7 @@ const TagPickerField = defineComponent({
             'div',
             (props.value ?? []).map((v) => h(Tag, { key: v }, () => v)),
           )
-        : h(Select, {
+        : h(Select as any, {
             ...attrs,
             mode: 'multiple',
             value: props.value ?? [],

@@ -8,7 +8,7 @@ const readonly = ref(true)
 const copy = ref(true)
 const autoLine = ref(false)
 const customUi = ref(true)
-const theme = ref<'light' | 'dark'>('light')
+const theme = ref<NonNullable<ProFormProps['readonlyProps']>['theme']>('default')
 
 const readonlyProps = computed<ProFormProps['readonlyProps']>(() => ({
   copy: copy.value,
@@ -121,8 +121,8 @@ const onFinish = async (values: Record<string, any>) => {
     <span>
       theme
       <RadioGroup v-model:value="theme" size="small" style="margin-left: 8px">
-        <RadioButton value="light">light</RadioButton>
-        <RadioButton value="dark">dark</RadioButton>
+        <RadioButton value="default">default</RadioButton>
+        <RadioButton value="custom">custom</RadioButton>
       </RadioGroup>
     </span>
   </Space>

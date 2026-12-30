@@ -8,7 +8,10 @@
     // playground
     "play/main.ts",
     "play/env.d.ts",
-    "play/src/**/*"
+    "play/src/**/*",
+
+    // form examples
+    "docs/examples/form/**/*"
   ],
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",

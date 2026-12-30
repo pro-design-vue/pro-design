@@ -1,5 +1,6 @@
 <script setup lang="tsx">
 import { defineComponent, h, ref } from 'vue'
+import type { PropType } from 'vue'
 import { Input, message } from 'ant-design-vue'
 import {
   ProButton,
@@ -26,7 +27,7 @@ const CustomRemarkEditor = defineComponent({
   name: 'CustomRemarkEditor',
   props: {
     value: String,
-    onChange: Function as () => ((value: string) => void) | undefined,
+    onChange: Function as PropType<(value: string) => void>,
   },
   setup(props) {
     return () =>

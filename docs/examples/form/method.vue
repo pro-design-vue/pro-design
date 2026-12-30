@@ -8,8 +8,7 @@
 <script setup lang="tsx">
 import { sleep } from '@pro-design-vue/utils'
 import { message } from 'ant-design-vue'
-import { ProFormInstance } from 'pro-design-vue'
-import { ProFieldType, ProForm, ProButton, type ProFormItemType } from 'pro-design-vue'
+import { ProFieldType, ProForm, ProButton, type ProFormInstance, type ProFormItemType } from 'pro-design-vue'
 import { useTemplateRef } from 'vue'
 
 const formRef = useTemplateRef<ProFormInstance>('form')
