@@ -129,7 +129,6 @@ const fetchData: ProTableRequest = async (params, sorters, filter) => {
     :max-height="400"
     :search="{
       resetOnSubmit: true,
-      layout: 'horizontal', // 默认就是horizontal
     }"
   >
     <template #toolbarActions>

@@ -16,7 +16,9 @@
 
 ## 异步加载子节点
 
-使用 `load-data` 按需加载子节点：`(record) => Promise<RecordType[]>`，返回子节点数组，组件自动挂到 `children-column-name` 字段并刷新。判定优先级：`isLeaf: true` 或 `row-is-leaf(record)` → 叶子；字段为数组 → 已加载（`[]` 为叶子）；字段为 `undefined` / `null` 且配置 `load-data` → 可懒加载。加载中展开图标为 loading 态且防重复，失败触发 `on-load-error` 并回滚展开态可重试。见 `docs/examples/table/expand-tree-lazy.vue`。
+使用 `load-data` 按需加载子节点：`(record) => Promise<RecordType[]>`，返回子节点数组，组件自动挂到 `children-column-name` 字段并刷新。判定优先级：`isLeaf: true` 或 `row-is-leaf(record)` → 叶子；字段为数组 → 已加载（`[]` 为叶子）；字段为 `undefined` / `null` 且配置 `load-data` → 可懒加载。加载中展开图标为 loading 态且防重复，失败触发 `on-load-error`、回滚展开态（`@expand` 同步触发 `false`）并可重试。见 `docs/examples/table/expand-tree-lazy.vue`。
+
+> 注意：`load-data` 与 Ant Design Vue `Tree.loadData` 同名但契约不同，必须**返回子节点数组**；返回 `undefined` 会开发态告警并按加载失败处理，返回其他非数组值会告警并按空数组处理。
 
 ## 额外展开行
 
@@ -26,7 +28,7 @@
 
 ## 自定义展开图标
 
-内置图标样式由 `expand-icon-type` 控制（`default` 或 `arrow`）；需要完全自定义时，使用 `expand-icon` 属性或 `#expandIcon` 插槽，参数包含 `{ prefixCls, expanded, record, expandable, onExpand }`，在自定义图标的点击事件中调用 `onExpand(record)` 即可触发展开。同名属性优先级高于插槽。
+内置图标样式由 `expand-icon-type` 控制（`default` 或 `arrow`）；需要完全自定义时，使用 `expand-icon` 属性或 `#expandIcon` 插槽，参数包含 `{ prefixCls, expanded, record, expandable, onExpand, loading }`（`loading` 为树形懒加载进行中），在自定义图标的点击事件中调用 `onExpand(record)` 即可触发展开。同名属性优先级高于插槽。
 
 在额外展开行模式下，展开列的位置与尺寸可通过 `expand-icon-column-index`、`expand-column-width`、`expand-fixed` 调整（树形模式下 `expand-icon-column-index` 指定图标所在列索引）；`expand-fixed` 设为 `true` / `left` 且图标列索引为 `0` 时左固定，设为 `true` / `right` 且图标列索引为表格列数时右固定。
 
@@ -65,9 +67,9 @@
 
 ### 插槽
 
-| 名称              | 说明           | 参数                                                    |
-| ----------------- | -------------- | ------------------------------------------------------- |
-| expandedRowRender | 额外的展开行   | `{ record, index, indent, expanded }`                   |
-| expandIcon        | 自定义展开图标 | `{ prefixCls, expanded, record, expandable, onExpand }` |
+| 名称              | 说明           | 参数                                                             |
+| ----------------- | -------------- | ---------------------------------------------------------------- |
+| expandedRowRender | 额外的展开行   | `{ record, index, indent, expanded }`                            |
+| expandIcon        | 自定义展开图标 | `{ prefixCls, expanded, record, expandable, onExpand, loading }` |
 
 > `expandIcon`、`expandedRowRender` 同名属性优先级高于插槽。

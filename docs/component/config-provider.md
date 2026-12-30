@@ -75,6 +75,8 @@ const token = ref({
 | highlightSelectRow | 选中行高亮 | `boolean` |
 | options | 工具栏配置 | `OptionConfig \| false` |
 | pagination | 分页配置 | `TablePaginationConfig` |
+| summaryPosition | 汇总行位置 | `SummaryPosition` |
+| dateFormatter | 日期格式化 | `ProTableDateFormatter` |
 
 **合并规则（2.0 统一）**：`实例显式值（!== undefined）> 全局 table 配置 > 默认值`。其中 `pagination` 是唯一对全局与实例做深合并的字段，`options`（含 `options.search`）与 `sticky` 各字段均按浅覆盖合并；`sticky`、`pagination` 的实例默认值为 `undefined`，因此全局配置（如 `sticky: false`）可正常生效。
 
@@ -82,10 +84,11 @@ const token = ref({
 
 ### form
 
-给 Pro 表单组件设置默认配置。`labelWidth`、`searchText`、`resetText`、`resetOnSubmit` 只在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效；普通 `ProForm` 主要使用 `colon`、`requiredMark`、`validateMessages`、`labelAlign`、`labelCol`、`wrapperCol`。
+给 Pro 表单组件设置默认配置。`labelWidth`、`searchText`、`resetText`、`resetOnSubmit` 只在 `layout-type="QueryFilter"` 或 `ProQueryFilter` 中生效；普通 `ProForm` 主要使用 `layout`、`colon`、`requiredMark`、`validateMessages`、`labelAlign`、`labelCol`、`wrapperCol`。
 
 | 参数 | 说明 | 类型 |
 | --- | ---- | --- |
+| layout | 表单布局，实例值优先；普通 `ProForm` 缺省 `vertical`，`ProQueryFilter` 在无 `queryFilter.layout` 时回退此项（缺省按容器宽度断点响应式） | `FormProps['layout']` |
 | validateMessages | 校验提示文案 | `ValidateMessages` |
 | requiredMark | 必填标记 | `boolean \| 'optional'` |
 | colon | label 后是否显示冒号 | `boolean` |
@@ -98,6 +101,14 @@ const token = ref({
 | wrapperCol | 内容栅格 | `ColProps` |
 
 详细示例见 [ProForm 全局配置](./form.md#全局配置)。
+
+### queryFilter
+
+仅给 `ProQueryFilter`（含 `ProTable` 查询表单）设置默认配置，不影响 `ProForm`。
+
+| 参数 | 说明 | 类型 |
+| --- | ---- | --- |
+| layout | 查询表单布局，实例值优先，其次 `queryFilter.layout`，再回退 `form.layout`；缺省按容器宽度断点响应式（宽屏横向、窄屏竖向），设为 `'vertical'` 时强制全宽度上下布局 | `FormProps['layout']` |
 
 ### modal
 

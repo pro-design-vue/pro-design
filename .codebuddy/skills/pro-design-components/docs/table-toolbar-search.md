@@ -10,7 +10,7 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 按照规范，table 的表单不需要必选参数，点击搜索会触发 `request` 发起一次查询；如需点击重置也发起查询，配置 `search.resetOnSubmit=true`。表单项按 `fieldType` 生成不同类型，详见 [表单配置](form.md#fieldtype-列表)。
 
-`search` 支持 `ProQueryFilter` 的所有属性（[配置项](table.md#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。完整示例：`docs/examples/table/search.vue`。
+`search` 支持 `ProQueryFilter` 的所有属性（[配置项](table.md#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。查询表单默认横向（`layout: 'horizontal'`），按容器宽度断点自动响应式切换（窄容器自动竖向），仅 `search.layout: 'vertical'` 强制全宽度上下布局；详见 `query-filter.md`。完整示例：`docs/examples/table/search.vue`。
 
 ### 自定义查询表单项与自动查询
 

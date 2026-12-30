@@ -526,6 +526,7 @@ form/global-config
 
 | 配置 | 作用 |
 | --- | --- |
+| layout | 表单布局（`ProForm` 默认 `vertical`；`ProQueryFilter` 默认按宽度响应式，设为 `vertical` 强制上下布局） |
 | labelWidth / labelAlign / labelCol / wrapperCol | 标签和栅格布局 |
 | requiredMark / colon | 必填标记与冒号 |
 | resetOnSubmit | 提交后是否重置 |

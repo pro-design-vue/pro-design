@@ -74,6 +74,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | default-cols-number       | 默认显示列数                                                                                                 | `number`                                   | -         |
 | default-form-items-number | 自定义折叠状态下默认显示的表单控件数量，没有设置或小于 0，则显示一行控件；数量大于等于控件数量则隐藏展开按钮 | `number`                                   | -         |
 | preserve                  | 折叠时隐藏的表单项是否保留布局占位，`false` 时隐藏项不占空间                                                 | `boolean`                                  | `true`    |
+| layout                    | 表单布局，默认按容器宽度断点自动在 `horizontal` / `vertical` 间切换；传 `'vertical'` 强制全宽度上下布局       | `'horizontal' \| 'vertical' \| 'inline'`   | `'horizontal'` |
 
 ### Events
 
@@ -106,7 +107,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 
 ### 行为说明
 
-- 内部强制开启 `grid` 与 `gridSubmitter`，强制关闭 `showLoading`；`layout` 由容器宽度断点自动决定（见下方断点规则），用户传入的 `layout` 仅用于选择断点表（`vertical` 走「强制上下布局」表）。
+- 内部强制开启 `grid` 与 `gridSubmitter`，强制关闭 `showLoading`；`layout` 按「实例 > 全局 `queryFilter.layout` > 全局 `form.layout` > `'horizontal'`」回退，实际布局由容器宽度断点自动决定（见下方断点规则，窄容器自动切 `vertical`）；值为 `'vertical'` 时走「强制上下布局」表。
 - `is-key-press-submit` 缺省为 `true`（回车提交）。
 - `submitter="false"` 时表单强制展开，不显示折叠按钮。
 - `search-text` / `reset-text` 未设置时回退全局配置 `form.searchText` / `form.resetText`。

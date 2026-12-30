@@ -386,9 +386,9 @@ table/global-config
 
 | 事件名称 | 说明 | 参数 |
 | --- | --- | --- |
-| bodyRef          | 表格 body 容器 ref                                                 | `Ref<HTMLElement>`                                                                                                                   |
-| rootRef          | 表格根容器 ref                                                     | `Ref<HTMLElement>`                                                                                                                   |
-| paginationRef    | 分页组件 ref                                                       | `Ref<any>`                                                                                                                           |
+| bodyRef          | 表格 body 容器 ref（经 expose 解包后的值）                          | `HTMLDivElement \| null`                                                                                                             |
+| rootRef          | 表格根容器 ref（经 expose 解包后的值）                              | `HTMLDivElement \| null`                                                                                                             |
+| paginationRef    | 分页组件 ref（经 expose 解包后的值）                                | `any`                                                                                                                                |
 
 ### Slots
 

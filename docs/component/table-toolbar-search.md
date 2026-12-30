@@ -15,6 +15,8 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 `search` 支持 `ProQueryFilter` 的所有属性（[配置项](/component/table#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。
 
+查询表单默认横向（`layout: 'horizontal'`），并按**容器宽度断点自动响应式**切换：宽容器横向多行，窄容器自动切为竖向；仅显式设置 `search.layout: 'vertical'` 时强制全宽度上下布局（[断点规则](/component/query-filter#响应式断点规则)）。
+
 ::::demo
 
 table/search

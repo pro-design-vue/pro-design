@@ -152,3 +152,60 @@
 - 实测门禁基线：`typecheck` 3/3、`lint` 0 告警、`test:unit` 573/573（含新增 API 契约基线 9 项）、`test:perf` 21/21、`test:e2e` 4/4、`changeset status` major、`audit --registry=https://registry.npmjs.org --audit-level=critical` 0
 
 > 说明：本报告聚焦 API 设计的合理性与契约正确性；性能优化与架构拆分见 `docs/design/table-architecture-2.0.md`。按项目约定，若据此修改组件文档/示例，需同步 `.codebuddy/skills/pro-design-components` 与 `.agents/skills/pro-design-components` 两处。
+
+---
+
+## 八、2.0 发布前回归测试与修复记录（2026-12-30）
+
+### 8.1 门禁基线
+
+| 检查 | 结果 |
+|---|---|
+| `pnpm typecheck` | 3/3 通过（web / play / node） |
+| `pnpm lint` | 0 error / 0 warning |
+| `pnpm test:unit` | 651/651 通过 |
+| `pnpm test:perf` | 27/27 通过 |
+| `pnpm test:e2e` | 6/6 通过（含悬浮滚动条与固定列对齐、全屏态文档滚动锁定） |
+| `pnpm changeset status` | `pro-design-vue` major |
+| `pnpm audit --registry=https://registry.npmjs.org --audit-level=critical` | 0 critical（65 low/moderate/high 为依赖基线，见 `docs/security/dependency-alert-baseline.md`） |
+| `pnpm -C play build-only` | 通过 |
+
+### 8.2 本轮修复的 API 契约问题（避免发布后变更 API）
+
+| 级别 | 问题 | 修复 |
+|---|---|---|
+| P1 | `ProPage` `heightOffset` 解构默认值 `= 0` 导致全局 `page.heightOffset` 失效（对第六节 P1-4 的回归） | 移除解构默认值，默认落到表达式末尾 `?? 0` |
+| P1 | `ProPage` 布尔 prop `autoContentHeight` 缺省被 Vue 转为 `false`，全局 `page.autoContentHeight` 永不可达 | 解构默认值 `autoContentHeight = undefined`（保留 Vue 3.5 响应式 props 解构，避免 `withDefaults` 禁用响应式解构） |
+| P1 | 树懒加载失败回滚只发 `update:expandedRowKeys` / `expandedRowsChange`，`@expand` 不配对 | `onLoadFailed` 补发 `expand(false, record)`，并补契约断言 |
+| P1 | `loadData` 与 antd `Tree.loadData` 同名但契约不同；返回 `undefined` 被静默转成 `[]` 永久标记叶子 | 开发态告警；`undefined` 视为加载失败（触发 `onLoadError` + 回滚展开态），非数组告警并按空数组处理 |
+| P2 | `ProModalForm` / `ProDrawerForm` 的 `v-model:open` 在 `ref()` 初值 `undefined` 下不回写 | 无条件 `emit('update:open')`，非受控态仍更新内部 `_open` |
+| P2 | `ProModal` 覆盖用户 `style`、`class` 仅兼容字符串；`ProDrawer` `class` 数组/对象退化为 `[object Object]` | `normalizeClass` + `style` 数组合并 |
+| P2 | `RenderExpandIconProps` / `RenderExpandIcon` / `TriggerEventHandler` 未从包入口导出 | 补入 `table/index.ts` 类型导出 |
+| P2 | `ProLayoutProps` 漏 3 个 `defineModel` 属性声明；受控状态矩阵 `Sorters` 漏 `null` | 补齐类型声明与文档 |
+| P1 | `ProQueryFilter` 继承 `antFormProps` 的 `layout: 'vertical'` 默认值，导致 `BREAKPOINTS.vertical` 恒命中、按宽度响应式默认布局从未生效（第二节点 5 的回归） | `queryFilterProps()` 覆写 `layout` 默认 `'horizontal'`；`getSpanConfig` 仅 `layout === 'vertical'` 走强制上下表；移除示例中冗余的 `layout: 'horizontal'` |
+| P1 | `ProConfigProvider` 的 `form` 不支持 `layout` 全局配置；且 `antFormProps` / `queryFilterProps` 的 `layout` 默认值阻塞全局回退 | `form` 增补 `layout?: FormProps['layout']`，两处 `layout` 默认值改为 `undefined`，`BaseForm` / `QueryFilter` 按「实例 > 全局 > 默认」回退 |
+| P1 | 查询表单需要独立于 `ProForm` 的全局布局配置 | `ProConfigProvider` 增补 `queryFilter?: { layout?: FormProps['layout'] }`，经 context 下发；`QueryFilter` 按「实例 > `queryFilter.layout` > `form.layout` > 响应式默认」回退，不透传 Pro 独有字段给 antd ConfigProvider |
+
+新增回归测试：`api-contract-2.0.test.ts` +6 项（全局 `heightOffset`、浮层表单 `v-model:open`、class/style 合并、查询表单默认横向与宽度响应式、全局 `form.layout` 与实例优先、全局 `queryFilter.layout` 优先级与隔离性），`tree-lazy-load.test.ts` +1 项（`loadData` 返回 `undefined`）+ 失败回滚 `@expand` 成对断言。文档与两处 skill 已同步。
+
+### 8.3 本轮修复的性能热路径
+
+| 级别 | 问题 | 修复 |
+|---|---|---|
+| P0 | 悬浮滚动条 `XScroll`/`YScroll` 每次滚动无条件写 `thumbStyle` 触发重渲染与重复 class 写入 | 几何未变化跳过样式赋值；仅在进入滚动态时写 class |
+| P1 | `config-provider` 主题切换 `disable-transitions` 在 View Transition 失败/卸载时可能永久残留，rAF 未取消 | `try/finally` + `finished.catch` + `onBeforeUnmount` 清理 |
+| P1 | `counter` 每次 `start/reset` 新建 `useTransition` 且旧 watcher 不停 | `effectScope` 管理，重启前停止旧作用域，随组件卸载自动停止 |
+| P1 | `ProModal` 关闭态仍常驻 `document.body` `ResizeObserver` | `useResizeObserver` 目标改为 `computed(() => openModel.value ? document.body : null)` |
+| P1 | `remoteQuery` 每次请求全量 `JSON.stringify` 5 个查询源 | `watchRequestKeyChange` 改为按源独立 watch，仅序列化实际变化的源 |
+| P1 | 树懒加载 `v-model:dataSource` 回流触发第二次全量 `triggerRef` | `emitDataSourceChange` 增补 `skipSelfTrigger` 标记，区分自写回与编辑原地更新 |
+| P2 | `layout.vue` 滚动监听、`useProTableHeight.ts` window resize 未节流 | `useScroll` 16ms 节流；resize 100ms 节流并在卸载时清理 timer |
+| P2 | `Summary/Declarative.tsx` 对畸形 `rows`/`cells` 缺少校验 | 校验数组类型并开发态告警，畸形配置降级为空而不抛错 |
+
+### 8.4 遗留风险收敛结论（2.0 发布前全部处理）
+
+1. **Form 大表单输入 O(n)**：经 `form-core.perf.test.ts` 新增护栏验证，静态项与动态函数 props 均只追踪其实际读取的字段（Vue 精准依赖 + `createFieldModelValue`），改一个字段与总字段数无关；无需破坏 `runFunction(fn, formData)` 的 API 签名。
+2. **树懒加载 O(N) 重建**：`writeChildrenByIndexs` 已结构共享，50k 根节点写回实测 ~0.23ms；本轮消除 `v-model:dataSource` 回流导致的第二次全量 `triggerRef`；新增 `perf-guard.perf.test.ts` 量化护栏。单次展开仍会触发一次下游全量索引重建（属可接受的线性成本，无数量级退化）。
+3. **`requestKey` 全量序列化**：已按源独立序列化，并由护栏断言大 `params` 未变时仅序列化变化源。
+4. **未节流监听**：已加节流并在卸载时清理，不影响 RO 宽度即时响应。
+5. **性能护栏缺口**：新增 `perf-guard.perf.test.ts`（树懒加载写回、requestKey 按源序列化、thumb 几何幂等）+ `form-core.perf.test.ts` 动态函数依赖收窄基准，覆盖此前未测的新特性热路径。
+6. **健壮性**：`Summary/Declarative.tsx` 已补齐校验与告警（`TEST_REPORT.md` #2 关闭）。
