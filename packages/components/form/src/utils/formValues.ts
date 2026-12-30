@@ -10,10 +10,7 @@ const isPlainRecord = (value: any): value is Record<string, any> =>
   isObject(value) && !dayjs.isDayjs(value) && !value._isAMomentObject
 
 /** 对比前后两份表单值，返回发生变化的字段路径（结构对齐 antd Form 的 changedValues） */
-export function diffFormValues<T extends Record<string, any>>(
-  prev: T,
-  next: T,
-): Partial<T> {
+export function diffFormValues<T extends Record<string, any>>(prev: T, next: T): Partial<T> {
   const changed: Record<string, any> = {}
   const keys = new Set([...Object.keys(prev ?? {}), ...Object.keys(next ?? {})])
   keys.forEach((key) => {

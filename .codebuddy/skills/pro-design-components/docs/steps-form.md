@@ -14,14 +14,14 @@
 
 ### Events
 
-| 事件名         | 说明                                       | 类型                                          |
-| -------------- | ------------------------------------------ | --------------------------------------------- |
-| current-change | current 发生改变的事件                     | `(current: number) => void`                   |
-| finish         | 最后一步提交成功触发，返回 `true` 自动重置 | `(values: T) => Promise<void \| boolean>`     |
-| init           | 表单初始化后回调事件                       | `(values, action: ProFormActionType) => void` |
-| reset          | 点击重置按钮的回调                         | `(formData: T) => void`                       |
-| finish-failed  | 提交或校验失败后回调，参数为原始错误       | `(error: any) => void`                        |
+| 事件名         | 说明                                       | 类型                                             |
+| -------------- | ------------------------------------------ | ------------------------------------------------ |
+| current-change | current 发生改变的事件                     | `(current: number) => void`                      |
+| finish         | 最后一步提交成功触发，返回 `true` 自动重置 | `(values: T) => Promise<void \| boolean>`        |
+| init           | 表单初始化后回调事件                       | `(values, action: ProFormActionType) => void`    |
+| reset          | 点击重置按钮的回调                         | `(formData: T) => void`                          |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误       | `(error: any) => void`                           |
 | values-change  | 字段值变化时的回调                         | `(changedValues: Partial<T>, values: T) => void` |
-| loading-change | 加载动画变化后的回调                       | `(loading: boolean) => void`                  |
+| loading-change | 加载动画变化后的回调                       | `(loading: boolean) => void`                     |
 
 `submitter` 插槽与 `submitter.render` 均支持自定义按钮区（参数 `{ props, action, defaultDoms }`），`submitter.render === false` 隐藏内置按钮。

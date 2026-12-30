@@ -26,10 +26,7 @@ const items: ProFormItemType[] = [
 ]
 
 // values-change 经 200ms 防抖后回调变更字段与全量值
-const onValuesChange = (
-  changed: Record<string, any>,
-  values: Record<string, any>,
-) => {
+const onValuesChange = (changed: Record<string, any>, values: Record<string, any>) => {
   changedValues.value = changed
   currentValues.value = values
   pushLog('values-change')

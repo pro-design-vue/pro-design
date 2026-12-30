@@ -42,15 +42,15 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 
 ### Events
 
-| 事件名         | 说明                                               | 类型                                          |
-| -------------- | -------------------------------------------------- | --------------------------------------------- |
-| finish         | 提交表单且数据验证成功后回调                       | `(values: T) => Promise<void>`                |
-| finish-failed  | 提交或校验失败后回调，参数为原始错误               | `(error: any) => void`                        |
-| reset          | 点击重置按钮的回调                                 | `(formData: T) => void`                       |
-| init           | 表单初始化后回调事件                               | `(values, action: ProFormActionType) => void` |
+| 事件名         | 说明                                                     | 类型                                          |
+| -------------- | -------------------------------------------------------- | --------------------------------------------- |
+| finish         | 提交表单且数据验证成功后回调                             | `(values: T) => Promise<void>`                |
+| finish-failed  | 提交或校验失败后回调，参数为原始错误                     | `(error: any) => void`                        |
+| reset          | 点击重置按钮的回调                                       | `(formData: T) => void`                       |
+| init           | 表单初始化后回调事件                                     | `(values, action: ProFormActionType) => void` |
 | values-change  | 表单字段值变化时的回调，200ms 防抖后返回变更字段与全量值 | `(changedValues, values) => void`             |
-| loading-change | 加载动画变化后的回调                               | `(loading: boolean) => void`                  |
-| open-change    | 浮层打开关闭后的回调（模态表单有效）               | `(open: boolean) => void`                     |
+| loading-change | 加载动画变化后的回调                                     | `(loading: boolean) => void`                  |
+| open-change    | 浮层打开关闭后的回调（模态表单有效）                     | `(open: boolean) => void`                     |
 
 ### Exposes (ProFormActionType)
 

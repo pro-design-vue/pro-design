@@ -107,10 +107,12 @@ test('onValuesChange 防抖与 expose 方法在组件上可用', async () => {
   const changes: any[] = []
   const form = await mountForm({
     props: {
-      items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+      items: [
+        { name: 'name', title: '姓名' },
+        { name: 'age', title: '年龄' },
+      ],
       initialValues: { name: 'Tom', age: 18 },
-      onValuesChange: (changedValues: any, values: any) =>
-        changes.push([changedValues, values]),
+      onValuesChange: (changedValues: any, values: any) => changes.push([changedValues, values]),
     },
   })
 
