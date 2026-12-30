@@ -12,6 +12,7 @@ import {
   onBeforeUnmount,
   isReactive,
   toRef,
+  nextTick,
 } from 'vue'
 
 import { useProvideEditable } from '../../hooks/useEditable'
@@ -155,7 +156,19 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const rawData = shallowRef<DefaultRecordType[]>([])
   const rawColumns = shallowRef<ColumnType[]>([])
 
-  const emitDataSourceChange = (data: DefaultRecordType[]) => {
+  // 树懒加载等已替换 rawData.value 的场景，v-model:dataSource 回流同一数组时无需再次
+  // triggerRef（否则会重复触发全量 useKVMap/useFlattenRecords/useCal 重建）；
+  // 编辑保存原地修改行对象仍走 triggerRef 契约。
+  let selfTriggerSkippedData: DefaultRecordType[] | undefined
+  const emitDataSourceChange = (data: DefaultRecordType[], skipSelfTrigger = false) => {
+    if (skipSelfTrigger) {
+      selfTriggerSkippedData = data
+      nextTick(() => {
+        if (selfTriggerSkippedData === data) selfTriggerSkippedData = undefined
+      })
+    } else {
+      selfTriggerSkippedData = undefined
+    }
     emit('data-change', data)
     emit('update:dataSource', data)
   }
@@ -173,7 +186,10 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
           // The table emits its internal data through v-model:dataSource. Writing that same
           // array back is not an external change, so the editing state has to be kept.
           if (toRaw(source) === rawData.value) {
-            triggerRef(rawData)
+            if (source !== selfTriggerSkippedData) {
+              triggerRef(rawData)
+            }
+            selfTriggerSkippedData = undefined
             return
           }
           // 浅拷贝数组以隔离外部增删行；行对象在编辑链路中始终按行不可变替换，
@@ -245,13 +261,14 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     childrenColumnName,
     getIndexsByKey,
     emitDataSourceChange,
-    onLoadFailed: (key) => {
+    onLoadFailed: (key, record) => {
       if (!expandedRowKeys.value.has(key)) return
       if (props.expandedRowKeys === undefined) {
         defaultExpandedRowKeys.value = defaultExpandedRowKeys.value.filter((k) => k !== key)
       }
       const keys = [...expandedRowKeys.value].filter((k) => k !== key)
       emit('update:expandedRowKeys', keys)
+      emit('expand', false, record)
       emit('expandedRowsChange', keys)
     },
   })

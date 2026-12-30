@@ -4,6 +4,7 @@
 import { shallowRef, onBeforeUnmount } from 'vue'
 import type { ComputedRef, ShallowRef } from 'vue'
 import type { DefaultRecordType, Key, ProTableProps } from '../../components/interface'
+import devWarning from '../../utils/devWarning'
 import { getRowLoadState, writeChildrenByIndexs } from '../../utils/treeLazyLoad'
 
 export interface UseTreeLazyLoadOptions {
@@ -11,7 +12,7 @@ export interface UseTreeLazyLoadOptions {
   rawData: ShallowRef<DefaultRecordType[]>
   childrenColumnName: ComputedRef<string>
   getIndexsByKey: (key: Key) => number[] | undefined
-  emitDataSourceChange: (data: DefaultRecordType[]) => void
+  emitDataSourceChange: (data: DefaultRecordType[], skipSelfTrigger?: boolean) => void
   onLoadFailed?: (key: Key, record: DefaultRecordType) => void
 }
 
@@ -55,6 +56,28 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
       if (!unmounted) setLoading(key, false)
     }
     if (unmounted) return
+    if (children === undefined) {
+      devWarning(
+        false,
+        'loadData',
+        '`loadData` 必须返回子节点数组；返回 undefined 会被视为加载失败并回滚展开态。',
+      )
+      try {
+        props.onLoadError?.(new Error('`loadData` must return an array of children'), record)
+      } catch {
+        // 隔离用户回调异常，避免阻断展开态回滚
+      } finally {
+        options.onLoadFailed?.(key, record)
+      }
+      return
+    }
+    if (!Array.isArray(children)) {
+      devWarning(
+        false,
+        'loadData',
+        '`loadData` 必须返回子节点数组，非数组返回值已按空数组处理。',
+      )
+    }
     const indexs = getIndexsByKey(key)
     if (!indexs || indexs.length === 0) return
     const nextData = writeChildrenByIndexs(
@@ -65,7 +88,7 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
     )
     if (nextData === rawData.value) return
     rawData.value = nextData
-    emitDataSourceChange(nextData)
+    emitDataSourceChange(nextData, true)
   }
 
   return { loadingKeys, isLazyLoading, loadChildren }

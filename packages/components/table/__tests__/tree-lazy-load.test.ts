@@ -558,6 +558,7 @@ describe('ProTable 树形异步加载（组件级）', () => {
   it('加载失败回滚展开态：最终 emit 的 key 列表不含失败 key 且图标恢复折叠', async () => {
     const updateEvents: any[] = []
     const changeEvents: any[] = []
+    const expandEvents: any[] = []
     let calls = 0
     const table = mountTable({
       props: {
@@ -572,6 +573,7 @@ describe('ProTable 树形异步加载（组件级）', () => {
           throw new Error('fail')
         },
         'onUpdate:expandedRowKeys': (keys: any[]) => updateEvents.push(keys),
+        onExpand: (expanded: boolean, record: any) => expandEvents.push([expanded, record.id]),
         onExpandedRowsChange: (keys: any[]) => changeEvents.push(keys),
       },
     })
@@ -587,6 +589,7 @@ describe('ProTable 树形异步加载（组件级）', () => {
     assert.equal(calls, 1)
     assert.deepEqual(updateEvents, [[1], []])
     assert.deepEqual(changeEvents, [[1], []])
+    assert.deepEqual(expandEvents, [[true, 1], [false, 1]], '失败回滚时 @expand 应成对触发')
     const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
     assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
     assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-expanded'), false)
@@ -683,6 +686,36 @@ describe('ProTable 树形异步加载（组件级）', () => {
     // 失败回滚不应再产生额外的 update:expandedRowKeys / expandedRowsChange
     assert.deepEqual(updateEvents, [[1]])
     assert.deepEqual(changeEvents, [[1]])
+    table.unmount()
+  })
+
+  it('loadData 返回 undefined 时视为加载失败并回滚展开态，不把节点永久标记为叶子', async () => {
+    let onLoadErrorCalls = 0
+    const expandEvents: any[] = []
+    const table = mountTable({
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name' }],
+        dataSource: [{ id: 1, name: '根节点' }],
+        rowKey: 'id',
+        pagination: false,
+        search: false,
+        toolBar: false,
+        loadData: async () => undefined,
+        onLoadError: () => onLoadErrorCalls++,
+        onExpand: (expanded: boolean, record: any) => expandEvents.push([expanded, record.id]),
+      },
+    })
+    await table.settle()
+    const icon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    icon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await table.settle(8)
+    await new Promise((r) => setTimeout(r, 30))
+    await table.settle()
+
+    assert.equal(onLoadErrorCalls, 1)
+    assert.deepEqual(expandEvents, [[true, 1], [false, 1]])
+    const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
+    assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
     table.unmount()
   })
 })
