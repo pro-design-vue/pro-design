@@ -339,7 +339,7 @@ const fetchDetail = async (params: Record<string, any>) => {
 
 ## 值转换
 
-`convertValue` 回显前置转换；`transform` 提交时转换：返回基本类型替换原值，返回对象则用对象键值替换原字段。表单级 `dateFormatter`（`string`/`number`/`false`）控制日期提交格式，`omitNil` 剔除空值字段。完整示例见 `docs/examples/form/value-transform.vue`。
+`convertValue` 回显前置转换；`transform` 提交时转换：返回基本类型替换原值，返回对象则用对象键值替换原字段。表单级 `dateFormatter`（`string`/`number`/`false`/自定义 dayjs 格式串/函数）控制日期提交格式，`omitNil` 剔除空值字段。`syncToUrl` 同步表单值与 URL 查询参数（默认关闭，支持函数自定义 get/set、`syncToUrlAsImportant`、`extraUrlParams`）。完整示例见 `docs/examples/form/value-transform.vue` 与 `docs/examples/form/sync-to-url.vue`。
 
 ```vue
 <script setup lang="ts">
@@ -370,6 +370,29 @@ const items: ProFormItemType[] = [
 
 <template>
   <ProForm :items="items" date-formatter="string" :omit-nil="true" />
+</template>
+```
+
+`dateFormatter` 也支持自定义格式串与函数；`syncToUrl` 可把表单值同步到 URL 查询参数：
+
+```vue
+<script setup lang="ts">
+import { ProForm } from 'pro-design-vue'
+
+const syncToUrl = (values: Record<string, any>, type: 'get' | 'set') => ({
+  ...values,
+  age: type === 'get' ? Number(values.age) : String(values.age),
+})
+</script>
+
+<template>
+  <ProForm
+    :items="[{ name: 'age', title: '年龄', fieldType: 'digit' }]"
+    date-formatter="YYYY/MM/DD"
+    :sync-to-url="syncToUrl"
+    sync-to-url-as-important
+    :extra-url-params="{ page: 1 }"
+  />
 </template>
 ```
 
@@ -604,6 +627,36 @@ const formItems: ProFormItemType[] = [
 </template>
 ```
 
+### registerField 全局注册自定义字段
+
+局部自定义用 `renderFormItem`；跨表单复用时用 `registerField(type, Component)` 全局注册，卸载时用 `unregisterField` 注销。完整示例见 `docs/examples/form/register-field.vue`。
+
+```ts
+import { defineComponent, h, useAttrs } from 'vue'
+import { Form } from 'ant-design-vue'
+import { registerField, unregisterField } from 'pro-design-vue'
+
+const MyField = defineComponent({
+  props: { value: String, onChange: Function },
+  setup(props) {
+    const attrs = useAttrs()
+    const ctx = Form.useInjectFormItemContext()
+    return () =>
+      h('input', {
+        ...attrs,
+        value: props.value,
+        onInput: (e) => {
+          props.onChange?.(e.target.value)
+          ctx.onFieldChange()
+        },
+      })
+  },
+})
+
+registerField('my-field', MyField)
+// 卸载时：unregisterField('my-field')
+```
+
 ## 动态表单列表
 
 FormList 的增删复制配置放在对应表单项的 `fieldProps`，子项放在 `children`。行内字段的 `valueEnum`、`options` 等函数可拿到 `rowData`；`params` 收到完整 `formData`，`request(params, index)` 的第二个参数是行索引。
@@ -697,6 +750,32 @@ const formItems: ProFormItemType[] = [
 
 <template>
   <ProForm :items="formItems" layout="vertical" />
+</template>
+```
+
+### FormList actionRef
+
+`fieldProps.actionRef` 暴露 `get` / `getList` / `add` / `remove` / `move`。因 `items` 经过 Vue 响应式代理会解包 Vue Ref，请使用回调或 `{ current }` 对象形式。完整示例见 `docs/examples/form/list-action-ref.vue`。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button, ProForm, type ListActionType } from 'pro-design-vue'
+
+const actionRef = ref<ListActionType>()
+</script>
+
+<template>
+  <Button @click="actionRef?.add({ name: '新成员' })">新增</Button>
+  <Button @click="actionRef?.move(0, 2)">移动</Button>
+  <ProForm
+    :items="[{
+      name: 'users',
+      fieldType: 'formList',
+      children: [{ name: 'name', title: '姓名' }],
+      fieldProps: { actionRef: (action: ListActionType) => (actionRef.value = action) },
+    }]"
+  />
 </template>
 ```
 
