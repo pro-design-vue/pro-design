@@ -16,6 +16,7 @@ import type {
   SpaceProps,
 } from 'ant-design-vue'
 import type { Ref, VNode } from 'vue'
+import type { SyncToUrlType } from './utils/syncToUrl'
 
 export type Theme = 'default' | 'custom'
 export type Entity = Record<string, any>
@@ -194,6 +195,15 @@ export type CommonFormProps<T = Entity, U = Record<string, any>, FieldType = 'te
    */
   dateFormatter?:
     string | ((value: dayjs.Dayjs, fieldType: `${ProFieldType}`) => string | number) | false
+  /**
+   * @name 同步表单值到 URL 查询参数
+   * @description 默认关闭；为 true 时直接读写 URL 字符串，传函数可自定义 get/set 类型转换
+   */
+  syncToUrl?: SyncToUrlType
+  /** syncToUrl 开启时，回显是否以 URL 参数为主，默认 false */
+  syncToUrlAsImportant?: boolean
+  /** 同步到 URL 时附带的额外参数 */
+  extraUrlParams?: Entity
   initialValues?: T
   /**
    * @name 发起网络请求的参数

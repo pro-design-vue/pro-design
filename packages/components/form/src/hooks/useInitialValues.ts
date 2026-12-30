@@ -10,11 +10,17 @@ import type { ProFormPropsType, Entity } from '../type'
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { FETCH_ABORTED, useFetchData } from './useFetchData'
 import { merge } from '@pro-design-vue/utils'
+import { readUrlValues } from '../utils/syncToUrl'
 
 export const useInitialValues = (props: ProFormPropsType) => {
   const hasInitial = ref(true)
   const requestLoading = ref(false)
-  const initialValues = shallowRef<Entity>({ ...props.initialValues })
+  const urlValues = readUrlValues(props.syncToUrl)
+  const initialValues = shallowRef<Entity>(
+    props.syncToUrlAsImportant
+      ? merge({}, props.initialValues, urlValues)
+      : merge({}, urlValues, props.initialValues),
+  )
   const fetchData = useFetchData({ request: props.request })
   let unmounted = false
 

@@ -44,6 +44,7 @@ import FormSubmitter from '../components/FormSubmitter'
 import transformer from '../utils/transformer'
 import { createDateFormatterMap } from '../utils/dateFormatter'
 import type { DateFormatterMap } from '../utils/dateFormatter'
+import { writeUrlValues } from '../utils/syncToUrl'
 
 const FORM_PROPS_EXCLUDE_KEYS = [
   'colProps',
@@ -63,6 +64,9 @@ const FORM_PROPS_EXCLUDE_KEYS = [
   'rowProps',
   'dateFormatter',
   'autoFocusFirstInput',
+  'syncToUrl',
+  'syncToUrlAsImportant',
+  'extraUrlParams',
   'params',
   'readonly',
   'readonlyProps',
@@ -193,16 +197,20 @@ export default defineComponent({
       )
 
     const onValuesChange = debounce(() => {
-      if (!props.onValuesChange) return
       const currentValues = cloneFormValues(formData.value)
       const changedValues = diffFormValues(lastValues.value, currentValues)
       lastValues.value = currentValues
-      props.onValuesChange(submitValue(changedValues), submitValue(currentValues))
+      if (props.syncToUrl) {
+        writeUrlValues(props.syncToUrl, submitValue(currentValues), props.extraUrlParams)
+      }
+      if (props.onValuesChange) {
+        props.onValuesChange(submitValue(changedValues), submitValue(currentValues))
+      }
     }, 200)
     onUnmounted(() => onValuesChange.cancel())
 
     const onFinish = async () => {
-      if (!props.onFinish) return
+      if (!props.onFinish && !props.syncToUrl) return
       if (props.submitOnLoading) {
         if (loading.value) return
         setLoading(true)
@@ -211,7 +219,10 @@ export default defineComponent({
       let submitError: unknown
       try {
         const finalValues = submitValue(cloneFormValues(formData.value))
-        await props.onFinish(finalValues)
+        if (props.syncToUrl) {
+          writeUrlValues(props.syncToUrl, finalValues, props.extraUrlParams)
+        }
+        await props.onFinish?.(finalValues)
       } catch (error) {
         submitError = error
         console.error('[ProForm] onFinish failed:', error)

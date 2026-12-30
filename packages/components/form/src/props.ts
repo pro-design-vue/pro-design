@@ -160,6 +160,18 @@ export const baseFormProps = () => ({
     type: Boolean,
     default: false,
   },
+  syncToUrl: {
+    type: [Boolean, Function] as PropType<ProFormPropsType['syncToUrl']>,
+    default: false,
+  },
+  syncToUrlAsImportant: {
+    type: Boolean,
+    default: false,
+  },
+  extraUrlParams: {
+    type: Object as PropType<ProFormPropsType['extraUrlParams']>,
+    default: undefined,
+  },
   params: {
     type: Object as PropType<ProFormPropsType['params']>,
   },

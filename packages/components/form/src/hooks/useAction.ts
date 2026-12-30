@@ -15,6 +15,7 @@ import { cloneDeep, get, isObject, merge, set, isNil, isValidElement } from '@pr
 import covertFormName from '../utils/namePath'
 import { conversionDateValue } from '../utils/dateFormatter'
 import type { DateFormatterMap, DateFormatterType } from '../utils/dateFormatter'
+import { writeUrlValues } from '../utils/syncToUrl'
 
 export const formatSubmitValues = (
   values: any,
@@ -329,7 +330,11 @@ export function useAction({
     formDataVersion.value++
     Promise.resolve().then(() => {
       hasInitial.value = false
-      onReset?.(submitValue(formData.value))
+      const resetValues = submitValue(formData.value)
+      if (props.syncToUrl) {
+        writeUrlValues(props.syncToUrl, resetValues, props.extraUrlParams)
+      }
+      onReset?.(resetValues)
     })
   }
 

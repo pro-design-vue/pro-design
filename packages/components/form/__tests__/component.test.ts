@@ -284,3 +284,71 @@ test('dateFormatter 决定提交值中的日期格式', async () => {
     }
   }
 })
+
+test('syncToUrl 从 URL 回显并在提交时写回查询参数', async () => {
+  const setUrl = (search: string) => window.history.replaceState({}, '', `/${search}`)
+  try {
+    setUrl('?name=Tom')
+    const finished: any[] = []
+    const form = await mountForm({
+      props: {
+        syncToUrl: true,
+        items: [{ name: 'name', title: '姓名' }, { name: 'age', title: '年龄' }],
+        initialValues: { name: 'Default', age: 18 },
+        onFinish: async (values: any) => finished.push(values),
+      },
+    })
+    try {
+      await form.settle()
+      assert.equal(
+        form.formRef.value.getFieldValue('name'),
+        'Default',
+        '默认 initialValues 优先于 URL 参数',
+      )
+      const input = form.host.querySelector('input.ant-input') as HTMLInputElement
+      input.value = 'Jerry'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await form.settle(260)
+      assert.equal(new URLSearchParams(window.location.search).get('name'), 'Jerry')
+      await form.clickButton('提交')
+      await form.settle(20)
+      assert.deepEqual(finished[0], { name: 'Jerry', age: 18 })
+    } finally {
+      form.unmount()
+    }
+  } finally {
+    setUrl('')
+  }
+})
+
+test('syncToUrl 函数形式与 syncToUrlAsImportant 优先级', async () => {
+  const setUrl = (search: string) => window.history.replaceState({}, '', `/${search}`)
+  try {
+    setUrl('?age=30')
+    const form = await mountForm({
+      props: {
+        syncToUrl: (values: any, type: 'get' | 'set') => ({
+          ...values,
+          age: type === 'get' ? Number(values.age) : String(values.age),
+        }),
+        syncToUrlAsImportant: true,
+        extraUrlParams: { page: 1 },
+        items: [{ name: 'age', title: '年龄' }],
+        initialValues: { age: 18 },
+      },
+    })
+    try {
+      await form.settle()
+      assert.equal(form.formRef.value.getFieldValue('age'), 30, 'URL 参数应优先且转换为数字')
+      await form.clickButton('提交')
+      await form.settle(20)
+      const params = new URLSearchParams(window.location.search)
+      assert.equal(params.get('age'), '30')
+      assert.equal(params.get('page'), '1')
+    } finally {
+      form.unmount()
+    }
+  } finally {
+    setUrl('')
+  }
+})
