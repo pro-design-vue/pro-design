@@ -14,7 +14,8 @@ const syncToUrl = computed<ProFormProps['syncToUrl']>(() =>
     : (values, type) => ({
         ...values,
         // URL 只存字符串，读取时转回数字
-        age: type === 'get' ? (values.age ? Number(values.age) : undefined) : String(values.age ?? ''),
+        age:
+          type === 'get' ? (values.age ? Number(values.age) : undefined) : String(values.age ?? ''),
       }),
 )
 
@@ -40,9 +41,7 @@ const onFinish = async (values: Record<string, any>) => {
         <RadioButton value="fn">自定义 get/set 转换</RadioButton>
       </RadioGroup>
     </span>
-    <span>
-      syncToUrlAsImportant <Switch v-model:checked="important" size="small" />
-    </span>
+    <span> syncToUrlAsImportant <Switch v-model:checked="important" size="small" /> </span>
   </Space>
   <p style="margin: 0 0 12px; font-size: 12px; opacity: 0.7">
     修改字段或提交后观察浏览器地址栏；extraUrlParams 会附带 <code>page=1</code>。自定义转换模式下

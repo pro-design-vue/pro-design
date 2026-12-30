@@ -54,8 +54,14 @@ const items: ProFormItemType[] = [
     initialValue: 'alice',
     options: (formData) =>
       formData.priority === 1
-        ? [{ label: 'Alice（高优先级）', value: 'alice' }, { label: 'Bob', value: 'bob' }]
-        : [{ label: 'Bob', value: 'bob' }, { label: 'Carol', value: 'carol' }],
+        ? [
+            { label: 'Alice（高优先级）', value: 'alice' },
+            { label: 'Bob', value: 'bob' },
+          ]
+        : [
+            { label: 'Bob', value: 'bob' },
+            { label: 'Carol', value: 'carol' },
+          ],
     width: 'md',
   },
   {
@@ -93,9 +99,7 @@ const items: ProFormItemType[] = [
     title: '级联选择 cascader',
     fieldType: 'cascader',
     initialValue: ['zj', 'hz'],
-    options: [
-      { label: '浙江', value: 'zj', children: [{ label: '杭州', value: 'hz' }] },
-    ],
+    options: [{ label: '浙江', value: 'zj', children: [{ label: '杭州', value: 'hz' }] }],
     width: 'md',
   },
 ]

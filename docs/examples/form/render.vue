@@ -149,7 +149,9 @@ const handleFinish = async (val) => {
     </template>
     <template #custom-render-slot="{ formData, defaultDom }">
       <div style="padding: 8px; border: 1px dashed #52c41a; border-radius: 6px">
-        <div style="font-size: 12px; opacity: 0.7">插槽 render：{{ formData.name || '未填写' }}</div>
+        <div style="font-size: 12px; opacity: 0.7">
+          插槽 render：{{ formData.name || '未填写' }}
+        </div>
         <component :is="defaultDom" />
       </div>
     </template>

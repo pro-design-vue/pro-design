@@ -18,7 +18,10 @@ const TagPickerField = defineComponent({
     const options = ['Vue', 'React', 'Angular', 'Svelte']
     return () =>
       props.readonly
-        ? h('div', (props.value ?? []).map((v) => h(Tag, { key: v }, () => v)))
+        ? h(
+            'div',
+            (props.value ?? []).map((v) => h(Tag, { key: v }, () => v)),
+          )
         : h(Select, {
             ...attrs,
             mode: 'multiple',

@@ -769,12 +769,14 @@ const actionRef = ref<ListActionType>()
   <Button @click="actionRef?.add({ name: '新成员' })">新增</Button>
   <Button @click="actionRef?.move(0, 2)">移动</Button>
   <ProForm
-    :items="[{
-      name: 'users',
-      fieldType: 'formList',
-      children: [{ name: 'name', title: '姓名' }],
-      fieldProps: { actionRef: (action: ListActionType) => (actionRef.value = action) },
-    }]"
+    :items="[
+      {
+        name: 'users',
+        fieldType: 'formList',
+        children: [{ name: 'name', title: '姓名' }],
+        fieldProps: { actionRef: (action: ListActionType) => (actionRef.value = action) },
+      },
+    ]"
   />
 </template>
 ```
