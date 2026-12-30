@@ -429,7 +429,10 @@ describe('2.0 API 契约修复', () => {
     }
 
     assert.match(
-      await renderWithConfig({ form: { layout: 'vertical' }, queryFilter: { layout: 'horizontal' } }, ProQueryFilter),
+      await renderWithConfig(
+        { form: { layout: 'vertical' }, queryFilter: { layout: 'horizontal' } },
+        ProQueryFilter,
+      ),
       /ant-form-horizontal/,
       'queryFilter.layout 应覆盖 form.layout',
     )

@@ -165,9 +165,7 @@ ConfigProvider.config({
     :prefixCls
     :theme="mergerTheme"
     :componentSize
-    :form="
-      omit(form ?? {}, ['resetOnSubmit', 'labelWidth', 'resetText', 'searchText', 'layout'])
-    "
+    :form="omit(form ?? {}, ['resetOnSubmit', 'labelWidth', 'resetText', 'searchText', 'layout'])"
   >
     <App v-bind="app">
       <ConfigProviderContainer

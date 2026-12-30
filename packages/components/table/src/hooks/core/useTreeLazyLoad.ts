@@ -72,11 +72,7 @@ export const useTreeLazyLoad = (options: UseTreeLazyLoadOptions) => {
       return
     }
     if (!Array.isArray(children)) {
-      devWarning(
-        false,
-        'loadData',
-        '`loadData` 必须返回子节点数组，非数组返回值已按空数组处理。',
-      )
+      devWarning(false, 'loadData', '`loadData` 必须返回子节点数组，非数组返回值已按空数组处理。')
     }
     const indexs = getIndexsByKey(key)
     if (!indexs || indexs.length === 0) return

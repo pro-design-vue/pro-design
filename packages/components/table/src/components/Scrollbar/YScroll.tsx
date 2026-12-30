@@ -58,15 +58,10 @@ export default defineComponent({
       const height = size > 0 ? `${size}px` : ''
       const top = size > 0 ? `${offset}px` : ''
       const prev = thumbStyle.value
-      if (
-        prev.display === display &&
-        (prev.height ?? '') === height &&
-        (prev.top ?? '') === top
-      ) {
+      if (prev.display === display && (prev.height ?? '') === height && (prev.top ?? '') === top) {
         return
       }
-      thumbStyle.value =
-        size > 0 ? { display: 'block', height, top } : { display: 'none' }
+      thumbStyle.value = size > 0 ? { display: 'block', height, top } : { display: 'none' }
     }
 
     let dragging = false

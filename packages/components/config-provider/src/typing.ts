@@ -6,7 +6,12 @@
  * @Description:
  */
 import type { AliasToken } from 'ant-design-vue/es/theme/interface'
-import type { ColProps, ConfigProviderProps, FormProps, NotificationPlacement } from 'ant-design-vue'
+import type {
+  ColProps,
+  ConfigProviderProps,
+  FormProps,
+  NotificationPlacement,
+} from 'ant-design-vue'
 import type { IntlType } from './intl'
 import type { ValidateMessages, FormLabelAlign } from 'ant-design-vue/es/form/interface'
 import type {

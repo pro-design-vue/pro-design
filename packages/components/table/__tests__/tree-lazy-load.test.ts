@@ -589,7 +589,14 @@ describe('ProTable 树形异步加载（组件级）', () => {
     assert.equal(calls, 1)
     assert.deepEqual(updateEvents, [[1], []])
     assert.deepEqual(changeEvents, [[1], []])
-    assert.deepEqual(expandEvents, [[true, 1], [false, 1]], '失败回滚时 @expand 应成对触发')
+    assert.deepEqual(
+      expandEvents,
+      [
+        [true, 1],
+        [false, 1],
+      ],
+      '失败回滚时 @expand 应成对触发',
+    )
     const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
     assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
     assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-expanded'), false)
@@ -713,7 +720,10 @@ describe('ProTable 树形异步加载（组件级）', () => {
     await table.settle()
 
     assert.equal(onLoadErrorCalls, 1)
-    assert.deepEqual(expandEvents, [[true, 1], [false, 1]])
+    assert.deepEqual(expandEvents, [
+      [true, 1],
+      [false, 1],
+    ])
     const afterIcon = table.queryAll('.pro-table-row-expand-icon')[0] as HTMLElement
     assert.equal(afterIcon.classList.contains('pro-table-row-expand-icon-collapsed'), true)
     table.unmount()

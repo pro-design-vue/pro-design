@@ -77,9 +77,7 @@ const height = computed(() => {
   return props.height
 })
 
-const drawerClass = computed(() =>
-  normalizeClass([prefixCls, props.rootClassName, attrs.class]),
-)
+const drawerClass = computed(() => normalizeClass([prefixCls, props.rootClassName, attrs.class]))
 
 const handleClose = (e: Event) => {
   fullscreen.value = props.defaultFullscreen
