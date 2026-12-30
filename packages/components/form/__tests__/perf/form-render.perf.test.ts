@@ -114,9 +114,16 @@ test('ProForm 联动切换：隐藏一批字段的 DOM 更新成本', async () =
       name: 'source',
       title: '来源',
       key: 'source',
-      linkage: { hidden: (v: string) => (v === 'hide' ? Array.from({ length: 200 }, (_, i) => `target${i}`) : []) },
+      linkage: {
+        hidden: (v: string) =>
+          v === 'hide' ? Array.from({ length: 200 }, (_, i) => `target${i}`) : [],
+      },
     },
-    ...Array.from({ length: 200 }, (_, i) => ({ name: `target${i}`, title: `T${i}`, key: `target${i}` })),
+    ...Array.from({ length: 200 }, (_, i) => ({
+      name: `target${i}`,
+      title: `T${i}`,
+      key: `target${i}`,
+    })),
   ]
   const mounted = mountSync(rt, { items, initialValues: { source: 'show' } })
   try {

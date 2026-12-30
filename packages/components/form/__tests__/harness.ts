@@ -76,7 +76,9 @@ export async function mountForm(options: MountedFormOptions = {}): Promise<Mount
       const normalize = (value: string) => value.replace(/\s+/g, '')
       // 浮层类组件（Modal/Drawer）通过 Teleport 挂载到 body，需全局查找
       const buttons = Array.from(document.body.querySelectorAll('button'))
-      const target = buttons.find((button) => normalize(button.textContent ?? '') === normalize(text))
+      const target = buttons.find(
+        (button) => normalize(button.textContent ?? '') === normalize(text),
+      )
       if (!target) throw new Error(`未找到按钮: ${text}`)
       target.click()
       await settle()

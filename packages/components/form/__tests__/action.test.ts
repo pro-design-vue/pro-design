@@ -27,13 +27,15 @@ interface ActionContext {
   clearedNames: any[]
 }
 
-function createActionContext(options: {
-  formData?: Record<string, any>
-  initialValues?: Record<string, any>
-  items?: any[]
-  props?: Record<string, any>
-  validateResult?: (nameList?: any) => Promise<any>
-} = {}): ActionContext {
+function createActionContext(
+  options: {
+    formData?: Record<string, any>
+    initialValues?: Record<string, any>
+    items?: any[]
+    props?: Record<string, any>
+    validateResult?: (nameList?: any) => Promise<any>
+  } = {},
+): ActionContext {
   const onFinishCalls: any[] = []
   const onResetCalls: any[] = []
   const onFinishFailedCalls: any[] = []
@@ -111,9 +113,7 @@ test('transformer 只收录带转换器的字段并覆盖嵌套函数 children',
     { name: 'user.name', transform: (v: string) => v.trim() },
     {
       name: 'group',
-      children: () => [
-        { name: ['detail', 'age'], convertValue: (v: string) => Number(v) },
-      ],
+      children: () => [{ name: ['detail', 'age'], convertValue: (v: string) => Number(v) }],
     },
   ] as any)
 
@@ -121,7 +121,9 @@ test('transformer 只收录带转换器的字段并覆盖嵌套函数 children',
   assert.equal(typeof map.get('user.name')?.transform, 'function')
   assert.equal(typeof map.get('detail.age')?.convertValue, 'function')
   assert.equal(map.has('plain'), false)
-  const arrayNameMap = transformer([{ name: ['detail', 'age'], convertValue: (v: any) => Number(v) }] as any)
+  const arrayNameMap = transformer([
+    { name: ['detail', 'age'], convertValue: (v: any) => Number(v) },
+  ] as any)
   assert.equal(typeof arrayNameMap.get('detail.age')?.convertValue, 'function')
 })
 
@@ -159,12 +161,9 @@ test('validateFieldsReturnFormatValue 校验并格式化，拒绝非数组 nameL
 
   assert.deepEqual(await ctx.action.validateFieldsReturnFormatValue(['name']), { name: 'Tom' })
   assert.deepEqual(ctx.validatedNames, [['name']])
-  await assert.rejects(
-    async () => {
-      await ctx.action.validateFieldsReturnFormatValue('name' as any)
-    },
-    /must be array/,
-  )
+  await assert.rejects(async () => {
+    await ctx.action.validateFieldsReturnFormatValue('name' as any)
+  }, /must be array/)
 })
 
 test('setFieldValue / setFieldsValue 维护 formDataVersion 与合并语义', () => {

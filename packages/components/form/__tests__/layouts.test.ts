@@ -80,7 +80,10 @@ test('FormSet 将子项按顺序聚合为数组', async () => {
           name: 'range',
           title: '范围',
           fieldType: 'formSet',
-          children: [{ name: 'start', title: '开始' }, { name: 'end', title: '结束' }],
+          children: [
+            { name: 'start', title: '开始' },
+            { name: 'end', title: '结束' },
+          ],
         },
       ],
       initialValues: { range: ['2026-01-01', '2026-12-31'] },
@@ -212,10 +215,7 @@ test('StepsForm 分步填写并聚合各步数据提交', async () => {
     props: {
       layoutType: 'StepForm',
       steps: [{ title: '第一步' }, { title: '第二步' }],
-      items: [
-        [{ name: 'name', title: '姓名' }],
-        [{ name: 'age', title: '年龄' }],
-      ],
+      items: [[{ name: 'name', title: '姓名' }], [{ name: 'age', title: '年龄' }]],
       initialValues: { name: 'Tom', age: 18 },
       onFinish: async (values: any) => {
         finished.push(values)
