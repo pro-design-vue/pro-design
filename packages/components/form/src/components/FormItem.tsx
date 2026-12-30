@@ -441,10 +441,7 @@ export default defineComponent({
         <Form.Item
           ref={formItemRef}
           {...restItemProps.value}
-          class={[
-            restItemProps.value?.class,
-            mergeReadonly.value && `${prefixCls}-item-readonly`,
-          ]}
+          class={[restItemProps.value?.class, mergeReadonly.value && `${prefixCls}-item-readonly`]}
           v-slots={slotsGetter.value}
         >
           {defaultDom}

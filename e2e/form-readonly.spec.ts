@@ -68,5 +68,8 @@ test('只读模式 label 比展示值更浅，突出值内容', async ({ page })
     return (r + g + b) / 3
   }
   expect(labelColor).not.toEqual(valueColor)
-  expect(brightness(labelColor)).toBeGreaterThan(brightness(valueColor), '浅色主题下 label 应比值浅')
+  expect(brightness(labelColor)).toBeGreaterThan(
+    brightness(valueColor),
+    '浅色主题下 label 应比值浅',
+  )
 })
