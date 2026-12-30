@@ -244,3 +244,43 @@ test('onFinish 异步 Promise 与 submitOnLoading 状态联动', async () => {
     form.unmount()
   }
 })
+
+test('dateFormatter 决定提交值中的日期格式', async () => {
+  const dayjs = (await import('dayjs')).default
+  const cases: Array<{
+    formatter: any
+    assert: (value: any) => void
+  }> = [
+    { formatter: 'string', assert: (v) => assert.equal(v, '2026-12-11') },
+    { formatter: 'number', assert: (v) => assert.equal(v, dayjs('2026-12-11').valueOf()) },
+    {
+      formatter: false,
+      assert: (v) => {
+        assert.ok(dayjs.isDayjs(v), 'false 应保留 dayjs 对象')
+        assert.equal(v.format('YYYY-MM-DD'), '2026-12-11')
+      },
+    },
+    { formatter: 'YYYY/MM/DD', assert: (v) => assert.equal(v, '2026/12/11') },
+  ]
+
+  for (const { formatter, assert: check } of cases) {
+    const finished: any[] = []
+    const form = await mountForm({
+      props: {
+        items: [{ name: 'date', title: '日期', fieldType: 'date' }],
+        initialValues: { date: '2026-12-11' },
+        dateFormatter: formatter,
+        onFinish: async (values: any) => finished.push(values),
+      },
+    })
+    try {
+      await form.settle()
+      await form.clickButton('提交')
+      await form.settle(20)
+      assert.equal(finished.length, 1, `dateFormatter=${formatter} 应完成提交`)
+      check(finished[0].date)
+    } finally {
+      form.unmount()
+    }
+  }
+})

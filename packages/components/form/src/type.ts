@@ -193,8 +193,7 @@ export type CommonFormProps<T = Entity, U = Record<string, any>, FieldType = 'te
    * @example  dateFormatter={(value)=>value.format("YYYY-MM-DD")}
    */
   dateFormatter?:
-    | 'string'
-    | 'number'
+    | string
     | ((value: dayjs.Dayjs, fieldType: `${ProFieldType}`) => string | number)
     | false
   initialValues?: T

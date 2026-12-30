@@ -32,7 +32,7 @@ import { useProvideForm } from '../context/FormContext'
 import { useMergedState, usePrefixCls } from '@pro-design-vue/hooks'
 import { useInitialValues } from '../hooks/useInitialValues'
 import { useLinkage } from '../hooks/useLinkage'
-import { convertKeyInitialValue, transformKeySubmitValue, useAction } from '../hooks/useAction'
+import { convertKeyInitialValue, formatSubmitValues, useAction } from '../hooks/useAction'
 import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import covertFormName from '../utils/namePath'
 import { cloneFormValues, diffFormValues } from '../utils/formValues'
@@ -42,6 +42,8 @@ import FormRowWrapper from '../components/FormRowWrapper'
 import FormItems from '../components/FormItems'
 import FormSubmitter from '../components/FormSubmitter'
 import transformer from '../utils/transformer'
+import { createDateFormatterMap } from '../utils/dateFormatter'
+import type { DateFormatterMap } from '../utils/dateFormatter'
 
 const FORM_PROPS_EXCLUDE_KEYS = [
   'colProps',
@@ -91,6 +93,7 @@ export default defineComponent({
     const { form } = useProConfigInject()
     const mountedRef = ref(false)
     const transformerMap = shallowRef<TransformerMapType>(new Map())
+    const dateFormatterMap = shallowRef<DateFormatterMap>(new Map())
     const formRef = ref<FormInstance>()
     const prefixCls = usePrefixCls('form')
     const formData = ref<Entity>({})
@@ -150,6 +153,7 @@ export default defineComponent({
       () => props.items,
       () => {
         transformerMap.value = transformer(props.items ?? [])
+        dateFormatterMap.value = createDateFormatterMap(props.items ?? [])
         formItems.value = formatItems(props.items ?? [])
       },
       {
@@ -179,15 +183,21 @@ export default defineComponent({
         immediate: true,
       },
     )
+    const submitValue = (values: any) =>
+      formatSubmitValues(
+        values,
+        transformerMap.value,
+        props.omitNil,
+        props.dateFormatter,
+        dateFormatterMap.value,
+      )
+
     const onValuesChange = debounce(() => {
       if (!props.onValuesChange) return
       const currentValues = cloneFormValues(formData.value)
       const changedValues = diffFormValues(lastValues.value, currentValues)
       lastValues.value = currentValues
-      props.onValuesChange(
-        transformKeySubmitValue(changedValues, transformerMap.value, props.omitNil),
-        transformKeySubmitValue(currentValues, transformerMap.value, props.omitNil),
-      )
+      props.onValuesChange(submitValue(changedValues), submitValue(currentValues))
     }, 200)
     onUnmounted(() => onValuesChange.cancel())
 
@@ -200,11 +210,7 @@ export default defineComponent({
 
       let submitError: unknown
       try {
-        const finalValues = transformKeySubmitValue(
-          cloneFormValues(formData.value),
-          transformerMap.value,
-          props.omitNil,
-        )
+        const finalValues = submitValue(cloneFormValues(formData.value))
         await props.onFinish(finalValues)
       } catch (error) {
         submitError = error
@@ -235,6 +241,7 @@ export default defineComponent({
       initialValues,
       hasInitial,
       transformerMap,
+      dateFormatterMap,
       onFinish,
       onReset: props.onReset,
       onFinishFailed: props.onFinishFailed,
@@ -301,10 +308,7 @@ export default defineComponent({
       }
       Promise.resolve().then(() => {
         const finalValues = formRef.value?.getFieldsValue?.(true) ?? {}
-        props.onInit?.(
-          transformKeySubmitValue(finalValues, transformerMap.value, props.omitNil),
-          action,
-        )
+        props.onInit?.(submitValue(finalValues), action)
       })
     })
     useProvideForm({

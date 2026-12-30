@@ -6,12 +6,28 @@
  * @Description:
  */
 
+import { shallowRef } from 'vue'
 import type { Ref, ShallowRef } from 'vue'
 import type { ProFormActionType, NamePath, Entity, TransformerMapType } from '../type'
 import type { ProFormProps } from '../props'
 import type { FormInstance } from 'ant-design-vue'
 import { cloneDeep, get, isObject, merge, set, isNil, isValidElement } from '@pro-design-vue/utils'
 import covertFormName from '../utils/namePath'
+import { conversionDateValue } from '../utils/dateFormatter'
+import type { DateFormatterMap, DateFormatterType } from '../utils/dateFormatter'
+
+export const formatSubmitValues = (
+  values: any,
+  transformerMap: TransformerMapType,
+  paramsOmitNil: boolean | undefined,
+  dateFormatter: DateFormatterType,
+  dateFormatterMap: DateFormatterMap,
+) =>
+  conversionDateValue(
+    transformKeySubmitValue(values, transformerMap, paramsOmitNil),
+    dateFormatter,
+    dateFormatterMap,
+  )
 
 /**
  * 暂时还不支持 Set和 Map 结构 判断是不是一个能遍历的对象
@@ -214,6 +230,7 @@ export function useAction({
   initialValues,
   hasInitial,
   transformerMap,
+  dateFormatterMap = shallowRef(new Map()),
   onFinish,
   onReset,
   onFinishFailed,
@@ -225,6 +242,7 @@ export function useAction({
   initialValues: ShallowRef<Entity>
   hasInitial: Ref<boolean>
   transformerMap: ShallowRef<TransformerMapType>
+  dateFormatterMap?: ShallowRef<DateFormatterMap>
   onFinish: ProFormProps['onFinish']
   onReset: ProFormProps['onReset']
   onFinishFailed: ProFormProps['onFinishFailed']
@@ -234,13 +252,18 @@ export function useAction({
     if (!namePath) throw new Error('name is require')
     return get(formData.value, namePath)
   }
+  const submitValue = (values: any) =>
+    formatSubmitValues(
+      values,
+      transformerMap.value,
+      props.omitNil!,
+      props.dateFormatter,
+      dateFormatterMap.value,
+    )
+
   const getFieldsValue = (nameList?: true | NamePath[]) => {
     if (nameList === true || nameList === undefined) {
-      return transformKeySubmitValue(
-        cloneDeep(formData.value),
-        transformerMap.value,
-        props.omitNil!,
-      )
+      return submitValue(cloneDeep(formData.value))
     }
     const obj: any = {}
     nameList.forEach((name) => {
@@ -250,14 +273,14 @@ export function useAction({
         set(obj, namePath!, value)
       }
     })
-    return transformKeySubmitValue(obj, transformerMap.value, props.omitNil!)
+    return submitValue(obj)
   }
   const getFieldFormatValue = (name: NamePath) => {
     const namePath = covertFormName(name)
     if (!namePath) throw new Error('name is require')
     const value = get(formData.value, namePath)
     const obj = set({}, namePath, value)
-    return get(transformKeySubmitValue(obj, transformerMap.value, props.omitNil!), namePath)
+    return get(submitValue(obj), namePath)
   }
 
   const getFieldFormatValueObject = (name: NamePath) => {
@@ -265,14 +288,14 @@ export function useAction({
     if (!namePath) throw new Error('name is require')
     const value = get(formData.value, namePath)
     const obj = set({}, namePath, value)
-    return transformKeySubmitValue(obj, transformerMap.value, props.omitNil!)
+    return submitValue(obj)
   }
 
   const validateFieldsReturnFormatValue = async (nameList?: NamePath[]) => {
     if (!Array.isArray(nameList) && nameList) throw new Error('nameList must be array')
 
     const values = await formRef.value?.validateFields(nameList)
-    const transformedKey = transformKeySubmitValue(values!, transformerMap.value, props.omitNil!)
+    const transformedKey = submitValue(values!)
     return transformedKey ?? {}
   }
 
@@ -306,7 +329,7 @@ export function useAction({
     formDataVersion.value++
     Promise.resolve().then(() => {
       hasInitial.value = false
-      onReset?.(transformKeySubmitValue(formData.value, transformerMap.value, props.omitNil))
+      onReset?.(submitValue(formData.value))
     })
   }
 

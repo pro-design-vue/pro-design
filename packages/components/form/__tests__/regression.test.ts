@@ -16,7 +16,9 @@ import {
   shouldTrackDependencyValue,
 } from '../src/utils/fieldOptions'
 import { getLinkageTargetKeys, shouldApplyLinkageDisabled } from '../src/utils/formLinkage'
+import dayjs from 'dayjs'
 import { cloneFormValues, diffFormValues } from '../src/utils/formValues'
+import { conversionDateValue, createDateFormatterMap } from '../src/utils/dateFormatter'
 
 async function withWindow<T>(fn: () => T): Promise<T> {
   const globalObject = globalThis as Record<string, any>
@@ -238,4 +240,30 @@ test('diffFormValues returns only changed paths including nested objects and arr
     users: [{ name: 'A' }, { name: 'B' }],
   })
   assert.deepEqual(diffFormValues(prev, { ...prev }), {})
+})
+
+test('dateFormatter 转换 string / number / false / 自定义格式 / 函数', () => {
+  const items = [
+    { name: 'date', fieldType: 'date' },
+    { name: 'range', fieldType: 'dateRange' },
+  ]
+  const map = createDateFormatterMap(items)
+  const base = () => ({ date: '2026-12-11', range: ['2026-01-01', '2026-12-31'] })
+
+  assert.deepEqual(conversionDateValue(base(), 'string', map), base())
+  assert.deepEqual(conversionDateValue(base(), 'number', map), {
+    date: dayjs('2026-12-11').valueOf(),
+    range: [dayjs('2026-01-01').valueOf(), dayjs('2026-12-31').valueOf()],
+  })
+  const raw = conversionDateValue(base(), false, map)
+  assert.ok(dayjs.isDayjs(raw.date), 'false 应保留 dayjs 对象')
+  assert.ok(dayjs.isDayjs(raw.range[0]))
+  assert.deepEqual(conversionDateValue(base(), 'YYYY/MM/DD', map), {
+    date: '2026/12/11',
+    range: ['2026/01/01', '2026/12/31'],
+  })
+  assert.deepEqual(
+    conversionDateValue(base(), (value: any) => value.format('YYYY'), map),
+    { date: '2026', range: ['2026', '2026'] },
+  )
 })
