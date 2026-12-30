@@ -93,6 +93,16 @@
     color: hsl(var(--pro-foreground)) !important;
   }
 
+  // requiredMark="optional" 时，optional 标记与标题同行且不换行，避免 label 高度变化
+  .@{ant-prefix}-form-item-optional {
+    flex: none;
+    margin-inline-start: 4px;
+    font-size: 12px;
+    line-height: 22px;
+    color: hsl(var(--pro-muted-foreground));
+    white-space: nowrap;
+  }
+
   &.@{ant-prefix}-form-vertical {
     .@{ant-prefix}-form-item-label > label {
       width: 100%;
@@ -442,7 +452,8 @@
   &-item {
     &-title {
       display: inline-flex;
-      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
 
       &-text {
         overflow: hidden;
