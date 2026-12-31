@@ -58,7 +58,6 @@ The following files contain the API reference for each component:
 | Table column drag | ProTable column width/drag | `docs/table-column-drag.md`    |
 | TableColumn       | ProTableColumn             | `docs/table.md`                |
 | TableColumnGroup  | ProTableColumnGroup        | `docs/table.md`                |
-| TableSummary      | ProTableSummary            | `docs/table.md`                |
 | TableSummaryRow   | ProTableSummaryRow         | `docs/table.md`                |
 | TableSummaryCell  | ProTableSummaryCell        | `docs/table.md`                |
 

@@ -151,7 +151,7 @@ const rowSelection: ProTableProps['rowSelection'] = {
       offsetTop: 64,
     }"
     :row-selection="rowSelection"
-    :pagination="{ pageSize: 5 }"
+    :pagination="{ pageSize: 500 }"
     :max-height="400"
   >
     <template #toolbarActions>

@@ -9,7 +9,7 @@ outline: deep
 
 ## 固定表头和列
 
-对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据；对于数据量大且无分页的数据，可以固定表头，竖向滚动查看。行和列都很多时建议开启 `virtual` 虚拟滚动。
+对于列数很多的数据，可以固定前后的列，横向滚动查看其它数据；对于数据量大且无分页的数据，可以固定表头，竖向滚动查看。设置高度后虚拟滚动默认开启，行和列都很多时也无需额外配置。
 
 - 给列设置 `fixed: 'left'` 或 `fixed: 'right'` 固定列。
 - 设置 `scroll="{ x: 1500 }"` 或给每列设置宽度；当 `scroll.x` 或列宽总和超过表格宽度时出现横向滚动条。
@@ -100,9 +100,9 @@ table/auto-height
 
 虚拟滚动提升大数据渲染性能，树形数据、展开内容、嵌套子表格、行列合并、固定头/列、横向纵向滚动、吸顶等均支持。
 
-- 设置 `virtual=true` 开启虚拟滚动；设置 `x-virtual=false` 关闭横向虚拟滚动。
-- 虚拟滚动根据表格高度计算渲染数据，必须设置 `scroll.y` 和 `height` 其中之一。
-- `auto-height` 与全屏状态都会强制开启虚拟滚动；`virtual` 显式传值时以 `virtual` 为准。
+- 虚拟滚动**默认开启**：只要通过 `scroll.y`、`height` 或 `maxHeight` 之一提供高度（`auto-height` / 全屏会自动按视口计算高度），无需设置 `virtual` 即按可视窗口渲染，避免大数据量全量挂载。
+- 需要关闭时显式设置 `virtual=false`；仅关闭横向虚拟滚动可设置 `x-virtual=false`。
+- 未提供任何高度来源时表格全量渲染，此时无表体内部纵向滚动，虚拟滚动不生效。
 
 :::demo
 
@@ -133,7 +133,7 @@ table/scroll
 | 名称 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | scroll | 表格是否可滚动及滚动区域宽高，[配置项](/component/table#scroll) | `object` | - |
-| virtual | 是否虚拟滚动，包括横向和竖向 | `boolean` | `false` |
+| virtual | 是否虚拟滚动，包括横向和竖向；有高度来源时默认开启，`false` 显式关闭 | `boolean` | `undefined`（默认开启） |
 | x-virtual | 横向是否虚拟滚动 | `boolean` | - |
 | height | 表格高度 | `number \| string` | - |
 | min-height | 表格最小高度 | `number \| string` | - |

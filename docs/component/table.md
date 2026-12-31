@@ -11,6 +11,8 @@ ProTable 是核心组件之一，该组件致力于解决大数据渲染等复�
 
 ## 使用演示
 
+服务端分页、列筛选、排序与虚拟滚动结合的完整示例：每页 500 条数据，设置 `max-height` 后虚拟滚动默认开启，只渲染可视窗口内的行，避免大数据量卡顿。虚拟滚动与分页相互独立，详见 [滚动、固定与虚拟滚动](/component/table-scroll-virtual#虚拟滚动)。
+
 :::demo
 
 table/demo
@@ -54,7 +56,7 @@ table/virtual-merge
 
 **如何避免问题**：
 
-- 合并组的 `rowSpan` 不要超过虚拟滚动当前渲染窗口能容纳的行数（大致为 `scroll.y / 行高`），否则起始行滚出渲染窗口后，其覆盖的下方行会出现合并单元格缺失。
+- 合并组的 `rowSpan` 不要超过虚拟滚动当前渲染窗口能容纳的行数（大致为 `scroll.y` / `height` / `maxHeight` 或 `auto-height` / 全屏实际高度除以行高），否则起始行滚出渲染窗口后，其覆盖的下方行会出现合并单元格缺失。
 - 如果合并跨度确实很大，建议关闭 `virtual`，改用分页加载。
 - 或者放弃纵向合并，改用每一行都显示分组标识，并使用样式隐藏相邻行的边框，达到视觉上的合并效果。
 
@@ -239,7 +241,7 @@ table/custom-render-jsx
 使用 `request` 时默认由服务端分页（分页参数透传给 `request`，`pagination.total` 取响应 `total`），如需让 `request` 只取全量数据并在本地分页，设置 `remote-query=false`；若使用 `dataSource` 并配合外部分页组件 + 服务端过滤排序，设置 `remote-query=true`。分页、过滤、排序的查询模式由 `remote-query` 统一控制，不依赖响应是否返回 `total`，详见 [远程数据加载与查询模式](/component/table-request)。
 
 ::: tip
-如果关闭了分页，且表格没有设置 `height` | `scroll.y` 和开启 `virtual` 虚拟滚动，表格数据将全量渲染，数据量大将会造成性能问题。
+如果关闭了分页，且表格没有提供高度来源（`height` / `max-height` / `scroll.y` / `auto-height` / 全屏），数据将全量渲染，数据量大将会造成性能问题。提供高度后虚拟滚动默认开启（可通过 `virtual=false` 关闭），详见 [滚动、固定与虚拟滚动](/component/table-scroll-virtual#虚拟滚动)。
 :::
 :::demo
 

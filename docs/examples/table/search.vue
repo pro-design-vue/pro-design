@@ -55,10 +55,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'status',
     valueType: 'select',
     valueEnum: StatusValueEnum,
-    filters: [
-      { value: '0', text: '禁用' },
-      { value: '1', text: '启用' },
-    ],
+    filter: { fieldType: 'select', valueEnum: StatusValueEnum },
   },
 ]
 

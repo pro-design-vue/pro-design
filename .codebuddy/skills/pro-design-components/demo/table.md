@@ -778,11 +778,12 @@ const rowSelection = {
 
 `summary-position` 控制总结栏位置：
 
-- 不设置：绝对定位在表体底部，跟随滚动。
-- `'bottom'` / `true`：排在表体之后，页面级滚动时吸底（需开启 `sticky.bottomSummary`）。
-- `'top'`：排在表体之前，默认跟随滚动；开启 `sticky.topSummary` 后随表头吸顶。
+- 不设置：常驻表体底部，跟随滚动，不参与 `sticky` 吸附。
+- `'bottom'`：排在表体之后，页面级滚动时吸底（由 `sticky.summary` 控制是否吸附，默认开启）。
+- `'top'`：排在表体之前，页面级滚动时随表头吸顶（由 `sticky.summary` 控制是否吸附，默认开启）。
 - 设置 `height` / `scroll.y` / `maxHeight` / `auto-height` 后表体内部滚动，`'top'` / `'bottom'` 自动常驻表体上/下边缘。
-- `sticky.topSummary` / `sticky.bottomSummary` 默认开启。
+
+2.0 已移除 `sticky.topSummary` / `sticky.bottomSummary` 与 `summaryFixed`，统一由 `summaryPosition` + `sticky.summary` 控制。
 
 开启 `column-resizable` 后拖拽列宽，总结栏单元格（含跨列合并）会同步跟随表头/表体列宽变化，吸顶/吸底场景一致。
 
