@@ -29,6 +29,7 @@ import FormRender from './Form/Form'
 import { useProTableColumns } from '../hooks/pro/useProTableColumns'
 import { useProTableSelection } from '../hooks/pro/useProTableSelection'
 import { useProTableHeight } from '../hooks/pro/useProTableHeight'
+import { useExport } from '../hooks/useExport'
 import { resolveCoreHeightConstraints } from '../utils/autoHeight'
 
 import type { ProFormActionType } from '@pro-design-vue/components/form'
@@ -289,6 +290,16 @@ export default defineComponent({
       },
     }
 
+    // exportLoading / getExportContext / triggerExport 将在 Task 5 接入 ToolBar 后解构使用
+    const { exportData } = useExport({
+      props,
+      actionsRef: toolbarActions,
+      columns,
+      selectedRowKeys: computed(() => selectedRowKeys.value ?? []),
+      selectedRows: computed(() => selectedRows.value ?? []),
+      mergedOptions: computed(() => mergeOptions.value ?? false),
+    })
+
     expose({
       scrollTo: (pos: Position | number, behavior: 'auto' | 'smooth' = 'auto') => {
         tableRef.value?.scrollTo(pos, behavior)
@@ -372,6 +383,7 @@ export default defineComponent({
       getSearchParams: () => {
         return actions.searchParams.value
       },
+      exportData,
     })
 
     return () => {

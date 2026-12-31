@@ -1,0 +1,140 @@
+import { ref, computed } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
+import type {
+  ColumnType,
+  ExportContext,
+  ExportDataParams,
+  ExportOptions,
+  Key,
+  OptionConfig,
+  ProTableProps,
+} from '../components/interface'
+import type { UseFetchDataAction } from './useFetchData'
+import { buildExportPayload, serializeCsv, triggerCsvDownload } from '../utils/export'
+
+export type ToolbarExportAction = UseFetchDataAction<any> & { fullScreen: () => void }
+
+export interface UseExportOptions {
+  props: ProTableProps
+  actionsRef: ToolbarExportAction
+  columns: ComputedRef<ColumnType[]>
+  selectedRowKeys: Ref<Key[]>
+  selectedRows: Ref<Record<string, any>[]>
+  mergedOptions: ComputedRef<OptionConfig | false>
+}
+
+export function useExport({
+  props,
+  actionsRef,
+  columns,
+  selectedRowKeys,
+  selectedRows,
+  mergedOptions,
+}: UseExportOptions) {
+  const exportLoading = ref(false)
+
+  const exportConfig = computed<ExportOptions | false | undefined>(() => {
+    const opt = mergedOptions.value
+    if (!opt || opt.export === undefined || opt.export === false) return false
+    return opt.export === true ? {} : opt.export
+  })
+
+  const getExportContext = (event?: MouseEvent): ExportContext => {
+    const sp = actionsRef.searchParams.value
+    return {
+      searchParams: sp.params,
+      params: { ...(props.params || {}) },
+      sorters: sp.sorters,
+      filters: sp.filters,
+      pagination: actionsRef.pagination.value,
+      dataSource: actionsRef.dataSource.value ?? [],
+      selectedRowKeys: selectedRowKeys.value ?? [],
+      selectedRows: selectedRows.value ?? [],
+      event,
+      exportData,
+    }
+  }
+
+  /** 统一处理同步 / 异步导出与 loading 生命周期；外部显式 loading 时不接管 */
+  const runWithLoading = (run: () => any): void | Promise<void> => {
+    const external =
+      exportConfig.value && typeof exportConfig.value === 'object'
+        ? exportConfig.value.loading
+        : undefined
+    if (external !== undefined) {
+      return run()
+    }
+    exportLoading.value = true
+    const settle = () => {
+      exportLoading.value = false
+    }
+    try {
+      const result = run()
+      if (result && typeof result.then === 'function') {
+        return Promise.resolve(result).then(
+          (value) => {
+            settle()
+            return value
+          },
+          (err) => {
+            settle()
+            throw err
+          },
+        )
+      }
+      settle()
+      return result
+    } catch (err) {
+      settle()
+      throw err
+    }
+  }
+
+  const exportData = (params?: ExportDataParams): void | Promise<void> => {
+    const cfg = (
+      exportConfig.value && typeof exportConfig.value === 'object' ? exportConfig.value : {}
+    ) as ExportOptions
+    const merged: ExportDataParams = { ...cfg, ...params }
+    return runWithLoading(() => {
+      const context = getExportContext()
+      const data =
+        merged.data ??
+        (merged.scope === 'selected' ? selectedRows.value : actionsRef.dataSource.value) ??
+        []
+      const payload = buildExportPayload({
+        columns: merged.columns ?? columns.value,
+        data,
+        fileName: merged.fileName,
+        getHeader: merged.getHeader,
+        getCell: merged.getCell,
+      })
+      if (merged.handler) {
+        const result = merged.handler(payload, context)
+        if (result === false) return
+        return result
+      }
+      if (!payload.headers.length) {
+        console.warn('[ProTable] exportData: 没有可导出的列')
+        return
+      }
+      triggerCsvDownload(serializeCsv(payload.headers, payload.rows), payload.fileName)
+    })
+  }
+
+  const triggerExport = (event: MouseEvent): void | Promise<void> => {
+    if (exportLoading.value) return
+    const cfg = exportConfig.value
+    if (cfg && typeof cfg === 'object' && cfg.onClick) {
+      return runWithLoading(() => cfg.onClick!(getExportContext(event)))
+    }
+    return exportData()
+  }
+
+  return {
+    exportConfig,
+    exportLoading,
+    exportData,
+    getExportContext,
+    triggerExport,
+  }
+}
