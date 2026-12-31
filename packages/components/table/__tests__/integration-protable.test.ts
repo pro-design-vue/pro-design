@@ -628,6 +628,150 @@ describe('ProTable 组件级集成测试', () => {
       t.unmount()
     })
   })
+
+  describe('工具栏导出', () => {
+    it('options.export 开启后渲染导出按钮，关闭时不渲染', async () => {
+      const t = mountTable({
+        props: {
+          columns: BASE_COLUMNS,
+          dataSource: BASE_DATA,
+          options: { export: true, reload: false, density: false, setting: false, fullScreen: false },
+          pagination: false,
+        },
+      })
+      await t.settle(3)
+      const items = t.queryAll('[class*="toolbar-actions-item"]')
+      assert.ok(items.length >= 1, '应渲染导出按钮')
+      const t2 = mountTable({
+        props: {
+          columns: BASE_COLUMNS,
+          dataSource: BASE_DATA,
+          options: { export: false, reload: false, density: false, setting: false, fullScreen: false },
+          pagination: false,
+        },
+      })
+      await t2.settle(3)
+      assert.equal(t2.queryAll('[class*="toolbar-actions-item"]').length, 0)
+      t.unmount()
+      t2.unmount()
+    })
+
+    it('exportData 导出当前 dataSource 的 CSV 并透传查询/排序参数给 handler', async () => {
+      let context: any
+      let payload: any
+      const t = mountTable({
+        props: {
+          columns: BASE_COLUMNS,
+          params: { tenantId: 'T1' },
+          request: async () => ({ data: BASE_DATA, total: BASE_DATA.length, success: true }),
+          options: {
+            export: {
+              handler: (p: any, c: any) => {
+                payload = p
+                context = c
+                return false
+              },
+            },
+          },
+          pagination: false,
+        },
+      })
+      await t.settle(5, 120)
+      t.api.exportData({ fileName: 'report' })
+      assert.equal(payload.fileName, 'report')
+      assert.equal(payload.headers.length, BASE_COLUMNS.length)
+      assert.equal(payload.rows.length, BASE_DATA.length)
+      assert.equal(context.params.tenantId, 'T1')
+      assert.ok(context.searchParams)
+      assert.ok(Array.isArray(context.dataSource))
+      assert.ok(Array.isArray(context.selectedRows))
+      t.unmount()
+    })
+
+    it('options.export.onClick 覆盖点击并透传事件与查询参数', async () => {
+      let called = 0
+      let ctx: any
+      const t = mountTable({
+        props: {
+          columns: BASE_COLUMNS,
+          dataSource: BASE_DATA,
+          options: {
+            export: {
+              onClick: (context: any) => {
+                called += 1
+                ctx = context
+              },
+            },
+            reload: false,
+            density: false,
+            setting: false,
+            fullScreen: false,
+          },
+          pagination: false,
+        },
+      })
+      await t.settle(3)
+      const btn = t.query('[class*="toolbar-actions-item"] .anticon-download')
+      assert.ok(btn, '导出图标应存在')
+      ;(btn as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await t.settle(2)
+      assert.equal(called, 1)
+      assert.ok(ctx.event instanceof MouseEvent)
+      assert.ok(ctx.searchParams)
+      t.unmount()
+    })
+
+    it('options.export.loading 显式为 true 时驱动按钮 spin 并拦截重复点击', async () => {
+      let called = 0
+      const t = mountTable({
+        props: {
+          columns: BASE_COLUMNS,
+          dataSource: BASE_DATA,
+          options: {
+            export: {
+              loading: true,
+              onClick: () => {
+                called += 1
+              },
+            },
+            reload: false,
+            density: false,
+            setting: false,
+            fullScreen: false,
+          },
+          pagination: false,
+        },
+      })
+      await t.settle(3)
+      const btn = t.query('[class*="toolbar-actions-item"] .anticon-download')
+      assert.ok(btn?.classList.contains('anticon-spin'), 'loading=true 时图标应有 spin 类')
+      ;(btn as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await t.settle(2)
+      assert.equal(called, 0, '外部 loading=true 时应拦截点击')
+      // 切换到 loading: false
+      t.update({
+        options: {
+          export: {
+            loading: false,
+            onClick: () => {
+              called += 1
+            },
+          },
+          reload: false,
+          density: false,
+          setting: false,
+          fullScreen: false,
+        },
+      })
+      await t.settle(3)
+      const btn2 = t.query('[class*="toolbar-actions-item"] .anticon-download')
+      assert.ok(btn2 && !btn2.classList.contains('anticon-spin'), 'loading=false 时图标不应有 spin 类')
+      ;(btn2 as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await t.settle(2)
+      assert.equal(called, 1, 'loading=false 时点击应正常触发')
+      t.unmount()
+    })
+  })
 })
 
 async function waitForm(t: ReturnType<typeof mountTable>) {
