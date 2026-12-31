@@ -119,19 +119,19 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 ### 表格属性
 
-| 名称                 | 说明                                                               | 类型                                               | 默认值                                                                            |
-| -------------------- | ------------------------------------------------------------------ | -------------------------------------------------- | --------------------------------------------------------------------------------- |
-| title                | 表格标题                                                           | `string`                                           | -                                                                                 |
-| sub-title            | 表格子标题                                                         | `string`                                           | -                                                                                 |
-| tooltip              | 表格标题提示                                                       | `string`                                           | -                                                                                 |
-| tool-bar             | 标题栏（含标题和工具栏），设为 `false` 时不显示                    | `boolean`                                          | `true`                                                                            |
+| 名称                 | 说明                                                               | 类型                                               | 默认值                                                                                                     |
+| -------------------- | ------------------------------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| title                | 表格标题                                                           | `string`                                           | -                                                                                                          |
+| sub-title            | 表格子标题                                                         | `string`                                           | -                                                                                                          |
+| tooltip              | 表格标题提示                                                       | `string`                                           | -                                                                                                          |
+| tool-bar             | 标题栏（含标题和工具栏），设为 `false` 时不显示                    | `boolean`                                          | `true`                                                                                                     |
 | options              | 工具栏项配置，设为 `false` 不显示，[配置项](table.md#optionconfig) | `false \| OptionConfig`                            | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }`（`export` 默认 `false`） |
-| search               | 是否显示搜索表单，对象为表单配置，[配置项](table.md#searchconfig)  | `false \| SearchConfig`                            | -                                                                                 |
-| card-props           | 表格外层 Card 属性，设为 `false` 不包裹 Card                       | `CardProps \| boolean`                             | -                                                                                 |
-| card-bordered        | Card 是否有边框，可分别控制查询表单与表格                          | `boolean \| { search?: boolean, table?: boolean }` | -                                                                                 |
-| before-search-submit | 查询表单提交前的参数处理，返回值作为最终查询参数                   | `(params: Record<string, any>) => any`             | -                                                                                 |
-| debounce-time        | 请求防抖时间 (ms)                                                  | `number`                                           | `30`                                                                              |
-| footer               | 表格底部内容，与 `footer` 插槽等价，属性优先                       | `() => any`                                        | -                                                                                 |
+| search               | 是否显示搜索表单，对象为表单配置，[配置项](table.md#searchconfig)  | `false \| SearchConfig`                            | -                                                                                                          |
+| card-props           | 表格外层 Card 属性，设为 `false` 不包裹 Card                       | `CardProps \| boolean`                             | -                                                                                                          |
+| card-bordered        | Card 是否有边框，可分别控制查询表单与表格                          | `boolean \| { search?: boolean, table?: boolean }` | -                                                                                                          |
+| before-search-submit | 查询表单提交前的参数处理，返回值作为最终查询参数                   | `(params: Record<string, any>) => any`             | -                                                                                                          |
+| debounce-time        | 请求防抖时间 (ms)                                                  | `number`                                           | `30`                                                                                                       |
+| footer               | 表格底部内容，与 `footer` 插槽等价，属性优先                       | `() => any`                                        | -                                                                                                          |
 
 ### 事件
 
@@ -143,13 +143,13 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 ### 实例方法
 
-| 名称             | 说明             | 参数                        |
-| ---------------- | ---------------- | --------------------------- |
-| formAction       | 查询表单 action  | `ProFormActionType`         |
-| formSearchSubmit | 提交查询表单     | `() => void`                |
-| getSearchParams  | 获取查询参数快照 | `() => ProTableSearchParams` |
+| 名称             | 说明               | 参数                                                           |
+| ---------------- | ------------------ | -------------------------------------------------------------- |
+| formAction       | 查询表单 action    | `ProFormActionType`                                            |
+| formSearchSubmit | 提交查询表单       | `() => void`                                                   |
+| getSearchParams  | 获取查询参数快照   | `() => ProTableSearchParams`                                   |
 | exportData       | 以编程方式触发导出 | `(params?: ProTableExportDataParams) => void \| Promise<void>` |
-| reset            | 重置分页等状态   | `() => void`                |
+| reset            | 重置分页等状态     | `() => void`                                                   |
 
 ### 插槽
 

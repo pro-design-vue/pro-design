@@ -1,5 +1,11 @@
 <template>
-  <ProTable :columns="columns" :data-source="data" :options="options" :pagination="false" row-key="id" />
+  <ProTable
+    :columns="columns"
+    :data-source="data"
+    :options="options"
+    :pagination="false"
+    row-key="id"
+  />
 </template>
 
 <script lang="ts" setup>
