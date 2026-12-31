@@ -17,7 +17,7 @@ clipboard/basic
 
 ### 自定义复制反馈
 
-`tooltip="false"` 关闭内置的复制提示气泡，仅保留点击复制行为；复制状态变化通过 `copied-change` 事件抛出，可自定义反馈。
+`:tooltip="false"` 关闭内置的复制提示气泡，仅保留点击复制行为；复制状态变化通过 `copied-change` 事件抛出，可自定义反馈。
 
 :::demo
 

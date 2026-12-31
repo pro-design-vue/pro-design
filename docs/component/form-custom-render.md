@@ -7,7 +7,7 @@ outline: deep
 
 ProForm 内置了很多[Field](./form-field-types#fieldtype-列表)，基本能满足大多数业务场景，当然任何组件不支持自定义，那是不完美的，ProForm 不仅仅支持自定义 `Field`，还支持自定义 `title、extra、render` 等，并且所有都支持使用 `函数|插槽` 两种方式实现，且参数一致。
 
-自定义 Field 支持局部和全局配置，局部使用 `renderFormItem` 配置，全局使用 `registerField` 注册（详见 [ProForm - 注册字段](/component/form-register-field)）。如果自定义组件希望 `Form.Item` 进行校验展示，你需要 `const {id, onFieldChange, onFieldBlur} = useInjectFormItemContext()` 注入，并调用相应的方法。
+自定义 Field 支持局部和全局配置，局部使用 `renderFormItem` 配置，全局使用 `registerField` 注册（详见 [ProForm - 注册字段](/component/form-register-field)）。如果自定义组件希望 `Form.Item` 进行校验展示，你需要 `const {id, onFieldChange, onFieldBlur} = Form.useInjectFormItemContext()` 注入，并调用相应的方法。
 
 支持 Ant Design Vue FormItem 的 `'extra'、'help'` 自定义插槽，使用方式：`formItemProps: {extra: 'custom-item-extra', help: 'custom-item-help'}`。
 

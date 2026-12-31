@@ -60,8 +60,8 @@ form/form-set
 | copyIconProps | 复制图标配置，传 `false` 隐藏 | `false \| { icon?: string \| VNode; tooltipText?: string }` | - |
 | deleteIconProps | 删除图标配置，传 `false` 隐藏 | `false \| { icon?: string \| VNode; tooltipText?: string }` | - |
 | actionGuard | 增删前置守卫，返回 `false` 阻止操作 | `{ beforeAddRow?: (record, index?, count?) => boolean \| Promise<boolean>; beforeRemoveRow?: (index, count) => boolean \| Promise<boolean> }` | - |
-| onAfterAdd | 添加完成后的回调 | `(record, insertIndex, count) => void` | - |
-| onAfterRemove | 删除完成后的回调 | `(deleteIndex: number \| number[], count) => void` | - |
+| onAfterAdd | 添加完成后的回调（同时支持 `after-add` emit） | `(record, insertIndex, count) => void` | - |
+| onAfterRemove | 删除完成后的回调（同时支持 `after-remove` emit） | `(deleteIndex: number \| number[], count) => void` | - |
 | actionRef | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }` | - |
 | rowTitle / rowTitleStyle | 行标题及其样式 | `string` / `CSSProperties` | - |
 | alwaysShowRowTitle | 是否每行都显示行标题 | `boolean` | `true` |

@@ -75,6 +75,7 @@ const token = ref({
 | highlightSelectRow | 选中行高亮 | `boolean` |
 | options | 工具栏配置 | `OptionConfig \| false` |
 | pagination | 分页配置 | `TablePaginationConfig` |
+| sticky | 吸顶配置 | `boolean \| TableStickyConfig` |
 | summaryPosition | 汇总行位置 | `SummaryPosition` |
 | dateFormatter | 日期格式化 | `ProTableDateFormatter` |
 
@@ -165,7 +166,7 @@ config-provider/app
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | ---- | --- | --- |
-| intl | Pro 组件国际化配置 | `IntlType` | `zhCNIntl` |
+| intl | Pro 组件国际化配置 | `IntlType` | `{ ...zhCNIntl, locale: 'default' }`（回退 `zhCNIntl`） |
 | proPrefixCls | Pro 组件样式前缀 | `string` | `'pro'` |
 | contentOffsetTop | 内容区域顶部偏移，注入 ProPage 的 `offset` 插槽参数与高度计算 | `number` | - |
 | dark | 暗黑模式 | `boolean` | `false` |

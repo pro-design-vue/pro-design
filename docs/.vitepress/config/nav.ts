@@ -43,7 +43,7 @@ function getNav(): DefaultTheme.NavItem[] {
 
             {
               text: 'Vue I18n',
-              link: ' https://vue-i18n.intlify.dev/',
+              link: 'https://vue-i18n.intlify.dev/',
             },
             {
               text: 'Micro App',

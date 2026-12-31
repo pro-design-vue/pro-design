@@ -216,7 +216,7 @@ table/custom-style
 
 - 【推荐】使用 `customRender` 作为渲染函数，函数参数为：`({ value, text, record, index, column }) => { props: {key, class,    style, colSpan, rowSpan }, children: VNode } | VNode`。
 - 使用 `bodyCell` 插槽，插槽参数为：`#bodyCell="{ record, column, text, value, index, recordIndexs }"`，根据 `column.key` 判断自定义渲染那一列。
-- 使用 `renderText` 渲染函数，函数参数为：`({text, record, rowIndex}) => string | number`，只支持返回 ` 字符串`，适合 ` 拼接｜计算` 等操作。
+- 使用 `renderText` 渲染函数，函数参数为：`(text, record, rowIndex, pageIndex) => string | number`，只支持返回 ` 字符串`，适合 ` 拼接｜计算` 等操作。
 
 `title` 和 `customRender` 的返回值都是 VNode，因此也可以用 JSX/TSX 编写，写法更贴近模板。`<script setup lang="tsx">` 即可在列配置中直接使用 JSX；文档项目已内置 `@vitejs/plugin-vue-jsx`，无需额外配置。JSX 写法与 `h()` 写法完全等价，按需任选其一。关于 Vite 插件配置、`lang="tsx"` / `lang="jsx"` 取值与完整写法，详见 [TSX / JSX 使用指南](/guide/advanced/tsx-jsx)。
 
@@ -289,7 +289,7 @@ table/global-config
 | ------------------------------ | ---------------------------------------------------------- |
 | animateRows                    | 行动画                                                     |
 | bordered / cardBordered        | 表格与卡片边框                                             |
-| cardProps                      | 外层卡片属性，`false` 时不包裹卡片                         |
+| cardProps                      | 是否使用卡片包裹，`false` 时不包裹卡片                     |
 | childrenColumnName             | 树形数据子节点字段名                                       |
 | expandRowByClick               | 点击整行展开                                               |
 | selectRowByClick               | 点击整行切换选中的全局默认（`rowSelection.selectRowByClick` 优先） |
@@ -306,6 +306,7 @@ table/global-config
 | options                        | 工具栏按钮配置                                             |
 | pagination                     | 分页默认配置                                               |
 | pagination.fieldNames          | 修改 request 收到的分页参数名                              |
+| dateFormatter                  | 过滤日期值格式化策略：`'string'`（默认）/ `'number'` / `false` / 自定义函数 |
 
 `pagination.fieldNames` 会让 `request` 的参数名发生变化，例如改成 `pageNum` 后，`params.current` 就拿不到页码。
 
@@ -368,7 +369,6 @@ table/global-config
 | stripe                    | 是否显示斑马纹                                                                                                                                    | `boolean`                                                                                 | `false`                                                         |
 | direction                 | 表格排版方向，支持 RTL                                                                                                                            | `'rtl'`                                                                                   | -                                                               |
 | locale                    | 表格国际化文案，覆盖 `ProConfigProvider` 注入的 locale，[配置项](#tablelocale)                                                                    | `TableLocale`                                                                             | -                                                               |
-| get-popup-container       | 设置表格内各类浮层的渲染节点，如筛选菜单                                                                                                          | `(triggerNode) => HTMLElement   `                                                         | `() => TableHtmlElement`                                        |
 | show-header               | 是否显示表头                                                                                                                                      | `boolean`                                                                                 | `true`                                                          |
 | columns                   | 表格列的配置描述，具体项见[下表](#column)                                                                                                         | `ProTableColumnType[]`                                                                    | `[]`                                                            |
 | data-source               | 数据数组                                                                                                                                          | `object[]`                                                                                |                                                                 |
@@ -391,10 +391,11 @@ table/global-config
 
 | 事件名 | 说明 | 类型 |
 | --- | --- | --- |
-| change                 | 分页、排序、筛选变化或初始值生效时触发，第 3 参为排序状态 map | `(pagination, filters, sorters: Sorters, { action: 'paginate' \| 'sort' \| 'filter' \| 'init' }) => void` |
+| change                 | 分页、排序、筛选变化或初始值生效时触发，第 3 参为排序状态 map | `(pagination, filters, sorters: Sorters, { action: 'paginate' \| 'sort' \| 'filter' \| 'init', currentDataSource: T[] }) => void` |
 | cellClick              | 单元格点击事件                                               | `(event: MouseEvent, params: [CellRenderArgs](#cellrenderargs)) => void`              |
 | keydown                | 表格根节点键盘按下时触发（内部已阻止冒泡）                   | `(event: KeyboardEvent) => void`                                                      |
 | update:pagination      | 分页变化时触发，支持 `v-model:pagination`                    | `(pagination: TablePaginationConfig) => void`                                         |
+| data-change            | 内部数据源变化                                               | `(data: T[]) => void`                                                                 |
 
 ### Exposes
 
@@ -446,7 +447,7 @@ interface AlertArg {
   actionsRef: UseFetchDataAction<any> // 数据操作对象（reload / reset 等）
   selectedRowKeys: Key[] // 当前选中的 key
   selectedRows: RecordType[] // 当前选中的行数据
-  onCleanSelected: () => void // 清空选中，支持传入 keys 移除指定项
+  onCleanSelected: (keys?: Key[]) => void // 清空选中，或传入 keys 移除指定项
 }
 ```
 
@@ -503,8 +504,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | class                      | 列的类名                                                                                                                                                                                                                                     | `string`                                                                                                         | -                 |
 | className                  | 列的 CSS 类名（同 `class`）                                                                                                                                                                                                                  | `string`                                                                                                         | -                 |
 | showFilter                 | 列头是否显示筛选图标                                                                                                                                                                                                                         | `boolean`                                                                                                        | `true`            |
-| showMenu                   | 列头是否显示菜单图标，`'hover'` 表示悬浮时才显示                                                                                                                                                                                             | `boolean \| 'hover'`                                                                                             | `true`            |
-| getPopupContainer          | 弹出层（筛选下拉框等）渲染的父节点                                                                                                                                                                                                           | `(triggerNode: HTMLElement) => HTMLElement`                                                                      | -                 |
+| showMenu                   | 列头是否显示菜单图标，`'hover'` 表示悬浮时才显示                                                                                                                                                                                             | `boolean \| 'hover'`                                                                                             | -                 |
 | filterIcon                 | 自定义筛选图标                                                                                                                                                                                                                               | `(opt: { filtered: boolean, column: ColumnType }) => any`                                                        | -                 |
 | filterDropdownOpen         | 筛选菜单手动控制展开                                                                                                                                                                                                                         | `boolean`                                                                                                        | -                 |
 | onFilterDropdownOpenChange | 筛选菜单展开/关闭回调                                                                                                                                                                                                                        | `(open: boolean) => void`                                                                                        | -                 |
@@ -684,11 +684,16 @@ const columns: ProTableColumnType[] = [{ title: '姓名', dataIndex: 'name' }]
 | `ProTableFilterConfig` / `ProTableFilterFieldType` | 列级过滤配置 / 控件类型 |
 | `ProTableValueEnumType` | 枚举项类型，见 [ValueEnum](#valueenum) |
 | `ProTableOptionConfig` / `OptionConfig` | 工具栏按钮配置 |
-| `ProColumnsState` / `ProColumnStateType` | 列状态缓存配置，对应 [ColumnsState](#columnsstate) |
+| `ProColumnsState` / `ProColumnStateType` / `ProColumnsStateType` | 列状态缓存配置，对应 [ColumnsState](#columnsstate) |
 | `ProTableSummaryConfig` / `ProTableSummaryCellConfig` / `ProTableColumnSummaryConfig` | 总结栏配置，见 [总结栏](/component/table-summary) |
+| `ProTableSummaryCtx` / `ProTableSummaryMethod` / `ProTableSummaryPosition` / `ProTableSummaryContent` | 总结栏聚合上下文 / 聚合方法 / 位置 / 内容类型 |
+| `ProTableValidateRef` / `ProTableValidationError` / `createProTableValidator` | 可编辑表格校验实例类型 / 校验错误 / 校验器工厂，见 [可编辑表格](/component/table-editable) |
+| `ProTableExportDataParams` / `ProTableExportPayload` / `ProTableExportContext` / `ProTableExportOptions` | 导出参数 / 载荷 / 上下文 / 配置，见 [导出](#export) |
+| `ProTableSearchParams` / `ProTableKey` / `ProTableDensitySize` / `ScrollPosition` | 查询参数 / 行 key / 密度尺寸 / 滚动位置类型 |
 | `CellRenderArgs` / `ContextmenuPopupArg` | 单元格渲染参数 / 右键菜单参数 |
-| `EditableColumnConfig` / `TableEditableConfig` | 可编辑表格配置，见 [可编辑表格](/component/table-editable) |
+| `EditableColumnConfig` / `EditableSaveError` / `EditableValidateScope` / `TableEditableConfig` | 可编辑表格配置，见 [可编辑表格](/component/table-editable) |
 | `ProTableChangeEvent` / `ProTableRequest` | 表格 change 事件参数 / request 函数签名 |
+| `ProTableColumn` / `ProTableColumnGroup` / `ProTableSummaryRow` / `ProTableSummaryCell` | 列、列分组与总结栏行/单元格组件；`ProTable` 同时挂载同名静态属性 |
 
 ### CellTooltip
 
@@ -736,8 +741,11 @@ export type CellRenderArgs = {
   index: number // 当前页内的行索引
   oldValue?: any // 编辑态下修改前的值
   recordIndexs: number[] // 树形数据中的层级索引
-  startEdit: () => void
-  stopEdit: () => void
+  key?: string | number
+  valueStatus?: any
+  startEdit: (rowKey: string | number, columnKey?: string | number) => boolean
+  stopEdit: (rowKey: string | number, columnKey?: string | number) => boolean
+  saveEdit: (rowKey?: string | number) => Promise<[any, Record<string, any>[]]>
   isEditing: boolean
   saving: boolean
 }

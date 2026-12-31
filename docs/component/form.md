@@ -33,7 +33,7 @@ form/basic
 :::
 ### 字段类型
 
-`fieldType` 决定表单项渲染的控件，内置 28 种字段类型与 4 种上传类型。详见 [ProForm - 字段类型与上传](/component/form-field-types)。
+`fieldType` 决定表单项渲染的控件，内置 28 种字段类型（含 4 种上传类型）。详见 [ProForm - 字段类型与上传](/component/form-field-types)。
 
 ### 标签与表单项布局
 
@@ -110,7 +110,7 @@ form/global-config
 | layout | 表单布局（`ProForm` 默认 `vertical`；`ProQueryFilter` 默认按宽度响应式，设为 `vertical` 强制上下布局） |
 | labelWidth / labelAlign / labelCol / wrapperCol | 标签和栅格布局 |
 | requiredMark / colon | 必填标记与冒号 |
-| resetOnSubmit | 提交后是否重置 |
+| resetOnSubmit | 重置时是否执行提交 |
 | searchText / resetText | 查询、重置按钮文案 |
 | validateMessages | 校验提示文案 |
 
@@ -124,12 +124,12 @@ form/global-config
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | colon             | 配置 Form.Item 的 colon 的默认值 (只有在属性 layout 为 horizontal 时有效)                                                                                                | `boolean`                                                                                                    | `true`                               |
 | disabled          | 设置全部表单项禁用，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
-| required-mark    | 是否展示必选标记，支持 `optional` 表示可选                                                                                                                               | `boolean \| 'optional'`                                                                                       | -                                    |
+| required-mark    | 是否展示必选标记，支持 `optional` 表示可选                                                                                                                               | `boolean \| 'optional'`                                                                                       | `true`                               |
 | label-align       | label 标签的文本对齐方式                                                                                                                                                 | `left` \| `right`                                                                                            | -                                    |
 | label-col         | label 标签布局，[Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性，设置 `span` `offset` 值，如 `{span: 3, offset: 12}` 或 `sm: {span: 3, offset: 12}` | `ColProps`                                                                                                   | -                                    |
 | label-wrap        | label 标签的文本换行方式                                                                                                                                                 | `boolean`                                                                                                    | `false`                              |
 | layout            | 表单布局                                                                                                                                                                 | `horizontal`\|`vertical`                                                                                     | `'vertical'`                         |
-| form-key          | 表单key，默认不需要配置，系统自动递增                                                                                                                                    | `string`                                                                                                     | -                                    |
+| form-key          | 表单 key，默认不需要配置，由 `useId()` 自动生成                                                                                                                         | `string`                                                                                                     | -                                    |
 | name              | 表单名称，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                             | `string`                                                                                                     | -                                    |
 | wrapper-col        | 需要为输入控件设置布局样式时，使用该属性，用法同 labelCol                                                                                                                | `ColProps`                                                                                                   | -                                    |
 | validate-messages   | 验证提示模板，与 [Ant Design Vue Form](https://www.antdv.com/components/form-cn#api) 相同                                                                                         | `object`                                                                                                     | -                                    |
@@ -140,7 +140,7 @@ form/global-config
 | label-width         | label 宽度，在 ProQueryFilter 中使用                                                                                                                                    | `number \\| 'auto'`                                                                                           | -                                    |
 | loading           | 表单受控加载动画，默认表单内部控制，提交表单时触发                                                                                                                       | `boolean`                                                                                                    | -                                    |
 | readonly          | 设置全部表单项只读，表单项单独配置优先级更高                                                                                                                             | `boolean`                                                                                                    | `false`                              |
-| readonly-props    | 全部只读表单项的配置，与表单项单独配置合并处理                                                                                                                           | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
+| readonly-props    | 全部只读表单项的配置，与表单项单独配置合并处理                                                                                                                           | `{ customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
 | grid              | 表单布局的栅格化，基于行（row）和列（col）来定义信息区块的外部框架                                                                                                       | `boolean`                                                                                                    | `false`                              |
 | col-props         | 在开启 grid 模式时传递给 Col，表单项单独配置优先级更高，支持 [Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性 | `ColProps` | `{ xs: 24 }` |
 | row-props         | 在开启 grid 模式时传递给 Row，表单项（group、formList、formSet）单独配置优先级更高，支持 [Ant Design Vue Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性 | `RowProps` | `{ gutter: 16 }` |
@@ -162,7 +162,7 @@ form/global-config
 | close-on-finish    | 提交成功后是否自动关闭（Modal/Drawer 表单时有效）                                               | `boolean`                                                                                                    | `true`                               |
 | preserve           | 表单卸载后是否保留字段值                                                                        | `boolean`                                                                                                    | `true`（QueryFilter）                |
 | layout-type       | 使用的表单布局模式                                                                                                                                                       | `Form` \| `DrawerForm` \| `ModalForm` \| `QueryFilter` \| `StepForm`                                         | `'Form'`                             |
-| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'custom'`                                                                                                   | `'custom'`                           |
+| theme             | 表单主题，支持默认主题和自定义主题                                                                                                                                       | `'default' \| 'custom'`                                                                                        | `'custom'`                           |
 | date-formatter    | 日期格式化模式，支持字符串格式与函数                                                                                                                                    | `'string'` \| `'number'` \| `false` \| `string` \| `((value: Dayjs, fieldType) => string \| number)`        | `'string'`                           |
 
 ### Events
@@ -170,18 +170,20 @@ form/global-config
 | 事件名         | 说明                             | 类型                                    |
 | -------------- | -------------------------------- | --------------------------------------- |
 | init           | 表单初始化后回调事件             | `(values: any, action: ProFormActionType) => void` |
-| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => Promise<void>`          |
+| finish         | 提交表单且数据验证成功后回调事件 | `(values: T) => boolean \| void \| Promise<boolean \| void>` |
 | reset          | 点击重置按钮的回调               | `(formData: T) => void`                 |
 | finish-failed  | 提交或校验失败后回调，参数为原始错误 | `(error: any) => void`               |
 | values-change  | 表单字段值变化时的回调，200ms 防抖后返回变更字段与全量值 | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调事件         | `(loading: boolean) => void`            |
 | open-change    | 浮层打开关闭后的回调（模态/抽屉表单有效） | `(open: boolean) => void`         |
+| update:open    | 浮层打开状态双向绑定（模态/抽屉表单有效） | `(open: boolean) => void`         |
 
 ### Slots
 
 | 插槽名    | 说明     | 类型                           |
 | --------- | -------- | ------------------------------ |
 | submitter | 提交按钮 | `{props, action, defaultDoms}` |
+| 其余命名插槽 | 透传给内部 `ProForm`（字段级插槽可用 `::slotName` 强制插槽语法，详见 [自定义渲染](./form-custom-render)） | 与字段配置一致 |
 
 ### Exposes
 
@@ -189,14 +191,14 @@ form/global-config
 | ------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | getFieldValue                   | 获取对应字段名的值                                                                                       | `(name: NamePath) => any	`                             |
 | getFieldsValue                  | 获取一组字段名对应的值，会按照对应结构返回。默认返回现存字段值，当调用 getFieldsValue(true) 时返回所有值 | `(nameList?: true \| NamePath[]) => object`           |
-| resetInitialValues              | 重新设置表单默认值                                                                                       | `(values: object) => void`                            |
+| resetInitialValues              | 整体替换表单默认值                                                                                       | `(values: object) => void`                            |
 | getFieldFormatValue             | 获取格式化之后的单个数据                                                                                 | `(name: NamePath) => any`                             |
-| getFieldFormatValueObject       | 获取格式化之后的单个数据                                                                                 | `(name: NamePath) => object`                          |
+| getFieldFormatValueObject       | 获取格式化之后的所有数据（含 name）                                                                       | `(name: NamePath) => object`                          |
 | validateFieldsReturnFormatValue | 验字段后返回格式化之后的所有数据                                                                         | `(nameList?: NamePath[]) => Promise<object>`          |
 | setFieldValue                   | 设置单个表单项的值                                                                                       | `(name: NamePath, value: any) => void`                |
 | setFieldsValue                  | 设置表单的值                                                                                             | ` (values: object, isMerge?: boolean = true) => void` |
 | resetField                      | 重置字段到 initialValue，并清除验证信息                                                                  | `(name: NamePath) => void`                            |
-| clearValidate                   | 移除表单项的校验结果。传入待移除的表单项的 name 属性或者 name 组成的数组，如不传则移除整个表单的校验结果 | `(nameList?: NamePath[]) => void	`                     |
+| clearValidate                   | 移除表单项的校验结果。传入待移除的表单项的 name，如不传则移除整个表单的校验结果 | `(name?: NamePath) => void`                             |
 | validateFields                  | 触发表单验证                                                                                             | `(nameList?: NamePath[]) => Promise`                  |
 | reset                           | 对整个表单进行重置，将所有字段值重置为初始值并移除校验结果                                               | `() => void`                                          |
 | submit                          | 提交表单，与点击 `submit` 按钮效果相同                                                                   | `() => void`                                          |
@@ -211,20 +213,19 @@ form/global-config
 | originName     | 保持原始 name，不会被转化 name，用于 FormList 等组件中                                                                                       | `string \| number \| (string \| number)[]`                                                                                                                                                  | -                                    |
 | fieldType      | 表单项渲染方式，我们自带了一部分，你也可以自定义 fieldType                                                                                   | [`ProFieldType`](#fieldtype-列表)                                                                                                                                                            | `ProFieldType.TEXT`                  |
 | title          | 标题的内容，是 form 中的 label                                                                                                               | `ProVNode \| ((params: { formData: T; readonly?: boolean; rowData?: Entity }) => ProVNode)`                                                                                                  | -                                    |
-| tooltip        | 会在 title 旁边展示一个 icon，鼠标浮动之后展示                                                                                               | `string`                                                                                                                                                                                     | -                                    |
+| tooltip        | 会在 title 旁边展示一个 icon，鼠标浮动之后展示                                                                                               | `string \| true`                                                                                                                                                                             | -                                    |
 | initialValue   | 表单项默认值，类型根据表单项而定                                                                                                             | `any`                                                                                                                                                                                        | -                                    |
 | order          | 表单中的权重，权重大排序靠前                                                                                                                 | `number`                                                                                                                                                                                     | -                                    |
 | placeholder    | 占位符                                                                                                                                       | `string \| string[]`                                                                                                                                                                         | -                                    |
 | width          | Field 的长度，我们归纳了常用的 Field 长度以及适合的场景，支持了一些枚举 "xs" , "sm" , "md" ,"lg" , "xl"                                      | `number \| "xs" \| "sm" \| "md" \| "lg" \| "xl"`                                                                                                                                             | -                                    |
 | ignoreWidth    | 是否忽略全局或表单设置的 width，使用组件默认宽度                                                                                            | `boolean`                                                                                                                                                                                    | `false`                              |
 | className      | 表单项自定义 class 名称                                                                                                                      | `string`                                                                                                                                                                                     | -                                    |
-| customUi       | 是否使用自定义 UI 模式，设置为 true 后 formItemProps 不会自动合并默认样式                                                                    | `boolean`                                                                                                                                                                                    | `false`                              |
-| defaultKeyWords | 搜索表单中使用，表单项的默认搜索关键词                                                                                                       | `string`                                                                                                                                                                                     | -                                    |
+| customUi       | 是否使用自定义 UI 模式，仅只读字段（`FieldReadonly`）消费，表单级默认 `true`                                                                    | `boolean`                                                                                                                                                                                    | `true`                               |
 | grid           | 开启 grid 模式，仅在 `group` 中有效，默认继承表单配置 | `boolean` | - |
 | colProps       | 在开启 grid 模式时传递给 Col，支持 [Ant Design Vue Col](https://www.antdv.com/components/grid-cn/#col) 的所有属性 | `ColProps` | `{ xs: 24 }` |
 | rowProps       | 在开启 grid 模式时传递给 Row，仅在 `group、formList、formSet` 中有效，支持 [Ant Design Vue Row](https://www.antdv.com/components/grid-cn/#row) 的所有属性 | `RowProps` | `{ gutter: 16 }` |
 | spaceProps     | 没有开启 grid 模式时传递给 Space，仅在 `group、formSet` 中有效，支持 [Ant Design Vue Space](https://www.antdv.com/components/space-cn/#api) 的所有属性 | `SpaceProps` | - |
-| allowClear     | 可以点击清除图标删除内容                                                                                                                     | `boolean`                                                                                                                                                                                    | `false`                              |
+| allowClear     | 可以点击清除图标删除内容                                                                                                                     | `boolean`                                                                                                                                                                                    | `true`                               |
 | rules          | 表单验证规则，和 `FormItem` 的 `rules` 相同 | `FormItemProps['rules'] \| ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])` | - |
 | hidden         | 是否隐藏                                                                                                                                     | `boolean`                                                                                                                                                                                    | `false`                              |
 | disabled       | 是否禁用状态                                                                                                                                 | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                                                                                    | `false`                              |

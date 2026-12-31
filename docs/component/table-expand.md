@@ -105,7 +105,7 @@ table/expand-icon
 | 名称 | 说明 | 类型 |
 | --- | --- | --- |
 | expand | 点击展开图标时触发 | `(expanded, record) => void` |
-| expandedRowsChange | 展开的行变化时触发 | `(expandedRows) => void` |
+| expandedRowsChange | 展开的行变化时触发 | `(expandedRowKeys: Key[]) => void` |
 | update:expandedRowKeys | 展开行变化时触发，支持 `v-model:expandedRowKeys` | `(expandedRowKeys: Key[]) => void` |
 
 ### 插槽

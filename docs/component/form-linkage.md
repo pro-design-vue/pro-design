@@ -21,19 +21,19 @@ outline: deep
     clear?: NamePath[] | ((value: any, formData: any, rowData?: Entity) => NamePath[])
     request?: Key[] | ((value: any, formData: any, rowData?: Entity) => Key[])
   };
-  title?: ProVNode | ((formData: T) => ProVNode);
+  title?: ProVNode | ((formData: T, rowData?: Entity) => ProVNode);
   options?:
     | (string | number | RequestOptionsType)[]
     | ((formData: T, rowData?: Entity) => (string | number | RequestOptionsType)[]);
   formItemProps?:
     | Record<string, any>
-    | ((formData: T, config: ProFormItemType<T, FieldType>) => Record<string, any>);
+    | ((formData: T, config: ProFormItemType<T, FieldType>, rowData?: Entity) => Record<string, any>);
   readonly?: ((formData: T, rowData?: Entity) => boolean) | boolean
   disabled?: ((formData: T, rowData?: Entity) => boolean) | boolean
   rules?:
-    | ((formData: T, action: ProFormActionType) => FormItemProps['rules'])
+    | ((formData: T, action: ProFormActionType, rowData?: Entity) => FormItemProps['rules'])
     | FormItemProps['rules']
-  fieldProps?: ((formData: T) => Record<string, any>) | Record<string, any>
+  fieldProps?: ((formData: T, rowData?: Entity) => Record<string, any>) | Record<string, any>
   renderFormItem?:
     | string
     | ((config: {
@@ -42,8 +42,12 @@ outline: deep
         defaultDom: VNode
         formData: T
         action: ProFormActionType
+        fieldProps?: Record<string, any>
+        listName?: NamePath
+        name?: NamePath
+        rowData?: Entity
       }) => VNode | string)
-  render?: ProVNode | ((formData: T) => ProVNode)
+  render?: ProVNode | ((formData: T, rowData?: Entity) => ProVNode)
   /** @name 依赖字段的name，暂时只在拥有 request 的项目中生效，会自动注入到 params 中 */
   dependencies?: NamePath[]
 }

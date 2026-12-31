@@ -82,7 +82,7 @@ table/columns-state
 | --- | --- | --- | --- |
 | column-drag | 列表头是否允许拖拽 | `boolean` | - |
 | column-resizable | 是否允许拖拽调整列宽，列的 `resizable` 优先级更高 | `boolean` | - |
-| columns-state | 列状态配置，缓存列宽、顺序、显隐等用户设置，[配置项](/component/table#columnsstate) | `ColumnsState` | - |
+| columns-state | 列状态配置，缓存列宽、顺序、显隐等用户设置，[配置项](/component/table#columnsstate) | `ProColumnsStateType` | - |
 | wrap-text | 表格文本是否换行，列的 `wrapText` 优先级更高 | `boolean` | `false` |
 
 ### 事件

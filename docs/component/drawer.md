@@ -44,11 +44,11 @@ drawer/global-config
 | 参数                  | 说明                                                                       | 类型                                           | 默认值              |
 | --------------------- | -------------------------------------------------------------------------- | ---------------------------------------------- | ------------------- |
 | description           | 抽屉描述                                                                   | `string`                                       | -                   |
-| show-fullscreen       | 显示全屏按钮                                                               | `boolean`                                      | `false`             |
+| show-fullscreen       | 显示全屏按钮，未设置时回退全局配置                                            | `boolean`                                      | -                   |
 | default-fullscreen    | 默认全屏显示                                                               | `boolean`                                      | `false`             |
 | autofocus             | 抽屉展开后是否将焦点切换至其 Dom 节点                                      | `boolean`                                      | `false`              |
 | body-style            | 可用于设置 Drawer 内容部分的样式                                           | `CSSProperties`                                | -                   |
-| class                 | Drawer 容器外层 className 设置，如果需要设置最外层，请使用 rootClassName   | `string`                                       | -                   |
+| class                 | Drawer 容器外层 className 设置，与 rootClassName 一并绑定到最外层容器       | `string`                                       | -                   |
 | closable              | 是否显示右上角的关闭按钮                                                   | `boolean`                                      | `true`              |
 | content-wrapper-style | 可用于设置 Drawer 包裹内容部分的样式                                       | `CSSProperties`                                | -                   |
 | destroy-on-close      | 关闭时销毁 Drawer 里的子元素                                               | `boolean`                                      | `true`             |

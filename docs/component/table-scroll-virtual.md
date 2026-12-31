@@ -145,7 +145,7 @@ table/scroll
 | show-header-scrollbar | 是否在表头也显示滚动条 | `boolean` | `false` |
 | sticky | 页面级吸附，`false` 全关；`offsetTop` / `offsetBottom` 控制偏移，`header` / `summary` / `pagination` / `scrollbar` 控制各层；[配置项](/component/table#stickyconfig) | `boolean \| StickyConfig` | `undefined`（默认开启） |
 | animate-rows | 是否开启动画 | `boolean` | - |
-| ignore-cell-key | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数 | `boolean` | `false` |
+| ignore-cell-key | 忽略单元格 VNode 唯一 key，提升自定义组件复用（`cellRenderArgs.key` 始终存在） | `boolean` | `false` |
 | deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗 | `boolean` | `false` |
 | deep-watch-columns | 是否深度监听 `columns` 变化，有一定性能损耗 | `boolean` | `false` |
 
@@ -160,6 +160,6 @@ table/scroll
 | 名称 | 说明 | 参数 |
 | --- | --- | --- |
 | scrollTo | 滚动到指定位置，优先级 `left > columnIndex > columnKey` | `(pos: Position \| number, behavior?: 'auto' \| 'smooth') => void` |
-| scrollLeft | 当前横向滚动位置 | `ComputedRef<number>` |
-| scrollTop | 当前纵向滚动位置 | `ComputedRef<number>` |
+| scrollLeft | 当前横向滚动位置 | `number` |
+| scrollTop | 当前纵向滚动位置 | `number` |
 | calcTableHeight | 重新计算表格高度 | `() => Promise<void>` |

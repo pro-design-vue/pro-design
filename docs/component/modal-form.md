@@ -11,7 +11,7 @@ ProModalForm 组合了 ProModal 和 ProForm 可以减少繁琐的状态管理。
 
 ProDrawerForm 组合了 ProDrawer 和 ProForm 可以减少繁琐的状态管理。
 
-两者的表单默认 `layout="vertical"`（ProModalForm 可通过 `layout` 覆盖，ProDrawerForm 固定为 `vertical`）。
+两者的表单默认 `layout="vertical"`，均可通过 `layout` 覆盖。
 
 ## 使用演示
 
@@ -97,6 +97,7 @@ ProModalForm 或 ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API�
 | values-change  | 表单字段值变化时的回调                              | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调事件                            | `(loading: boolean) => void`            |
 | open-change    | 浮层打开关闭后的回调事件                            | `(open: boolean) => void`               |
+| update:open    | 浮层打开状态双向绑定                                | `(open: boolean) => void`               |
 
 ### Slots
 
@@ -104,7 +105,6 @@ ProModalForm 或 ProDrawerForm 提供了与 [ProForm](./form.md) 相同的 API�
 | --------- | -------------------------------------------------- | ------------------------------ |
 | trigger   | 用于触发 Modal \| Drawer 打开的 dom，一般是 button，点击自动切换打开状态 | -    |
 | title     | 浮层的标题                                         | -    |
-| closeIcon | 自定义关闭图标                                     | -    |
 | extra     | 浮层右上角额外内容（仅 ProDrawerForm 有效）        | -    |
 | submitter | 自定义表单按钮区，与 ProForm 一致                  | `{ props, action, defaultDoms }` |
 

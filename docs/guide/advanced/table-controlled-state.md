@@ -12,7 +12,7 @@ outline: deep
 - 传了**受控键**（非 `undefined`）：状态由外部完全控制，组件只发出变更通知，不自行改写该值。
 - 未传受控键，只传 **默认键**：组件在内部维护状态，并按默认键初始化。
 - `v-model:xxx` 等价于同时绑定受控键 `xxx` 与 `onUpdate:xxx`，适用于下表「双向绑定」列为「支持」的状态。
-- `onChange` 是**合并通知**：分页、排序、筛选三者任一变化（或首次初始化）都会触发，参数第 3 位是完整的 `Sorters` 映射，第 4 位是 `{ action: 'paginate' | 'sort' | 'filter' | 'init' }`；只关心单一维度变化时请订阅对应的 `onXxxChange`。
+- `onChange` 是**合并通知**：分页、排序、筛选三者任一变化（或首次初始化）都会触发，参数第 3 位是完整的 `Sorters` 映射，第 4 位是 `{ action: 'paginate' | 'sort' | 'filter' | 'init', currentDataSource? }`；只关心单一维度变化时请订阅对应的 `onXxxChange`。
 
 ## 状态矩阵
 
@@ -38,7 +38,7 @@ outline: deep
 `ProConfigProvider` 的 `table` 配置与实例 props 统一按「**实例显式值 > 全局 > 默认值**」合并：
 
 - 仅 `pagination` 做深合并（实例与全局的分页对象逐字段合并）；
-- `options`（含 `options.search`）、`sticky`（含 `container` / `pagination` / `scrollbar` 等字段）均按浅覆盖合并；
+- `options`（含 `options.search`）、`sticky`（含 `pagination` / `scrollbar` 等字段）均按浅覆盖合并；
 - `sticky`、`pagination` 的实例默认值为 `undefined`，确保全局配置（如 `sticky: false`）不被实例默认值遮蔽。
 
 详见 [ProConfigProvider 全局配置](../../component/config-provider.md#table)。

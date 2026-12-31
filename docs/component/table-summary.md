@@ -91,6 +91,19 @@ outline: deep
 | --- | --- | --- |
 | summary | 总结栏，配合 `ProTableSummaryRow` / `ProTableSummaryCell` 使用 | - |
 
+### ProTableSummaryRow / ProTableSummaryCell
+
+`ProTableSummaryRow` 无 props，用于包裹一个或多个 `ProTableSummaryCell`。
+
+| 名称 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| index | 可见列下标，与 `columnKey` 二选一（`columnKey` 优先） | `number` | - |
+| columnKey | 列 key，定位对应列 | `Key` | - |
+| colSpan | 跨列合并 | `number` | `1` |
+| align | 单元格对齐方式 | `'left' \| 'center' \| 'right'` | - |
+
+`ProTableSummaryCell` 默认插槽参数为 `{ column, total, data }`（当前列配置、聚合总值、当前页数据）；未传内容时会按所在列的 `summary` 配置自动聚合渲染。
+
 ## 示例
 
 :::demo

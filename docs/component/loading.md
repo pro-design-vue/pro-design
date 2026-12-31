@@ -31,7 +31,7 @@ loading/content
 
 | 参数             | 说明             | 类型      | 默认值  |
 | ---------------- | ---------------- | --------- | ------- |
-| spinning         | 是否为加载中状态 | `boolean` | `false` |
+| spinning         | 是否为加载中状态 | `boolean` | -       |
 | min-loading-time | 延迟显示阈值（ms）：`spinning` 持续超过该时间才显示加载动画，期间结束加载则不显示，避免短时加载闪烁 | `number`  | 50      |
 | text             | 加载提示文本     | `string`  | -       |
 

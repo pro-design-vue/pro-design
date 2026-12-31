@@ -63,7 +63,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | --------- |
 | collapsed                 | 是否折叠超出的表单项，受控模式需配合 `@collapse` 使用（不支持 `v-model:collapsed`）                          | `boolean`                                  | -         |
 | default-collapsed         | 默认状态下是否折叠超出的表单项                                                                               | `boolean`                                  | `true`    |
-| label-width               | label 宽度，未设置时回退全局配置，最终缺省 `80`                                                              | `number` \| `'auto'`                       | `80`      |
+| label-width               | label 宽度，未设置时回退全局配置，最终缺省 `80`                                                              | `number` \| `'auto'`                       | -         |
 | span                      | 表单项宽度，支持数字或响应式对象配置                                                                         | `number \| { xs, sm, md, lg, xl, xxl }`    | -         |
 | search-text               | 搜索按钮文本                                                                                                 | `string`                                   | `'搜索'`  |
 | reset-text                | 重置按钮文本                                                                                                 | `string`                                   | `'重置'`  |
@@ -72,9 +72,9 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | search-gutter             | 表单项之间的间距                                                                                             | `number`                                   | `24`      |
 | show-hidden-num           | 折叠时是否显示隐藏的表单项数量                                                                               | `boolean`                                  | -         |
 | default-cols-number       | 默认显示列数                                                                                                 | `number`                                   | -         |
-| default-form-items-number | 自定义折叠状态下默认显示的表单控件数量，没有设置或小于 0，则显示一行控件；数量大于等于控件数量则隐藏展开按钮 | `number`                                   | -         |
+| default-form-items-number | 自定义折叠状态下默认显示的表单控件数量；未设置时按一行控件计算，传入非 `undefined` 值则直接使用 | `number`                                   | -         |
 | preserve                  | 折叠时隐藏的表单项是否保留布局占位，`false` 时隐藏项不占空间                                                 | `boolean`                                  | `true`    |
-| layout                    | 表单布局，默认按容器宽度断点自动在 `horizontal` / `vertical` 间切换；传 `'vertical'` 强制全宽度上下布局       | `'horizontal' \| 'vertical' \| 'inline'`   | `'horizontal'` |
+| layout                    | 表单布局，默认按容器宽度断点自动在 `horizontal` / `vertical` 间切换；传 `'vertical'` 强制全宽度上下布局       | `'horizontal' \| 'vertical'`               | -         |
 
 ### Events
 
@@ -103,7 +103,7 @@ ProQueryFilter 提供了与 [ProForm](./form.md) 相同的 API，以下的是 Pr
 | ------- | ------------------------------------------ | ---------------------- |
 | formRef | 内部 ProForm 实例，可调用 ProForm 全部方法 | `Ref<ProFormActionType>` |
 
-方法与 [ProForm](./form.md) 一致，通过 `ref.value.formRef.value` 调用。
+实例还直接 expose 全部 `ProFormActionType` 方法，可 `ref.value.submit()` 等直接调用；也可通过 `ref.value.formRef.value` 调用，方法与 [ProForm](./form.md) 一致。
 
 ### 行为说明
 

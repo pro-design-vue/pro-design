@@ -45,9 +45,9 @@ modal/global-config
 | ------------------- | ------------------------------------------------- | --------------------------------------------------------------- | --------------------- |
 | description         | 对话框描述                                        | `string`                                                        | -                     |
 | top                 | 距离页面顶部的距离（px）                        | `number`                                                        | 100                   |
-| show-fullscreen     | 显示全屏按钮，未设置时回退全局配置 `modal.showFullscreen` | `boolean`                                                       | `false`               |
+| show-fullscreen     | 显示全屏按钮，未设置时回退全局配置 `modal.showFullscreen` | `boolean`                                                       | -                     |
 | default-fullscreen  | 默认全屏显示                                      | `boolean`                                                       | `false`               |
-| draggable           | 开启对话框页头拖动，未设置时回退全局配置 `modal.draggable`；全屏或移动端下自动禁用 | `boolean`                                                       | `false`               |
+| draggable           | 开启对话框页头拖动，未设置时回退全局配置 `modal.draggable`；全屏或移动端下自动禁用 | `boolean`                                                       | -                     |
 | autofocus           | 弹窗打开后是否将焦点切换至其 Dom 节点             | `boolean`                                                       | `false`               |
 | after-close         | Modal 完全关闭后的回调                            | `function`                                                      | -                     |
 | body-style          | Modal body 样式                                   | `CSSProperties`                                                 | -                     |
@@ -78,7 +78,6 @@ modal/global-config
 | 事件名      | 说明                                 | 类型                          |
 | ----------- | ------------------------------------ | ----------------------------- |
 | close       | 点击遮罩层或右上角叉或关闭按钮的回调 | `(e: Event)=>void`            |
-| cancel      | `close` 的兼容别名                   | `(e: Event)=>void`            |
 | ok          | 点击确定回调                         | `(e: MouseEvent)=>void`       |
 | full-screen | 点击标题右侧全屏按钮的回调           | `(fullscreen: boolean)=>void` |
 
@@ -93,7 +92,7 @@ modal/global-config
 | description | 对话框的描述           | -    |
 | footer      | 对话框的页脚           | -    |
 
-`description`、全屏按钮、关闭按钮与 `extra` 插槽均依赖标题区域渲染：设置了 `title`、`description`、`title` / `description` / `extra` 插槽任一即会渲染。
+`description`、全屏按钮、关闭按钮均依赖标题区域渲染：设置了 `title`、`description` 或 `title` / `description` 插槽任一即会渲染。
 
 ### 行为说明
 

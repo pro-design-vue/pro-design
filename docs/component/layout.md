@@ -95,7 +95,7 @@ layout/modes
 
 ### 行为说明
 
-- `mixed-menu` 插槽仅在 `sidebar-mixed-nav` / `header-mixed-nav` 模式下渲染，其余侧边模式渲染 `menu` 插槽；`logo` 插槽仅在侧边模式且非 `mixed-nav` 时渲染。
+- `mixed-menu` 插槽仅在 `sidebar-mixed-nav` / `header-mixed-nav` 模式下渲染，其余侧边模式渲染 `menu` 插槽；`logo` 插槽在侧边模式（非 `mixed-nav`）及顶栏模式（如 `header-nav`）均会渲染。
 - 折叠宽度：`sidebar-collapse-show-title` 为 `true` 或混合菜单模式下使用 `sidebar-mixed-width`（80），否则使用 `side-collapse-width`（60）。
 - 移动端（`is-mobile`）下侧边栏以抽屉形式覆盖展示，折叠宽度为 0。
 - `header-mode` 为 `auto` / `auto-scroll` 时顶栏随鼠标/滚动自动显隐；`sidebar-hidden` 开启后侧边栏鼠标经过才显示。
