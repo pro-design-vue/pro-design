@@ -295,9 +295,9 @@ export default defineComponent({
       props,
       actionsRef: toolbarActions,
       columns,
-      selectedRowKeys: computed(() => selectedRowKeys.value ?? []),
-      selectedRows: computed(() => selectedRows.value ?? []),
-      mergedOptions: computed(() => mergeOptions.value ?? false),
+      selectedRowKeys,
+      selectedRows,
+      mergedOptions: mergeOptions,
     })
 
     expose({

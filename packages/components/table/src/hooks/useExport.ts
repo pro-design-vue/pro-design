@@ -18,9 +18,9 @@ export interface UseExportOptions {
   props: ProTableProps
   actionsRef: ToolbarExportAction
   columns: ComputedRef<ColumnType[]>
-  selectedRowKeys: Ref<Key[]>
-  selectedRows: Ref<Record<string, any>[]>
-  mergedOptions: ComputedRef<OptionConfig | false>
+  selectedRowKeys: Ref<Key[] | undefined>
+  selectedRows: Ref<Record<string, any>[] | undefined>
+  mergedOptions: ComputedRef<OptionConfig | false | undefined>
 }
 
 export function useExport({
@@ -56,7 +56,7 @@ export function useExport({
   }
 
   /** 统一处理同步 / 异步导出与 loading 生命周期；外部显式 loading 时不接管 */
-  const runWithLoading = (run: () => any): void | Promise<void> => {
+  const runWithLoading = (run: () => void | Promise<void>): void | Promise<void> => {
     const external =
       exportConfig.value && typeof exportConfig.value === 'object'
         ? exportConfig.value.loading
@@ -94,7 +94,14 @@ export function useExport({
     const cfg = (
       exportConfig.value && typeof exportConfig.value === 'object' ? exportConfig.value : {}
     ) as ExportOptions
-    const merged: ExportDataParams = { ...cfg, ...params }
+    const merged: ExportDataParams = {
+      fileName: cfg.fileName,
+      scope: cfg.scope,
+      getHeader: cfg.getHeader,
+      getCell: cfg.getCell,
+      handler: cfg.handler,
+      ...params,
+    }
     return runWithLoading(() => {
       const context = getExportContext()
       const data =
@@ -122,8 +129,8 @@ export function useExport({
   }
 
   const triggerExport = (event: MouseEvent): void | Promise<void> => {
-    if (exportLoading.value) return
     const cfg = exportConfig.value
+    if (exportLoading.value || (cfg && typeof cfg === 'object' && cfg.loading === true)) return
     if (cfg && typeof cfg === 'object' && cfg.onClick) {
       return runWithLoading(() => cfg.onClick!(getExportContext(event)))
     }
