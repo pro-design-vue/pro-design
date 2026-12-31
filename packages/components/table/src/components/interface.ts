@@ -1025,6 +1025,11 @@ export interface FinallyColumnType<RecordType = DefaultRecordType> extends Colum
   showTitle: boolean
   fixed?: 'left' | 'right'
 }
+export interface TableSearchParams {
+  params: Record<string, any>
+  sorters?: Sorters
+  filters?: TableFilters
+}
 export interface TableExposeType {
   scrollTo: (pos: Position | number, behavior?: 'auto' | 'smooth') => void
   scrollLeft?: number
@@ -1038,7 +1043,7 @@ export interface TableExposeType {
   reset: () => void
   calcTableHeight: () => Promise<void>
   formSearchSubmit: () => void
-  getSearchParams: () => Record<string, any>
+  getSearchParams: () => TableSearchParams
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
   startEditRow: (rowKey: Key) => boolean

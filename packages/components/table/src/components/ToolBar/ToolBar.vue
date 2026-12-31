@@ -182,7 +182,7 @@ export default defineComponent({
         :selected-row-keys="selectedRowKeys"
         :selected-rows="selectedRows"
         :actions-ref="actionsRef"
-        :search-params="actionsRef?.searchParams"
+        :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
       />
     </div>
@@ -192,7 +192,7 @@ export default defineComponent({
         :selected-row-keys="selectedRowKeys"
         :selected-rows="selectedRows"
         :actions-ref="actionsRef"
-        :search-params="actionsRef?.searchParams"
+        :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
       >
         <div :class="`${prefixCls}-toolbar-left`">
@@ -202,7 +202,7 @@ export default defineComponent({
               :selected-row-keys="selectedRowKeys"
               :selected-rows="selectedRows"
               :actions-ref="actionsRef"
-              :search-params="actionsRef?.searchParams"
+              :search-params="actionsRef?.searchParams?.value"
               :on-clean-selected="onCleanSelected"
             >
               {{ title }}
@@ -221,7 +221,7 @@ export default defineComponent({
                 :selected-row-keys="selectedRowKeys"
                 :selected-rows="selectedRows"
                 :actions-ref="actionsRef"
-                :search-params="actionsRef?.searchParams"
+                :search-params="actionsRef?.searchParams?.value"
                 :on-clean-selected="onCleanSelected"
               />
             </template>
@@ -237,7 +237,7 @@ export default defineComponent({
                 :selected-row-keys="selectedRowKeys"
                 :selected-rows="selectedRows"
                 :actions-ref="actionsRef"
-                :search-params="actionsRef?.searchParams"
+                :search-params="actionsRef?.searchParams?.value"
                 :on-clean-selected="onCleanSelected"
               />
             </template>
@@ -247,7 +247,7 @@ export default defineComponent({
               :selected-row-keys="selectedRowKeys"
               :selected-rows="selectedRows"
               :actions-ref="actionsRef"
-              :search-params="actionsRef?.searchParams"
+              :search-params="actionsRef?.searchParams?.value"
               :on-clean-selected="onCleanSelected"
             ></slot>
             <template v-if="options !== false">
@@ -281,7 +281,7 @@ export default defineComponent({
         :selected-row-keys="selectedRowKeys"
         :selected-rows="selectedRows"
         :actions-ref="actionsRef"
-        :search-params="actionsRef?.searchParams"
+        :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
       />
     </div>

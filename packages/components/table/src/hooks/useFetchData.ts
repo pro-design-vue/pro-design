@@ -7,7 +7,13 @@
  */
 import type { SpinProps } from 'ant-design-vue'
 import type { ComputedRef, Ref } from 'vue'
-import type { RequestData, ProTableProps, Sorters, TableFilters } from '../components/interface'
+import type {
+  RequestData,
+  ProTableProps,
+  Sorters,
+  TableFilters,
+  TableSearchParams,
+} from '../components/interface'
 import type { IntlType } from '@pro-design-vue/components/config-provider'
 import {
   ref,
@@ -45,7 +51,7 @@ export type UseFetchDataAction<T = any> = {
   reset: () => void
   pollingLoading: Ref<boolean>
   pagination: Ref<PageInfo>
-  searchParams: Ref<Record<string, any> | undefined>
+  searchParams: ComputedRef<TableSearchParams>
   setFormSearch: (val: Record<string, any> | undefined) => void
   setPagination: (val: PageInfo) => void
   onTableChange: ProTableProps['onChange']
@@ -132,7 +138,6 @@ export const useFetchData = (
   const innerParams = ref<Record<string, any>>({})
   const sorters = ref<Sorters>()
   const filters = ref<TableFilters>()
-  const searchParams = ref<Record<string, any>>()
   /** 查询动作（分页/过滤/排序）是否由服务端处理：未设置时随 request 推导 */
   const remoteQuery = computed(() => props.remoteQuery ?? !!getData.value)
   const keywordName = computed(() =>
@@ -204,6 +209,27 @@ export const useFetchData = (
     pollingLoading.value = false
   }
 
+  const buildQueryParams = (): Record<string, any> => {
+    const { current, pageSize } = pagination.value
+    const params: Record<string, any> = { ...innerParams.value, ...formSearch.value }
+    if (remoteQuery.value && contextTablePagination.value !== false) {
+      const { fieldNames } = contextTablePagination.value ?? {}
+      params[fieldNames?.current ?? 'current'] = current
+      params[fieldNames?.pageSize ?? 'pageSize'] = pageSize
+    }
+    if (keyword.value) {
+      params[keywordName.value] = keyword.value
+    }
+    // 外部静态参数优先级与 Table.tsx fetchData 内 actionParams 合并顺序一致
+    return { ...params, ...(props.params || {}) }
+  }
+
+  const searchParams = computed<TableSearchParams>(() => ({
+    params: buildQueryParams(),
+    sorters: toRaw(sorters.value),
+    filters: toRaw(filters.value),
+  }))
+
   const fetchList = async (isPolling: boolean, abort: AbortController) => {
     if (umountRef.value || !getData.value) return
     // 需要手动触发的首次请求
@@ -218,24 +244,9 @@ export const useFetchData = (
       pollingLoading.value = true
     }
 
-    const { current, pageSize } = pagination.value
-    const params: Record<string, any> = { ...innerParams.value, ...formSearch.value }
-
-    if (remoteQuery.value && contextTablePagination.value !== false) {
-      const { fieldNames } = contextTablePagination.value ?? {}
-      params[fieldNames?.current ?? 'current'] = current
-      params[fieldNames?.pageSize ?? 'pageSize'] = pageSize
-    }
-    if (keyword.value) {
-      params[keywordName.value] = keyword.value
-    }
+    const params = buildQueryParams()
     const requestSorters = remoteQuery.value ? toRaw(sorters.value) : undefined
     const requestFilters = remoteQuery.value ? toRaw(filters.value) : undefined
-    searchParams.value = {
-      params,
-      sorters: toRaw(sorters.value),
-      filters: toRaw(filters.value),
-    }
     try {
       const response: Partial<RequestData> =
         (await getData.value?.(params, requestSorters, requestFilters, abort)) || {}

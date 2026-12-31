@@ -370,7 +370,7 @@ export default defineComponent({
         mergeFormSearch(formAction.value?.getFieldsValue() ?? {})
       },
       getSearchParams: () => {
-        return actions.searchParams.value ?? {}
+        return actions.searchParams.value
       },
     })
 
