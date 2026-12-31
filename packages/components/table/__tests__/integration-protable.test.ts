@@ -647,7 +647,7 @@ describe('ProTable 组件级集成测试', () => {
       })
       await t.settle(3)
       const items = t.queryAll('[class*="toolbar-actions-item"]')
-      assert.ok(items.length >= 1, '应渲染导出按钮')
+      assert.equal(items.length, 1, '应渲染导出按钮')
       const t2 = mountTable({
         props: {
           columns: BASE_COLUMNS,
@@ -668,7 +668,7 @@ describe('ProTable 组件级集成测试', () => {
       t2.unmount()
     })
 
-    it('exportData 导出当前 dataSource 的 CSV 并透传查询/排序参数给 handler', async () => {
+    it('exportData 导出当前 dataSource 的 CSV 并透传查询参数给 handler', async () => {
       let context: any
       let payload: any
       const t = mountTable({
@@ -691,10 +691,14 @@ describe('ProTable 组件级集成测试', () => {
       await t.settle(5, 120)
       t.api.exportData({ fileName: 'report' })
       assert.equal(payload.fileName, 'report')
-      assert.equal(payload.headers.length, BASE_COLUMNS.length)
-      assert.equal(payload.rows.length, BASE_DATA.length)
+      assert.deepEqual(payload.headers, ['ID', '名称', '状态'])
+      assert.deepEqual(payload.rows, [
+        [1, 'Alice', 'open'],
+        [2, 'Bob', 'closed'],
+        [3, 'Carol', 'open'],
+      ])
       assert.equal(context.params.tenantId, 'T1')
-      assert.ok(context.searchParams)
+      assert.equal(context.searchParams.tenantId, 'T1')
       assert.ok(Array.isArray(context.dataSource))
       assert.ok(Array.isArray(context.selectedRows))
       t.unmount()
@@ -707,6 +711,7 @@ describe('ProTable 组件级集成测试', () => {
         props: {
           columns: BASE_COLUMNS,
           dataSource: BASE_DATA,
+          params: { dept: 'ops' },
           options: {
             export: {
               onClick: (context: any) => {
@@ -729,7 +734,7 @@ describe('ProTable 组件级集成测试', () => {
       await t.settle(2)
       assert.equal(called, 1)
       assert.ok(ctx.event instanceof MouseEvent)
-      assert.ok(ctx.searchParams)
+      assert.equal(ctx.searchParams.dept, 'ops')
       t.unmount()
     })
 
@@ -761,7 +766,7 @@ describe('ProTable 组件级集成测试', () => {
       await t.settle(2)
       assert.equal(called, 0, '外部 loading=true 时应拦截点击')
       // 切换到 loading: false
-      t.update({
+      await t.update({
         options: {
           export: {
             loading: false,
@@ -775,7 +780,6 @@ describe('ProTable 组件级集成测试', () => {
           fullScreen: false,
         },
       })
-      await t.settle(3)
       const btn2 = t.query('[class*="toolbar-actions-item"] .anticon-download')
       assert.ok(
         btn2 && !btn2.classList.contains('anticon-spin'),
