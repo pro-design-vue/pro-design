@@ -62,7 +62,7 @@ table/before-search-submit
 
 用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，设置 `tool-bar=false` 隐藏。
 
-`options` 控制各工具项（[配置项](/component/table#optionconfig)）：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`fullScreen` 控制全屏、`filter` 控制列筛选入口、`search` 控制工具栏搜索框（默认不显示）；`reload` / `fullScreen` 支持传入函数接管点击，`options=false` 隐藏所有工具项。
+`options` 控制各工具项（[配置项](/component/table#optionconfig)）：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`fullScreen` 控制全屏、`filter` 控制列筛选入口、`search` 控制工具栏搜索框（默认不显示）、`export` 控制工具栏导出（默认 `false`，opt-in）；`reload` / `fullScreen` 支持传入函数接管点击，`options=false` 隐藏所有工具项。
 
 `title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（与 `footer` 插槽等价，属性优先）。
 
@@ -95,7 +95,7 @@ table/toolbar-search
 
 ### 工具栏插槽
 
-工具栏相关插槽统一接收 [ToolBarArg](/component/table#toolbararg)：`selectedRowKeys`、`selectedRows`、`actionsRef`（含 `reload`、`reset`、`setParams`、`fullScreen` 等）、`searchParams`（`{ params, sorters, filters }`）、`onCleanSelected`。`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)`，可直接改写查询参数并触发一次 `request`。
+工具栏相关插槽统一接收 [ToolBarArg](/component/table#toolbararg)：`selectedRowKeys`、`selectedRows`、`actionsRef`（含 `reload`、`reset`、`setParams`、`fullScreen` 等）、`searchParams`（`{ params, sorters, filters }`，已解包对象）、`exportData`、`getExportContext`、`exportLoading`、`onCleanSelected`。`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)`，可直接改写查询参数并触发一次 `request`。
 
 | 插槽 | 说明 | 备注 |
 | --- | --- | --- |
@@ -113,6 +113,22 @@ table/toolbar-slots
 
 ::::
 
+### 工具栏导出
+
+`options.export: boolean | ProTableExportOptions`（默认 `false`）开启工具栏零依赖 CSV 导出：UTF-8 BOM + RFC 4180 转义 + 公式注入防护。配置 `fileName` / `scope` / `getHeader` / `getCell` / `handler` / `onClick` / `loading` / `exportIcon`，列级 `allowExport: false` 排除敏感列。`onClick(context)` 完全接管按钮点击（透传 `ProTableExportContext` 调用服务端导出接口）；`handler(payload, context)` 在 `exportData` 构建表头与行后替换默认 CSV 实现（返回 `false` 阻止下载）。未提供 `loading` 时按返回 Promise 自动管理 loading 动画，加载期间防重复点击。实例方法 `exportData(params?: ProTableExportDataParams)` 可传 `data` / `columns` 覆盖数据源与列；服务端分页（`request` + `remote-query=true`）不会自动重拉全量，需 `onClick` 透传参数或传 `data`。详见 [导出](/component/table#export)。
+
+::::demo
+
+table/export-basic
+
+::::
+
+::::demo
+
+table/export-server
+
+::::
+
 ## 相关 API
 
 ### 表格属性
@@ -123,7 +139,7 @@ table/toolbar-slots
 | sub-title | 表格子标题 | `string` | - |
 | tooltip | 表格标题提示 | `string` | - |
 | tool-bar | 标题栏（含标题和工具栏），设为 `false` 时不显示 | `boolean` | `true` |
-| options | 工具栏项配置，设为 `false` 不显示，[配置项](/component/table#optionconfig) | `false \| OptionConfig` | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }` |
+| options | 工具栏项配置，设为 `false` 不显示，[配置项](/component/table#optionconfig) | `false \| OptionConfig` | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }`（`export` 默认 `false`） |
 | search | 是否显示搜索表单，对象为表单配置，[配置项](/component/table#searchconfig) | `false \| SearchConfig` | - |
 | card-props | 表格外层 Card 属性，设为 `false` 不包裹 Card | `CardProps \| boolean` | - |
 | card-bordered | Card 是否有边框，可分别控制查询表单与表格 | `boolean \| { search?: boolean, table?: boolean }` | - |
@@ -145,7 +161,8 @@ table/toolbar-slots
 | --- | --- | --- |
 | formAction | 查询表单 action | `ProFormActionType` |
 | formSearchSubmit | 提交查询表单 | `() => void` |
-| getSearchParams | 获取查询表单参数 | `() => Record<string, any>` |
+| getSearchParams | 获取查询参数快照 | `() => ProTableSearchParams` |
+| exportData | 以编程方式触发导出 | `(params?: ProTableExportDataParams) => void \| Promise<void>` |
 | reset | 重置分页等状态 | `() => void` |
 
 ### 插槽
