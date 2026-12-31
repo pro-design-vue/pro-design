@@ -42,6 +42,8 @@ export interface HarnessOptions {
   customRenderColumns?: number
   /** 带 valueEnum 的列数 */
   valueEnumColumns?: number
+  /** 是否接入纵向合并锚点回补（useMergeSpan），用于合并单元格性能基准 */
+  mergeSpan?: boolean
 }
 
 export interface TableHarness {
@@ -68,6 +70,7 @@ async function loadModules() {
     useCal,
     useData,
     useCellProps,
+    useMergeSpan,
     useKVMap,
     tableContext,
     bodyContext,
@@ -82,6 +85,7 @@ async function loadModules() {
     import('../../src/hooks/useCal'),
     import('../../src/hooks/useData'),
     import('../../src/hooks/useCellProps'),
+    import('../../src/hooks/useMergeSpan'),
     import('../../src/hooks/useKVMap'),
     import('../../src/components/context/TableContext'),
     import('../../src/components/context/BodyContext'),
@@ -97,6 +101,7 @@ async function loadModules() {
     useCal: useCal.default,
     useData: useData.default,
     useCellProps: useCellProps.default,
+    useMergeSpan: useMergeSpan.default,
     useKVMap: useKVMap.default,
     useProvideTable: tableContext.useProvideTable,
     useProvideBody: bodyContext.useProvideBody,
@@ -241,6 +246,9 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         xVirtual: xVirtualRef,
         draggingColumnKey,
       })
+      const mergeSpan = options.mergeSpan
+        ? m.useMergeSpan(flatten.flattenData, cols.allColumns, toRef(props, 'customCell'))
+        : undefined
       const cal = m.useCal(
         props,
         flatten.flattenData,
@@ -248,6 +256,7 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         scrollTopRef,
         virtualRef,
         flatten.keyEntities,
+        mergeSpan,
       )
       const { data: windowData, pos: dataRowPosition } = m.useData(
         props,
@@ -397,6 +406,7 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         leftWidth: cols.leftWidth,
         centerWidth: cols.centerWidth,
         getColumnPosition: cols.getColumnPosition,
+        mergeSpan,
         ctx,
         getColumnKeyIndex: (key: any) => cols.columnKeyIndexMap.value[key],
       }
