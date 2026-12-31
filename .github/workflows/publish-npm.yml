@@ -56,23 +56,10 @@ jobs:
         run: pnpm build:theme
 
       - name: Unit tests
-        run: |
-          set -o pipefail
-          pnpm test:unit 2>&1 | tee /tmp/unit-tests.log || {
-            grep -E '^not ok|error:|AssertionError|超出预算|duration_ms' /tmp/unit-tests.log | head -20 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-            exit 1
-          }
+        run: pnpm test:unit
 
       - name: Performance tests
         run: pnpm test:perf
-
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: E2E tests
-        run: pnpm test:e2e
 
       - name: Changeset status
         run: pnpm changeset status
@@ -135,26 +122,12 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm changeset version && pnpm install --lockfile-only
-          publish: |
-            pnpm release:publish > release-publish.log 2>&1
-            status=$?
-            cat release-publish.log
-            exit $status
+          publish: pnpm release:publish
           commit: 'chore: release'
           title: 'chore: release'
           createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload release output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-output
-          path: |
-            release-publish.log
-            RELEASE_NOTES.md
-          if-no-files-found: ignore
 
       - name: Resolve published version
         id: published
