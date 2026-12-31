@@ -31,12 +31,21 @@ export function useExport({
   selectedRows,
   mergedOptions,
 }: UseExportOptions) {
-  const exportLoading = ref(false)
+  const autoLoading = ref(false)
 
   const exportConfig = computed<ExportOptions | false | undefined>(() => {
     const opt = mergedOptions.value
     if (!opt || opt.export === undefined || opt.export === false) return false
     return opt.export === true ? {} : opt.export
+  })
+
+  /** 显式 loading 优先（业务自主控制服务端下载），否则跟随内部自动 loading */
+  const exportLoading = computed(() => {
+    const external =
+      exportConfig.value && typeof exportConfig.value === 'object'
+        ? exportConfig.value.loading
+        : undefined
+    return external !== undefined ? Boolean(external) : autoLoading.value
   })
 
   const getExportContext = (event?: MouseEvent): ExportContext => {
@@ -64,9 +73,9 @@ export function useExport({
     if (external !== undefined) {
       return run()
     }
-    exportLoading.value = true
+    autoLoading.value = true
     const settle = () => {
-      exportLoading.value = false
+      autoLoading.value = false
     }
     try {
       const result = run()
@@ -130,7 +139,8 @@ export function useExport({
 
   const triggerExport = (event: MouseEvent): void | Promise<void> => {
     const cfg = exportConfig.value
-    if (exportLoading.value || (cfg && typeof cfg === 'object' && cfg.loading === true)) return
+    // exportLoading 已合并外部显式 loading 与内部 autoLoading，统一以此拦截重复点击
+    if (exportLoading.value) return
     if (cfg && typeof cfg === 'object' && cfg.onClick) {
       return runWithLoading(() => cfg.onClick!(getExportContext(event)))
     }
