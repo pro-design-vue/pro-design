@@ -791,6 +791,45 @@ describe('ProTable 组件级集成测试', () => {
     })
   })
 
+  describe('虚拟滚动默认行为', () => {
+    const manyRows = Array.from({ length: 500 }, (_, i) => ({
+      id: i + 1,
+      name: `N${i + 1}`,
+      status: 'open',
+    }))
+
+    it('提供高度来源时默认开启虚拟滚动，只挂载可视窗口', async () => {
+      for (const extra of [{ maxHeight: 400 }, { height: 400 }, { scroll: { y: 400 } }]) {
+        const t = mountTable({
+          props: { ...baseProps(), virtual: undefined, dataSource: manyRows, ...extra },
+        })
+        await t.settle()
+        assert.ok(
+          t.queryAll('[class*="-cell"]').length < 100,
+          `${JSON.stringify(extra)} 有高度时应默认虚拟滚动，仅渲染窗口单元格`,
+        )
+        t.unmount()
+      }
+    })
+
+    it('virtual=false 显式关闭虚拟滚动，全量挂载', async () => {
+      const t = mountTable({
+        props: { ...baseProps(), virtual: false, dataSource: manyRows, maxHeight: 400 },
+      })
+      await t.settle()
+      assert.ok(t.queryAll('[class*="-cell"]').length > 1000, 'virtual=false 时应全量渲染 500 行')
+      t.unmount()
+    })
+
+    it('无高度来源时全量渲染', async () => {
+      const t = mountTable({
+        props: { ...baseProps(), virtual: undefined, dataSource: manyRows },
+      })
+      await t.settle()
+      assert.ok(t.queryAll('[class*="-cell"]').length > 1000, '无高度来源时应全量渲染')
+      t.unmount()
+    })
+  })
 })
 
 async function waitForm(t: ReturnType<typeof mountTable>) {

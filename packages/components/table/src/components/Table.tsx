@@ -204,12 +204,6 @@ export default defineComponent({
       mergeShowAlert,
     } = useProTableSelection({ props, dataSource, getRowKey })
 
-    const virtual = computed(() =>
-      props.virtual !== undefined
-        ? props.virtual
-        : !!props.autoHeight || !!counter.hasFullScreen.value,
-    )
-
     const hideToolbar = computed(
       () =>
         mergeOptions.value === false &&
@@ -439,7 +433,6 @@ export default defineComponent({
             height={tableHeight.value}
             scroll={coreHeightConstraints.value.scroll}
             maxHeight={coreHeightConstraints.value.maxHeight}
-            virtual={virtual.value}
             prefixCls={mergedPrefixCls.value}
             columns={mergeColumns || []}
             size={counter.tableSize.value}
