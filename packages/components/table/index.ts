@@ -42,6 +42,11 @@ import type {
   ChangeEvent,
   Scroll,
   ValueStatus,
+  TableSearchParams,
+  ExportDataParams,
+  ExportPayload,
+  ExportContext,
+  ExportOptions,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
 import { setLicenseKey } from './src/license/licenseInfo'
@@ -113,6 +118,11 @@ export type {
   TableFilters as ProTableFilters,
   ProTableDateFormatter,
   Sorters as ProTableSorters,
+  TableSearchParams as ProTableSearchParams,
+  ExportDataParams as ProTableExportDataParams,
+  ExportPayload as ProTableExportPayload,
+  ExportContext as ProTableExportContext,
+  ExportOptions as ProTableExportOptions,
 }
 export {
   Column as ProTableColumn,

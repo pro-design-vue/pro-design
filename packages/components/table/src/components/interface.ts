@@ -1001,6 +1001,9 @@ export interface ColumnType<RecordType = DefaultRecordType>
    */
   summary?: boolean | TableColumnSummaryConfig
 
+  /** 是否允许被导出，默认 true */
+  allowExport?: boolean
+
   children?: ColumnType<RecordType>[]
 }
 export interface ColumnGroupType<RecordType = DefaultRecordType> extends ColumnType<RecordType> {
@@ -1044,6 +1047,7 @@ export interface TableExposeType {
   calcTableHeight: () => Promise<void>
   formSearchSubmit: () => void
   getSearchParams: () => TableSearchParams
+  exportData: (params?: ExportDataParams) => void | Promise<void>
   startEdit: (rowKey: Key, columnKey?: Key) => boolean
   stopEdit: (rowKey: Key, columnKey?: Key) => boolean
   startEditRow: (rowKey: Key) => boolean
@@ -1150,6 +1154,63 @@ export type OptionSearchProps = Omit<InputProps, 'onSearch'> & {
   onSearch?: (keyword: string) => Promise<boolean | undefined> | boolean | undefined
 }
 
+export interface ExportDataParams {
+  /** 导出文件名（不含扩展名），默认 'export'，自动补 .csv */
+  fileName?: string
+  /** 行范围：'all' 为表格当前 dataSource，'selected' 为选中行；默认 'all' */
+  scope?: 'all' | 'selected'
+  /** 自定义数据源，优先级高于 scope；用于服务端分页导出全量 */
+  data?: Record<string, any>[]
+  /** 自定义导出列，优先级高于表格可见列 */
+  columns?: ColumnType[]
+  /** 自定义表头文本，用于 title 为渲染函数的场景 */
+  getHeader?: (column: ColumnType) => string
+  /** 自定义单元格文本，用于 customRender / 格式化场景 */
+  getCell?: (value: any, row: Record<string, any>, column: ColumnType) => any
+  /** 自定义导出实现；返回 false 时阻止默认 CSV 下载 */
+  handler?: (payload: ExportPayload, context: ExportContext) => any | false
+}
+
+export interface ExportPayload {
+  headers: string[]
+  rows: any[][]
+  columns: ColumnType[]
+  data: Record<string, any>[]
+  /** 不含扩展名的文件名（与入参一致，默认 'export'）；默认 CSV 下载时追加 .csv */
+  fileName: string
+}
+
+export interface ExportContext {
+  /** 当前查询参数快照，与 request 第 1 参同源 */
+  searchParams: Record<string, any>
+  /** 外部静态参数 props.params */
+  params: Record<string, any>
+  /** 当前排序参数，与 request 第 2 参同结构 */
+  sorters: Sorters | undefined
+  /** 当前筛选参数，与 request 第 3 参同结构 */
+  filters: TableFilters | undefined
+  /** 当前分页信息 */
+  pagination: { current: number; pageSize: number; total: number }
+  /** 当前表格数据（remoteQuery 模式下为当前页） */
+  dataSource: Record<string, any>[]
+  /** 当前选中行 */
+  selectedRowKeys: Key[]
+  selectedRows: Record<string, any>[]
+  /** 触发点击的原生事件（实例方法调用时为 undefined） */
+  event?: MouseEvent
+  /** 内置导出方法，便于在自定义按钮中复用 */
+  exportData: (params?: ExportDataParams) => void | Promise<void>
+}
+
+export type ExportOptions = Omit<ExportDataParams, 'data' | 'columns'> & {
+  /** 完全接管导出按钮点击（典型场景：透传查询/排序参数调用服务端导出接口） */
+  onClick?: (context: ExportContext) => void | Promise<void>
+  /** 显式控制加载动画；未提供时由组件根据 Promise 自动管理 */
+  loading?: boolean
+  /** 自定义导出图标 */
+  exportIcon?: VNode | (() => VNode)
+}
+
 export type OptionConfig = {
   density?: boolean
   filter?: boolean
@@ -1157,6 +1218,7 @@ export type OptionConfig = {
   reload?: OptionsType
   setting?: boolean | SettingOptionType
   search?: (OptionSearchProps & { name?: string }) | boolean
+  export?: boolean | ExportOptions
 }
 
 export type ValueEnumType = {
