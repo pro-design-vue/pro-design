@@ -50,6 +50,7 @@ export default {
     fullScreen: 'تمام صفحه',
     exitFullScreen: 'خروج از حالت تمام صفحه',
     reload: 'تازه سازی',
+    export: 'Export',
     density: 'تراکم',
     densityDefault: 'پیش فرض',
     densityLarger: 'بزرگ',

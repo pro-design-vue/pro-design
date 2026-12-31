@@ -43,6 +43,7 @@ export default {
     fullScreen: 'Layar penuh',
     exitFullScreen: 'Keluar layar penuh',
     reload: 'Atur ulang',
+    export: 'Export',
     density: 'Kerapatan',
     densityDefault: 'Standar',
     densityLarger: 'Lebih besar',

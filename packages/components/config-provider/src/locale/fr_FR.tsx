@@ -43,6 +43,7 @@ export default {
     fullScreen: 'Plein écran',
     exitFullScreen: 'Quitter Plein écran',
     reload: 'Rafraichir',
+    export: 'Export',
     density: 'Densité',
     densityDefault: 'Par défaut',
     densityLarger: 'Larger',

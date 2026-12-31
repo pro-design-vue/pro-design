@@ -51,6 +51,7 @@ export default {
     fullScreen: 'Vollbild',
     exitFullScreen: 'Vollbild verlassen',
     reload: 'Aktualisieren',
+    export: 'Export',
     density: 'Abstand',
     densityDefault: 'Standard',
     densityLarger: 'Größer',

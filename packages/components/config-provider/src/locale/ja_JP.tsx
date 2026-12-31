@@ -50,6 +50,7 @@ export default {
     fullScreen: 'フルスクリーン',
     exitFullScreen: '終了',
     reload: '更新',
+    export: 'Export',
     density: '行高',
     densityDefault: 'デフォルト',
     densityLarger: '大',

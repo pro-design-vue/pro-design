@@ -50,6 +50,7 @@ export default {
     fullScreen: 'Pantalla Completa',
     exitFullScreen: 'Sortir Pantalla Completa',
     reload: 'Refrescar',
+    export: 'Export',
     density: 'Densitat',
     densityDefault: 'Per Defecte',
     densityLarger: 'Llarg',

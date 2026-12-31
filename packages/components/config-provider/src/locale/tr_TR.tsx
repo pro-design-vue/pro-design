@@ -43,6 +43,7 @@ export default {
     fullScreen: 'Tam Ekran',
     exitFullScreen: 'Tam Ekrandan Çık',
     reload: 'Yenile',
+    export: 'Export',
     density: 'Kalınlık',
     densityDefault: 'Varsayılan',
     densityLarger: 'Büyük',

@@ -45,6 +45,7 @@ export default {
     fullScreen: 'Fullskärm',
     exitFullScreen: 'Avsluta fullskärm',
     reload: 'Ladda om',
+    export: 'Export',
     density: 'Täthet',
     densityDefault: 'Normal',
     densityLarger: 'Lös',

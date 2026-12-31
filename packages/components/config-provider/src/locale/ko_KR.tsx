@@ -43,6 +43,7 @@ export default {
     fullScreen: '전체 화면',
     exitFullScreen: '전체 화면 취소',
     reload: '새로 고침',
+    export: 'Export',
     density: '여백',
     densityDefault: '기본',
     densityLarger: '많은 여백',

@@ -45,6 +45,7 @@ export default {
     fullScreen: 'เต็มจอ',
     exitFullScreen: 'ออกจากโหมดเต็มหน้าจอ',
     reload: 'รีเฟรช',
+    export: 'Export',
     density: 'ความหนาแน่น',
     densityDefault: 'ค่าเริ่มต้น',
     densityLarger: 'ขนาดใหญ่ขึ้น',

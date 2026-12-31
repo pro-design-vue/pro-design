@@ -43,6 +43,7 @@ export default {
     fullScreen: 'Pun ekran',
     exitFullScreen: 'Zatvori pun ekran',
     reload: 'Osveži',
+    export: 'Export',
     density: 'Veličina',
     densityDefault: 'Podrazumevana',
     densityLarger: 'Veća',

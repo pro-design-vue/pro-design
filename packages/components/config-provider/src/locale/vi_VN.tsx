@@ -50,6 +50,7 @@ export default {
     fullScreen: 'Chế độ toàn màn hình',
     exitFullScreen: 'Thoát chế độ toàn màn hình',
     reload: 'Làm mới',
+    export: 'Export',
     density: 'Mật độ hiển thị',
     densityDefault: 'Mặc định',
     densityLarger: 'Mặc định',

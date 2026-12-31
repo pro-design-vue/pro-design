@@ -50,6 +50,7 @@ export default {
     fullScreen: 'Full Screen',
     exitFullScreen: 'Keluar Full Screen',
     reload: 'Muat Semula',
+    export: 'Export',
     density: 'Densiti',
     densityDefault: 'Biasa',
     densityLarger: 'Besar',

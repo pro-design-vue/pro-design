@@ -45,6 +45,7 @@ export default {
     fullScreen: 'Ecran complet',
     exitFullScreen: 'Ieși din ecran complet',
     reload: 'Reîncarcă',
+    export: 'Export',
     density: 'Densitate',
     densityDefault: 'Normal',
     densityLarger: 'Larg',

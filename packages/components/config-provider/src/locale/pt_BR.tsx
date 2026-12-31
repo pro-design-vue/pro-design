@@ -43,6 +43,7 @@ export default {
     fullScreen: 'Tela Cheia',
     exitFullScreen: 'Sair da Tela Cheia',
     reload: 'Atualizar',
+    export: 'Export',
     density: 'Densidade',
     densityDefault: 'Padrão',
     densityLarger: 'Largo',

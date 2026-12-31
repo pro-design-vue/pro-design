@@ -52,6 +52,7 @@ export default {
     fullScreen: 'Повноекранний режим',
     exitFullScreen: 'Вийти з повноекранного режиму',
     reload: 'Оновити',
+    export: 'Export',
     density: 'Розмір',
     densityDefault: 'За замовчуванням',
     densityLarger: 'Великий',

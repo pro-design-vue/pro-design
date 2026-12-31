@@ -8,12 +8,19 @@
 <script lang="ts">
 import type { PropType } from 'vue'
 import type { UseFetchDataAction } from '../../hooks/useFetchData'
-import type { OptionConfig, Key, OptionSearchProps } from '../interface'
+import type {
+  OptionConfig,
+  Key,
+  OptionSearchProps,
+  ExportDataParams,
+  ExportContext,
+} from '../interface'
 
-import { defineComponent, h, computed, onMounted } from 'vue'
+import { defineComponent, h, computed, onMounted, cloneVNode } from 'vue'
 import { Space, Tooltip } from 'ant-design-vue'
 import {
   ReloadOutlined,
+  DownloadOutlined,
   FilterOutlined,
   SettingOutlined,
   ColumnHeightOutlined,
@@ -65,6 +72,10 @@ export default defineComponent({
       default: undefined,
     },
     onCleanSelected: Function as PropType<(keys?: Key[]) => void>,
+    exportLoading: Boolean,
+    triggerExport: Function as PropType<(e: MouseEvent) => void | Promise<void>>,
+    exportData: Function as PropType<(params?: ExportDataParams) => void | Promise<void>>,
+    getExportContext: Function as PropType<(e?: MouseEvent) => ExportContext>,
   },
   setup(props) {
     const intl = useIntl()
@@ -151,6 +162,22 @@ export default defineComponent({
       }
     }
 
+    const exportTooltip = computed(() => intl.getMessage('tableToolBar.export', '导出'))
+
+    const renderExportIcon = () => {
+      const opt = mergeOptions.value
+      const custom =
+        opt && opt.export && typeof opt.export === 'object' ? opt.export.exportIcon : undefined
+      if (typeof custom === 'function') {
+        const node = custom()
+        return node ? cloneVNode(node, { spin: props.exportLoading }) : null
+      }
+      if (custom) {
+        return cloneVNode(custom, { spin: props.exportLoading })
+      }
+      return h(DownloadOutlined, { spin: props.exportLoading })
+    }
+
     onMounted(() => {
       if (searchConfig.value.value || searchConfig.value.defaultValue) {
         props.actionsRef!.keyword.value =
@@ -163,6 +190,8 @@ export default defineComponent({
       intl,
       mergeOptions,
       searchConfig,
+      exportTooltip,
+      renderExportIcon,
       FilterOutlined,
       SettingOutlined,
       ColumnHeightOutlined,
@@ -184,6 +213,9 @@ export default defineComponent({
         :actions-ref="actionsRef"
         :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
+        :export-data="exportData"
+        :get-export-context="getExportContext"
+        :export-loading="exportLoading"
       />
     </div>
     <div :class="`${prefixCls}-toolbar-container`">
@@ -194,6 +226,9 @@ export default defineComponent({
         :actions-ref="actionsRef"
         :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
+        :export-data="exportData"
+        :get-export-context="getExportContext"
+        :export-loading="exportLoading"
       >
         <div :class="`${prefixCls}-toolbar-left`">
           <div :class="`${prefixCls}-toolbar-title`" v-if="!!title || !!$slots.title">
@@ -204,6 +239,9 @@ export default defineComponent({
               :actions-ref="actionsRef"
               :search-params="actionsRef?.searchParams?.value"
               :on-clean-selected="onCleanSelected"
+              :export-data="exportData"
+              :get-export-context="getExportContext"
+              :export-loading="exportLoading"
             >
               {{ title }}
             </slot>
@@ -223,6 +261,9 @@ export default defineComponent({
                 :actions-ref="actionsRef"
                 :search-params="actionsRef?.searchParams?.value"
                 :on-clean-selected="onCleanSelected"
+                :export-data="exportData"
+                :get-export-context="getExportContext"
+                :export-loading="exportLoading"
               />
             </template>
           </Space>
@@ -239,6 +280,9 @@ export default defineComponent({
                 :actions-ref="actionsRef"
                 :search-params="actionsRef?.searchParams?.value"
                 :on-clean-selected="onCleanSelected"
+                :export-data="exportData"
+                :get-export-context="getExportContext"
+                :export-loading="exportLoading"
               />
             </template>
             <slot
@@ -249,6 +293,9 @@ export default defineComponent({
               :actions-ref="actionsRef"
               :search-params="actionsRef?.searchParams?.value"
               :on-clean-selected="onCleanSelected"
+              :export-data="exportData"
+              :get-export-context="getExportContext"
+              :export-loading="exportLoading"
             ></slot>
             <template v-if="options !== false">
               <Tooltip
@@ -270,6 +317,14 @@ export default defineComponent({
                 v-if="mergeOptions.fullScreen !== false"
                 @click="onFullScreen"
               />
+              <Tooltip
+                v-if="mergeOptions.export !== false && mergeOptions.export !== undefined"
+                :title="exportTooltip"
+              >
+                <div :class="`${prefixCls}-toolbar-actions-item`">
+                  <component :is="renderExportIcon" @click="triggerExport" />
+                </div>
+              </Tooltip>
             </template>
           </Space>
         </div>
@@ -283,6 +338,9 @@ export default defineComponent({
         :actions-ref="actionsRef"
         :search-params="actionsRef?.searchParams?.value"
         :on-clean-selected="onCleanSelected"
+        :export-data="exportData"
+        :get-export-context="getExportContext"
+        :export-loading="exportLoading"
       />
     </div>
   </div>

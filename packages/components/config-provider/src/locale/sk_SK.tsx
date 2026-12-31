@@ -45,6 +45,7 @@ export default {
     fullScreen: 'Celá obrazovka',
     exitFullScreen: 'Ukončiť celú obrazovku',
     reload: 'Obnoviť',
+    export: 'Export',
     density: 'Hustota',
     densityDefault: 'Predvolené',
     densityLarger: 'Väčšie',

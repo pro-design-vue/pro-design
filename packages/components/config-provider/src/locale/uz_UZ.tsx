@@ -43,6 +43,7 @@ export default {
     fullScreen: 'To‘liq ekran',
     exitFullScreen: 'To‘liq ekrandan chiqish',
     reload: 'Yangilash',
+    export: 'Export',
     density: 'O‘lcham',
     densityDefault: 'Standart',
     densityLarger: 'Katta',

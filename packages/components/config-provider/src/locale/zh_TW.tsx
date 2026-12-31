@@ -45,6 +45,7 @@ export default {
     fullScreen: '全屏',
     exitFullScreen: '退出全屏',
     reload: '刷新',
+    export: 'Export',
     density: '密度',
     densityDefault: '正常',
     densityLarger: '寬鬆',

@@ -50,6 +50,7 @@ export default {
     fullScreen: 'Бүтэн дэлгэцээр',
     exitFullScreen: 'Бүтэн дэлгэц цуцлах',
     reload: 'Шинэчлэх',
+    export: 'Export',
     density: 'Хэмжээ',
     densityDefault: 'Хэвийн',
     densityLarger: 'Том',

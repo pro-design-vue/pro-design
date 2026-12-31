@@ -290,8 +290,7 @@ export default defineComponent({
       },
     }
 
-    // exportLoading / getExportContext / triggerExport 将在 Task 5 接入 ToolBar 后解构使用
-    const { exportData } = useExport({
+    const { exportLoading, exportData, getExportContext, triggerExport } = useExport({
       props,
       actionsRef: toolbarActions,
       columns,
@@ -414,6 +413,10 @@ export default defineComponent({
               }}
               onCleanSelected={onCleanSelected}
               onFormSearchSubmit={mergeFormSearch}
+              exportLoading={exportLoading.value}
+              triggerExport={triggerExport}
+              exportData={exportData}
+              getExportContext={getExportContext}
             />
           )}
           {!!props.rowSelection &&

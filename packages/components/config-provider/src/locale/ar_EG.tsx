@@ -50,6 +50,7 @@ export default {
     fullScreen: 'وضع كامل الشاشة',
     exitFullScreen: 'الخروج من وضع كامل الشاشة',
     reload: 'تحديث',
+    export: 'Export',
     density: 'الكثافة',
     densityDefault: 'افتراضي',
     densityLarger: 'أكبر',

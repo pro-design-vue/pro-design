@@ -50,6 +50,7 @@ export default {
     fullScreen: 'Modalità schermo intero',
     exitFullScreen: 'Esci da modalità schermo intero',
     reload: 'Ricarica',
+    export: 'Export',
     density: 'Grandezza tabella',
     densityDefault: 'predefinito',
     densityLarger: 'Grande',

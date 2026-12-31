@@ -52,6 +52,7 @@ export default {
     fullScreen: 'Volledig scherm',
     exitFullScreen: 'Verlaat volledig scherm',
     reload: 'Vernieuwen',
+    export: 'Export',
     density: 'Dichtheid',
     densityDefault: 'Normaal',
     densityLarger: 'Ruim',

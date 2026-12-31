@@ -52,6 +52,7 @@ export default {
     fullScreen: 'מסך מלא',
     exitFullScreen: 'צא ממסך מלא',
     reload: 'רענן',
+    export: 'Export',
     density: 'רזולוציה',
     densityDefault: 'ברירת מחדל',
     densityLarger: 'גדול',
