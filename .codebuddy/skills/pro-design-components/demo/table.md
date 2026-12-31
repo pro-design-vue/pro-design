@@ -467,33 +467,53 @@ const dataSource = ref(data)
 
 ## 合并单元格 + 虚拟滚动（大数据量）
 
-虚拟滚动下使用 `rowSpan` 纵向合并单元格时，必须保证**合并的起始行始终位于渲染窗口内**。因为虚拟滚动只渲染可视区域附近的行，一旦起始行被滚出视口，而它通过 `rowSpan` 覆盖的下方行仍在视口中，就会出现合并单元格缺失的问题。
+虚拟滚动下支持大跨度合并：
 
-下面示例使用 5000 条数据，每 10 行分为一组，通过 `customRender` 返回 `rowSpan` 实现纵向合并，并开启 `virtual` 验证大数据量下的表现。
+- **多行合并（`rowSpan`）**：即使合并的起始行已滚出可视区域，只要它的 `rowSpan` 仍覆盖视口，组件会自动把起始行补回渲染窗口；纵向探测按绝对行索引缓存，随数据/列变化失效，普通表格（无自定义渲染列）不受影响。
+- **多列合并（`colSpan`）**：锚点列滚出横向可视区时，只要合并区域仍与视口相交，组件会自动回溯补回锚点单元格；锚点列与后续列需按约定由锚点返回 `colSpan: N`、被覆盖列返回 `colSpan: 0`。
+
+### 竖向虚拟滚动 + 多列多行合并
+
+5000 条数据、开启 `virtual` 纵向虚拟滚动；大区、类别列按 `rowSpan` 超长合并 20 行，子分组合并 10 行，多个列同时参与纵向合并，锚点行滚出视口仍正确渲染。
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-design-vue'
 
-const GROUP_SIZE = 10
+const ROW_SIZE = 20
+const SUB_SIZE = 10
 const TOTAL = 5000
 
+/** 多列纵向合并，跨度超过可视行数（超长 rowSpan），锚点行滚出视口仍正确显示 */
+function rowSpanRender(span: number) {
+  return ({ index }: { index: number }) => ({
+    props: { rowSpan: index % span === 0 ? span : 0 },
+  })
+}
+
 const columns: ProTableColumnType[] = [
+  {
+    title: '大区',
+    dataIndex: 'region',
+    width: 120,
+    fixed: 'left',
+    customRender: rowSpanRender(ROW_SIZE),
+  },
   {
     title: '类别',
     dataIndex: 'category',
     width: 120,
-    fixed: 'left',
-    customRender: ({ index }) => {
-      if (index % GROUP_SIZE === 0) {
-        return { props: { rowSpan: GROUP_SIZE } }
-      }
-      return { props: { rowSpan: 0 } }
-    },
+    customRender: rowSpanRender(ROW_SIZE),
+  },
+  {
+    title: '子分组',
+    dataIndex: 'subGroup',
+    width: 120,
+    customRender: rowSpanRender(SUB_SIZE),
   },
   { title: '序号', dataIndex: 'id', width: 80 },
-  { title: '姓名', dataIndex: 'name', width: 120 },
+  { title: '姓名', dataIndex: 'name', width: 140 },
   { title: '分数', dataIndex: 'score', width: 100 },
   { title: '地址', dataIndex: 'address', ellipsis: true },
 ]
@@ -502,7 +522,9 @@ const data: ProTableProps['dataSource'] = []
 for (let i = 0; i < TOTAL; i++) {
   data.push({
     id: i + 1,
-    category: `Category ${Math.floor(i / GROUP_SIZE)}`,
+    region: `Region ${Math.floor(i / ROW_SIZE)}`,
+    category: `Category ${Math.floor(i / ROW_SIZE)}`,
+    subGroup: `Sub ${Math.floor(i / SUB_SIZE)}`,
     name: `User ${i}`,
     score: i % 100,
     address: `Address no. ${i}`,
@@ -520,6 +542,7 @@ const dataSource = ref(data)
     :search="false"
     :tool-bar="false"
     :pagination="false"
+    :x-virtual="false"
     :scroll="{ y: 400 }"
     :dataSource
     :columns
@@ -527,7 +550,73 @@ const dataSource = ref(data)
 </template>
 ```
 
-**避免问题**：合并组的 `rowSpan` 不要超过虚拟滚动当前渲染窗口能容纳的行数，否则起始行滚出渲染窗口后，其覆盖的下方行会出现合并单元格缺失。若合并跨度很大，建议关闭 `virtual` 改用分页，或放弃纵向合并、改为每行显示分组标识并隐藏相邻边框。
+### 横向虚拟滚动 + 多组多列合并
+
+30 列、开启 `xVirtual` 横向虚拟滚动（`scroll.x` 小于列总宽）；每行有两组独立的横向合并块，分布在不同列且跨度 3~5 列，锚点列滚出可视区后自动回溯补回。
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ProTable, type ProTableProps, type ProTableColumnType } from 'pro-design-vue'
+
+const ROW_COUNT = 20
+const COL_COUNT = 30
+const COL_WIDTH = 120
+
+/** 多个横向合并块，分布在不同列、不同行；每行有两组多列合并 */
+const MERGE_BLOCKS: Array<{ start: number; span: number; parity: 0 | 1 }> = [
+  { start: 2, span: 4, parity: 0 },
+  { start: 9, span: 5, parity: 0 },
+  { start: 18, span: 3, parity: 1 },
+  { start: 24, span: 4, parity: 1 },
+]
+
+function makeCustomRender(colIndex: number) {
+  return ({ index }: { index: number }) => {
+    const block = MERGE_BLOCKS.find(
+      (b) => colIndex >= b.start && colIndex < b.start + b.span && index % 2 === b.parity,
+    )
+    if (!block) return undefined
+    return { props: { colSpan: colIndex === block.start ? block.span : 0 } }
+  }
+}
+
+const columns: ProTableColumnType[] = Array.from({ length: COL_COUNT }, (_, i) => {
+  const anchor = MERGE_BLOCKS.find((b) => b.start === i)
+  return {
+    title: anchor ? `Col ${i}（合并 ${anchor.span} 列）` : `Col ${i}`,
+    dataIndex: `c${i}`,
+    width: COL_WIDTH,
+    customRender: makeCustomRender(i),
+  }
+})
+
+const data: ProTableProps['dataSource'] = []
+for (let i = 0; i < ROW_COUNT; i++) {
+  const record: Record<string, string | number> = { id: i + 1 }
+  for (let j = 0; j < COL_COUNT; j++) record[`c${j}`] = `R${i}-C${j}`
+  data.push(record)
+}
+
+const dataSource = ref(data)
+</script>
+
+<template>
+  <ProTable
+    bordered
+    row-key="id"
+    :search="false"
+    :tool-bar="false"
+    :pagination="false"
+    :x-virtual="true"
+    :scroll="{ x: 700 }"
+    :dataSource
+    :columns
+  />
+</template>
+```
+
+**使用建议**：`customRender` / `customCell` 应为纯函数；纵向探测范围默认可向前回溯至少 500 行（并随窗口行数增大），若 `rowSpan` 跨度超过该范围建议关闭 `virtual` 改用分页，或改用每行显示分组标识 + 隐藏相邻行边框的视觉合并方式。横向合并的锚点列与固定列之间不要跨分区合并（回溯遇固定列即停止）。
 
 ## 树形表格
 
