@@ -70,7 +70,8 @@ const resolveCell = (
   if (column.renderText) {
     return column.renderText(raw, row, 0, 0)
   }
-  const valueEnum = typeof column.valueEnum === 'function' ? column.valueEnum(row) : column.valueEnum
+  const valueEnum =
+    typeof column.valueEnum === 'function' ? column.valueEnum(row) : column.valueEnum
   const enumMap = toTextValueEnum(valueEnum)
   if (enumMap && raw !== undefined && enumMap[String(raw)] !== undefined) {
     return enumMap[String(raw)]
