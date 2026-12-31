@@ -12,7 +12,7 @@ ProForm 默认内置验证提交，只需要在 `finish` 回调事件中执行�
 
 ProForm 支持修改提交按钮位置，使用 `submitter.teleport` 配置可以将提交按钮放到你想要的任意位置，`teleport` 使用 Vue 3 内置的 [Teleport](https://cn.vuejs.org/guide/built-ins/teleport.html) 组件。
 
-1. 使用 `submitter.onSubmit` 事件自定义提交，如果返回一个 `false`，会阻止默认提交，当然如果你确定不使用默认提交时，请一定要返回 `false`，否则默认提交也会执行。
+1. 使用 `submitter.onSubmit` 事件自定义提交，只有返回真值时才会执行默认提交；返回 `false` 或 `undefined` 均会阻止默认提交。
 2. 使用 `submitter插槽` 自定义提交按钮配合 `validateFields` 表单实例方法，实现完全自定义。
 
 ## 相关 API

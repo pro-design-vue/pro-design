@@ -13,12 +13,12 @@
 | search-text               | 搜索按钮文本                           | `string`                                | `'搜索'` |
 | reset-text                | 重置按钮文本                           | `string`                                | `'重置'` |
 | ignore-rules              | 忽略所有表单项 rule                    | `boolean`                               | -        |
-| reset-on-submit           | 重置时是否执行提交                     | `boolean`                               | `false`  |
+| reset-on-submit           | 重置时是否执行提交，回退全局 `form.resetOnSubmit` | `boolean`                               | -        |
 | search-gutter             | 表单项之间的间距                       | `number`                                | `24`     |
 | show-hidden-num           | 折叠时是否显示隐藏的表单项数量         | `boolean`                               | -        |
 | default-cols-number       | 默认显示列数                           | `number`                                | -        |
 | default-form-items-number | 自定义折叠状态下默认显示的表单控件数量 | `number`                                | -        |
-| preserve                  | 表单卸载后是否保留字段值               | `boolean`                               | `true`   |
+| preserve                  | 折叠时隐藏的表单项是否保留布局占位     | `boolean`                               | `true`   |
 
 ### Events
 
@@ -47,6 +47,10 @@
 | --------------------- | ------------ | ---------- |
 | `≧ 1352px`            | 4 列         | horizontal |
 | `≧ 1062px`            | 3 列         | horizontal |
-| `≧ 701px && < 1063px` | 3 列         | horizontal |
+| `≧ 701px && < 1062px` | 3 列         | horizontal |
 | `≧ 513px && < 701px`  | 2 列         | vertical   |
 | `< 513px`             | 1 列         | vertical   |
+
+### Methods
+
+实例直接 expose 全部 `ProFormActionType` 方法（如 `submit()` / `reset()` / `setFieldsValue()`），同时提供 `formRef` 指向内部 ProForm 实例。

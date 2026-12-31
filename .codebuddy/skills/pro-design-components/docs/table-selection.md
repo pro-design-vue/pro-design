@@ -137,7 +137,7 @@ interface AlertArg {
   actionsRef: UseFetchDataAction<any> // 数据操作对象（reload / reset 等）
   selectedRowKeys: Key[] // 当前选中的 key
   selectedRows: RecordType[] // 当前选中的行数据
-  onCleanSelected: () => void // 清空选中，支持传入 keys 移除指定项
+  onCleanSelected: (keys?: Key[]) => void // 清空选中，或传入 keys 移除指定项
 }
 ```
 

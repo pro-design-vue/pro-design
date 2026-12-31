@@ -22,7 +22,7 @@ ProButton 通过 `ProConfigProvider.accessCodes` 控制权限码。完整说明�
 | menuProps       | mode=`dropdown` 时有效，Ant Design Vue Menu 所有属性                                     | `MenuProps`                                                         | -           |
 | items           | 下拉菜单项，mode=`dropdown` 时有效                                                       | `{ key, label, accessCode?, hidden?, disabled?, ... }[]`            | -           |
 | popconfirmProps | mode=`popconfirm` 时有效，Ant Design Vue Popconfirm 所有属性                             | `PopconfirmProps`                                                   | -           |
-| confirmProps    | mode=`confirm` 时有效，Ant Design Vue Modal.confirm 所有属性                             | `ModalFuncProps & { type?: 'danger' \| 'warning' }`                 | -           |
+| confirmProps    | mode=`confirm` 时有效，Ant Design Vue Modal.confirm 所有属性                             | `Omit<ModalFuncProps, 'type' \| 'onCancel' \| 'onOk'> & { type?: 'danger' \| 'warning' }`                 | -           |
 | block           | 将按钮宽度调整为其父宽度的选项                                                           | `boolean`                                                           | `false`     |
 | danger          | 设置危险按钮                                                                             | `boolean`                                                           | `false`     |
 | disabled        | 按钮失效状态                                                                             | `boolean`                                                           | `false`     |
@@ -50,3 +50,5 @@ ProButton 通过 `ProConfigProvider.accessCodes` 控制权限码。完整说明�
 | ------- | -------------- |
 | default | 自定义默认内容 |
 | icon    | 自定义图标组件 |
+| title   | `confirm` 模式的标题插槽（亦可用 `confirmProps.title`） |
+| content | `confirm` 模式的内容插槽（亦可用 `confirmProps.content`） |

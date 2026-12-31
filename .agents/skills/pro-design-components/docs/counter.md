@@ -14,7 +14,7 @@
 | suffix     | 后缀           | `string`  | -          |
 | separator  | 分隔符         | `string`  | `','`      |
 | color      | 字体颜色       | `string`  | -          |
-| useEasing  | 是否开启动画   | `boolean` | `true`     |
+| useEasing  | 是否启用缓动曲线（`false` 时仍线性播放动画） | `boolean` | `true`     |
 | transition | 动画效果       | `string`  | `'linear'` |
 | decimals   | 保留小数点位数 | `number`  | `0`        |
 | decimal    | 小数分隔符     | `string`  | `'.'`      |

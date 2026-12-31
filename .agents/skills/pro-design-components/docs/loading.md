@@ -7,7 +7,7 @@
 | 参数             | 说明               | 类型      | 默认值  |
 | ---------------- | ------------------ | --------- | ------- |
 | spinning         | 是否为加载中状态   | `boolean` | `false` |
-| min-loading-time | 最小加载时间（ms） | `number`  | `50`    |
+| min-loading-time | 延迟显示阈值（ms）：`spinning` 持续超过该时间才显示动画 | `number`  | `50`    |
 | text             | 加载提示文本       | `string`  | -       |
 
 ### Slots

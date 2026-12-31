@@ -60,7 +60,7 @@
 
 | 名称                   | 说明                                                                                                                                                         | 类型                                                                   | 默认值                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ----------------------- |
-| scroll                 | 表格是否可滚动及滚动区域宽高，[配置项](table.md#scroll)                                                                                                      | `object`                                                               | -                       |
+| scroll                 | 表格是否可滚动及滚动区域宽高，`配置项`（详见 `docs/component/table.md#scroll`）                                                                                                      | `object`                                                               | -                       |
 | virtual                | 是否虚拟滚动，包括横向和竖向；有高度来源时默认开启，`false` 显式关闭                                                                                         | `boolean`                                                              | `undefined`（默认开启） |
 | x-virtual              | 横向是否虚拟滚动                                                                                                                                             | `boolean`                                                              | -                       |
 | height                 | 表格高度                                                                                                                                                     | `number \| string`                                                     | -                       |
@@ -71,9 +71,9 @@
 | header-height          | 自定义表头行高，数组按表头行依次设置                                                                                                                         | `number \| number[]`                                                   | -                       |
 | row-height             | 配置行高，默认按 size 自动调整                                                                                                                               | `number \| ((record, isExpandRow, baseHeight) => number \| undefined)` | `undefined`             |
 | show-header-scrollbar  | 是否在表头也显示滚动条                                                                                                                                       | `boolean`                                                              | `false`                 |
-| sticky                 | 页面级吸附，`false` 全关；`offsetTop` / `offsetBottom` 控制偏移，`header` / `summary` / `pagination` / `scrollbar` 控制各层；[配置项](table.md#stickyconfig) | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
+| sticky                 | 页面级吸附，`false` 全关；`offsetTop` / `offsetBottom` 控制偏移，`header` / `summary` / `pagination` / `scrollbar` 控制各层；`配置项`（详见 `docs/component/table.md#stickyconfig`） | `boolean \| StickyConfig`                                              | `undefined`（默认开启） |
 | animate-rows           | 是否开启动画                                                                                                                                                 | `boolean`                                                              | -                       |
-| ignore-cell-key        | 忽略单元格唯一 key，提升自定义组件复用，`bodyCell` 插槽新增 `key` 参数                                                                                       | `boolean`                                                              | `false`                 |
+| ignore-cell-key        | 忽略单元格 VNode 唯一 key，提升自定义组件复用（`cellRenderArgs.key` 始终存在）                                                                                 | `boolean`                                                              | `false`                 |
 | deep-watch-data-source | 是否深度监听 `dataSource` 变化，有一定性能损耗                                                                                                               | `boolean`                                                              | `false`                 |
 | deep-watch-columns     | 是否深度监听 `columns` 变化，有一定性能损耗                                                                                                                  | `boolean`                                                              | `false`                 |
 
@@ -88,6 +88,6 @@
 | 名称            | 说明                                                    | 参数                                                               |
 | --------------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
 | scrollTo        | 滚动到指定位置，优先级 `left > columnIndex > columnKey` | `(pos: Position \| number, behavior?: 'auto' \| 'smooth') => void` |
-| scrollLeft      | 当前横向滚动位置                                        | `ComputedRef<number>`                                              |
-| scrollTop       | 当前纵向滚动位置                                        | `ComputedRef<number>`                                              |
+| scrollLeft      | 当前横向滚动位置                                        | `number`                                                           |
+| scrollTop       | 当前纵向滚动位置                                        | `number`                                                           |
 | calcTableHeight | 重新计算表格高度                                        | `() => Promise<void>`                                              |

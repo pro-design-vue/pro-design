@@ -45,11 +45,10 @@ ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮�
 | 事件名      | 说明                       | 类型                            |
 | ----------- | -------------------------- | ------------------------------- |
 | close       | 点击遮罩层或关闭按钮的回调 | `(e: Event) => void`            |
-| cancel      | `close` 的兼容别名         | `(e: Event) => void`            |
 | ok          | 点击确定回调               | `(e: MouseEvent) => void`       |
 | full-screen | 点击全屏按钮的回调         | `(fullscreen: boolean) => void` |
 
-实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` / `extra` 在设置 `title` / `description` 或对应插槽时渲染。
+实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` 在设置对应插槽时渲染，`#extra` 仅 `ProDrawer` 支持。
 
 ### Slots
 
@@ -58,5 +57,4 @@ ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮�
 | default     | 对话框的内容     |
 | title       | 对话框的标题     |
 | description | 对话框的描述     |
-| extra       | 右上角的操作区域 |
 | footer      | 对话框的页脚     |

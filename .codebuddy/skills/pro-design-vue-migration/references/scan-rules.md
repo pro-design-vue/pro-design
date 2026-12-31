@@ -3,7 +3,7 @@
 在项目根目录运行（将 `src` 替换为实际源码目录）：
 
 ```sh
-rg -n "sortOrder|defaultSortOrder|v-model:sortOrder|onSorterChange|sortDirections|showSorterTooltip" src
+rg -n "sortOrder|defaultSortOrder|v-model:sortOrder|onSorterChange|sortDirections" src
 rg -n "remote-filter-sort|topSummary|bottomSummary|paginationSticky|horizontalScrollSticky|summaryFixed|offsetHeader|offsetSummary|offsetScroll|HeaderSticky|BottomSticky|SummaryFixed|ProTableSummary\b" src
 rg -n "onSelectAll|onSelectInvert|setSelected\(|select-row-by-click|rowKey\s*=" src
 rg -n "filterMultiple|filterDropdownVisible|onFilterDropdownVisibleChange|onFiltersChange|:filters\s*=|sortColumn|ColumnType\.slots|inlineError|ascend|descend" src

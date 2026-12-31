@@ -141,7 +141,7 @@ const items: ProFormItemType[] = [
 
 ## 上传
 
-四种上传类型：`uploadButton`、`uploadDragger`、`uploadPicture`、`uploadPictureList`。`customRequest` 接管上传：按钮/拖拽/图片列表签名为 `(formData, onUploadProgress, option) => Promise<{ success, data }>`；`uploadPicture` 为 `(formData) => Promise<{ url }>`，默认 `isCropper: true` 先弹裁剪框。完整示例见 `docs/examples/form/upload.vue`。
+四种上传类型：`uploadButton`、`uploadDragger`、`uploadPicture`、`uploadPictureList`。`customRequest` 接管上传：按钮/拖拽签名为 `(formData, onUploadProgress, option) => Promise<{ success, data }>`；`uploadPictureList` 为 `(formData, onUploadProgress) => Promise<{ success, data }>`；`uploadPicture` 为 `(formData) => Promise<{ url }>`，默认 `isCropper: true` 先弹裁剪框。完整示例见 `docs/examples/form/upload.vue`。
 
 ```vue
 <script setup lang="ts">
@@ -585,7 +585,7 @@ const handleFinish = (values: Record<string, any>) => {
 
 可编辑表格的内置编辑器优先用 `editable.fieldType`：`text`/`password`/`textarea`、`digit`、`select`、`treeSelect`、`cascader`、`autoComplete`、`checkbox`/`checkboxGroup`、`radioGroup`、`switch`、`slider`、`rate`、`date`/`dateRange`、`time`/`timeRange`。只有自定义组件或按行动态选择组件时才用 `editable.component`。
 
-- 日期/时间类字段值需用 `dayjs` 对象，不能用字符串。
+- 日期/时间类字段值使用字符串即可（数据层统一字符串，编辑时内部转换为 dayjs）。
 - Switch/Checkbox 由表格自动适配 `checked` 绑定，无需特殊处理。
 - Input/TextArea/InputPassword/InputNumber/Select/TreeSelect/Cascader/AutoComplete/DatePicker/RangePicker/TimePicker/TimeRangePicker 默认开启 `allowClear`，可在 `editable.fieldProps` 中传 `allowClear: false` 覆盖。
 - 默认 placeholder 与 Form 一致：输入类「请输入」、选择类「请选择」、区间类 `['请选择', '请选择']`，均走国际化，可在 `editable.fieldProps` 中传 `placeholder` 覆盖。
@@ -760,7 +760,8 @@ const formItems: ProFormItemType[] = [
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button, ProForm, type ListActionType } from 'pro-design-vue'
+import { Button } from 'ant-design-vue'
+import { ProForm, type ListActionType } from 'pro-design-vue'
 
 const actionRef = ref<ListActionType>()
 </script>

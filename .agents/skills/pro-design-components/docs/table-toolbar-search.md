@@ -10,7 +10,7 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 按照规范，table 的表单不需要必选参数，点击搜索会触发 `request` 发起一次查询；如需点击重置也发起查询，配置 `search.resetOnSubmit=true`。表单项按 `fieldType` 生成不同类型，详见 [表单配置](form.md#fieldtype-列表)。
 
-`search` 支持 `ProQueryFilter` 的所有属性（[配置项](table.md#searchconfig)），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。查询表单默认横向（`layout: 'horizontal'`），按容器宽度断点自动响应式切换（窄容器自动竖向），仅 `search.layout: 'vertical'` 强制全宽度上下布局；详见 `query-filter.md`。完整示例：`docs/examples/table/search.vue`。
+`search` 支持 `ProQueryFilter` 的所有属性（`配置项`（详见 `docs/component/table.md#searchconfig`）），设为 `false` 隐藏搜索表单；设置 `search.items` 时将不使用表格列生成表单项；设置 `search.cardProps=false` 可移除查询表单的 Card 样式。`before-search-submit` 可在提交后、发起 `request` 前改写参数，常用于拆分日期区间、去除空白关键字、补充固定筛选条件，返回值经 `omitUndefined` 后与分页参数合并。`debounce-time` 控制请求防抖（默认 30ms）。查询表单默认横向（`layout: 'horizontal'`），按容器宽度断点自动响应式切换（窄容器自动竖向），仅 `search.layout: 'vertical'` 强制全宽度上下布局；详见 `query-filter.md`。完整示例：`docs/examples/table/search.vue`。
 
 ### 自定义查询表单项与自动查询
 
@@ -57,7 +57,7 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 用于自定义表格的工具栏部分。`ProTable` 默认显示工具栏，设置 `tool-bar=false` 隐藏。
 
-`options` 控制各工具项（[配置项](table.md#optionconfig)）：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`fullScreen` 控制全屏、`filter` 控制列筛选入口、`search` 控制工具栏搜索框（默认不显示）、`export` 控制工具栏导出（默认 `false`，opt-in）；`reload` / `fullScreen` 支持传入函数接管点击，`options=false` 隐藏所有工具项。
+`options` 控制各工具项（`配置项`（详见 `docs/component/table.md#optionconfig`））：`density` 控制密度、`reload` 控制刷新、`setting` 控制列设置、`fullScreen` 控制全屏、`filter` 控制列筛选入口、`search` 控制工具栏搜索框（默认不显示）、`export` 控制工具栏导出（默认 `false`，opt-in）；`reload` / `fullScreen` 支持传入函数接管点击，`options=false` 隐藏所有工具项。
 
 `title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（与 `footer` 插槽等价，属性优先）。完整示例：`docs/examples/table/tool-bar.vue`。
 
@@ -67,7 +67,7 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 
 ### 工具栏插槽
 
-工具栏相关插槽统一接收 [ToolBarArg](table.md#toolbararg)：`selectedRowKeys`、`selectedRows`、`actionsRef`（含 `reload`、`reset`、`setParams`、`fullScreen` 等）、`searchParams`（`{ params, sorters, filters }`，已解包对象）、`exportData`、`getExportContext`、`exportLoading`、`onCleanSelected`。`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)`，可直接改写查询参数并触发一次 `request`。
+工具栏相关插槽统一接收 `ToolBarArg`（详见 `docs/component/table.md#toolbararg`）：`selectedRowKeys`、`selectedRows`、`actionsRef`（含 `reload`、`reset`、`setParams`、`fullScreen` 等）、`searchParams`（`{ params, sorters, filters }`，已解包对象）、`exportData`、`getExportContext`、`exportLoading`、`onCleanSelected`。`toolbarActions` 与 `searchExtra` 额外提供 `setParams(key, value)`，可直接改写查询参数并触发一次 `request`。
 
 | 插槽             | 说明                 | 备注                                                       |
 | ---------------- | -------------------- | ---------------------------------------------------------- |
@@ -125,8 +125,8 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 | sub-title            | 表格子标题                                                         | `string`                                           | -                                                                                                          |
 | tooltip              | 表格标题提示                                                       | `string`                                           | -                                                                                                          |
 | tool-bar             | 标题栏（含标题和工具栏），设为 `false` 时不显示                    | `boolean`                                          | `true`                                                                                                     |
-| options              | 工具栏项配置，设为 `false` 不显示，[配置项](table.md#optionconfig) | `false \| OptionConfig`                            | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }`（`export` 默认 `false`） |
-| search               | 是否显示搜索表单，对象为表单配置，[配置项](table.md#searchconfig)  | `false \| SearchConfig`                            | -                                                                                                          |
+| options              | 工具栏项配置，设为 `false` 不显示，`配置项`（详见 `docs/component/table.md#optionconfig`） | `false \| OptionConfig`                            | `{ search: false, reload: true, density: true, setting: true, fullScreen: true }`（`export` 默认 `false`） |
+| search               | 是否显示搜索表单，对象为表单配置，`配置项`（详见 `docs/component/table.md#searchconfig`）  | `false \| SearchConfig`                            | -                                                                                                          |
 | card-props           | 表格外层 Card 属性，设为 `false` 不包裹 Card                       | `CardProps \| boolean`                             | -                                                                                                          |
 | card-bordered        | Card 是否有边框，可分别控制查询表单与表格                          | `boolean \| { search?: boolean, table?: boolean }` | -                                                                                                          |
 | before-search-submit | 查询表单提交前的参数处理，返回值作为最终查询参数                   | `(params: Record<string, any>) => any`             | -                                                                                                          |
@@ -156,12 +156,12 @@ ProTable 根据列配置自动生成查询表单，并提供标题区与工具�
 | 名称           | 说明               | 参数                                                |
 | -------------- | ------------------ | --------------------------------------------------- |
 | submitter      | 查询表单提交按钮区 | `{ props, action, defaultDoms }`                    |
-| toolbarActions | 工具栏操作区       | [ToolBarArg](table.md#toolbararg) & `{ setParams }` |
-| toolbar        | 工具栏内容区       | [ToolBarArg](table.md#toolbararg)                   |
-| searchExtra    | 查询表单额外操作区 | [ToolBarArg](table.md#toolbararg) & `{ setParams }` |
-| toolbarTop     | 工具栏顶部内容     | [ToolBarArg](table.md#toolbararg)                   |
-| toolbarBottom  | 工具栏底部内容     | [ToolBarArg](table.md#toolbararg)                   |
-| title          | 表格标题区         | [ToolBarArg](table.md#toolbararg)                   |
+| toolbarActions | 工具栏操作区       | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`） & `{ setParams }` |
+| toolbar        | 工具栏内容区       | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`）                   |
+| searchExtra    | 查询表单额外操作区 | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`） & `{ setParams }` |
+| toolbarTop     | 工具栏顶部内容     | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`）                   |
+| toolbarBottom  | 工具栏底部内容     | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`）                   |
+| title          | 表格标题区         | `ToolBarArg`（详见 `docs/component/table.md#toolbararg`）                   |
 | footer         | 表格底部内容       | -                                                   |
 
 > `toolbarActions` 与 `searchExtra` 额外提供 `setParams`，可直接改写查询参数。

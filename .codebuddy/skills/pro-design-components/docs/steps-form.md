@@ -24,4 +24,8 @@
 | values-change  | 字段值变化时的回调                         | `(changedValues: Partial<T>, values: T) => void` |
 | loading-change | 加载动画变化后的回调                       | `(loading: boolean) => void`                     |
 
+### Methods
+
+通过 `ref` 调用：expose 当前步 `formExpose`（全部 `ProFormActionType` 方法与 `formRef`）及 `formArrayRef`（所有步骤的表单实例数组）。
+
 `submitter` 插槽与 `submitter.render` 均支持自定义按钮区（参数 `{ props, action, defaultDoms }`），`submitter.render === false` 隐藏内置按钮。

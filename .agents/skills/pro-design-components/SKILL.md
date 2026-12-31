@@ -91,7 +91,7 @@ All Pro components use the `Pro*` prefix.
 ## Component Characteristics
 
 - Most Pro components extend `ant-design-vue` 4.x and accept its props.
-- Pro components add business features such as Button `tooltip`/`confirm`/`dropdown`/`accessCode`, Form JSON-schema fields and linkage, and Table `request`/query form/toolbar/virtual scroll.
+- Pro components add business features such as Button `tooltip`/`mode="confirm"` + `confirmProps`/`dropdown`/`accessCode`, Form JSON-schema fields and linkage, and Table `request`/query form/toolbar/virtual scroll.
 - For `ProForm` `formList`, add/remove/copy options belong to that item's `fieldProps`; row children belong to `children`. Check `docs/form.md` for the full option table.
 - Some components filter or override `ant-design-vue` props (`ProButton`, `ProTable`, `ProConfigProvider`). Do not assume every `ant-design-vue` prop passes through unchanged; check the corresponding reference file.
 
@@ -113,6 +113,14 @@ import {
   type ProTableSorters,
   type ProTableFilters,
   type ProTableDateFormatter,
+  type ProTableProps,
+  type ProTableInstance,
+  type CellRenderArgs,
+  ProTableSummaryRow,
+  ProTableSummaryCell,
+  ProTableColumn,
+  ProTableColumnGroup,
+  createProTableValidator,
   type ProStepsFormInstance,
   ProFieldType,
   dayjs,
@@ -141,6 +149,11 @@ import {
 | `createFieldRegistry`                           | utility  | Create an isolated field registry                       |
 | `FieldRegistry`                                 | type     | Isolated field registry contract                        |
 | `SELECTION_ALL/SELECTION_INVERT/SELECTION_NONE` | constant | Table selection action constants                        |
+| `ProTableSummaryRow` / `ProTableSummaryCell`   | component | Custom summary row/cell                                |
+| `ProTableColumn` / `ProTableColumnGroup`       | component | Declarative column definition                          |
+| `createProTableValidator`                      | utility  | Create table validator                                 |
+| `resize` / `cellResize`                        | directive | Auto-registered by `app.use(ProDesign)`                |
+| `makeInstaller` / `ProDesignVueResolver`       | utility  | Installer factory and resolver                         |
 
 ## Demos
 

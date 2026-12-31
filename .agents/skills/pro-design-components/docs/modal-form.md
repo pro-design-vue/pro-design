@@ -26,6 +26,7 @@
 | values-change  | 字段值变化时的回调                   | `(changedValues: Partial<T>, values: T) => void`   |
 | loading-change | 加载动画变化后的回调                 | `(loading: boolean) => void`                       |
 | open-change    | 浮层打开关闭后的回调                 | `(open: boolean) => void`                          |
+| update:open    | 浮层打开状态双向绑定                 | `(open: boolean) => void`                          |
 
 ### Slots
 
@@ -33,5 +34,4 @@
 | --------- | ---------------------------------------- |
 | trigger   | 用于触发 Modal/Drawer 打开的 dom         |
 | title     | 浮层的标题                               |
-| closeIcon | 自定义关闭图标（ProModalForm 有效）      |
 | extra     | 浮层右上角额外内容（ProDrawerForm 有效） |

@@ -63,7 +63,7 @@ tableRef.value.setSelectedRowKeys([...existing, 1, 2])
 // 1.x
 { title: '状态', filters: [{ text: '启用', value: '1' }], onFilter: (v, r) => r.status === v }
 // 2.0
-{ title: '状态', filter: { options: [{ label: '启用', value: '1' }], onFilter: (v, r) => r.status === v } }
+{ title: '状态', filter: { fieldType: 'select', valueEnum: { 1: '启用' }, onFilter: (v, r) => r.status === v } }
 // 2.0 回调与初始化
 const onFiltersChange = (filters, filterStates, changed) => {}
 // onChange 首次带 extra.action === 'init'；后端模式首次 request 携带归一化 filters/sorters

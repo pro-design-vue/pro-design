@@ -2,7 +2,7 @@
 
 表单「只读模式」主题的 API 速查。权威示例与完整说明见根目录 `docs/component/form-readonly.md`。
 
-设置表单级 `readonly` 后所有表单项切换为只读展示，表单项也可单独配置 `readonly`（支持函数）。`readonlyProps` 控制只读展示：`emptyText` 空值占位、`ellipsis` 超长省略、`tooltip` 悬浮提示、`copy` 复制按钮、`autoLine` 自动换行、`theme` 主题。
+设置表单级 `readonly` 后所有表单项切换为只读展示，表单项也可单独配置 `readonly`（支持函数）。`readonlyProps` 控制只读展示：`emptyText` 空值占位、`ellipsis` 超长省略、`tooltip` 悬浮提示、`copy` 复制按钮、`autoLine` 自动换行。
 
 ## 展示约定
 
@@ -17,11 +17,11 @@
 | 参数           | 说明                                           | 类型                                                                                                                                            | 默认值                               |
 | -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | readonly       | 设置全部表单项只读，表单项单独配置优先级更高   | `boolean`                                                                                                                                       | `false`                              |
-| readonly-props | 全部只读表单项的配置，与表单项单独配置合并处理 | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
+| readonly-props | 全部只读表单项的配置，与表单项单独配置合并处理 | `{ customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
 
 ### ProFormItemType 只读相关
 
 | 参数          | 说明         | 类型                                                                                                                                            | 默认值                               |
 | ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | readonly      | 是否只读状态 | `((formData: T, rowData?: Entity) => boolean) \| boolean`                                                                                       | `false`                              |
-| readonlyProps | 只读状态配置 | `{ theme?: Theme; customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |
+| readonlyProps | 只读状态配置 | `{ customUi?: boolean; tooltip?: boolean \| string; copy?: boolean; emptyText?: string; ellipsis?: boolean; autoLine?: boolean}` | `{ emptyText: '-', ellipsis: true }` |

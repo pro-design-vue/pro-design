@@ -29,7 +29,6 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | items                    | 表单配置项列表（JSON Schema），**必要参数**          | `ProFormItemType[]`                                                        | -                                    |
 | layout-type              | 表单布局类型                                         | `'Form' \| 'ModalForm' \| 'DrawerForm' \| 'QueryFilter' \| 'StepForm'`     | `'Form'`                             |
 | layout                   | 表单布局方式                                         | `'horizontal' \| 'vertical'`                                               | `'vertical'`                         |
-| title                    | 表单标题                                             | `string`                                                                   | -                                    |
 | request                  | 请求数据源，返回表单初始值                           | `(params) => Promise<T>`                                                   | -                                    |
 | params                   | request 请求参数                                     | `Record<string, any>`                                                      | -                                    |
 | initial-values           | 表单初始值                                           | `Record<string, any>`                                                      | -                                    |
@@ -41,7 +40,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | wrapper-col              | wrapper 栅格配置                                     | `ColProps`                                                                 | -                                    |
 | colon                    | 是否显示 label 后面的冒号                            | `boolean`                                                                  | -                                    |
 | validate-messages        | 验证提示模板                                         | `ValidateMessages`                                                         | -                                    |
-| required-mark            | 必选样式                                             | `boolean \| 'optional'`                                                    | `true`                               |
+| required-mark            | 必选样式                                             | `boolean \| 'optional'`                                                    | -                                    |
 | submitter                | 提交按钮相关配置，false 不显示                       | `false \| SubmitterProps`                                                  | `true`                               |
 | loading                  | 表单 loading 状态                                    | `boolean`                                                                  | -                                    |
 | disabled                 | 禁用所有表单项                                       | `boolean`                                                                  | -                                    |
@@ -57,7 +56,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | date-formatter           | 日期格式化，支持自定义格式串与函数                   | `'string' \| 'number' \| false \| string \| ((value, fieldType) => any)`   | `'string'`                           |
 | omit-nil                 | 是否忽略值为 undefined/null 的字段                   | `boolean`                                                                  | `true`                               |
 | ignore-rules             | 忽略所有表单项 rule（QueryFilter 使用）              | `boolean`                                                                  | -                                    |
-| preserve                 | 表单卸载后是否保留字段值                             | `boolean`                                                                  | `true`                               |
+| preserve                 | 表单卸载后是否保留字段值                             | `boolean`                                                                  | `true`（QueryFilter）                |
 
 ### Events
 
@@ -70,6 +69,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | values-change  | 表单字段值变化时的回调，200ms 防抖后返回变更字段与全量值 | `(changedValues, values) => void`             |
 | loading-change | 加载动画变化后的回调                                     | `(loading: boolean) => void`                  |
 | open-change    | 浮层打开关闭后的回调（模态表单有效）                     | `(open: boolean) => void`                     |
+| update:open    | 浮层打开状态双向绑定（模态/抽屉表单有效）                | `(open: boolean) => void`                     |
 
 ### Exposes (ProFormActionType)
 
@@ -82,11 +82,11 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | getFieldFormatValue             | 获取格式化后的单个数据                 | `(name: NamePath) => T \| undefined`            |
 | getFieldFormatValueObject       | 获取格式化后的单个数据（含 name）      | `(name: NamePath) => T \| undefined`            |
 | setFieldValue                   | 设置单个字段的值                       | `(name: NamePath, value: any) => void`          |
-| setFieldsValue                  | 设置多个字段的值                       | `(values: T, isMerge?: boolean) => void`        |
+| setFieldsValue                  | 设置多个字段的值（默认合并）           | `(values: T, isMerge?: boolean = true) => void` |
 | validateFields                  | 触发表单验证                           | `(nameList?: NamePath[]) => Promise<T>`         |
 | validateFieldsReturnFormatValue | 验证后返回格式化之后的所有数据         | `(nameList?: NamePath[]) => Promise<any>`       |
 | clearValidate                   | 移除表单项的校验结果                   | `(name?: NamePath) => void`                     |
-| resetInitialValues              | 重置一组字段到 initialValues           | `(values: Entity) => void`                      |
+| resetInitialValues              | 整体替换表单默认值                     | `(values: Entity) => void`                      |
 | resetField                      | 重置单个字段到 initialValues           | `(name: NamePath) => void`                      |
 
 ### Slots
@@ -120,7 +120,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | formItemProps  | antdv Form.Item 的其他属性                                                             | `Record<string, any> \| ((formData, config) => Record<string, any>)`                                                                       | -                                    |
 | fieldProps     | 传递给实际渲染组件的 props；FormList 的列表配置也在此处                                | `Record<string, any> \| ((formData, action, rowData?) => Record<string, any>)`                                                             | -                                    |
 | linkage        | 联动：清空/禁用/隐藏/触发目标字段重新请求                                              | `{ disabled?: Key[] \| fn, hidden?: Key[] \| fn, clear?: NamePath[] \| fn, request?: Key[] \| fn }`，fn 参数 `(value, formData, rowData?)` | -                                    |
-| renderFormItem | 自定义渲染表单项控件                                                                   | `string \| (({ value, onChange, defaultDom, formData, rowData?, action }) => VNode)`                                                       | -                                    |
+| renderFormItem | 自定义渲染表单项控件                                                                   | `string \| (({ value, onChange, defaultDom, formData, rowData?, action, fieldProps?, listName?, name? }) => VNode)`                                                       | -                                    |
 | render         | 自定义渲染表单项含 label                                                               | `VNode \| (({ formData, defaultDom, rowData? }) => VNode)`                                                                                 | -                                    |
 | onChange       | value 变化时的回调                                                                     | `(...args) => void`                                                                                                                        | -                                    |
 | onInit         | 初始化时的回调，可获取 Field ref                                                       | `(ref) => void`                                                                                                                            | -                                    |
@@ -128,6 +128,10 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | convertValue   | 回显时转换值的函数                                                                     | `(value, namePath) => any`                                                                                                                 | -                                    |
 | extra          | 表单项额外信息                                                                         | `{ label?: VNode, item?: VNode }`                                                                                                          | -                                    |
 | children       | 子表单项，`group/formList/formSet` 下有效                                              | `ProFormItemType[] \| ((formData, rowData?) => ProFormItemType[])`                                                                         | -                                    |
+| key / originKey / originName / order | 表单项标识与排序字段 | `string` / `string` / `NamePath` / `number` | - |
+| colSize / className / ignoreWidth | 栅格占位、自定义类名、忽略全局宽度 | `number` / `string` / `boolean` | - |
+| grid / colProps / rowProps / spaceProps | 栅格与间距配置 | `boolean` / `ColProps` / `RowProps` / `SpaceProps` | - |
+| hidden / allowClear | 隐藏表单项、允许清除 | `boolean` / `boolean` | - / `true` |
 
 `dependencies` 只接受 `NamePath[]`，不是函数；在 FormList 中会自动补全为行内路径，例如 `users[0].status`，并把值按完整路径注入 `request.params`。需要按当前行计算展示或参数时，使用 `valueEnum`/`options`/`params` 等函数，或在 `request(params, index)` 中使用行索引。`linkage.request` 不注入参数，只按目标表单项 `key` 触发其 `request`，目标项可用 `params` 自行读取表单值。
 
@@ -142,7 +146,7 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 | creatorButtonProps                            | 添加按钮配置，`false` 隐藏                                | `false \| (ButtonProps & { creatorButtonText?, position?: 'top' \| 'bottom' })`   | 底部添加按钮               |
 | copyIconProps / deleteIconProps               | 复制/删除图标配置，`false` 隐藏                           | `false \| { icon?: string \| VNode; tooltipText?: string }`                       | -                          |
 | actionGuard                                   | 增删前置守卫                                              | `{ beforeAddRow?, beforeRemoveRow? }`，返回 `false` 阻止                          | -                          |
-| onAfterAdd / onAfterRemove                    | 增删完成回调                                              | `(record, index, count) => void` / `(indexes: number \| number[], count) => void` | -                          |
+| onAfterAdd / onAfterRemove                    | 增删完成回调（同时支持 `after-add` / `after-remove` emit） | `(record, index, count) => void` / `(indexes: number \| number[], count) => void` | -                          |
 | actionRef                                     | 获取列表操作 API（`get`/`getList`/`add`/`remove`/`move`） | `((action: ListActionType) => void) \| { current?: ListActionType }`              | -                          |
 | rowTitle / rowTitleStyle / alwaysShowRowTitle | 行标题配置                                                | `string` / `CSSProperties` / `boolean`                                            | - / - / `true`             |
 | alwaysShowItemLabel                           | 每行都显示子项 label                                      | `boolean`                                                                         | `false`                    |
@@ -155,12 +159,15 @@ ProForm 可通过 `ProConfigProvider.form` 统一配置 label、按钮文案、�
 
 ```ts
 interface ListOperations {
-  add: (defaultValue: Entity, index?: number) => Promise<boolean>
+  add: (defaultValue?: Entity, index?: number) => Promise<boolean>
   remove: (index: number | number[]) => Promise<boolean>
+  get: (index: number) => Entity | undefined
+  getList: () => Entity[]
+  move: (from: number, to: number) => Promise<boolean>
 }
 ```
 
-插槽参数：`creator` 为 `{ defaultDom, add, count }`，`action` 为 `{ index, action, defaultDom, record }`，`item` 为 `{ listDom, actionDom, record }`。
+插槽参数：`creator` 为 `{ defaultDom, add, count }`，`action` 为 `{ index, action, defaultDom, record }`（`action` 含 `get`/`getList`/`add`/`remove`/`move`），`item` 为 `{ listDom, actionDom, record }`。
 
 ### fieldType 列表
 

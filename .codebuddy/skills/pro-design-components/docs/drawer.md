@@ -43,11 +43,11 @@ ProDrawer 可通过 `ProConfigProvider.drawer` 统一配置全屏按钮。完整
 
 | 事件名            | 说明                       | 类型                            |
 | ----------------- | -------------------------- | ------------------------------- |
-| close             | 点击遮罩层或关闭按钮的回调 | `(e: MouseEvent) => void`       |
+| close             | 点击遮罩层或关闭按钮的回调 | `(e: Event) => void`            |
 | after-open-change | 切换抽屉时动画结束后的回调 | `(open: boolean) => void`       |
 | full-screen       | 点击全屏按钮的回调         | `(fullscreen: boolean) => void` |
 
-实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` / `extra` 在设置 `title` / `description` 或对应插槽时渲染。
+实例方法：`open()` / `close()` / `toggleFullscreen()`；`description` 在设置对应插槽时渲染，`#extra` 只要提供插槽即渲染。
 
 ### Slots
 

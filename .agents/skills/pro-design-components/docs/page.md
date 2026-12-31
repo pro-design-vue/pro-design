@@ -21,10 +21,10 @@ ProPage 可通过 `ProConfigProvider.page` 统一样式、class 和高度计算�
 | footer-class        | 底部区域的 class                                     | `string`                                   | -       |
 | auto-content-height | 内容区域高度自适应                                   | `boolean`                                  | `false` |
 | height-offset       | 配合 autoContentHeight，自定义高度偏移值（px）       | `number`                                   | `0`     |
-| tab-list            | tab 标题列表                                         | `(TabPaneProps & { key?, accessCode? })[]` | -       |
+| tab-list            | tab 标题列表，`accessCode` 用于权限过滤              | `(TabPaneProps & { key?, accessCode? })[]` | -       |
 | active-key(v-model) | 激活的 tab key                                       | `string \| number`                         | -       |
 | on-tab-change       | 切换标签时的回调                                     | `(activeKey: string \| number) => void`    | -       |
-| tab-props           | Ant Design Vue Tabs 的所有属性                       | `TabsProps`                                | -       |
+| tab-props           | Ant Design Vue Tabs 属性（omit `activeKey` / `tabPosition` / `onChange`） | `TabsProps`                                | -       |
 | loading             | 页面级加载状态                                       | `boolean \| SpinProps`                     | -       |
 | content-loading     | 内容级加载状态                                       | `boolean \| SpinProps`                     | -       |
 
@@ -39,3 +39,4 @@ ProPage 可通过 `ProConfigProvider.page` 统一样式、class 和高度计算�
 | extra       | 自定义页面扩展 | -                                        |
 | footer      | 自定义页面底部 | -                                        |
 | tabs        | 自定义标签内容 | `{ activeKey, offset: { top, bottom } }` |
+| `{tab.key}` | 单个标签页内容插槽，支持按 `tab-list[].key` 动态命名 | - |

@@ -839,7 +839,7 @@ const showAlert = ref(true)
 
 行编辑状态可在 `customRender` 的布尔参数 `isEditing` 读取：当前单元格或所在行处于编辑态时为 `true`，无需传 key。保存中状态可直接读取布尔参数 `saving`，用于给当前行保存按钮设置 loading。行编辑示例的 `onSave` 用 600ms 延迟模拟异步接口，`saveEdit` 会等待它完成后才写回并退出编辑。示例工具栏提供 `onlyOne` 开关，可在单行编辑和多行编辑间切换；切回单行会清空已有编辑行。`startEditRow(rowKey)` 只让已有行进入编辑，新增行必须用 `addEditRow(record)`，后者会先插入数据再进入编辑。cell 模式校验通过后立即写回内部数据，row 模式在保存时写回。父级通过 `v-model:data-source` 或 `@update:data-source` 回写表格抛出的同一个数组引用时，编辑态会保留；传入新数组引用会清空编辑态。
 
-编辑器选择：内置编辑器（Input/InputNumber/Select 等 19 种）优先用 `editable.fieldType`，示例统一采用该写法；只有自定义 Vue 组件或按行动态选择编辑器时才用 `editable.component`（组件或 `(context) => Component`），自定义组件需遵循 `value` / `update:value` / `change` 契约并可 `expose focus()`。完整示例：`docs/examples/table/editable-custom-component.vue`、`docs/examples/table/editable-column-advanced.vue`。
+编辑器选择：内置编辑器（Input/InputNumber/Select 等 20 种）优先用 `editable.fieldType`，示例统一采用该写法；只有自定义 Vue 组件或按行动态选择编辑器时才用 `editable.component`（组件或 `(context) => Component`），自定义组件需遵循 `value` / `update:value` / `change` 契约并可 `expose focus()`。完整示例：`docs/examples/table/editable-custom-component.vue`、`docs/examples/table/editable-column-advanced.vue`。
 
 `fieldProps.onChange` 的 `rest` 最后一项是 context，可用 `setFieldValue` 修改同行其他字段：
 
