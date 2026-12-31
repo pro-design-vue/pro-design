@@ -131,7 +131,7 @@ export default defineComponent({
 <template>
   <Popover
     trigger="click"
-    placement="bottomLeft"
+    placement="bottomRight"
     :arrow="false"
     :overlay-class-name="`${className}-popover`"
     :overlay-style="{ paddingTop: '0', width: '200px' }"

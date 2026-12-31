@@ -346,7 +346,6 @@ const options = {
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
 import { ProTable, type ProTableColumnType, type ProTableExportOptions } from 'pro-design-vue'
 
 const columns: ProTableColumnType[] = [
@@ -362,24 +361,24 @@ const request = async () => ({
 
 // onClick 覆盖按钮点击，透传当前所有查询参数、排序/筛选与分页给服务端导出接口；
 // 返回 Promise 期间按钮自动展示 loading 动画，无需手动管理。
-const exportOptions = computed<ProTableExportOptions>(() => ({
-  onClick: async (context) => {
-    // 实际项目：调用后端导出接口并触发文件流下载，例如
-    // const blob = await fetch('/api/export', {
-    //   method: 'POST',
-    //   body: JSON.stringify({
-    //     params: context.searchParams,
-    //     sorters: context.sorters,
-    //     filters: context.filters,
-    //     pagination: context.pagination,
-    //     selectedRowKeys: context.selectedRowKeys,
-    //   }),
-    // }).then((res) => res.blob())
-    void context
-  },
-}))
-
-const options = computed(() => ({ export: exportOptions.value }))
+const options = {
+  export: {
+    onClick: async (context) => {
+      // 实际项目：调用后端导出接口并触发文件流下载，例如
+      // const blob = await fetch('/api/export', {
+      //   method: 'POST',
+      //   body: JSON.stringify({
+      //     params: context.searchParams,
+      //     sorters: context.sorters,
+      //     filters: context.filters,
+      //     pagination: context.pagination,
+      //     selectedRowKeys: context.selectedRowKeys,
+      //   }),
+      // }).then((res) => res.blob())
+      void context
+    },
+  } satisfies ProTableExportOptions,
+}
 </script>
 ```
 
