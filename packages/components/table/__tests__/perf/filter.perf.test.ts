@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { FinallyColumnType } from '../src/components/interface'
-import { getFilterData } from '../src/hooks/useFilter'
+import type { FinallyColumnType } from '../../src/components/interface'
+import { getFilterData } from '../../src/hooks/useFilter'
 
 const ROWS = 100_000
 

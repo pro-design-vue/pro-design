@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick, shallowRef } from 'vue'
 
-import type { FinallyColumnType } from '../src/components/interface'
-import useSorter from '../src/hooks/useSorter'
+import type { FinallyColumnType } from '../../src/components/interface'
+import useSorter from '../../src/hooks/useSorter'
 
 const ROWS = 100_000
 

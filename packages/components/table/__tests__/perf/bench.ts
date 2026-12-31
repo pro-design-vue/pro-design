@@ -1,7 +1,7 @@
 /**
  * 性能基准工具。
  *
- * 约定（与 `__tests__/filter-perf.test.ts`、`sorter-perf.test.ts` 保持一致）：
+ * 约定（与 `__tests__/perf/filter.perf.test.ts`、`sorter.perf.test.ts` 保持一致）：
  * 预算按本地实测值的数倍放宽，只用于拦截**数量级退化**，不作为精确基准；
  * 同时输出实测耗时，便于人工对比优化前后。
  */
