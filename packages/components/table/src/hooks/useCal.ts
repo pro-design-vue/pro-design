@@ -14,6 +14,7 @@ import { isNumber } from 'lodash-es'
 import raf from '../utils/raf'
 import devWarning from '../utils/devWarning'
 import FenwickTree from '../utils/fenwickTree'
+import type { MergeSpanHelper } from './useMergeSpan'
 
 export interface CalType {
   rowPosition: Ref<number[]>
@@ -35,6 +36,8 @@ export default function useCal(
   scrollTop: Ref<number>,
   virtual: Ref<boolean>,
   keyEntities: Ref<KeyEntities>,
+  /** 可选：虚拟滚动下合并单元格锚点回补（不传则保持原有窗口计算，零额外开销） */
+  mergeSpan?: MergeSpanHelper,
 ): CalType {
   const rowPosition = shallowRef<number[]>([])
   const rowHeights = shallowRef<Record<Key, number>>({})
@@ -83,10 +86,20 @@ export default function useCal(
       const len = rowPosition.value.length
       if (virtual.value) {
         if (scrollHeight.value) {
-          let newStartIndex = ft.getBound(newScrollTop.value) - 1
+          const firstVisibleIndex = ft.getBound(newScrollTop.value)
+          let newStartIndex = firstVisibleIndex - 1
           newStartIndex = newStartIndex < 0 ? 0 : newStartIndex
           let newEndIndex = ft.getBound(newScrollTop.value + scrollHeight.value) + 1
           newEndIndex = newEndIndex > len - 1 ? len - 1 : newEndIndex
+          // 合并单元格锚点回补：仅存在自定义渲染列时才探测，普通表格只经过一次布尔判断
+          if (mergeSpan?.hasMergeCandidate.value) {
+            const maxLookBack = Math.max(500, (newEndIndex - newStartIndex + 1) * 4)
+            newStartIndex = mergeSpan.findMergeAnchoredStart(
+              newStartIndex,
+              maxLookBack,
+              firstVisibleIndex,
+            )
+          }
           startIndex.value = newStartIndex
           endIndex.value = newEndIndex
         } else {

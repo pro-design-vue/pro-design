@@ -34,6 +34,7 @@ import useColumns from '../../hooks/useColumns'
 import useSorter from '../../hooks/useSorter'
 import useFilter from '../../hooks/useFilter'
 import useCal from '../../hooks/useCal'
+import useMergeSpan from '../../hooks/useMergeSpan'
 import useFlattenRecords from '../../hooks/useFlattenRecords'
 import useSelection from '../../hooks/useRowSelection'
 import usePagination, { getPaginationParam } from '../../hooks/usePagination'
@@ -430,7 +431,8 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     mergedRowSelection,
   )
 
-  const cal = useCal(props, flattenData, bodyHeight, scrollTop, virtual, keyEntities)
+  const mergeSpan = useMergeSpan(flattenData, columns.allColumns, toRef(props, 'customCell'))
+  const cal = useCal(props, flattenData, bodyHeight, scrollTop, virtual, keyEntities, mergeSpan)
 
   const { rowPosition, viewportHeight, startIndex, endIndex } = cal
   const { leftWidth, rightWidth, centerWidth, bodyMaxWidth } = columns

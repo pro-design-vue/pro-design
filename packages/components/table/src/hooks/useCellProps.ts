@@ -227,7 +227,8 @@ const useCellProps = ({
     }
 
     if (currentColumnIndex !== 0) {
-      for (let i = currentColumnIndex - 1; i > 0; i--) {
+      // i >= 0：锚点列可能就是全表第 0 列，不能跳过
+      for (let i = currentColumnIndex - 1; i >= 0; i--) {
         const column = allColumns.value[i]!
         if (column.fixed) break
         const cp = computedCellProps(offsetLeft, column, rowIndex, rowKey, record, overflow)
