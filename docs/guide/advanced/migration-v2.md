@@ -4,7 +4,35 @@ outline: deep
 
 # 从 1.x 迁移到 2.0
 
-2.0 集中清理了 1.x 的废弃 API，统一了排序、吸顶、汇总与全局配置合并语义，并重构了 ProTable 内核架构。公开组件注册与绝大部分 props 保持兼容，以下为需要调整的破坏性变更。
+2.0 集中清理了 1.x 的废弃 API，统一了排序、过滤、吸顶、汇总与全局配置合并语义，并重构了 ProTable 内核架构。公开组件注册与绝大部分 props 保持兼容，以下为需要调整的破坏性变更。
+
+## 升级步骤
+
+1. **升级依赖**：将 `pro-design-vue` 升到 `^2.0.0`，确认 peer 依赖 `ant-design-vue@^4.2.0`、`vue@^3.5.0`，清理 lockfile 中旧版本残留后重新安装。
+2. **扫描旧 API**：按 [1.x → 2.0 升级 Skill 使用指南](/guide/development/pro-design-vue-migration-skill) 中的 grep 规则定位项目里所有 1.x 已移除/改名的 prop、事件与实例方法。需要对照旧版 API 时可访问 [1.x（1.6.1）文档归档](https://pro-design.shene.org.cn/v1/)。
+3. **逐项改造**：按下方「破坏性变更总表」与分类章节替换；优先处理编译期报错（`sorters`、`summaryPosition`、`remote-query`），再核对运行期语义（`onChange` 初始化、选中覆盖语义、过滤日期值格式）。
+4. **验证**：运行 `vue-tsc --noEmit`、项目单测与关键页面回归，重点检查 ProTable 排序/过滤/分页、ProForm 字段注册与浮层事件。
+
+可使用 [pro-design-vue-migration Skill](/guide/development/pro-design-vue-migration-skill) 让 AI 按清单自动扫描并辅助完成上述改造。
+
+## 破坏性变更总表
+
+| 领域 | 1.x | 2.0 |
+|---|---|---|
+| 排序受控键 | `sortOrder` / `defaultSortOrder` / `v-model:sortOrder` | `sorters` / `defaultSorters` / `v-model:sorters`（`Record<string, 'asc' \| 'desc' \| null>`） |
+| 排序回调 | `onSorterChange`；`onChange` / `request` 第 2 参 `SorterResult[]` | `onSortersChange(sorters, sortStates, changed)`；第 2 参为 `Sorters` 映射 |
+| 列级排序配置 | `sortDirections` / `showSorterTooltip` | `sorter.directions` / `sorter.showTooltip`；多列排序需 `sorter.multiple` |
+| 过滤回调与类型 | `onFiltersChange` 无 `changed`；日期过滤值为 dayjs 对象 | `onFiltersChange(filters, filterStates, changed)`；导出 `ProTableFilters`；日期值默认格式化为字符串（`dateFormatter: false` 保留原值） |
+| 列级过滤配置 | `filters` / `filterMultiple` / `onFilter` / `filterDropdown` / `filterDropdownVisible` / `column.slots.filterIcon` | `column.filter`（`true` \| 函数简写 \| `FilterConfig`）、`filterIcon`、`customFilterDropdown` + `#customFilterDropdown`；`filterDropdownOpen` / `onFilterDropdownOpenChange` |
+| 查询模式 | `remote-filter-sort`，按响应是否含 `total` 推断 | `remote-query`（有 `request` 默认 `true`，否则 `false`），不依赖 `total`；初始化发出 `onChange`（`extra.action === 'init'`） |
+| 吸顶与汇总 | `paginationSticky` / `horizontalScrollSticky` / `summaryFixed` / `sticky.offsetHeader` / `HeaderSticky` / `BottomSticky` / `SummaryFixed` / `ProTableSummary` / `topSummary` / `bottomSummary` / `pagination.offset` | `sticky`（`offsetTop` / `offsetBottom` / `header` / `summary` / `pagination` / `scrollbar`）、`summaryPosition`、列级 `column.summary`、`ProTableSummaryRow` / `ProTableSummaryCell` |
+| 行选择与 rowKey | `rowSelection.onSelectAll` / `onSelectInvert`；`rowKey(record, index)`；顶层 `select-row-by-click`；`setSelected` 追加 | 移除 `onSelectAll` / `onSelectInvert` 与 `rowKey` 第 2 参；`rowSelection.selectRowByClick`；`setSelectedRowKeys(keys, rows?)` 覆盖式设置 |
+| 列标题与插槽 | `ColumnTitleProps.sortOrder` / `sortColumn`、`ColumnType.slots` | `sortColumns`、`v-slot:bodyCell` / `v-slot:headerCell` |
+| 排序方向枚举 | `'asc' \| 'desc' \| null` 及 `'ascend' \| 'descend'` 别名 | 仅 `'asc' \| 'desc' \| null` |
+| 可编辑列与全局配置 | `EditableColumnConfig.inlineError`；全局配置与实例合并规则不统一 | `editErrorDisplay`；统一「实例显式值 > 全局 `config.table` > 默认值」 |
+| 全局注册与指令 | `<Icon>`；无自动指令注册 | `<ProIcon>`；`app.use(ProDesign)` 自动注册 `v-resize` / `v-cellResize` |
+| 浮层事件与 expose | `ProModal` / `ProDrawer` 事件二次触发、无命令式方法 | 统一 `@close`、`@full-screen` / `@fullScreen`；新增 `open()` / `close()` / `toggleFullscreen()` |
+| 表单与其他清理 | `after-remvoe`、`FieldType.EDITOR`、`FormList` / `FormListItem` 死事件、form 运行时导入 table | `after-remove`、移除 `FieldType.EDITOR` 与死声明；`editableTable` 由主包自动注册 |
 
 ## 排序 API 收敛
 

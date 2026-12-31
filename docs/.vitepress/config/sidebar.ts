@@ -47,6 +47,10 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
         { text: '构建和部署', link: '/development/build' },
         { text: '自动发布', link: '/development/auto-publish' },
         { text: '组件 Skill 使用指南', link: '/development/pro-design-components-skill' },
+        {
+          text: '1.x → 2.0 升级 Skill 使用指南',
+          link: '/development/pro-design-vue-migration-skill',
+        },
       ],
     },
   ]

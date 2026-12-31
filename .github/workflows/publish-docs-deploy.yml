@@ -55,6 +55,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
           folder: docs/.vitepress/dist
+          clean-exclude: v1
           git-config-name: xh-shen
           git-config-email: 9509394@qq.com
           commit-message: website deploy
@@ -65,6 +66,7 @@ jobs:
           token: ${{ secrets.PRO_BOT_TOKEN }}
           branch: main
           folder: docs/.vitepress/dist
+          clean-exclude: v1
           repository-name: pro-design-vue/staging
           git-config-name: xh-shen
           git-config-email: 9509394@qq.com

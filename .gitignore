@@ -18,6 +18,7 @@ docs/public/skills/*.zip
 *.local
 .eslintcache
 docs/.vitepress/cache
+docs/.vitepress/.temp
 
 # Local worktrees
 .worktrees/

@@ -22,6 +22,41 @@ test('docs build packages both skill variants for download', () => {
   }
 })
 
+test('docs build packages migration skill variants for download', () => {
+  execFileSync('pnpm', ['pack:skill'], { cwd: root, stdio: 'pipe' })
+
+  for (const name of [
+    'pro-design-vue-migration-codebuddy.zip',
+    'pro-design-vue-migration-opencode.zip',
+  ]) {
+    const archive = path.resolve(root, 'docs/public/skills', name)
+
+    assert.equal(existsSync(archive), true)
+    assert.match(readFileSync(archive).toString('latin1'), /SKILL\.md/)
+    assert.match(readFileSync(archive).toString('latin1'), /references\/migration-table\.md/)
+  }
+})
+
+test('migration skill stays identical across codebuddy and opencode', () => {
+  const dirs = [
+    path.resolve(root, '.codebuddy/skills/pro-design-vue-migration'),
+    path.resolve(root, '.agents/skills/pro-design-vue-migration'),
+  ]
+  const files = [
+    'SKILL.md',
+    'references/migration-table.md',
+    'references/scan-rules.md',
+    'references/verify-checklist.md',
+  ]
+  for (const file of files) {
+    assert.equal(
+      readFileSync(path.join(dirs[0], file), 'utf8'),
+      readFileSync(path.join(dirs[1], file), 'utf8'),
+      file,
+    )
+  }
+})
+
 test('docs build script generates the skill archives', () => {
   const pkg = JSON.parse(readFileSync(path.resolve(root, 'package.json'), 'utf8'))
 

@@ -115,6 +115,18 @@ function getNav(): DefaultTheme.NavItem[] {
       text: pkg.version,
       items: [
         {
+          text: `${pkg.version}（当前）`,
+          link: '/',
+        },
+        {
+          text: '1.x（1.6.1 文档归档）',
+          link: 'https://pro-design.shene.org.cn/v1/',
+        },
+        {
+          text: '从 1.x 迁移到 2.0',
+          link: '/guide/advanced/migration-v2',
+        },
+        {
           text: 'Pro Design Vue',
           link: 'https://github.com/pro-design-vue/pro-design/releases',
         },

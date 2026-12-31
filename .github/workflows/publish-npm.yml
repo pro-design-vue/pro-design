@@ -80,7 +80,7 @@ jobs:
         run: pnpm build
 
       - name: Check package exports
-        run: pnpm dlx publint --pack dist/pro-design-vue
+        run: pnpm dlx publint@0.3.25 dist/pro-design-vue
 
       - name: Build docs
         run: pnpm docs:build

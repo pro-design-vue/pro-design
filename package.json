@@ -34,6 +34,7 @@
     "docs:build": "pnpm pack:skill && pnpm run -C docs build",
     "docs:serve": "pnpm run -C docs serve",
     "docs:test": "sh ./scripts/test.sh",
+    "archive:v1": "tsx scripts/archive-v1.ts",
     "stub": "pnpm run -r --parallel stub",
     "postinstall": "pnpm stub && concurrently \"pnpm gen:version\""
   },
