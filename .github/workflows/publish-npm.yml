@@ -158,15 +158,16 @@ jobs:
 
       - name: Resolve published version
         id: published
-        if: steps.changesets.outputs.published == 'true'
         run: |
-          VERSION=$(node -e "const packages=JSON.parse(process.env.PACKAGES || '[]'); const pkg=packages.find(item => item.name === 'pro-design-vue'); if (!pkg) process.exit(1); process.stdout.write(pkg.version)")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-        env:
-          PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
+          VERSION=$(node -e "process.stdout.write(require('./packages/pro-design-vue/package.json').version)")
+          if npm view "pro-design-vue@$VERSION" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
+          else
+            echo "pro-design-vue@$VERSION not on npm registry yet"
+          fi
 
       - name: Create GitHub release
-        if: steps.changesets.outputs.published == 'true'
+        if: steps.published.outputs.version != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

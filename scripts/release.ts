@@ -122,6 +122,7 @@ function writeReleaseNotes(version: string): void {
 
 export async function main(): Promise<void> {
   const version = getPackageVersion()
+  writeReleaseNotes(version)
 
   if (isAlreadyPublished(version)) {
     console.log(formatAlreadyPublishedMessage(version))
@@ -136,8 +137,6 @@ export async function main(): Promise<void> {
       NODE_OPTIONS: '--max-old-space-size=4096',
     },
   })
-
-  writeReleaseNotes(version)
 
   run('npm', ['publish', '--provenance'], {
     cwd: path.resolve(root, 'dist/pro-design-vue'),
