@@ -135,12 +135,26 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm changeset version && pnpm install --lockfile-only
-          publish: bash -o pipefail -c 'pnpm release:publish 2>&1 | tee /tmp/release-publish.log || { grep -E "npm ERR|npm error|Error:|error:|ERR_|not found|E404|E403|ENEEDAUTH|EACCES|Cannot find" /tmp/release-publish.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }'
+          publish: |
+            pnpm release:publish > release-publish.log 2>&1
+            status=$?
+            cat release-publish.log
+            exit $status
           commit: 'chore: release'
           title: 'chore: release'
           createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload release output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-output
+          path: |
+            release-publish.log
+            RELEASE_NOTES.md
+          if-no-files-found: ignore
 
       - name: Resolve published version
         id: published
