@@ -49,11 +49,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'sex',
     hideInSearch: true,
     valueEnum: SexValueEnum,
-    filters: [
-      { value: '0', text: '未知' },
-      { value: '1', text: '男' },
-      { value: '2', text: '女' },
-    ],
+    filter: { fieldType: 'select', valueEnum: SexValueEnum },
   },
   {
     title: '邮箱',
@@ -80,10 +76,7 @@ const columns: ProTableColumnType[] = [
     dataIndex: 'status',
     fieldType: ProFieldType.SELECT,
     valueEnum: StatusValueEnum,
-    filters: [
-      { value: '0', text: '禁用' },
-      { value: '1', text: '启用' },
-    ],
+    filter: { fieldType: 'select', valueEnum: StatusValueEnum },
     options: [
       { value: '0', text: '禁用' },
       { value: '1', text: '启用' },
@@ -112,10 +105,28 @@ const fetchData: ProTableRequest = async (params, sorters, filter) => {
   console.log('params:', params)
   console.log('filter:', filter)
   console.log('sorters:', sorters)
+
+  let rows = [...data]
+  if (filter?.sex) {
+    const sex = Array.isArray(filter.sex) ? filter.sex : [filter.sex]
+    rows = rows.filter((item) => sex.includes(item.sex))
+  }
+  if (filter?.status) {
+    const status = Array.isArray(filter.status) ? filter.status : [filter.status]
+    rows = rows.filter((item) => status.includes(item.status))
+  }
+  if (sorters?.age) {
+    rows.sort((a, b) => (a.age - b.age) * (sorters.age === 'asc' ? 1 : -1))
+  }
+
   await sleep(1000)
+  // 服务端分页：返回当前页切片与 total，避免全量渲染造成卡顿与 total 告警
+  const current = params.current ?? 1
+  const pageSize = params.pageSize ?? 10
   return {
     success: true,
-    data,
+    data: rows.slice((current - 1) * pageSize, current * pageSize),
+    total: rows.length,
   }
 }
 
