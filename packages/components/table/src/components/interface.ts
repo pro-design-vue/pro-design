@@ -820,8 +820,11 @@ export type CellRenderArgs = {
   index: number
   oldValue?: any
   recordIndexs: number[]
-  startEdit: () => void
-  stopEdit: () => void
+  key?: string | number
+  valueStatus?: any
+  startEdit: (rowKey: string | number, columnKey?: string | number) => boolean
+  stopEdit: (rowKey: string | number, columnKey?: string | number) => boolean
+  saveEdit: (rowKey?: string | number) => Promise<[any, Record<string, any>[]]>
   isEditing: boolean
   saving: boolean
 }

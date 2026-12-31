@@ -32,6 +32,12 @@ declare module 'vue' {
     ProTableSummaryRow: (typeof import('pro-design-vue'))['ProTableSummaryRow']
     ProTableSummaryCell: (typeof import('pro-design-vue'))['ProTableSummaryCell']
   }
+
+  // GlobalDirectives for Volar
+  export interface GlobalDirectives {
+    vResize: typeof import('pro-design-vue')['resize']
+    vCellResize: typeof import('pro-design-vue')['cellResize']
+  }
 }
 
 export {}
