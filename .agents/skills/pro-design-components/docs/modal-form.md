@@ -30,8 +30,8 @@
 
 ### Slots
 
-| 插槽名    | 说明                                     |
-| --------- | ---------------------------------------- |
-| trigger   | 用于触发 Modal/Drawer 打开的 dom         |
-| title     | 浮层的标题                               |
-| extra     | 浮层右上角额外内容（ProDrawerForm 有效） |
+| 插槽名  | 说明                                     |
+| ------- | ---------------------------------------- |
+| trigger | 用于触发 Modal/Drawer 打开的 dom         |
+| title   | 浮层的标题                               |
+| extra   | 浮层右上角额外内容（ProDrawerForm 有效） |

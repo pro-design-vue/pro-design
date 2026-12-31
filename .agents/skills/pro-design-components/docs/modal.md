@@ -52,9 +52,9 @@ ProModal 可通过 `ProConfigProvider.modal` 统一配置拖拽和全屏按钮�
 
 ### Slots
 
-| 插槽名      | 说明             |
-| ----------- | ---------------- |
-| default     | 对话框的内容     |
-| title       | 对话框的标题     |
-| description | 对话框的描述     |
-| footer      | 对话框的页脚     |
+| 插槽名      | 说明         |
+| ----------- | ------------ |
+| default     | 对话框的内容 |
+| title       | 对话框的标题 |
+| description | 对话框的描述 |
+| footer      | 对话框的页脚 |

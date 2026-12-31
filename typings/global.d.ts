@@ -35,8 +35,8 @@ declare module 'vue' {
 
   // GlobalDirectives for Volar
   export interface GlobalDirectives {
-    vResize: typeof import('pro-design-vue')['resize']
-    vCellResize: typeof import('pro-design-vue')['cellResize']
+    vResize: (typeof import('pro-design-vue'))['resize']
+    vCellResize: (typeof import('pro-design-vue'))['cellResize']
   }
 }
 

@@ -51,25 +51,25 @@ const columns = [
 
 ### 表格属性
 
-| 名称             | 说明                                                                        | 类型           | 默认值  |
-| ---------------- | --------------------------------------------------------------------------- | -------------- | ------- |
-| column-drag      | 列表头是否允许拖拽                                                          | `boolean`      | -       |
-| column-resizable | 是否允许拖拽调整列宽，列的 `resizable` 优先级更高                           | `boolean`      | -       |
+| 名称             | 说明                                                                                                | 类型                  | 默认值  |
+| ---------------- | --------------------------------------------------------------------------------------------------- | --------------------- | ------- |
+| column-drag      | 列表头是否允许拖拽                                                                                  | `boolean`             | -       |
+| column-resizable | 是否允许拖拽调整列宽，列的 `resizable` 优先级更高                                                   | `boolean`             | -       |
 | columns-state    | 列状态配置，缓存列宽、顺序、显隐等用户设置，`配置项`（详见 `docs/component/table.md#columnsstate`） | `ProColumnsStateType` | -       |
-| wrap-text        | 表格文本是否换行，列的 `wrapText` 优先级更高                                | `boolean`      | `false` |
+| wrap-text        | 表格文本是否换行，列的 `wrapText` 优先级更高                                                        | `boolean`             | `false` |
 
 ### 事件
 
-| 名称           | 说明                                                         | 类型                                                                                       |
-| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| resizeColumn   | 拖动列时触发，返回 `false` 阻止内部自动更改宽度              | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void`                   |
+| 名称           | 说明                                                         | 类型                                                                                                               |
+| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| resizeColumn   | 拖动列时触发，返回 `false` 阻止内部自动更改宽度              | `(width, column, action: 'start' \| 'move' \| 'end') => boolean \| void`                                           |
 | rowDragEnd     | 拖拽行结束时触发                                             | `(opt: `DragRowEventInfo`（详见 `docs/component/table.md#dragroweventinfo`）) => boolean \| Promise \| void`       |
 | columnDragEnd  | 拖拽列结束时触发                                             | `(opt: `DragColumnEventInfo`（详见 `docs/component/table.md#dragcolumneventinfo`）) => boolean \| Promise \| void` |
-| update:columns | 列宽拖拽、列顺序拖拽导致列变化时触发，支持 `v-model:columns` | `(columns: ProTableColumnType[], action: 'resize' \| 'drag') => void`                      |
+| update:columns | 列宽拖拽、列顺序拖拽导致列变化时触发，支持 `v-model:columns` | `(columns: ProTableColumnType[], action: 'resize' \| 'drag') => void`                                              |
 
 ### 插槽
 
-| 名称            | 说明                     | 参数                                           |
-| --------------- | ------------------------ | ---------------------------------------------- |
-| rowDragGhost    | 自定义拖拽行时的提示内容 | `RowDragGhostArg`（详见官网 `docs/component/table.md`）       |
+| 名称            | 说明                     | 参数                                                       |
+| --------------- | ------------------------ | ---------------------------------------------------------- |
+| rowDragGhost    | 自定义拖拽行时的提示内容 | `RowDragGhostArg`（详见官网 `docs/component/table.md`）    |
 | columnDragGhost | 自定义拖拽列时的提示内容 | `ColumnDragGhostArg`（详见官网 `docs/component/table.md`） |

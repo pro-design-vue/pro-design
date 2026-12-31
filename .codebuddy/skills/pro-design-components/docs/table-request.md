@@ -61,14 +61,14 @@ const request = async (params, sorters, filters, abort) => {
 
 ### 事件
 
-| 名称              | 说明                                                      | 类型                                                                                             |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| load              | 数据加载完成时触发                                        | `(dataSource: RecordType[], extra: any) => void`                                                 |
-| loadingChange     | loading 状态变化时触发                                    | `(loading: boolean \| SpinProps \| undefined) => void`                                           |
-| requestError      | 请求出错时触发                                            | `(error: Error) => void`                                                                         |
+| 名称              | 说明                                                      | 类型                                                                                                                 |
+| ----------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| load              | 数据加载完成时触发                                        | `(dataSource: RecordType[], extra: any) => void`                                                                     |
+| loadingChange     | loading 状态变化时触发                                    | `(loading: boolean \| SpinProps \| undefined) => void`                                                               |
+| requestError      | 请求出错时触发                                            | `(error: Error) => void`                                                                                             |
 | change            | 分页 / 过滤 / 排序变化或默认值初始化时触发                | `(pagination, filters, sorters, { action: 'paginate' \| 'sort' \| 'filter' \| 'init', currentDataSource? }) => void` |
-| data-change       | 内部 dataSource 发生变化时触发                            | `(dataSource: RecordType[]) => void`                                                             |
-| update:dataSource | 内部 dataSource 发生变化时触发，支持 `v-model:dataSource` | `(dataSource: RecordType[]) => void`                                                             |
+| data-change       | 内部 dataSource 发生变化时触发                            | `(dataSource: RecordType[]) => void`                                                                                 |
+| update:dataSource | 内部 dataSource 发生变化时触发，支持 `v-model:dataSource` | `(dataSource: RecordType[]) => void`                                                                                 |
 
 ### 实例方法
 

@@ -4,21 +4,21 @@
 
 筛选表单，与 Table/List 等组件配合使用。提供与 [ProForm](./form.md) 相同的 API，以下是独有 API。
 
-| 参数                      | 说明                                   | 类型                                    | 默认值   |
-| ------------------------- | -------------------------------------- | --------------------------------------- | -------- |
-| collapsed                 | 是否折叠超出的表单项（受控）           | `boolean`                               | -        |
-| default-collapsed         | 默认状态下是否折叠                     | `boolean`                               | `true`   |
-| label-width               | label 宽度                             | `number \| 'auto'`                      | -        |
-| span                      | 表单项宽度，支持响应式对象             | `number \| { xs, sm, md, lg, xl, xxl }` | -        |
-| search-text               | 搜索按钮文本                           | `string`                                | `'搜索'` |
-| reset-text                | 重置按钮文本                           | `string`                                | `'重置'` |
-| ignore-rules              | 忽略所有表单项 rule                    | `boolean`                               | -        |
+| 参数                      | 说明                                              | 类型                                    | 默认值   |
+| ------------------------- | ------------------------------------------------- | --------------------------------------- | -------- |
+| collapsed                 | 是否折叠超出的表单项（受控）                      | `boolean`                               | -        |
+| default-collapsed         | 默认状态下是否折叠                                | `boolean`                               | `true`   |
+| label-width               | label 宽度                                        | `number \| 'auto'`                      | -        |
+| span                      | 表单项宽度，支持响应式对象                        | `number \| { xs, sm, md, lg, xl, xxl }` | -        |
+| search-text               | 搜索按钮文本                                      | `string`                                | `'搜索'` |
+| reset-text                | 重置按钮文本                                      | `string`                                | `'重置'` |
+| ignore-rules              | 忽略所有表单项 rule                               | `boolean`                               | -        |
 | reset-on-submit           | 重置时是否执行提交，回退全局 `form.resetOnSubmit` | `boolean`                               | -        |
-| search-gutter             | 表单项之间的间距                       | `number`                                | `24`     |
-| show-hidden-num           | 折叠时是否显示隐藏的表单项数量         | `boolean`                               | -        |
-| default-cols-number       | 默认显示列数                           | `number`                                | -        |
-| default-form-items-number | 自定义折叠状态下默认显示的表单控件数量 | `number`                                | -        |
-| preserve                  | 折叠时隐藏的表单项是否保留布局占位     | `boolean`                               | `true`   |
+| search-gutter             | 表单项之间的间距                                  | `number`                                | `24`     |
+| show-hidden-num           | 折叠时是否显示隐藏的表单项数量                    | `boolean`                               | -        |
+| default-cols-number       | 默认显示列数                                      | `number`                                | -        |
+| default-form-items-number | 自定义折叠状态下默认显示的表单控件数量            | `number`                                | -        |
+| preserve                  | 折叠时隐藏的表单项是否保留布局占位                | `boolean`                               | `true`   |
 
 ### Events
 
