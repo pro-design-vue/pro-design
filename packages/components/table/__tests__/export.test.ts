@@ -41,7 +41,7 @@ test('buildExportPayload 过滤不可导出列并解析嵌套 dataIndex', () => 
   assert.equal(payload.fileName, 'users')
 })
 
-test('buildExportPayload 支持 valueEnum、renderText 与 getHeader/getCell', () => {
+test('buildExportPayload 支持 valueEnum 映射与 getHeader', () => {
   const columns: any[] = [
     {
       key: 'status',
@@ -53,7 +53,6 @@ test('buildExportPayload 支持 valueEnum、renderText 与 getHeader/getCell', (
       key: 'amount',
       title: 'Amount',
       dataIndex: 'amount',
-      renderText: (v: number) => `¥${v}`,
     },
   ]
   const data = [{ status: 'open', amount: 100 }]
@@ -61,10 +60,43 @@ test('buildExportPayload 支持 valueEnum、renderText 与 getHeader/getCell', (
     columns,
     data,
     getHeader: (col) => (col.key === 'status' ? '状态' : String(col.title)),
-    getCell: (value, _row, col) => (col.key === 'amount' ? `${value}.00` : value),
   })
   assert.deepEqual(payload.headers, ['状态', 'Amount'])
-  assert.deepEqual(payload.rows, [['开启', '100.00']])
+  assert.deepEqual(payload.rows, [['开启', 100]])
+})
+
+test('buildExportPayload 支持 renderText 覆盖', () => {
+  const columns: any[] = [
+    {
+      key: 'amount',
+      title: 'Amount',
+      dataIndex: 'amount',
+      renderText: (v: number) => `¥${v}`,
+    },
+  ]
+  const data = [{ status: 'open', amount: 100 }]
+  const payload = buildExportPayload({ columns, data })
+  assert.deepEqual(payload.headers, ['Amount'])
+  assert.deepEqual(payload.rows, [['¥100']])
+})
+
+test('buildExportPayload 的 getCell 覆盖且接收原始值', () => {
+  const columns: any[] = [
+    {
+      key: 'status',
+      title: 'Status',
+      dataIndex: 'status',
+      valueEnum: { open: { text: '开启' } },
+    },
+  ]
+  const data = [{ status: 'open', amount: 100 }]
+  const payload = buildExportPayload({
+    columns,
+    data,
+    getCell: (value) => `raw:${value}`,
+  })
+  assert.deepEqual(payload.headers, ['Status'])
+  assert.deepEqual(payload.rows, [['raw:open']])
 })
 
 test('buildExportPayload 空数据仅含表头，空列返回空 payload', () => {

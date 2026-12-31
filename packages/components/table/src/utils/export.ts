@@ -66,16 +66,16 @@ const resolveCell = (
   getCell?: ExportBuildOptions['getCell'],
 ): any => {
   const raw = column.dataIndex !== undefined ? get(row, column.dataIndex as any) : undefined
-  const valueEnum =
-    typeof column.valueEnum === 'function' ? column.valueEnum(row) : column.valueEnum
-  const enumMap = toTextValueEnum(valueEnum)
-  const mapped = enumMap && raw !== undefined ? enumMap[String(raw)] : undefined
-  const base = mapped !== undefined ? mapped : raw
-  if (getCell) return getCell(base, row, column)
+  if (getCell) return getCell(raw, row, column)
   if (column.renderText) {
-    return column.renderText(base, row, 0, 0)
+    return column.renderText(raw, row, 0, 0)
   }
-  return base
+  const valueEnum = typeof column.valueEnum === 'function' ? column.valueEnum(row) : column.valueEnum
+  const enumMap = toTextValueEnum(valueEnum)
+  if (enumMap && raw !== undefined && enumMap[String(raw)] !== undefined) {
+    return enumMap[String(raw)]
+  }
+  return raw
 }
 
 export function buildExportPayload(options: ExportBuildOptions): ExportPayload {
