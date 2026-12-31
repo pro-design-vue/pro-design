@@ -538,6 +538,7 @@ describe('ProTable 组件级集成测试', () => {
 
     it('getSearchParams 含 props.params 且外部静态参数优先', async () => {
       const calls: any[] = []
+      let exportedActionsRef: any
       const t = mountTable({
         props: {
           columns: BASE_COLUMNS,
@@ -549,34 +550,33 @@ describe('ProTable 组件级集成测试', () => {
           options: false,
           pagination: false,
         },
+        slots: {
+          toolbarActions: ({ actionsRef }: any) => {
+            exportedActionsRef = actionsRef
+            return null
+          },
+        },
       })
       await t.settle(5, 120)
       const sp = t.api.getSearchParams()
       assert.equal(sp.params.tenantId, 'T1')
       assert.equal(sp.params.name, 'static-name')
       assert.ok(calls.some((c) => c.tenantId === 'T1' && c.name === 'static-name'))
+
+      // 动态参数与外部静态参数同名冲突时，外部静态参数应优先
+      assert.ok(exportedActionsRef, '工具栏插槽应导出 actionsRef')
+      exportedActionsRef.setParams('name', 'dynamic')
+      await t.settle(3)
+      const conflictParams = t.api.getSearchParams().params
+      assert.equal(conflictParams.name, 'static-name', '外部静态参数 name 应优先于动态参数')
+      assert.equal(conflictParams.tenantId, 'T1')
       t.unmount()
     })
 
     it('setParams 后未发请求即可从 getSearchParams 读到最新值', async () => {
       const calls: any[] = []
+      let exportedActionsRef: any
       const t = mountTable({
-        props: {
-          columns: BASE_COLUMNS,
-          manual: true,
-          request: async (params: any) => {
-            calls.push(params)
-            return { data: BASE_DATA, total: 3, success: true }
-          },
-          options: false,
-          pagination: false,
-        },
-      })
-      await t.settle(3)
-      assert.equal(calls.length, 0)
-      assert.deepEqual(t.api.getSearchParams().params, {})
-      // 通过工具栏插槽的 actionsRef.setParams 写入，验证实时派生
-      const t2 = mountTable({
         props: {
           columns: BASE_COLUMNS,
           manual: true,
@@ -589,19 +589,20 @@ describe('ProTable 组件级集成测试', () => {
         },
         slots: {
           toolbarActions: ({ actionsRef }: any) => {
-            ;(globalThis as any).__exportTestActionsRef = actionsRef
+            exportedActionsRef = actionsRef
             return null
           },
         },
       })
-      await t2.settle(3)
-      ;(globalThis as any).__exportTestActionsRef.setParams('status', 'OPEN')
-      await t2.settle(2)
-      assert.equal(t2.api.getSearchParams().params.status, 'OPEN')
+      assert.deepEqual(t.api.getSearchParams().params, {})
+      // 通过工具栏插槽的 actionsRef.setParams 写入，验证未等请求即可实时派生最新值
+      assert.ok(exportedActionsRef, '工具栏插槽应导出 actionsRef')
+      exportedActionsRef.setParams('status', 'OPEN')
+      assert.equal(t.api.getSearchParams().params.status, 'OPEN')
+      // 等待超过 fetchListDebounce 防抖窗口（debounceTime || 30ms），避免假阳性
+      await t.settle(3, 120)
       assert.equal(calls.length, 0, 'manual 模式下 setParams 不应触发请求')
       t.unmount()
-      t2.unmount()
-      delete (globalThis as any).__exportTestActionsRef
     })
 
     it('工具栏插槽 searchParams 为已解包对象', async () => {
