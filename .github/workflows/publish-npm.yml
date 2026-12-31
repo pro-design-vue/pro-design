@@ -135,7 +135,7 @@ jobs:
         uses: changesets/action@v1
         with:
           version: pnpm changeset version && pnpm install --lockfile-only
-          publish: pnpm release:publish
+          publish: bash -o pipefail -c 'pnpm release:publish 2>&1 | tee /tmp/release-publish.log || { grep -E "npm ERR|npm error|Error:|error:|ERR_|not found|E404|E403|ENEEDAUTH|EACCES|Cannot find" /tmp/release-publish.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }'
           commit: 'chore: release'
           title: 'chore: release'
           createGithubReleases: false
