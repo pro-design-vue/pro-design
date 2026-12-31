@@ -182,7 +182,7 @@ describe('ProTable × ProConfigProvider 基线（S0）', () => {
         dataSource: Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `N${i + 1}` })),
         height: 160,
         virtual: true,
-        sticky: { offsetHeader: 8 },
+        sticky: { offsetTop: 8 },
       },
     })
     await t.settle()

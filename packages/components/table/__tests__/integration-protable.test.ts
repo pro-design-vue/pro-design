@@ -159,7 +159,6 @@ describe('ProTable 组件级集成测试', () => {
       assert.equal(typeof mod.ProTableSummaryRow, 'object')
       assert.equal(typeof mod.ProTableSummaryCell, 'object')
       assert.equal(typeof mod.createProTableValidator, 'function')
-      assert.equal(typeof mod.setLicenseKey, 'function')
       assert.ok(mod.SELECTION_ALL && mod.SELECTION_INVERT && mod.SELECTION_NONE)
     })
   })
@@ -791,6 +790,7 @@ describe('ProTable 组件级集成测试', () => {
       t.unmount()
     })
   })
+
 })
 
 async function waitForm(t: ReturnType<typeof mountTable>) {

@@ -49,7 +49,6 @@ import type {
   ExportOptions,
 } from './src/components/interface'
 import { SELECTION_ALL, SELECTION_INVERT, SELECTION_NONE } from './src/hooks/useRowSelection'
-import { setLicenseKey } from './src/license/licenseInfo'
 import { withInstall } from '@pro-design-vue/utils'
 import { setEditableTableComponent } from '@pro-design-vue/components/form'
 import Table from './src/components/Table'
@@ -133,7 +132,6 @@ export {
   SELECTION_INVERT,
   SELECTION_NONE,
   createProTableValidator,
-  setLicenseKey,
 }
 
 export const ProTable: SFCWithInstall<typeof Table> & {

@@ -328,7 +328,6 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         sorterStates: computed(() => []),
         filterStates: computed(() => ({})),
         paginationInfo: computed(() => ({})),
-        status: computed(() => 'default'),
         selection: {
           derivedSelectedKeySet: computed(() => new Set()),
           toggleRowSelectionByClick: NOOP,
@@ -351,7 +350,6 @@ export async function createTableHarness(options: HarnessOptions = {}): Promise<
         onRowDragEnd: NOOP,
         onColumnDragEnd: NOOP,
         updateSelectedRowKeys: NOOP,
-        watermarkMsg: computed(() => ''),
         sticky: computed(() => false),
         resolvedSticky: computed(() => ({})),
         dragRowsHandle: NOOP,

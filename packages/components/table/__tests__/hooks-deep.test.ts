@@ -1,6 +1,6 @@
 /**
  * 核心 hooks 深度测试：覆盖 useCal / useData / useFlattenRecords / useKVMap /
- * useContainer / useSelection / useColumnWidthByString / 滚动同步 / 自动滚动 / License。
+ * useContainer / useSelection / useColumnWidthByString / 滚动同步 / 自动滚动。
  */
 import assert from 'node:assert/strict'
 import { before, describe, it } from 'node:test'
@@ -83,10 +83,6 @@ before(async () => {
     useHScrollSync,
     useVScrollSync,
     useAutoScroll,
-    useLicense,
-    licenseInfo,
-    validLicense,
-    decode,
   ] = await Promise.all([
     import('../src/hooks/useCal'),
     import('../src/hooks/useData'),
@@ -98,10 +94,6 @@ before(async () => {
     import('../src/hooks/useHScrollSync'),
     import('../src/hooks/useVScrollSync'),
     import('../src/hooks/useAutoScroll'),
-    import('../src/hooks/useLicense'),
-    import('../src/license/licenseInfo'),
-    import('../src/license/validLicense'),
-    import('../src/license/decode'),
   ])
   hooks = {
     useCal: useCal.default,
@@ -116,12 +108,6 @@ before(async () => {
     useVScrollSyncProvide: useVScrollSync.useVScrollSyncProvide,
     useVScrollSyncInject: useVScrollSync.useVScrollSyncInject,
     useAutoScroll: useAutoScroll.useAutoScroll,
-    useLicense: useLicense.default,
-    setLicenseKey: licenseInfo.setLicenseKey,
-    getLicenseKey: licenseInfo.getLicenseKey,
-    validLicense: validLicense.validLicense,
-    base64Encode: decode.base64Encode,
-    base64Decode: decode.base64Decode,
   }
 })
 
@@ -656,22 +642,5 @@ describe('滚动同步与自动滚动工具', () => {
     h.result.ensureCleared()
     assert.ok(calls.length >= 1, '靠近顶部边界应触发向上滚动')
     h.unmount()
-  })
-})
-
-describe('License / 性能诊断', () => {
-  it('useLicense 状态与水印初值可用', () => {
-    const h = withSetup(() => hooks.useLicense())
-    assert.equal(h.result.watermarkMsg.value, '')
-    assert.equal(typeof h.result.status.value.code, 'number')
-    h.unmount()
-  })
-
-  it('setLicenseKey / getLicenseKey / validLicense 链路', () => {
-    hooks.setLicenseKey('')
-    assert.equal(hooks.getLicenseKey(), '')
-    const status = hooks.validLicense('')
-    assert.equal(typeof status.code, 'number')
-    assert.equal(hooks.base64Decode(hooks.base64Encode('pro-table')), 'pro-table')
   })
 })

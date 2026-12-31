@@ -94,10 +94,6 @@ export interface TableContextProps
   xVirtual: Ref<boolean>
   onResizeColumn: ProTableProps['onResizeColumn']
   onRowDragEnd: (opt: DragRowEventInfo) => void
-  status: Ref<{
-    code: number
-  }>
-  watermarkMsg: Ref<string>
   useAnimate: Ref<boolean>
   animateRows: ComputedRef<boolean>
   dragRowsHandle: Map<Key, Set<HTMLSpanElement>>
@@ -110,7 +106,7 @@ export interface TableContextProps
   prefixCls: ComputedRef<string>
   columnDrag: ComputedRef<boolean | undefined>
   columnResizable: ComputedRef<boolean | undefined>
-  summaryFixed: ComputedRef<SummaryPosition | false>
+  summaryPosition: ComputedRef<SummaryPosition | false>
   realHeaderHeight: Ref<number>
   bottomPaginationHeight: Ref<number>
   pos: ComputedRef<PaginationPos>

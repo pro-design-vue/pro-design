@@ -29,7 +29,6 @@ import { useProConfigInject } from '@pro-design-vue/components/config-provider'
 import { DEFAULT_LOCALE } from '@pro-design-vue/constants'
 import { useInjectContainer } from '../../hooks/useContainer'
 import useKVMap from '../../hooks/useKVMap'
-import useLicense from '../../hooks/useLicense'
 import eagerComputed from '../../utils/eagerComputed'
 import useColumns from '../../hooks/useColumns'
 import useSorter from '../../hooks/useSorter'
@@ -85,7 +84,6 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
   const customUiCls = usePrefixCls('custom-ui')
   useProvidePopup()
   const getPopupContainer = computed(() => props.getPopupContainer!)
-  const { status, watermarkMsg } = useLicense()
 
   const dragRowsHandle = new Map<Key, Set<HTMLSpanElement>>()
   const draggingRowKey = ref<Key | null>(null)
@@ -786,11 +784,9 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     prefixCls: computed(() => props.prefixCls!),
     draggingRowKey,
     insertToRowKey,
-    status,
     useAnimate,
     animateRows,
     expandIconType,
-    watermarkMsg,
     virtual,
     xVirtual,
     dataRowPosition,
@@ -850,7 +846,7 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     onColumnDrag: () => {},
     columnDrag: computed(() => props.columnDrag ?? table?.value?.columnDrag),
     columnResizable: computed(() => props.columnResizable ?? table?.value?.columnResizable),
-    summaryFixed: mergedSummaryPosition,
+    summaryPosition: mergedSummaryPosition,
     realHeaderHeight,
     bottomPaginationHeight,
     pos,
@@ -896,25 +892,8 @@ const buildProTableCore = (props: any, { expose, emit, slots }: any) => {
     viewportHeight,
     startIndex,
     data,
-    watermarkMsg,
     rootStyle,
     rootClass,
-    watermarkStyle: computed<any>(() => ({
-      minWidth: '100px!important',
-      minHeight: '40px!important',
-      position: 'absolute!important',
-      fontSize: '20px!important',
-      opacity: '0.8!important',
-      bottom: '40px!important',
-      right: '40px!important',
-      pointerEvents: 'none',
-      display: 'block!important',
-      zIndex: '999999!important',
-      color: '#000000!important',
-      margin: '0px!important',
-      padding: '0px!important',
-      transform: 'unset!important',
-    })),
     mergedPagination,
     pos,
     onPaginationChange,

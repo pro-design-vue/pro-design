@@ -47,7 +47,7 @@ export default defineComponent({
     bodyHeight: { type: Number as PropType<number> },
     height: { type: [Number, String] as PropType<number | string> },
     scrollX: [Number, String] as PropType<number | string>,
-    summaryFixed: [Boolean, String] as PropType<SummaryPosition | false>,
+    summaryPosition: [Boolean, String] as PropType<SummaryPosition | false>,
     emptyText: Function,
     summary: Function,
   },
@@ -84,7 +84,6 @@ export default defineComponent({
     const leftColumns = computed(() => tableContext.leftColumns.value)
     const centerColumns = computed(() => tableContext.centerColumns.value)
     const rightColumns = computed(() => tableContext.rightColumns.value)
-    const showWatermark = computed(() => tableContext.status.value.code !== 4)
 
     const leftPopupContainer = ref<HTMLDivElement>()
     const centerPopupContainer = ref<HTMLDivElement>()
@@ -327,7 +326,7 @@ export default defineComponent({
     const viewportHeight = computed(
       () =>
         tableContext.viewportHeight.value +
-        (props.summaryFixed ? emptyHeight.value : summaryHeight.value + emptyHeight.value),
+        (props.summaryPosition ? emptyHeight.value : summaryHeight.value + emptyHeight.value),
     )
     const containerStyle = computed<CSSProperties>(() => ({
       width: `${tableContext.centerWidth.value}px`,
@@ -389,13 +388,13 @@ export default defineComponent({
     const fixedSummaryClass = computed(() => [
       summaryClass.value,
       `${props.prefixCls}-summary-fixed`,
-      `${props.prefixCls}-summary-fixed-${props.summaryFixed}`,
+      `${props.prefixCls}-summary-fixed-${props.summaryPosition}`,
     ])
     const summaryStyle = computed<CSSProperties>(() => {
       const styles = { height: `${summaryHeight.value}px` }
       return Object.assign(
         styles,
-        props.summaryFixed
+        props.summaryPosition
           ? showXScrollbar.value
             ? { borderTop: 'none' }
             : {}
@@ -505,7 +504,6 @@ export default defineComponent({
           typeof rowClassName == 'function' ? rowClassName(record, index) : rowClassName
         ) as string
       },
-      showWatermark,
       leftPopupContainer,
       centerPopupContainer,
       rightPopupContainer,
@@ -547,7 +545,7 @@ export default defineComponent({
 <template>
   <RenderSlot>
     <div
-      v-if="summary && summaryFixed === 'top'"
+      v-if="summary && summaryPosition === 'top'"
       key="summary"
       :class="fixedSummaryClass"
       :style="[summaryStyle, topSummaryStyle]"
@@ -605,7 +603,7 @@ export default defineComponent({
               />
               <div v-else :class="`${prefixCls}-cell-shadow-left`"></div>
               <div
-                v-if="summary && !summaryFixed"
+                v-if="summary && !summaryPosition"
                 key="summary"
                 :class="summaryClass"
                 :style="summaryStyle"
@@ -697,7 +695,7 @@ export default defineComponent({
   </div>
   <RenderSlot>
     <div
-      v-if="summary && summaryFixed === 'bottom'"
+      v-if="summary && summaryPosition === 'bottom'"
       key="summary"
       :class="fixedSummaryClass"
       :style="[summaryStyle, bottomSummaryStickyStyle]"

@@ -94,7 +94,7 @@ export default defineComponent({
           :wrap-text="wrapText"
           :scroll-x="mergedScrollX"
           :height="mergedScrollY"
-          :summary-fixed="mergedSummaryPosition"
+          :summary-position="mergedSummaryPosition"
           :summary="mergedSummarySlot"
           :empty-text="$slots.emptyText"
         />

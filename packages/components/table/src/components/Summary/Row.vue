@@ -170,7 +170,7 @@ export default defineComponent({
         if (fixed === 'right') {
           rightWidth -= width
         }
-        // if (tableContext.showVerticalScrollbar.value && tableContext.props.summaryFixed && idx + 1 === allCellsConfigLength) {
+        // if (tableContext.showVerticalScrollbar.value && tableContext.props.summaryPosition && idx + 1 === allCellsConfigLength) {
         // 	width += tableContext.scrollBarSize.value
         // }
         const summaryCellConfig: SummaryCellConfig = {
