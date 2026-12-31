@@ -635,7 +635,13 @@ describe('ProTable 组件级集成测试', () => {
         props: {
           columns: BASE_COLUMNS,
           dataSource: BASE_DATA,
-          options: { export: true, reload: false, density: false, setting: false, fullScreen: false },
+          options: {
+            export: true,
+            reload: false,
+            density: false,
+            setting: false,
+            fullScreen: false,
+          },
           pagination: false,
         },
       })
@@ -646,7 +652,13 @@ describe('ProTable 组件级集成测试', () => {
         props: {
           columns: BASE_COLUMNS,
           dataSource: BASE_DATA,
-          options: { export: false, reload: false, density: false, setting: false, fullScreen: false },
+          options: {
+            export: false,
+            reload: false,
+            density: false,
+            setting: false,
+            fullScreen: false,
+          },
           pagination: false,
         },
       })
@@ -765,7 +777,10 @@ describe('ProTable 组件级集成测试', () => {
       })
       await t.settle(3)
       const btn2 = t.query('[class*="toolbar-actions-item"] .anticon-download')
-      assert.ok(btn2 && !btn2.classList.contains('anticon-spin'), 'loading=false 时图标不应有 spin 类')
+      assert.ok(
+        btn2 && !btn2.classList.contains('anticon-spin'),
+        'loading=false 时图标不应有 spin 类',
+      )
       ;(btn2 as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }))
       await t.settle(2)
       assert.equal(called, 1, 'loading=false 时点击应正常触发')

@@ -174,10 +174,7 @@ test.describe('ProTable 真实浏览器回归', () => {
     await page.goto('/components/table/export-basic')
     const exportBtn = page.locator('[class*="toolbar-actions-item"] .anticon-download').first()
     await expect(exportBtn).toBeVisible()
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      exportBtn.click(),
-    ])
+    const [download] = await Promise.all([page.waitForEvent('download'), exportBtn.click()])
     expect(download.suggestedFilename()).toMatch(/\.csv$/)
   })
 })
