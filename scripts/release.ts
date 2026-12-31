@@ -32,16 +32,17 @@ export function confirmPublishedVersion(
       },
     ),
   wait: () => void = () => {
-    execFileSync('sleep', ['5'])
+    execFileSync('sleep', ['10'])
   },
+  attempts = 6,
 ): boolean {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
       if (isPublishedVersion(viewVersion(version), version)) {
         return true
       }
     } catch {}
-    if (attempt < 2) {
+    if (attempt < attempts - 1) {
       wait()
     }
   }
