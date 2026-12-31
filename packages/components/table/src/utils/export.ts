@@ -1,4 +1,6 @@
 import { get } from 'lodash-es'
+import { formatDisplayValue } from './editableCore'
+import { normalizeDisplayOptions } from './valueType'
 import type { ColumnType } from '../components/interface'
 import type { ExportPayload } from '../components/interface'
 
@@ -16,7 +18,10 @@ const NON_DATA_COLUMN_TYPES = new Set(['index', 'indexBorder', 'selection', 'exp
 export function escapeCsvCell(raw: unknown): string {
   if (raw === null || raw === undefined) return ''
   let text = String(raw)
-  if (/^[=+\-@]/.test(text)) {
+  // Excel 会忽略前导 tab/CR/换行/空格后再解析公式，因此需连带前导空白一起判定；
+  // 但保留原始文本不被裁剪（仅前置 '），避免数据失真。
+  // 取舍：'-' 前缀防护会让负数（如 -42）导出为文本 "'-42"，以换来公式注入（如 -1+1）防护。
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) {
     text = `'${text}`
   }
   if (/[",\r\n]/.test(text)) {
@@ -42,20 +47,27 @@ const resolveHeader = (column: ColumnType, getHeader?: ExportBuildOptions['getHe
   return ''
 }
 
-const toTextValueEnum = (valueEnum: any): Record<string, any> | undefined => {
-  if (!valueEnum) return undefined
-  if (typeof valueEnum === 'function') return undefined
-  if (Array.isArray(valueEnum)) {
-    const map: Record<string, any> = {}
-    for (const item of valueEnum) {
-      if (item && item.value !== undefined) map[String(item.value)] = item.label ?? item.text
+/**
+ * 复用展示层的 normalizeDisplayOptions 解析 valueEnum，并按 toTextValueEnum
+ * 的标签优先级（text > label > title）生成「导出即所见」的查找表。
+ * 使用无原型对象，避免 raw 为 'toString'/'constructor' 等时命中 Object.prototype。
+ */
+const toExportValueEnum = (valueEnum: any): Record<string, any> | undefined => {
+  if (!valueEnum || typeof valueEnum === 'function') return undefined
+  const normalized = normalizeDisplayOptions(valueEnum)
+  if (!normalized || typeof normalized !== 'object') return undefined
+  const map: Record<string, any> = Object.create(null)
+  for (const [key, option] of Object.entries(normalized)) {
+    const entry: any = option
+    const label =
+      entry && typeof entry === 'object' ? (entry.text ?? entry.label ?? entry.title) : entry
+    if (label === undefined || label === null) continue
+    map[key] = label
+    // 对齐 getValueEnumOption：支持显式 entry.value（如 { active: { text: '启用', value: 1 } }）
+    if (entry && typeof entry === 'object' && entry.value !== undefined && entry.value !== null) {
+      const valueKey = String(entry.value)
+      if (!Object.prototype.hasOwnProperty.call(map, valueKey)) map[valueKey] = label
     }
-    return map
-  }
-  const map: Record<string, any> = {}
-  for (const [key, item] of Object.entries(valueEnum)) {
-    const entry: any = item
-    map[key] = typeof entry === 'object' && entry !== null ? (entry.label ?? entry.text) : entry
   }
   return map
 }
@@ -64,19 +76,21 @@ const resolveCell = (
   row: Record<string, any>,
   column: ColumnType,
   getCell?: ExportBuildOptions['getCell'],
+  rowIndex = 0,
 ): any => {
   const raw = column.dataIndex !== undefined ? get(row, column.dataIndex as any) : undefined
   if (getCell) return getCell(raw, row, column)
   if (column.renderText) {
-    return column.renderText(raw, row, 0, 0)
+    // 第 4 参 pageIndex 保持 0：导出按整批数据遍历，不存在分页上下文
+    return column.renderText(raw, row, rowIndex, 0)
   }
   const valueEnum =
     typeof column.valueEnum === 'function' ? column.valueEnum(row) : column.valueEnum
-  const enumMap = toTextValueEnum(valueEnum)
-  if (enumMap && raw !== undefined && enumMap[String(raw)] !== undefined) {
-    return enumMap[String(raw)]
-  }
-  return raw
+  const enumMap = toExportValueEnum(valueEnum)
+  if (!enumMap) return raw
+  // formatDisplayValue 内部同样通过 Object.entries 与下标读取，传入无原型 map 可避免原型链命中，
+  // 并支持数组值（多选以 '、' 连接）
+  return formatDisplayValue(raw, enumMap)
 }
 
 export function buildExportPayload(options: ExportBuildOptions): ExportPayload {
@@ -88,14 +102,14 @@ export function buildExportPayload(options: ExportBuildOptions): ExportPayload {
       !(column as any).hideInTable,
   )
   const headers = exportable.map((column) => resolveHeader(column, getHeader))
-  const rows = (data ?? []).map((row) =>
-    exportable.map((column) => resolveCell(row, column, getCell)),
+  const rows = (data ?? []).map((row, index) =>
+    exportable.map((column) => resolveCell(row, column, getCell, index)),
   )
   return { headers, rows, columns: exportable, data: data ?? [], fileName }
 }
 
 export function triggerCsvDownload(csv: string, fileName: string): void {
-  const normalized = fileName.endsWith('.csv') ? fileName : `${fileName}.csv`
+  const normalized = fileName.toLowerCase().endsWith('.csv') ? fileName : `${fileName}.csv`
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
@@ -103,7 +117,10 @@ export function triggerCsvDownload(csv: string, fileName: string): void {
   anchor.download = normalized
   anchor.style.display = 'none'
   document.body.appendChild(anchor)
-  anchor.click()
-  document.body.removeChild(anchor)
-  setTimeout(() => URL.revokeObjectURL(url), 0)
+  try {
+    anchor.click()
+  } finally {
+    document.body.removeChild(anchor)
+    setTimeout(() => URL.revokeObjectURL(url), 0)
+  }
 }
