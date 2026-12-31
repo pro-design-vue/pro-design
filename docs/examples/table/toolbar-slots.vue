@@ -30,7 +30,7 @@ const request: ProTableRequest = async (params) => {
 }
 
 const log = ref('')
-// 兼容 searchParams 为 Ref 或已解包对象
+// searchParams 为已解包对象，unwrap 仅作向后兼容
 const unwrap = (val: any) => val?.value ?? val
 const record = (name: string, arg: any) => {
   log.value = `${name}：选中 ${arg.selectedRowKeys?.length ?? 0} 行，查询参数 ${JSON.stringify(unwrap(arg.searchParams)?.params ?? {})}`

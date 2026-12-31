@@ -259,6 +259,20 @@ table/context-menu
 
 :::
 
+## 工具栏导出
+
+工具栏内置零依赖 CSV 导出（UTF-8 BOM + RFC 4180 转义 + 公式注入防护），默认关闭，通过 `options.export: true` 开启；完整 API 见 [导出](#export)。
+
+:::demo 工具栏导出 CSV
+table/export-basic
+:::
+
+服务端导出或自定义下载流程可通过 `options.export.onClick` 覆盖按钮点击，透传当前查询、排序、筛选、分页与选中行参数，并在异步期间自动展示 loading：
+
+:::demo 服务端导出与参数透传
+table/export-server
+:::
+
 ## 全局配置
 
 ProTable 的常用配置可以通过 `ProConfigProvider` 的 `table` 字段统一设置。组件上显式传入的 props 优先级更高。
@@ -382,13 +396,14 @@ table/global-config
 
 ### Exposes
 
-> 其余实例方法见对应专题子文档（如 `scrollTo` 见滚动与虚拟、`reload` 见远程加载、编辑方法见可编辑表格）。
+> 其余实例方法见对应专题子文档（如 `scrollTo` 见滚动与虚拟、`reload` 见远程加载、编辑方法见可编辑表格、`exportData` 见[导出](#export)）。
 
 | 事件名称 | 说明 | 参数 |
 | --- | --- | --- |
 | bodyRef          | 表格 body 容器 ref（经 expose 解包后的值）                          | `HTMLDivElement \| null`                                                                                                             |
 | rootRef          | 表格根容器 ref（经 expose 解包后的值）                              | `HTMLDivElement \| null`                                                                                                             |
 | paginationRef    | 分页组件 ref（经 expose 解包后的值）                                | `any`                                                                                                                                |
+| exportData       | 以编程方式触发导出，参数可覆盖 `options.export` 的配置              | `(params?: ProTableExportDataParams) => void \| Promise<void>`                                                                        |
 
 ### Slots
 
@@ -412,12 +427,15 @@ interface ToolBarArg {
   selectedRowKeys: Key[]
   selectedRows: RecordType[]
   actionsRef: TableActionType & { fullScreen: () => void }
-  searchParams: Record<string, any>
+  searchParams: ProTableSearchParams
+  exportData: (params?: ProTableExportDataParams) => void | Promise<void>
+  getExportContext: (e?: MouseEvent) => ProTableExportContext
+  exportLoading: boolean
   onCleanSelected: () => void
 }
 ```
 
-`toolbarActions` 与 `searchExtra` 额外提供 `setParams`，可直接改写查询参数。
+`toolbarActions` 与 `searchExtra` 额外提供 `setParams`，可直接改写查询参数；工具栏插槽同时注入 `exportData` / `getExportContext` / `exportLoading`，可在自定义按钮中复用导出能力。
 
 #### AlertArg
 
@@ -502,6 +520,7 @@ type ContextmenuPopupArg = Partial<CellRenderArgs> & {
 | request                    | 异步获取选项数据，适用于 Select/Radio 等组件                                                                                                                                                                                                 | `(params: Record<string, any>, index?: number) => Promise<any[]>`                                                | -                 |
 | dependencies               | 依赖字段的 name，当依赖项值变化时会触发 `request` 和 `fieldProps` 重新执行                                                                                                                                                                   | `string[]`                                                                                                       | -                 |
 | rules                      | 查询表单校验规则                                                                                                                                                                                                                             | `FormItemProps['rules'] \\| ((formData, action, rowData) => FormItemProps['rules'])`                             | -                 |
+| allowExport                | 是否允许被导出；设为 `false` 时该列不进入导出表头与数据（序号、选择、展开等非数据列始终不导出）                                                                                                                                        | `boolean`                                                                                                                                                                                                                                        | `true`            |
 | children                   | 表格分组使用                                                                                                                                                                                                                                 | `ProTableColumnType[]`                                                                                           | -                 |
 
 ### StickyConfig
@@ -889,6 +908,7 @@ type OptionConfig = {
   reload?: OptionsType // 刷新按钮，函数形式可接管点击
   setting?: boolean | SettingOptionType // 列设置
   search?: (OptionSearchProps & { name?: string }) | boolean // 关键字搜索
+  export?: boolean | ProTableExportOptions // 工具栏导出按钮，默认 false（opt-in）
 }
 
 type SettingOptionType = {
@@ -898,6 +918,69 @@ type SettingOptionType = {
   listsHeight?: number // 列设置列表高度
 }
 ```
+
+### 导出 {#export}
+
+工具栏提供零新依赖的 CSV 导出能力，默认关闭（opt-in）。开启后展示下载图标，点击即把表格当前数据导出为 `.csv` 文件；详见 [工具栏导出](#工具栏导出) 示例。
+
+相关类型可从包入口导入：`import type { ProTableExportOptions, ProTableExportContext, ProTableExportDataParams, ProTableExportPayload, ProTableSearchParams } from 'pro-design-vue'`。
+
+```ts
+type ProTableExportOptions = Omit<ProTableExportDataParams, 'data' | 'columns'> & {
+  fileName?: string // 导出文件名（不含扩展名），默认 'export'，自动补 .csv
+  scope?: 'all' | 'selected' // 行范围：'all' 当前 dataSource，'selected' 选中行；默认 'all'
+  getHeader?: (column: ProTableColumnType) => string // 自定义表头文本，用于 title 为渲染函数的场景
+  getCell?: (value: any, row: Record<string, any>, column: ProTableColumnType) => any // 自定义单元格文本，用于 customRender / 格式化场景
+  handler?: (payload: ProTableExportPayload, context: ProTableExportContext) => any | false // 自定义导出实现；返回 false 阻止默认 CSV 下载
+  onClick?: (context: ProTableExportContext) => void | Promise<void> // 完全接管导出按钮点击
+  loading?: boolean // 显式控制加载动画；未提供时按返回 Promise 自动管理
+  exportIcon?: VNode | (() => VNode) // 自定义导出图标，自动透传 spin
+}
+
+interface ProTableExportDataParams {
+  fileName?: string
+  scope?: 'all' | 'selected'
+  data?: Record<string, any>[] // 自定义数据源，优先级高于 scope，用于服务端分页导出全量
+  columns?: ProTableColumnType[] // 自定义导出列，优先级高于表格可见列
+  getHeader?: (column: ProTableColumnType) => string
+  getCell?: (value: any, row: Record<string, any>, column: ProTableColumnType) => any
+  handler?: (payload: ProTableExportPayload, context: ProTableExportContext) => any | false
+}
+
+interface ProTableExportPayload {
+  headers: string[]
+  rows: any[][]
+  columns: ProTableColumnType[]
+  data: Record<string, any>[]
+  fileName: string
+}
+```
+
+`ExportContext`（`ProTableExportContext`）在导出点击或实例方法调用时提供当前表格上下文，常用于服务端导出接口透传参数：
+
+| 字段 | 说明 |
+| --- | --- |
+| searchParams | 当前查询参数快照，与 `request` 第 1 参同源 |
+| params | 外部静态参数 `props.params` |
+| sorters / filters | 当前排序 / 筛选参数，与 `request` 第 2、3 参同结构 |
+| pagination | 当前分页信息（`current` / `pageSize` / `total`） |
+| dataSource | 当前表格数据（`remoteQuery` 模式下为当前页） |
+| selectedRowKeys / selectedRows | 当前选中行 key 与行数据 |
+| event | 触发点击的原生 `MouseEvent`（实例方法调用时为 `undefined`） |
+| exportData | 内置导出方法，便于在自定义按钮中复用 |
+
+**`onClick` 与 `handler` 的职责区别**：
+
+- `onClick(context)` 完全接管工具栏导出按钮点击，不构建 payload、不触发默认 CSV 下载；典型场景是透传 `context` 调用服务端导出接口并触发文件流下载。
+- `handler(payload, context)` 在 `exportData` 构建出表头与行数据后调用，用于替换默认 CSV 序列化（如生成 Excel）或返回 `false` 阻止默认下载；按钮点击（未提供 `onClick` 时）与实例方法 `exportData` 都会经过 `handler`。
+
+**实例方法 `exportData(params?: ProTableExportDataParams)`**：通过 `tableRef.exportData({ fileName, scope, data, columns, getHeader, getCell, handler })` 以编程方式触发导出，入参会覆盖 `options.export` 中同名配置；工具栏插槽（见 [ToolBarArg](#toolbararg)）也注入了 `exportData`、`getExportContext` 与 `exportLoading`。
+
+**加载与防重复点击**：未提供 `loading` 时，组件根据 `onClick` / `handler` / `exportData` 返回的 Promise 自动管理导出按钮的 loading 动画；提供 `loading` 布尔值则由业务自行外控（如服务端 `fetch` 期间手动置 `true`）。加载期间重复点击会被直接忽略。
+
+**导出内容与格式**：默认导出表格当前可见列，自动跳过 `allowExport: false` 的列、`hideInTable` 列以及序号 / 选择 / 展开等非数据列，并支持 `valueEnum`、`renderText` 与嵌套 `dataIndex`。列级 `allowExport?: boolean`（默认 `true`）可隐藏敏感列。CSV 采用 UTF-8 BOM + RFC 4180 转义 + 公式注入防护，零新增依赖；Excel 等格式可通过 `handler` 或服务端 `onClick` 接入。
+
+**服务端分页局限**：使用 `request` + `remoteQuery: true` 时，`dataSource` 仅包含当前页数据，导出不会自动重拉全量接口。如需导出全量，应通过 `onClick` 透传 `context` 请求后端导出接口，或通过 `exportData({ data })` / `handler` 传入全量数据。
 
 ### ColumnsState
 

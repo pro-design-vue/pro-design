@@ -30,6 +30,7 @@ const data = Array.from({ length: 20 }, (_, i) => ({
 }))
 
 const lastParams = ref('')
+// searchParams 为已解包对象，unwrap 仅作向后兼容
 const unwrap = (val: any) => val?.value ?? val
 
 const request: ProTableRequest = async (params) => {

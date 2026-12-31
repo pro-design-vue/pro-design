@@ -32,6 +32,12 @@ import type {
   ProTableDateFormatter,
   ProColumnsState,
   CellRenderArgs,
+  ProTableOptionConfig,
+  ProTableSearchParams,
+  ProTableExportOptions,
+  ProTableExportContext,
+  ProTableExportDataParams,
+  ProTableExportPayload,
 } from 'pro-design-vue'
 ```
 
@@ -94,7 +100,7 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 | defaultSorters       | 表格级默认排序状态，格式 `Sorters`                                                                                                                                                            | `Sorters`                                                                                                         | -                       |
 | show-sorter-tooltip  | 表头是否显示下一次排序的 tooltip 提示；列未设置 `sorter.showTooltip` 时以此为准                                                                                                               | `boolean \| TooltipProps`                                                                                         | `true`                  |
 | tool-bar             | 是否显示工具栏                                                                                                                                                                                | `boolean`                                                                                                         | `true`                  |
-| options              | 工具栏选项控制                                                                                                                                                                                | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search）                                        | -                       |
+| options              | 工具栏选项控制，`export` 默认 `false`（opt-in 开启零依赖 CSV 导出）                                                                                                                           | `false \| OptionConfig`（density/filter/fullScreen/reload/setting/search/export）                                | -                       |
 | row-selection        | 列表项是否可选择，含 `selectRowByClick`（点击整行切换选中，默认 `false`，可由 ConfigProvider 全局兜底）                                                                                       | `RowSelectionProps`                                                                                               | -                       |
 | children-column-name | 树形结构的列名                                                                                                                                                                                | `string`                                                                                                          | `'children'`            |
 | indent-size          | 树形数据每层缩进宽度                                                                                                                                                                          | `number`                                                                                                          | `15`                    |
@@ -164,6 +170,18 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 
 可编辑表格统一使用 `editable`：列级 `editable` 描述单元格编辑器，表格级 `editable` 描述编辑模式、编辑行与保存行为。完整配置、编辑器类型、校验、联动、实例方法与 Form 集成说明见 [`docs/table-editable.md`](./table-editable.md)（对应官网独立文档 `docs/component/table-editable.md`）。
 
+### 工具栏导出
+
+`options.export: boolean | ProTableExportOptions`（默认 `false`，opt-in）开启工具栏零依赖 CSV 导出（UTF-8 BOM + RFC 4180 转义 + 公式注入防护，零新增依赖）。`ProTableExportOptions` 支持 `fileName` / `scope`（`'all' | 'selected'`）/ `getHeader` / `getCell` / `handler` / `onClick` / `loading` / `exportIcon`；列级 `allowExport?: boolean`（默认 `true`，`false` 时不导出该列）。
+
+- `onClick(context)` 完全接管导出按钮点击（不构建 payload、不触发默认 CSV），典型场景为透传 `ProTableExportContext` 调用服务端导出接口；`handler(payload, context)` 在 `exportData` 构建出表头与行后替换默认 CSV 实现，返回 `false` 阻止下载。
+- `ProTableExportContext` 字段：`searchParams`、`params`、`sorters`、`filters`、`pagination`、`dataSource`、`selectedRowKeys`、`selectedRows`、`event?`、`exportData`。
+- 实例方法 `exportData(params?: ProTableExportDataParams)` 可传 `data` / `columns` 覆盖默认数据源与列，用于服务端分页全量导出；工具栏插槽同时注入 `exportData` / `getExportContext` / `exportLoading`。
+- 未提供 `loading` 时按返回 Promise 自动管理按钮 loading 动画，提供时由业务外控；加载期间重复点击被忽略。
+- 服务端分页（`request` + `remote-query=true`）仅导出当前页 `dataSource`，不会自动重拉全量接口，需通过 `onClick` 透传参数请求后端或传 `data`；Excel 等格式由 `handler` / 服务端 `onClick` 接入。
+
+完整说明见 `docs/component/table.md#export`，可运行示例：`docs/examples/table/export-basic.vue`、`docs/examples/table/export-server.vue`。
+
 ### Events
 
 | 事件名                 | 说明                                                                                                                                                 | 类型                                                                                                                      |
@@ -200,7 +218,8 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 | reload             | 重新加载数据（可传 resetPageIndex）                                                            | `(resetPageIndex?: boolean) => Promise<void>`                         |
 | reset              | 重置查询表单并刷新                                                                             | `() => void`                                                          |
 | formSearchSubmit   | 提交查询表单                                                                                   | `() => void`                                                          |
-| getSearchParams    | 获取查询表单参数                                                                               | `() => Record<string, any>`                                           |
+| getSearchParams    | 获取查询参数快照（含 `params` / `sorters` / `filters`）                                        | `() => ProTableSearchParams`                                          |
+| exportData         | 以编程方式触发导出，入参可覆盖 `options.export` 配置，详见「导出」                             | `(params?: ProTableExportDataParams) => void \| Promise<void>`        |
 | scrollTo           | 滚动到指定位置                                                                                 | `(pos: Position \| number, behavior?: 'auto' \| 'smooth') => void`    |
 | setSelectedRowKeys | 覆盖式设置选中项，可传 rows 用于跨分页回显                                                     | `(keys: Key[], rows?: Record<string, any>[]) => void`                 |
 | cleanSelected      | 清空选中（可传 keys 移除指定项）                                                               | `(keys?: Key[]) => void`                                              |
@@ -226,7 +245,7 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 | 插槽名               | 说明                                                  | 作用域                                                                                       |
 | -------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | default              | 表格上方内容，通常放操作按钮                          | -                                                                                            |
-| toolbar              | 自定义工具栏                                          | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| toolbar              | 自定义工具栏                                          | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`               |
 | alertActions         | 多选提示操作区                                        | `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`                             |
 | alertInfo            | 多选提示信息区                                        | `{ actionsRef, selectedRowKeys, selectedRows, onCleanSelected }`                             |
 | expandedRowRender    | 展开行内容                                            | `{ record, index, indent, expanded }`                                                        |
@@ -242,13 +261,13 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 | customFilterIcon     | 自定义筛选图标                                        | `{ filtered, column }`                                                                       |
 | menuPopup            | 表头菜单弹层内容                                      | `{ column }`                                                                                 |
 | menuIcon             | 表头菜单图标                                          | `{ column, filtered }`                                                                       |
-| toolbarActions       | 工具栏操作区                                          | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`    |
+| toolbarActions       | 工具栏操作区                                          | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`    |
 | expandIcon           | 自定义展开图标                                        | `{ prefixCls, expanded, record, expandable, onExpand, loading }`                             |
-| title                | 表格标题                                              | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| title                | 表格标题                                              | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`               |
 | footer               | 表格底部内容                                          | -                                                                                            |
-| searchExtra          | 查询区额外操作                                        | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`    |
-| toolbarTop           | 工具栏顶部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
-| toolbarBottom        | 工具栏底部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected }`               |
+| searchExtra          | 查询区额外操作                                        | `{ setParams, selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`    |
+| toolbarTop           | 工具栏顶部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`               |
+| toolbarBottom        | 工具栏底部内容                                        | `{ selectedRowKeys, selectedRows, actionsRef, searchParams, onCleanSelected, exportData, getExportContext, exportLoading }`               |
 | rowDragGhost         | 行拖拽跟随内容                                        | `RowDragGhostArg`                                                                            |
 | columnDragGhost      | 列拖拽跟随内容                                        | `ColumnDragGhostArg`                                                                         |
 
@@ -276,6 +295,7 @@ ProTable 可通过 `ProConfigProvider.table` 统一配置边框、行 key、列�
 | colSpan              | 表头合并列数                                                                                                                                                                                                   | `number`                                                                                                           | -        |
 | hideInTable          | 在表格中隐藏                                                                                                                                                                                                   | `boolean`                                                                                                          | `false`  |
 | hideInSearch         | 在查询表单中隐藏                                                                                                                                                                                               | `boolean`                                                                                                          | `false`  |
+| allowExport          | 是否允许被导出，设为 `false` 时不进入导出表头与数据（序号、选择、展开等非数据列始终不导出）                                                                                                                      | `boolean`                                                                                                          | `true`   |
 | sorter               | 排序配置，仅对象形式支持 `directions`（默认 `['asc', 'desc']`）与 `showTooltip`（未设置时回退到表格级 `showSorterTooltip`）；`sorter: true` / `function` 不支持                                                | `boolean \| CompareFn \| { compare?, multiple?, directions?: SortOrder[], showTooltip?: boolean \| TooltipProps }` | -        |
 | filter               | 表头过滤配置，支持函数简写（等价于 `{ onFilter: fn }`）。配置 `filter.field` 可自定义对外输出字段名：单值为一个字段名，区间用 `'start\|end'` 拆成两个；原列 key 保留，别名作为增量输出，全部对外过滤出口生效。 | `boolean \| ((value, record) => boolean) \| FilterConfig`                                                          | -        |
 | search               | 搜索表单中为此列单独配置                                                                                                                                                                                       | `ProFormItemType`                                                                                                  | -        |

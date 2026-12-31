@@ -237,7 +237,7 @@ const columns: ProTableColumnType[] = [
 
 ## 工具栏与插槽
 
-`options` 控制 `density`（密度）、`reload`（刷新）、`setting`（列设置）、`fullScreen`（全屏）、`filter`（列筛选入口）、`search`（工具栏搜索框，默认不显示），`reload` / `fullScreen` 可传函数接管点击，`options=false` 隐藏所有工具项。`title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（属性优先于 `#footer` 插槽）。`tool-bar=false` 隐藏整个标题栏与工具栏。
+`options` 控制 `density`（密度）、`reload`（刷新）、`setting`（列设置）、`fullScreen`（全屏）、`filter`（列筛选入口）、`search`（工具栏搜索框，默认不显示）、`export`（工具栏 CSV 导出，默认 `false`），`reload` / `fullScreen` 可传函数接管点击，`options=false` 隐藏所有工具项。`title` / `sub-title` / `tooltip` 设置标题区，`card-props` 配置外层 Card（设为 `false` 不包裹 Card），`card-bordered` 可分别控制查询表单与表格边框，`footer` 设置表格底部内容（属性优先于 `#footer` 插槽）。`tool-bar=false` 隐藏整个标题栏与工具栏。
 
 `options.search` 开启工具栏搜索框，关键词进入 `request` 第 1 参 `params.keyword`（可用 `name` 改名、`onSearch` 返回 `false` 拦截）；服务端查询（默认）由 `request` 完成关键词过滤，本地查询（`remote-query=false`）下关键词仍写入 `params`，也需在 `request` 中按关键词过滤全量数据。完整示例：`docs/examples/table/tool-bar.vue`、`docs/examples/table/toolbar-search.vue`。
 
@@ -287,6 +287,95 @@ const options = {
 ```
 
 `#toolbar` 完全替换默认工具栏容器内容（此时 `#title` / `#toolbarActions` / `#searchExtra` 不再渲染）；`#toolbarTop` / `#toolbarBottom` 分别位于工具栏容器上下方。
+
+## 工具栏导出
+
+`options.export: boolean | ProTableExportOptions`（默认 `false`，opt-in）开启零依赖 CSV 导出（UTF-8 BOM + RFC 4180 转义 + 公式注入防护）；列级 `allowExport: false` 排除敏感列，实例方法 `exportData(params?)` 可传 `data` / `columns` 覆盖导出数据或列。完整 API 见 `docs/component/table.md#export` 与 `docs/table.md#工具栏导出`。
+
+基础 CSV 导出（完整示例：`docs/examples/table/export-basic.vue`）：
+
+```vue
+<template>
+  <ProTable :columns="columns" :data-source="data" :options="options" :pagination="false" row-key="id" />
+</template>
+
+<script lang="ts" setup>
+import { ProTable, type ProTableColumnType } from 'pro-design-vue'
+
+const columns: ProTableColumnType[] = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '年龄', dataIndex: 'age' },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    valueEnum: { open: { text: '启用' }, closed: { text: '停用' } },
+  },
+]
+
+const data = [
+  { id: 1, name: '张三', age: 28, status: 'open' },
+  { id: 2, name: '李四', age: 32, status: 'closed' },
+]
+
+const options = {
+  export: true,
+  reload: false,
+  density: false,
+  setting: false,
+}
+</script>
+```
+
+服务端导出与查询/排序参数透传：`onClick` 覆盖按钮点击，返回 Promise 期间自动展示 loading（完整示例：`docs/examples/table/export-server.vue`）：
+
+```vue
+<template>
+  <ProTable
+    :columns="columns"
+    :request="request"
+    :options="options"
+    :search="{ items: [{ name: 'name', label: '姓名' }] }"
+    row-key="id"
+  />
+</template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { ProTable, type ProTableColumnType, type ProTableExportOptions } from 'pro-design-vue'
+
+const columns: ProTableColumnType[] = [
+  { title: '姓名', dataIndex: 'name' },
+  { title: '年龄', dataIndex: 'age' },
+]
+
+const request = async () => ({
+  data: [{ id: 1, name: '张三', age: 28 }],
+  total: 1,
+  success: true,
+})
+
+// onClick 覆盖按钮点击，透传当前所有查询参数、排序/筛选与分页给服务端导出接口；
+// 返回 Promise 期间按钮自动展示 loading 动画，无需手动管理。
+const exportOptions = computed<ProTableExportOptions>(() => ({
+  onClick: async (context) => {
+    // 实际项目：调用后端导出接口并触发文件流下载，例如
+    // const blob = await fetch('/api/export', {
+    //   method: 'POST',
+    //   body: JSON.stringify({
+    //     params: context.searchParams,
+    //     sorters: context.sorters,
+    //     filters: context.filters,
+    //     pagination: context.pagination,
+    //     selectedRowKeys: context.selectedRowKeys,
+    //   }),
+    // }).then((res) => res.blob())
+    void context
+  },
+}))
+
+const options = computed(() => ({ export: exportOptions.value }))
+</script>
+```
 
 ## 虚拟滚动
 
